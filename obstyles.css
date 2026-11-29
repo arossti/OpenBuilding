@@ -2336,6 +2336,19 @@ html.theme-dark body {
   .op-hud .key-values-percent-cell .percent-value {
     padding-right: 0;
   }
+  /* The Reference's captions and tier in the Sankey's two reds, which read on the dark ground (Andy
+     2026-11-29: "the two tones of red in the sankey diagram for wastewater/exhaust ... perhaps we can use those
+     same two shades for reference-related texts"): S16's node red (#BE343D), and its links' shade, the same red
+     at 0.6. V3's dark red (#8B0000) stays on paper. */
+  .op-hud .key-values-ref-cell .key-explanation,
+  .op-hud .key-values-ref-cell .cost-indicator {
+    color: #be343d;
+    opacity: 1;
+  }
+  .op-hud .key-values-ref-cell .key-value[data-tier]::before {
+    color: #be343d;
+    opacity: 0.6;
+  }
 }
 .op-gl-src {
   margin-left: 6px;
