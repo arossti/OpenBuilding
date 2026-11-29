@@ -59,11 +59,12 @@ shared with the Builders (cyan on the web). No per-app `.css` files.
 - S01 Key Values is the masthead's dashboard, always on screen and not a section card: V3's own `#keyValues`,
   moved whole into `#op-hud` (`renderHud`), so `Section01.js` still eases its numbers and fills its bars. It has no
   frame on screen (`obstyles.css` §8, "S01 Key Values"); print opens with the logo and V3's framed table (§8d).
-- The masthead's row, over the dashboard: the logo, the File / Edit / View menus (Bootstrap dropdowns;
-  each item keeps the ID its button had, so V3's `FileHandler` and `ReferenceToggle` wire them unchanged; File >
-  Load Sample is a flyout that `FileHandler` fills, `#sample-project-list`), the Target / Reference and Easy /
-  Expert pills, the project's name and + / −. `js/objective4.mjs` `wireMenus` adds the menu-bar behaviour.
-- Easy / Expert (the second pill in the masthead's row): `js/objective4.mjs` `showView` sets the class `op-easy` on
+- The row of controls sits over the sections, in `#op-pane` beside the sidebar (which runs full height up to the
+  dashboard), not in the masthead: the File / Edit / View menus (Bootstrap dropdowns; each item keeps the ID its
+  button had, so V3's `FileHandler` and `ReferenceToggle` wire them unchanged; File > Load Sample is a flyout that
+  `FileHandler` fills, `#sample-project-list`), the Target / Reference and Easy / Expert pills, the project's name
+  and + / −. `js/objective4.mjs` `wireMenus` adds the menu-bar behaviour.
+- Easy / Expert (the second pill in the row of controls): `js/objective4.mjs` `showView` sets the class `op-easy` on
   `<html>`, kept in the browser as `objective4View`. Display only; what Easy hides is `obstyles.css` §8e (so
   far the Cell IDs: the ID column and the cells `FieldManager.js` `markCellId` marks `cell-id`). View > Show Help /
   Hide Help switches V3's field popovers, one setting per view (`objective4Help`). Easy hides a value by

@@ -2253,15 +2253,19 @@ html.theme-dark body {
   overflow: hidden;
 }
 
-/* ── Masthead: one row, then S01's key values (Andy 2026-11-29) ─────────────
-   The row: the logo (V3's lateral OBJECTIVE mark, graphics/objective-lateral.svg), the File / Edit / View menus,
-   the Target / Reference and Easy / Expert switches, the project's name and + / −. The menus and the row's own
-   rules are under "Action bar" below. */
+/* ── Masthead: the logo, then S01's key values, the dashboard (Andy 2026-11-29) ──
+   The logo is V3's lateral OBJECTIVE mark (graphics/objective-lateral.svg). The row of controls is not here:
+   it sits over the sections, beside the sidebar ("Action bar" below), so the dashboard's numbers read on their
+   own (Andy: "they are the most important aspect of the whole app"). */
+/* The header wraps: the logo on the first line, the dashboard as a full-width second line (Andy 2026-11-25:
+   "We can use the browser's full width"). */
 .beam-header {
   padding: 8px 16px;
   flex-shrink: 0;
+  flex-wrap: wrap;
   justify-content: flex-start;
   column-gap: 14px;
+  row-gap: 6px;
 }
 .op-brand {
   display: flex;
@@ -2273,8 +2277,6 @@ html.theme-dark body {
 .beam-header .header-logo {
   height: 30px;
   width: auto;
-  filter: brightness(0) invert(1);
-  opacity: 0.85;
   margin-right: 0;
 }
 .site-header .op-brand .op-brand-tag {
@@ -2289,11 +2291,6 @@ html.theme-dark body {
   color: var(--text-dim);
   opacity: 1;
 }
-@media (max-width: 1100px) {
-  .site-header .op-brand .op-brand-tag {
-    display: none;
-  }
-}
 .beam-spacer {
   flex: 1;
 }
@@ -2305,13 +2302,6 @@ html.theme-dark body {
    section below as figure ... The S01 can be bezel-free"): no panel, no table border, a hairline between the
    rows, its text flush with the logo at the left and its percentages with + / − at the right. Print keeps
    V3's framed table (§8d). */
-/* The header wraps: the masthead's row on the first line, the dashboard
-   as a full-width second line (Andy 2026-11-25: "We can use the browser's
-   full width"). */
-.beam-header:has(.op-hud) {
-  flex-wrap: wrap;
-  row-gap: 6px;
-}
 .op-hud {
   order: 10;
   flex: 1 0 100%;
@@ -3045,16 +3035,31 @@ body {
   border-color: var(--border);
 }
 
-/* ── Action bar: the masthead's row, inside .beam-header ─ */
-/* The controls keep to the right, clear of the logo (Andy 2026-11-29: "the logo reads as its own thing and
-   controls as their own thing with the whitespace in-between"). */
-#beam-action-bar {
-  flex: 1 1 600px;
+/* ── Action bar: the row of controls over the sections, in the pane beside the sidebar ─
+   (#op-pane: the row, then #beam-content, which scrolls under it.) The File / Edit / View menus at the left,
+   the two switches, then the project's name and + / − at the right, over the cards' own edges. It is part of
+   the pane's ground: no band, no rule under it. */
+#op-pane {
+  flex: 1;
   min-width: 0;
+  min-height: 0;
   display: flex;
+  flex-direction: column;
+}
+/* A caption stays on one line. When the row is tight the project's name gives way first (240 px down to 90,
+   with an ellipsis); narrower than that, what does not fit goes to a second line instead of off the page. */
+#beam-action-bar {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
+  gap: 6px 8px;
+  padding: 8px 14px 0;
+  background: var(--bg);
+}
+/* In the Reference model the band that names it sits right under the row */
+body.reference-mode #beam-action-bar {
+  padding-bottom: 8px;
 }
 .beam-action-btn {
   background: var(--bg-panel);
@@ -3069,24 +3074,12 @@ body {
   align-items: center;
   gap: 5px;
 }
-/* In the row a caption stays on one line. When the row is tight the project's name gives way first (240 px down
-   to 90, with an ellipsis); narrower than that, what does not fit goes to a second line instead of off the page. */
-#beam-action-bar {
-  flex-wrap: wrap;
-  row-gap: 6px;
-}
 #beam-action-bar .beam-action-btn,
 #beam-action-bar .op-menu-btn,
 #beam-action-bar .op-model-toggle,
 #beam-action-bar .op-view-toggle {
   white-space: nowrap;
   flex-shrink: 0;
-}
-#beam-action-bar input.beam-project-name {
-  flex: 1 1 90px;
-  min-width: 90px;
-  max-width: 240px;
-  margin-left: 0;
 }
 
 /* The File / Edit / View menus (Bootstrap's dropdowns, in V4's colours). An item is a <button> or a link with
@@ -3191,8 +3184,7 @@ body {
   top: -5px;
   left: calc(100% - 2px);
   z-index: 1001;
-  max-height: calc(100vh - 150px);
-  overflow-y: auto;
+  overflow-y: auto; /* wireMenus lifts it to fit the window, and caps its height when it still cannot */
 }
 .op-submenu-host:hover > .op-submenu,
 .op-submenu-host.open > .op-submenu {
@@ -3260,32 +3252,28 @@ body {
   background: var(--border);
   margin: 0 4px;
 }
+/* The project's name, at the right of the row: an input, S02's B.2 (js/objective4.mjs wireProjectName) */
 .beam-project-name {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-dim);
+  flex: 1 1 90px;
+  width: 240px;
+  min-width: 90px;
+  max-width: 240px;
   margin-left: auto;
   padding: 4px 10px;
   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: 4px;
-}
-input.beam-project-name {
-  width: 240px;
-  text-overflow: ellipsis;
   color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-overflow: ellipsis;
 }
-input.beam-project-name::placeholder {
+.beam-project-name::placeholder {
   color: var(--text-dim);
 }
-input.beam-project-name:focus {
+.beam-project-name:focus {
   outline: none;
   border-color: var(--accent-lit);
-}
-.beam-project-name.dirty::after {
-  content: "●";
-  color: var(--gold);
-  margin-left: 6px;
 }
 
 /* ── Main layout: sidebar tabs + content panel ─────────── */
@@ -3375,6 +3363,7 @@ input.beam-project-name:focus {
 /* ── Content panel ─────────────────────────────────────── */
 #beam-content {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 16px 14px;
   background: var(--bg);
@@ -5205,12 +5194,9 @@ input.op-pill:checked::before {
     2px 2px 4px rgba(0, 0, 0, 0.5),
     0 0 6px rgba(255, 107, 107, 0.6);
 }
-.op-reference-menu {
-  font-size: 12px;
-}
 
 /* ── §8e Easy / Expert: how much of each section shows ──────────────────────
-   The pill in the masthead's row, after Target / Reference (docs/workplans/REFERENCE-MODEL-EXPLAINED.md, "Easy and Expert modes"). It is
+   The pill in the row of controls, after Target / Reference (docs/workplans/REFERENCE-MODEL-EXPLAINED.md, "Easy and Expert modes"). It is
    cyan at both ends: red belongs to the Reference model. Easy is the class op-easy on <html> and nothing else,
    so it can change no input, no calculation and no saved file.
    WHAT EASY HIDES GOES HERE, one section at a time as Andy marks what is essential, each rule written as
@@ -5726,6 +5712,7 @@ body.reference-mode .op-v3 input:disabled {
     background: #fff !important; /* the sheet's margins too, when backgrounds print */
   }
   .app-beamweb #beam-app,
+  .app-beamweb #op-pane,
   .app-beamweb #beam-main {
     display: block;
     height: auto;
@@ -5763,9 +5750,6 @@ body.reference-mode .op-v3 input:disabled {
   }
   .app-beamweb .beam-header .op-brand {
     margin: 0 0 10px;
-  }
-  .app-beamweb .site-header .op-brand .op-brand-tag {
-    display: inline; /* whatever the sheet's width */
   }
   .app-beamweb .beam-header .header-logo {
     filter: none;

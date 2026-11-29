@@ -117,7 +117,7 @@ function boot() {
   wireUse();
 }
 
-// The project's name in the masthead's row IS S02's B.2 (h_14): each follows the other (Andy 2026-11-26). The row's
+// The project's name in the row of controls IS S02's B.2 (h_14): each follows the other (Andy 2026-11-26). The row's
 // field mirrors V3's own cell, as the HUD mirrors S01; an edit here is written into that cell and handed to
 // V3's own edit handler, so it is stored exactly as an edit made in S02.
 function wireProjectName() {
@@ -253,7 +253,7 @@ function setCardOpen(card, open) {
   btn.setAttribute("aria-expanded", String(open));
 }
 
-// The + / − at the far right of the masthead's row: − closes every card, + opens them all.
+// The + / − at the far right of the row of controls: − closes every card, + opens them all.
 function anyCardOpen() {
   return [...document.querySelectorAll(".op-v3-card > .bw-asm-group-body")].some((b) => !b.hidden);
 }
@@ -437,8 +437,9 @@ function wireKeyboard() {
 }
 
 // ──────────────────────────────────────────────────────────────────────
-// The masthead's row: the File / Edit / View menus, the two switches, the
-// project's name and + / − (Andy 2026-11-29). Open, Save and Load Sample
+// The row of controls over the sections, beside the sidebar: the File /
+// Edit / View menus, the two switches, the project's name and + / − (Andy
+// 2026-11-29). Open, Save and Load Sample
 // are V3's: FileHandler wires #import-data-btn / #excel-file-input /
 // #export-data-btn, and fills #sample-project-list (the File menu's Load
 // Sample flyout) with OBJECTIVE's case studies.
@@ -519,7 +520,6 @@ function syncHelp() {
   const btn = document.getElementById("op-help-toggle");
   if (!btn) return;
   btn.setAttribute("aria-pressed", String(on));
-  btn.classList.toggle("on", on);
   const icon = btn.querySelector("i");
   if (icon) icon.className = on ? "bi bi-question-circle-fill" : "bi bi-question-circle";
   const label = btn.querySelector(".op-help-label");
@@ -626,6 +626,24 @@ function wireMenus() {
     host.classList.toggle("open", open);
     host.querySelector(".op-submenu-toggle")?.setAttribute("aria-expanded", String(open));
   };
+  // A flyout opens level with its item; one that would run past the bottom of the window is lifted to fit,
+  // and scrolls when it is taller than the window. In a narrow window it opens inside its menu (obstyles.css),
+  // where it keeps the menu's last items on screen instead.
+  const fitFlyout = (flyout) => {
+    flyout.style.top = "";
+    flyout.style.maxHeight = "";
+    const r = flyout.getBoundingClientRect();
+    if (!r.height) return;
+    const room = window.innerHeight - 8;
+    if (window.getComputedStyle(flyout).position === "static") {
+      const below = flyout.closest(".dropdown-menu").getBoundingClientRect().bottom - r.bottom;
+      flyout.style.maxHeight = `${Math.max(120, room - r.top - below)}px`;
+      return;
+    }
+    const lift = Math.min(Math.max(0, r.bottom - room), Math.max(0, r.top - 8));
+    if (lift) flyout.style.top = `${-5 - lift}px`;
+    flyout.style.maxHeight = `${room - (r.top - lift)}px`;
+  };
   for (const host of bar.querySelectorAll(".op-submenu-host")) {
     const toggle = host.querySelector(".op-submenu-toggle");
     const flyout = host.querySelector(".op-submenu");
@@ -634,15 +652,18 @@ function wireMenus() {
     const asItems = () => flyout.querySelectorAll("a").forEach((a) => a.classList.add("dropdown-item"));
     new window.MutationObserver(asItems).observe(flyout, { childList: true });
     asItems();
+    host.addEventListener("mouseenter", () => fitFlyout(flyout));
     toggle.addEventListener("click", (e) => {
       e.stopPropagation(); // or Bootstrap takes the click for a choice and closes the menu
       setFlyout(host, !host.classList.contains("open"));
+      fitFlyout(flyout);
     });
     toggle.addEventListener("keydown", (e) => {
       if (e.key !== "ArrowRight") return;
       e.preventDefault();
       e.stopPropagation();
       setFlyout(host, true);
+      fitFlyout(flyout);
       flyout.querySelector(".dropdown-item")?.focus();
     });
     flyout.addEventListener("keydown", (e) => {

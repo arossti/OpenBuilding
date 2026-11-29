@@ -124,7 +124,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
       labels: [...t.querySelectorAll("button")].map((x) => x.textContent.trim()).join(" · ")
     };
   });
-  ok("the pill follows Target / Reference in the masthead's row", place.afterModel && place.inRow === "beam-action-bar", JSON.stringify(place));
+  ok("the pill follows Target / Reference in the row of controls", place.afterModel && place.inRow === "beam-action-bar", JSON.stringify(place));
 
   // open every section, so "shown" counts each section's cells
   await openAll();

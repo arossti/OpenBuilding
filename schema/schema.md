@@ -25,18 +25,12 @@ deployed to https://arossti.github.io/OpenBuilding/. No other PR is open. Everyt
 repository is display only: no calculation changed all day. Parity against V3: 2146 / 2146 on all 16 cases;
 every witness of `test/witness/README.md` passes.
 
-**IN PROGRESS 2026-11-29 (laptop), branch `UI-Tweaks`, not merged: the top block and the dashboard.** Andy: _"Our goal today is to
-clean up this top block"_, to _"give us more vertical space for the next tranch of work, the Key Values Dashboard
-improvements"_. Done on the branch, display only (no calculation, no saved file):
+**DONE 2026-11-29 (laptop), PR #49: the top block and the dashboard.** Andy: _"Our goal today is to clean up this
+top block"_. Display only: no calculation, no saved file, nothing under `src/`.
 
-- **The logo is V3's lateral OBJECTIVE mark as an SVG** (`graphics/objective-lateral.svg`: the mark and wordmark
-  of `objective-logo.svg`, laid out to V3's `OBJECTIVElateral.png` within 2 px at its size).
-- **One row replaces the header's nav buttons and the button row:** logo · File · Edit · View · Target / Reference ·
-  Easy / Expert · the project's name · + / −. **File:** New, Open, Save, Load Sample (a flyout of the 16 case
-  studies; V3's modal is gone, `FileHandler` fills the flyout and still asks before it replaces the project),
-  Import Take Off, Eh! (Trust), Import Take Off, Eh! + Verify (Trust + Verify). **Edit:** Reset; Copy from Target:
-  Geometry, Geometry + Code, All Inputs. **View:** Show Disclaimer, Show / Hide Help, then Home, Take Off, Eh!,
-  Materials and the Assembly, Opening and Section Builders (each in its own tab).
+- **The masthead is the logo and the dashboard, nothing else.** The logo is V3's lateral OBJECTIVE mark as an SVG
+  (`graphics/objective-lateral.svg`: the mark and wordmark of `objective-logo.svg`, laid out to V3's
+  `OBJECTIVElateral.png` within 2 px at its size).
 - **S01 is retired as a section: it is the dashboard, always visible.** Andy: _"retire S01 as its own section, and
   move it into the dashboard, always visible, that means moving its styling, animated and eased numbers and
   progress/coloured bars, and losing the separate 'Reference/Target/Actual' line in place of the text 'Reference
@@ -48,16 +42,34 @@ improvements"_. Done on the branch, display only (no calculation, no saved file)
   on S02.
 - **Bezel-free** (Andy: _"more like ground with the section below as figure ... The S01 can be bezel-free"_): on
   screen no panel and no table border, a hairline between the rows, the text flush with the logo (x = 16) and the
-  percentages flush with + / − (x = 1424 at 1440 px).
-- **The controls keep to the right of the row**, clear of the logo (Andy: _"the logo reads as its own thing and
-  controls as their own thing with the whitespace in-between"_); the Load Sample flyout still fits from 1100 px.
+  percentages 16 px from the right edge.
+- **One row of controls, over the sections** (`#op-pane`: the row, then `#beam-content`), beside a sidebar that
+  runs full height up to the dashboard. Andy, after seeing the row in the masthead: _"the button row will be better
+  Under the dashboard ... Then the dashboard numbers read clearly on their own w/o the interference of the button
+  row - as they are the most important aspect of the whole app"_. It replaces the header's nav buttons and the old
+  button row. **File:** New, Open, Save, Load Sample (a flyout of the 16 case studies; V3's modal is gone,
+  `FileHandler` fills the flyout and still asks before it replaces the project), Import Take Off, Eh! (Trust),
+  Import Take Off, Eh! + Verify (Trust + Verify). **Edit:** Reset; Copy from Target: Geometry, Geometry + Code, All
+  Inputs. **View:** Show Disclaimer, Show / Hide Help, then Home, Take Off, Eh!, Materials and the Assembly, Opening
+  and Section Builders (each in its own tab). Every control kept its ID.
 - **Print** opens with the logo and the key values in V3's framed table, where the S01 card was (the masthead
   was hidden in print before, so this needed its own rule in §8d).
-- **Heights:** the sections start at 226 px (245 on `main`, which also spent a 290 px card on S01 below that); the
-  row is one line down to 1000 px (the old two were three lines below 1100).
-- Every control kept its ID. The witnesses that clicked a button now open its menu first (`easy-expert.cjs`,
-  `builders-reference.cjs`, `f280-summary.cjs`, `host-per-model.cjs`); those four, `onepage.cjs` and
-  `v3-reference/` pass. Parity was not re-run: no file under `src/` changed.
+- **Heights at 1440 px:** the dashboard ends at 226 px and the first card starts at 279 (on `main` before: the
+  first card, S01's own, at 261, and S02 below it).
+- **The CSS this left behind is consolidated** (Andy: _"whatever we need to do to clean up and/or consolidate CSS
+  if needed we should do that also as a cleanup refactor"_), within the masthead and the row only: one rule each
+  for the header, the row and the project's name (each was two or three), the logo's repeated filter dropped, and
+  the dead `.op-reference-menu`, `.dirty::after`, HUD, nav-button and Load Sample modal rules removed. Guard: every
+  computed style of the 235 elements of the masthead and the row, at 1440, 1000 and 760 px, in the Target, the
+  Reference, with a menu open, with the name focused and in print, is the same before and after (0 differences).
+  The whole-file audit of §0 below is still its own arc.
+- **The dev server's listen backlog is 128** (`schema/scripts/nocache-serve.py`; Python's default is 5). Two
+  fresh browsers loading the page at once overflowed it about once in 20 loads, a script was dropped ("The network
+  connection was lost") and a `v3-reference` spec timed out at start-up: 1 stall in 20 loads before, 0 in 60
+  after. A server started before 2026-11-29 has the old backlog until it is restarted.
+- **Witnessed:** the witnesses that clicked a button now open its menu first (`easy-expert.cjs`,
+  `builders-reference.cjs`, `f280-summary.cjs`, `host-per-model.cjs`); those four, `onepage.cjs`, `v3-reference/`
+  and `parity.cjs` pass.
 
 **THE NEXT TASK, in Andy's words (2026-11-27, after the CSA work below):** _"we can return to the 'Easy' arc for
 S10+ after the handoff."_ So Easy mode from S10 comes next: "Easy mode goes on from S10" below is how. **RULED the
