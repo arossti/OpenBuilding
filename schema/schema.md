@@ -71,6 +71,40 @@ top block"_. Display only: no calculation, no saved file, nothing under `src/`.
   `builders-reference.cjs`, `f280-summary.cjs`, `host-per-model.cjs`); those four, `onepage.cjs`, `v3-reference/`
   and `parity.cjs` pass.
 
+**PRINT, 2026-11-29 (laptop), branch `Print-Pages`.** Andy: _"Print under chrome looks better than safari. Can you
+test each and see if, under all sections expanded and activated, we can try to keep expanded sections on one page
+instead of spanning two, and maintain the last disclaimer page on one printed page like in chrome on safari also?
+Try landscape letter and vertical letter page formats."_ Display only, print rules only (`obstyles.css` §8d).
+
+- **Before** (Letter landscape, everything expanded and activated): Chrome 13 pages with six sections cut by a
+  page break though each fits a page (S07, S11, S13, S15, S19, S22), S17 and S18 parted from their diagrams,
+  S18's table clipped at the right, the Glossary cut after its first dozen terms, and the disclaimer on two
+  pages. WebKit 14 to 21 pages depending on the margins it is given, eight to thirteen sections cut, the disclaimer on two or three pages.
+- **After:** the same report in both engines. Landscape 13 pages, portrait 7; no section cut; the disclaimer and
+  its footer on one page; the column whole on the sheet at the same scale in both (0.600 pt per column px
+  landscape, 0.457 portrait).
+- **Why Safari was worse: WebKit keeps text under CSS `zoom` at 9 px or more.** The sections are scaled to the
+  sheet by `zoom`; in Chrome 10 px type shrinks with it, in WebKit it stays 9 px, so the small type (IDs, units)
+  wrapped and each section grew by about a third. Safari now gets a fixed zoom of 0.84 and its own
+  shrink-to-fit does the rest (it lays a page out up to twice the sheet's width in points and scales it down);
+  Chrome gets a zoom computed from the sheet's width. The zoom must not be computed in WebKit: it then sizes
+  the page before the zoom settles, and clips the column.
+- **Sections are one piece:** each card is a full-width inline-block in print (`break-inside: avoid` alone still
+  let WebKit part S16's heading from its diagram), and V3's section wrappers do not scroll on paper.
+- **The disclaimer is one page:** V3's 10 pt with wide margins ran to a page and a half on Letter landscape. It
+  is now set in the sheet's scale (about 7.5 pt on paper), larger in portrait where the page is taller.
+- **The Glossary is left out of the report** (as Notes & Debug is): on paper it showed a dozen of its 59 terms
+  and cut the rest; whole, it is three and a half more sheets. ❓ Andy to confirm.
+- **Still fixed to landscape in Chrome:** `@page { size: landscape }` (V3's) makes Chrome print landscape and
+  hides its orientation choice; Safari offers both. Portrait works in Chrome's engine once that rule is gone
+  (tested by taking it away, `?anyorientation`), with type at 57 % of landscape's. ❓ Andy to rule.
+- **Not tested: Safari's own print dialog.** The WebKit prints are the system WebKit's print path under three
+  margin settings; Safari adds its header and footer lines, which the tool cannot switch on.
+- **The Reference's captions and tier in the dashboard take the Sankey's two reds** (Andy: _"the two tones of
+  red in the sankey diagram for wastewater/exhaust, reads well in the dark background, perhaps we can use those
+  same two shades for reference-related texts"_): `#BE343D`, and the same at 0.6. Screen only.
+- **Witness:** `test/witness/print/matrix.sh` (eight prints, read back from their PDFs; `test/witness/README.md`).
+
 **THE NEXT TASK, in Andy's words (2026-11-27, after the CSA work below):** _"we can return to the 'Easy' arc for
 S10+ after the handoff."_ So Easy mode from S10 comes next: "Easy mode goes on from S10" below is how. **RULED the
 same day: _"Easy first then the CSS audit"_.** The audit below has not been started.
