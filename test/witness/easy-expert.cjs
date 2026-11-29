@@ -41,7 +41,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
   };
   // interactive help: the button, V3's manager, and whether a field's popover really opens
   const help = async () => {
-    await openAll(); // a launch opens S01 only
+    await openAll(); // a launch opens the first section only (S02; S01 is the masthead's dashboard)
     await p.mouse.move(5, 5);
     await p.waitForTimeout(250);
     const field = '#buildingInfo [data-bs-toggle="popover"]';

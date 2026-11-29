@@ -25,7 +25,7 @@ deployed to https://arossti.github.io/OpenBuilding/. No other PR is open. Everyt
 repository is display only: no calculation changed all day. Parity against V3: 2146 / 2146 on all 16 cases;
 every witness of `test/witness/README.md` passes.
 
-**IN PROGRESS 2026-11-29 (laptop), branch `UI-Tweaks`, not merged: the top block.** Andy: _"Our goal today is to
+**IN PROGRESS 2026-11-29 (laptop), branch `UI-Tweaks`, not merged: the top block and the dashboard.** Andy: _"Our goal today is to
 clean up this top block"_, to _"give us more vertical space for the next tranch of work, the Key Values Dashboard
 improvements"_. Done on the branch, display only (no calculation, no saved file):
 
@@ -37,8 +37,24 @@ improvements"_. Done on the branch, display only (no calculation, no saved file)
   Import Take Off, Eh! (Trust), Import Take Off, Eh! + Verify (Trust + Verify). **Edit:** Reset; Copy from Target:
   Geometry, Geometry + Code, All Inputs. **View:** Show Disclaimer, Show / Hide Help, then Home, Take Off, Eh!,
   Materials and the Assembly, Opening and Section Builders (each in its own tab).
-- **The sections start 73 px higher** (172 px from the top, from 245, at 1288 to 1728 px wide), and the row is one
-  line down to 1000 px (the old two were three lines below 1100).
+- **S01 is retired as a section: it is the dashboard, always visible.** Andy: _"retire S01 as its own section, and
+  move it into the dashboard, always visible, that means moving its styling, animated and eased numbers and
+  progress/coloured bars, and losing the separate 'Reference/Target/Actual' line in place of the text 'Reference
+  100% (Baseline)', 'Targeted (Design) 49% Reduction', 'Actual (Utility Bills) 48% Reduction' over the super-sized
+  total number's columns"_. V3's own `#keyValues` is moved whole into the masthead (`renderHud`), so nothing of
+  `Section01.js` changes: all 63 of its elements compute the same styles as in the card, in the Target, the
+  Reference and print. The mirror table (the HUD) and its `.op-kv-*` rules are gone. The sidebar and the cards
+  start at S02 (numbers unchanged), S02 is the one section open at launch, and an old `#introduction` link lands
+  on S02.
+- **Bezel-free** (Andy: _"more like ground with the section below as figure ... The S01 can be bezel-free"_): on
+  screen no panel and no table border, a hairline between the rows, the text flush with the logo (x = 16) and the
+  percentages flush with + / − (x = 1424 at 1440 px).
+- **The controls keep to the right of the row**, clear of the logo (Andy: _"the logo reads as its own thing and
+  controls as their own thing with the whitespace in-between"_); the Load Sample flyout still fits from 1100 px.
+- **Print** opens with the logo and the key values in V3's framed table, where the S01 card was (the masthead
+  was hidden in print before, so this needed its own rule in §8d).
+- **Heights:** the sections start at 226 px (245 on `main`, which also spent a 290 px card on S01 below that); the
+  row is one line down to 1000 px (the old two were three lines below 1100).
 - Every control kept its ID. The witnesses that clicked a button now open its menu first (`easy-expert.cjs`,
   `builders-reference.cjs`, `f280-summary.cjs`, `host-per-model.cjs`); those four, `onepage.cjs` and
   `v3-reference/` pass. Parity was not re-run: no file under `src/` changed.

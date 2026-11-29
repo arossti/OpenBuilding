@@ -20,14 +20,13 @@ import { initBuilders } from "./objective-builders.mjs";
 // Section definitions — OBJECTIVE's S01–S21 (schema/schema.md §9.1), plus
 // S22 the Glossary. Grouped for the sidebar; `v3` names the V3 section
 // (#id in objectivepro.html's #op-v3-sections) each panel adopts at boot.
+// S01 Key Values is not in the list: it is the masthead's dashboard, always
+// on screen (renderHud), so the sections and the sidebar start at S02.
 // ──────────────────────────────────────────────────────────────────────
 const BEAM_TABS = [
   {
     group: "Project",
-    tabs: [
-      { id: "introduction", num: 1, label: "Key Values", v3: "keyValues" },
-      { id: "project", num: 2, label: "PROJECT", v3: "buildingInfo" }
-    ]
+    tabs: [{ id: "project", num: 2, label: "PROJECT", v3: "buildingInfo" }]
   },
   {
     group: "Climate & Targets",
@@ -85,7 +84,7 @@ const BEAM_TABS = [
 ];
 
 const FLAT_TABS = BEAM_TABS.flatMap((g) => g.tabs);
-const DEFAULT_TAB = "introduction";
+const DEFAULT_TAB = "project";
 
 // ──────────────────────────────────────────────────────────────────────
 // App state — minimal for now
@@ -101,13 +100,14 @@ function boot() {
   syncView(); // before anything renders: the page launches in the view last chosen, Easy the first time
   StateManager.loadState();
   renderSidebar();
+  renderHud(); // before the panels: it takes V3's Key Values out of #op-v3-sections, which the panels then clear
   renderContentShell();
-  renderHud(); // after the panels: S01 holds the full table
   wireActionBar();
   wireImportModal();
   wireKeyboard();
   wireGlossarySearch();
-  // On launch only S01 is open (Andy 2026-11-26); the sidebar opens a section, and it stays open until closed.
+  // On launch only the first section is open (Andy 2026-11-26, of S01; S02 now that S01 is the dashboard); the
+  // sidebar opens a section, and it stays open until closed.
   for (const card of document.querySelectorAll(".op-v3-card")) setCardOpen(card, card.dataset.tabId === DEFAULT_TAB);
   syncToggleAll();
   setActiveTab(readInitialTabFromHash() || DEFAULT_TAB);
@@ -278,7 +278,6 @@ function pad2(n) {
 
 // Per-section subtitle (shown in the card's header, beside the name) and the page's own body, under V3's.
 const PANEL_SUBTITLES = {
-  introduction: "The overview: Lifetime Carbon, Annual Carbon and TEUI, Reference · Target · Actual",
   project: "Building information: occupancy, standards, service life, energy prices and project data",
   climate: "The weather station, degree days, design temperatures and the ground",
   "actual-target": "Utility bills against the Target, by fuel: energy, emissions and primary energy",
@@ -339,76 +338,18 @@ function renderGlossaryPanel() {
 }
 
 // ──────────────────────────────────────────────────────────────────────
-// S01 heads-up display — the three key-value rows, in the masthead on every
-// section (Andy 2026-11-25). Values arrive with the engine (P1); each cell
-// names its OBJECTIVE field (data-kv) so the engine stamps it.
+// S01 Key Values — the masthead's dashboard, always on screen (Andy
+// 2026-11-29: "retire S01 as its own section, and move it into the
+// dashboard, always visible"). It is V3's own section (#keyValues), moved
+// whole: Section01.js finds its cells by field ID wherever they are, so the
+// numbers ease, the bars fill and each column's caption ("Reference 100%
+// (Baseline)", "Targeted (Design) 49% Reduction", …) is V3's, as before.
 // ──────────────────────────────────────────────────────────────────────
-const KEY_VALUE_ROWS = [
-  {
-    id: "T.1",
-    label: "Lifetime Carbon",
-    unit: "kgCO2e/m\u00b2 · service life",
-    ref: "e_6",
-    target: "h_6",
-    actual: "k_6",
-    pct: "m_6"
-  },
-  {
-    id: "T.2",
-    label: "Annual Carbon",
-    unit: "kgCO2e/m\u00b2/yr",
-    ref: "e_8",
-    target: "h_8",
-    actual: "k_8",
-    pct: "m_8"
-  },
-  { id: "T.3", label: "TEUI", unit: "kWh/m\u00b2/yr", ref: "e_10", target: "h_10", actual: "k_10", pct: "m_10" }
-];
-
-function keyValuesTable(cls) {
-  const cell = (f) => `<td class="num"><span data-kv="${f}">\u2014</span></td>`;
-  const rows = KEY_VALUE_ROWS.map(
-    (r) => `<tr>
-      <th scope="row"><span class="op-kv-id">${r.id}</span>${escapeHtml(r.label)}<span class="op-kv-unit">${escapeHtml(r.unit)}</span></th>
-      ${cell(r.ref)}${cell(r.target)}${cell(r.actual)}${cell(r.pct)}
-    </tr>`
-  ).join("");
-  return `<table class="${cls}">
-    <thead><tr><th></th><th class="num">Reference</th><th class="num">Target</th><th class="num">Actual</th><th class="num">%</th></tr></thead>
-    <tbody>${rows}</tbody>
-  </table>`;
-}
-
-// Each HUD cell mirrors V3's own Key Values section (#keyValues, now in S01):
-// the same field, as V3 displays it. The engine writes the StateManager without
-// notifying listeners and DOMBridge stamps the DOM, so the DOM is the signal.
-function stampHudFromEngine() {
-  const source = document.getElementById("keyValues");
-  if (!source) return;
-  const stamp = () => {
-    for (const el of document.querySelectorAll("#op-hud [data-kv]")) {
-      const v3 = source.querySelector(`[data-field-id="${el.dataset.kv}"]`);
-      const text = v3 ? v3.textContent.trim() : "";
-      el.textContent = text || "\u2014";
-      if (v3?.dataset.status) el.dataset.status = v3.dataset.status;
-    }
-  };
-  new window.MutationObserver(stamp).observe(source, {
-    subtree: true,
-    childList: true,
-    characterData: true,
-    attributes: true
-  });
-  stamp();
-}
-
 function renderHud() {
   const hud = document.getElementById("op-hud");
-  if (!hud) return;
-  hud.innerHTML = keyValuesTable("op-kv-table op-kv-hud");
-  hud.title = "S01 Key Values · the values arrive with the engine (port P1)";
-  hud.addEventListener("click", () => setActiveTab("introduction"));
-  stampHudFromEngine();
+  const v3 = document.getElementById("keyValues");
+  if (!hud || !v3) return;
+  hud.replaceChildren(v3);
 }
 
 // ──────────────────────────────────────────────────────────────────────
