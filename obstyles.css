@@ -2253,141 +2253,88 @@ html.theme-dark body {
   overflow: hidden;
 }
 
-/* ── Header override ───────────────────────────────────── */
+/* ── Masthead: the logo, then S01's key values, the dashboard (Andy 2026-11-29) ──
+   The logo is V3's lateral OBJECTIVE mark (graphics/objective-lateral.svg). The row of controls is not here:
+   it sits over the sections, beside the sidebar ("Action bar" below), so the dashboard's numbers read on their
+   own (Andy: "they are the most important aspect of the whole app"). */
+/* The header wraps: the logo on the first line, the dashboard as a full-width second line (Andy 2026-11-25:
+   "We can use the browser's full width"). */
 .beam-header {
-  padding: 10px 16px;
+  padding: 8px 16px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  column-gap: 14px;
+  row-gap: 6px;
+}
+.op-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
   flex-shrink: 0;
 }
 .beam-header .header-logo {
-  height: 54px;
+  height: 30px;
   width: auto;
-  filter: brightness(0) invert(1);
-  opacity: 0.85;
-  margin-right: 12px;
+  margin-right: 0;
 }
-.beam-title-block {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.beam-title {
-  font-family: var(--font-head);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text);
+.site-header .op-brand .op-brand-tag {
+  display: inline;
   margin: 0;
-  line-height: 1.1;
-}
-.beam-subtitle {
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--text-dim);
+  opacity: 1;
 }
 .beam-spacer {
   flex: 1;
 }
-.beam-nav {
-  display: flex;
-  gap: 6px;
-}
-.beam-nav .nav-btn {
-  text-decoration: none;
-}
-.beam-nav .nav-btn.active {
-  background: var(--accent-lit);
-  border-color: var(--accent-lit);
-  cursor: default;
-}
 
-/* ── S01 heads-up display: the three key-value rows in the masthead, on every
-   section (schema/schema.md §9.2 P0). The same table, larger, opens S01. ── */
-/* The header wraps: logo · title · spacer · nav on the first line, the HUD
-   as a full-width second line (Andy 2026-11-25: "We can use the browser's
-   full width"). */
-.beam-header:has(.op-hud) {
-  flex-wrap: wrap;
-  row-gap: 8px;
-}
+/* ── S01 Key Values: the masthead's dashboard, on every section (Andy 2026-11-29) ──
+   V3's own Key Values section (#keyValues, moved here whole by js/objective4.mjs renderHud): Section01.js
+   draws it and brings its own stylesheet, and §8b's .op-v3 rules give it V4's colours, exactly as when it
+   was the S01 card. It is the masthead's ground, with no frame of its own (Andy: "more like ground with the
+   section below as figure ... The S01 can be bezel-free"): no panel, no table border, a hairline between the
+   rows, its text flush with the logo at the left and its percentages with + / − at the right. Print keeps
+   V3's framed table (§8d). */
 .op-hud {
   order: 10;
   flex: 1 0 100%;
   min-width: 0;
-  padding: 6px 12px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  cursor: pointer;
 }
-.op-hud:hover {
-  border-color: var(--accent-lit);
+.op-hud #keyValues {
+  margin: 0;
 }
-.op-kv-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-family: var(--font);
-  color: var(--text);
-}
-.op-kv-table th,
-.op-kv-table td {
-  padding: 2px 10px;
-  text-align: left;
-  white-space: nowrap;
-}
-.op-kv-table .num {
-  text-align: right;
-}
-.op-kv-table thead th {
-  font-size: 10px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: var(--text-dim);
-}
-.op-kv-table tbody th {
-  font-size: 13px;
-  font-weight: 600;
-}
-.op-kv-table tbody td {
-  font-family: var(--font-mono);
-  font-size: 16px;
-  font-weight: 700;
-  color: var(--accent-lit);
-}
-.op-kv-id {
-  display: inline-block;
-  width: 30px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--text-dim);
-}
-.op-kv-unit {
-  margin-left: 8px;
-  font-size: 10px;
-  font-weight: normal;
-  color: var(--text-dim);
-}
-.op-kv-dashboard {
-  margin-bottom: 20px;
-  padding: 14px 18px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-}
-.op-kv-full tbody th {
-  font-size: 16px;
-  padding: 8px 10px;
-}
-.op-kv-full tbody td {
-  font-size: 26px;
-  padding: 8px 10px;
-}
-.op-kv-full .op-kv-unit {
-  display: block;
-  margin: 2px 0 0 30px;
-  font-size: 11px;
-}
-@media (max-width: 800px) {
-  .op-hud .op-kv-unit {
-    display: none;
+@media screen {
+  .op-hud .key-values-table {
+    border: 0;
+  }
+  .op-hud .key-values-table tr {
+    border-bottom: 1px solid var(--border);
+  }
+  .op-hud .key-values-table tr:last-child {
+    border-bottom: 0;
+  }
+  .op-hud .key-values-table td {
+    padding-top: 3px;
+    padding-bottom: 3px;
+  }
+  .op-hud .title-explanation,
+  .op-hud .key-title-combined {
+    margin-left: 0;
+  }
+  .op-hud .linear-gauge-container {
+    margin-left: 0;
+    margin-right: auto;
+  }
+  .op-hud .key-values-table td.key-values-percent-cell,
+  .op-hud .key-values-percent-cell .percent-value {
+    padding-right: 0;
   }
 }
 .op-gl-src {
@@ -2995,46 +2942,6 @@ body {
 .op-disclaimer-tools {
   color: var(--text-dim);
 }
-.beam-nav .nav-btn.op-disclaimer-btn {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: #1a1a1c;
-  font-weight: 600;
-  cursor: pointer;
-}
-.beam-nav .nav-btn.op-disclaimer-btn:hover {
-  filter: brightness(1.1);
-}
-/* V3's Load Sample modal (#sampleProjectModal), dark. */
-#sampleProjectModal .modal-content {
-  background: var(--bg-surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-#sampleProjectModal .modal-header,
-#sampleProjectModal .modal-footer {
-  border-color: var(--border);
-}
-#sampleProjectModal .btn-close {
-  filter: invert(1);
-}
-#sampleProjectModal .list-group-item {
-  background: var(--bg-panel);
-  color: var(--text);
-  border-color: var(--border);
-}
-#sampleProjectModal .list-group-item:hover {
-  background: rgba(34, 211, 238, 0.1);
-  color: var(--accent-lit);
-}
-#sampleProjectModal .text-muted {
-  color: var(--text-dim) !important;
-}
-#sampleProjectModal .alert-warning {
-  background: rgba(233, 196, 106, 0.12);
-  color: var(--gold);
-  border-color: rgba(233, 196, 106, 0.4);
-}
 /* V3 hard-codes Reference values dark red; on dark, V4's light red. */
 .op-v3 .ref-value,
 .op-v3 .reference-value {
@@ -3128,15 +3035,31 @@ body {
   border-color: var(--border);
 }
 
-/* ── Action bar (Import / Export / Reset / Tilt buttons) ─ */
-#beam-action-bar {
-  padding: 8px 16px;
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border);
+/* ── Action bar: the row of controls over the sections, in the pane beside the sidebar ─
+   (#op-pane: the row, then #beam-content, which scrolls under it.) The File / Edit / View menus at the left,
+   the two switches, then the project's name and + / − at the right, over the cards' own edges. It is part of
+   the pane's ground: no band, no rule under it. */
+#op-pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
   display: flex;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+}
+/* A caption stays on one line. When the row is tight the project's name gives way first (240 px down to 90,
+   with an ellipsis); narrower than that, what does not fit goes to a second line instead of off the page. */
+#beam-action-bar {
   flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 8px 14px 0;
+  background: var(--bg);
+}
+/* In the Reference model the band that names it sits right under the row */
+body.reference-mode #beam-action-bar {
+  padding-bottom: 8px;
 }
 .beam-action-btn {
   background: var(--bg-panel);
@@ -3151,23 +3074,162 @@ body {
   align-items: center;
   gap: 5px;
 }
-/* In the button row a caption stays on one line. When the row is tight the project's name gives way first
-   (240 px down to 90, with an ellipsis), so the row is one line down to about 1260 px; narrower than that,
-   what does not fit goes to a second line instead of off the page. */
-#beam-action-bar {
-  flex-wrap: wrap;
-  row-gap: 6px;
-}
 #beam-action-bar .beam-action-btn,
+#beam-action-bar .op-menu-btn,
 #beam-action-bar .op-model-toggle,
 #beam-action-bar .op-view-toggle {
   white-space: nowrap;
   flex-shrink: 0;
 }
-#beam-action-bar input.beam-project-name {
-  flex: 1 1 90px;
-  min-width: 90px;
-  max-width: 240px;
+
+/* The File / Edit / View menus (Bootstrap's dropdowns, in V4's colours). An item is a <button> or a link with
+   the ID its button had; .op-submenu is a flyout (File > Load Sample), opened by the pointer resting on its
+   item, by a click on it, or by the right arrow key (js/objective4.mjs wireMenus). */
+.op-menubar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.op-menu-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: var(--font);
+  cursor: pointer;
+}
+.op-menu-btn:hover,
+.op-menu-btn.show {
+  background: var(--bg-panel);
+  border-color: var(--border);
+}
+.op-menu-btn.show {
+  color: var(--ob-accent);
+}
+.op-menu-btn:focus-visible {
+  outline: none;
+  border-color: var(--ob-accent);
+}
+.op-menu.dropdown-menu,
+.op-submenu {
+  min-width: 210px;
+  padding: 4px 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  font-family: var(--font);
+}
+.op-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.op-menu .dropdown-item > i {
+  width: 14px;
+  text-align: center;
+  color: var(--text-dim);
+}
+.op-menu .dropdown-item:hover,
+.op-menu .dropdown-item:focus,
+.op-menu .op-submenu-host.open > .dropdown-item {
+  background: rgba(34, 211, 238, 0.1);
+  color: var(--ob-accent);
+  outline: none;
+}
+.op-menu .dropdown-item:active {
+  background: rgba(34, 211, 238, 0.2);
+  color: var(--ob-accent);
+}
+.op-menu .dropdown-item:hover > i,
+.op-menu .dropdown-item:focus > i {
+  color: inherit;
+}
+.op-menu .dropdown-divider {
+  margin: 4px 0;
+  border-top: 1px solid var(--border);
+  opacity: 1;
+}
+.op-menu .dropdown-header {
+  padding: 4px 14px 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+/* The Disclaimer keeps the gold of the masthead button it was */
+.op-menu #disclaimerBtn > i {
+  color: var(--gold);
+}
+.op-submenu-host {
+  position: relative;
+}
+.op-submenu-toggle::after {
+  content: "\25B8";
+  margin-left: auto;
+  padding-left: 18px;
+  color: var(--text-dim);
+}
+.op-submenu {
+  display: none;
+  position: absolute;
+  top: -5px;
+  left: calc(100% - 2px);
+  z-index: 1001;
+  overflow-y: auto; /* wireMenus lifts it to fit the window, and caps its height when it still cannot */
+}
+.op-submenu-host:hover > .op-submenu,
+.op-submenu-host.open > .op-submenu {
+  display: block;
+}
+/* File > Load Sample: V3's FileHandler writes each case study as a Bootstrap list-group link (it was the list in
+   V3's Load Sample modal); here they read as menu items. A "CSA F280 Review Format" row sits under its house. */
+#sample-project-list .list-group-item {
+  gap: 28px;
+  padding: 5px 14px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+#sample-project-list .list-group-item.small {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+#sample-project-list .list-group-item:hover,
+#sample-project-list .list-group-item:focus {
+  background: rgba(34, 211, 238, 0.1);
+  color: var(--ob-accent);
+  outline: none;
+}
+#sample-project-list .text-muted {
+  color: var(--text-dim) !important;
+}
+/* A narrow window: the flyout opens inside its menu, under its item */
+@media (max-width: 800px) {
+  .op-submenu {
+    position: static;
+    min-width: 0;
+    max-height: 50vh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--bg-panel);
+  }
+  #sample-project-list .list-group-item {
+    white-space: normal;
+  }
 }
 .beam-action-btn:hover {
   border-color: var(--accent-lit);
@@ -3190,32 +3252,28 @@ body {
   background: var(--border);
   margin: 0 4px;
 }
+/* The project's name, at the right of the row: an input, S02's B.2 (js/objective4.mjs wireProjectName) */
 .beam-project-name {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--text-dim);
+  flex: 1 1 90px;
+  width: 240px;
+  min-width: 90px;
+  max-width: 240px;
   margin-left: auto;
   padding: 4px 10px;
   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: 4px;
-}
-input.beam-project-name {
-  width: 240px;
-  text-overflow: ellipsis;
   color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-overflow: ellipsis;
 }
-input.beam-project-name::placeholder {
+.beam-project-name::placeholder {
   color: var(--text-dim);
 }
-input.beam-project-name:focus {
+.beam-project-name:focus {
   outline: none;
   border-color: var(--accent-lit);
-}
-.beam-project-name.dirty::after {
-  content: "●";
-  color: var(--gold);
-  margin-left: 6px;
 }
 
 /* ── Main layout: sidebar tabs + content panel ─────────── */
@@ -3305,6 +3363,7 @@ input.beam-project-name:focus {
 /* ── Content panel ─────────────────────────────────────── */
 #beam-content {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding: 16px 14px;
   background: var(--bg);
@@ -5135,12 +5194,9 @@ input.op-pill:checked::before {
     2px 2px 4px rgba(0, 0, 0, 0.5),
     0 0 6px rgba(255, 107, 107, 0.6);
 }
-.op-reference-menu {
-  font-size: 12px;
-}
 
 /* ── §8e Easy / Expert: how much of each section shows ──────────────────────
-   The pill after Copy from Target (docs/workplans/REFERENCE-MODEL-EXPLAINED.md, "Easy and Expert modes"). It is
+   The pill in the row of controls, after Target / Reference (docs/workplans/REFERENCE-MODEL-EXPLAINED.md, "Easy and Expert modes"). It is
    cyan at both ends: red belongs to the Reference model. Easy is the class op-easy on <html> and nothing else,
    so it can change no input, no calculation and no saved file.
    WHAT EASY HIDES GOES HERE, one section at a time as Andy marks what is essential, each rule written as
@@ -5154,27 +5210,6 @@ input.op-pill:checked::before {
 .app-beamweb .popover-header {
   color: #1f2328;
   font-weight: 600;
-}
-
-/* Interactive help, on or off (V3's Help button): lit when on. Each view keeps its own setting. */
-#beam-action-bar .op-help-btn {
-  color: var(--text-dim);
-}
-#beam-action-bar .op-help-btn.on {
-  color: var(--ob-accent);
-  border-color: rgba(34, 211, 238, 0.45);
-}
-/* A laptop's width: the row closes up so it stays on one line (Help keeps its icon, its hover says the rest). */
-@media (max-width: 1360px) {
-  #beam-action-bar {
-    gap: 6px;
-  }
-  #beam-action-bar .beam-action-sep {
-    margin: 0;
-  }
-  #beam-action-bar .op-help-label {
-    display: none;
-  }
 }
 
 /* A Cell ID outside the ID column (FieldManager marks it cell-id: T.6.1 beside its value, or the ID that leads
@@ -5677,12 +5712,12 @@ body.reference-mode .op-v3 input:disabled {
     background: #fff !important; /* the sheet's margins too, when backgrounds print */
   }
   .app-beamweb #beam-app,
+  .app-beamweb #op-pane,
   .app-beamweb #beam-main {
     display: block;
     height: auto;
     overflow: visible;
   }
-  .app-beamweb .beam-header,
   .app-beamweb #beam-action-bar,
   .app-beamweb #beam-sidebar,
   .app-beamweb #beam-status-bar,
@@ -5697,6 +5732,28 @@ body.reference-mode .op-v3 input:disabled {
     overflow: visible;
     padding: 0;
     background: #fff;
+  }
+  /* The report opens with the masthead's logo and S01's key values (the dashboard): the menus and switches are
+     left out, the logo prints black, and the key values keep V3's frame, at the sections' scale. */
+  .app-beamweb .beam-header {
+    display: block;
+    zoom: 0.8;
+    margin: 0 0 20px;
+    padding: 0;
+    background: #fff;
+    color: var(--text);
+    border: 0;
+  }
+  .app-beamweb .beam-header * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .app-beamweb .beam-header .op-brand {
+    margin: 0 0 10px;
+  }
+  .app-beamweb .beam-header .header-logo {
+    filter: none;
+    opacity: 1;
   }
   .app-beamweb #beam-content .bw-asm-group {
     overflow: visible;

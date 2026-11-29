@@ -33,7 +33,7 @@ The workflow stages a clean `_site/` (HTML, CSS, `js/`, `graphics/`, `lib/`, `bu
 | URL                  | File                | Role                                                                                               |
 | -------------------- | ------------------- | -------------------------------------------------------------------------------------------------- |
 | `/`                  | `index.html`        | Landing page / tools directory                                                                     |
-| `/objectivepro.html` | `objectivepro.html` | OBJECTIVE 4.0: sidebar S01–S21 + S22 Glossary, the S01 key values in the masthead                  |
+| `/objectivepro.html` | `objectivepro.html` | OBJECTIVE 4.0: S01 Key Values as the masthead's dashboard, sidebar S02–S21 + S22 Glossary          |
 | `/f280-summary.html` | `f280-summary.html` | OBJECTIVE's F280 calculation summary sheet: opened from S21 in its own tab, printed by the browser |
 | `/takeoffeh.html`    | `takeoffeh.html`    | Take Off, Eh! — area + volume takeoff from drawings                                                |
 | (local only)         | `database.html`     | The BEAM material catalogue viewer (821 records, BfCA data): kept in the repo, never deployed      |
@@ -49,17 +49,25 @@ shared with the Builders (cyan on the web). No per-app `.css` files.
 ### JS — ES modules, no build
 
 - `js/*.mjs` — Take Off, Eh! core + per-page entries (`app.mjs`, `objective4.mjs` = OBJECTIVE's router, `database.mjs`, …)
-- `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S01–S22 router and HUD, and V3's start-up.
+- `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S22 router, the dashboard, and V3's start-up.
   OBJECTIVE itself is V3's code, verbatim, in `src/` (engine, sections S01–S21, case studies) + `climate/`.
 - `js/beam/*.mjs` — `pdf-bridge-import.mjs` (Trust / Trust + Verify) and `reference-data.mjs` (S22 Glossary).
 - `js/objective-builders.mjs` — the Builders inside OBJECTIVE: S11's row IDs open the Assembly Builder in a popup;
   Apply Selected writes the row's RSI (roadmap §10).
 - `src/core/F280Summary.js` + `js/f280-summary.mjs` — the F280 calculation summary sheet (CSA F280-12 Annex D,
   Table E.1): S21's button builds it for the model on screen and `f280-summary.html` draws it; the browser prints it.
-- Easy / Expert (the pill after Copy from Target): `js/objective4.mjs` `showView` sets the class `op-easy` on
+- S01 Key Values is the masthead's dashboard, always on screen and not a section card: V3's own `#keyValues`,
+  moved whole into `#op-hud` (`renderHud`), so `Section01.js` still eases its numbers and fills its bars. It has no
+  frame on screen (`obstyles.css` §8, "S01 Key Values"); print opens with the logo and V3's framed table (§8d).
+- The row of controls sits over the sections, in `#op-pane` beside the sidebar (which runs full height up to the
+  dashboard), not in the masthead: the File / Edit / View menus (Bootstrap dropdowns; each item keeps the ID its
+  button had, so V3's `FileHandler` and `ReferenceToggle` wire them unchanged; File > Load Sample is a flyout that
+  `FileHandler` fills, `#sample-project-list`), the Target / Reference and Easy / Expert pills, the project's name
+  and + / −. `js/objective4.mjs` `wireMenus` adds the menu-bar behaviour.
+- Easy / Expert (the second pill in the row of controls): `js/objective4.mjs` `showView` sets the class `op-easy` on
   `<html>`, kept in the browser as `objective4View`. Display only; what Easy hides is `obstyles.css` §8e (so
-  far the Cell IDs: the ID column and the cells `FieldManager.js` `markCellId` marks `cell-id`). The Help button
-  beside it switches V3's field popovers, one setting per view (`objective4Help`). Easy hides a value by
+  far the Cell IDs: the ID column and the cells `FieldManager.js` `markCellId` marks `cell-id`). View > Show Help /
+  Hide Help switches V3's field popovers, one setting per view (`objective4Help`). Easy hides a value by
   blanking its ink (`color: transparent`), never `visibility`, so the row's hairline (§8g) runs on under it.
 - `js/shared/*.mjs` — cross-page utilities (`state-manager.mjs`, `file-handler.mjs`, `indexed-db-store.mjs`, …)
 - Global namespace: `window.BEAM.*` (to become OBJECTIVE's `window.TEUI.*` in the port).

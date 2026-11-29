@@ -32,8 +32,8 @@ OpenBuilding.ca material catalogue viewer. 821 EPDs across 8 material groups, fu
 ### OBJECTIVE 4.0 — `/objectivepro.html`
 
 The targeted energy use intensity tool, OBJECTIVE Pro's PC form. OBJECTIVE's sections S01–S21 are being ported in as
-full pages (roadmap: `schema/schema.md`); S01's key values (Lifetime Carbon, Annual Carbon, TEUI) ride the
-masthead on every section, and S22 is the Glossary. Take Off, Eh! feeds it through Trust / Trust + Verify.
+full pages (roadmap: `schema/schema.md`); S01's key values (Lifetime Carbon, Annual Carbon, TEUI) are the
+masthead's dashboard, on screen over every section, and S22 is the Glossary. Take Off, Eh! feeds it through Trust / Trust + Verify.
 OBJECTIVE 3 stays live at objective.openbuilding.ca.
 
 ### Dev Dependencies — `/dependencies.html`

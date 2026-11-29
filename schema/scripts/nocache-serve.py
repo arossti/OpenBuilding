@@ -38,6 +38,10 @@ class ReusableServer(ThreadingHTTPServer):
     # Rebind immediately after ctrl+c instead of waiting out TIME_WAIT.
     # Python 3.9's default is False; 3.11+ flipped to True.
     allow_reuse_address = True
+    # The listen backlog. socketserver's default is 5: two fresh browsers loading OBJECTIVE at once (about 130
+    # scripts each) overflowed it, and a dropped connection left a page without its engine about once in 20
+    # loads ("The network connection was lost"), which showed up as a witness timing out at start-up.
+    request_queue_size = 128
 
 
 def main():

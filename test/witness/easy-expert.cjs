@@ -41,7 +41,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
   };
   // interactive help: the button, V3's manager, and whether a field's popover really opens
   const help = async () => {
-    await openAll(); // a launch opens S01 only
+    await openAll(); // a launch opens the first section only (S02; S01 is the masthead's dashboard)
     await p.mouse.move(5, 5);
     await p.waitForTimeout(250);
     const field = '#buildingInfo [data-bs-toggle="popover"]';
@@ -119,12 +119,12 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
   const place = await p.evaluate(() => {
     const t = document.querySelector(".op-view-toggle");
     return {
-      afterCopy: !!t.previousElementSibling?.querySelector("#op-reference-menu"),
+      afterModel: !!t.previousElementSibling?.previousElementSibling?.matches(".op-model-toggle"),
       inRow: t.parentElement.id,
       labels: [...t.querySelectorAll("button")].map((x) => x.textContent.trim()).join(" · ")
     };
   });
-  ok("the pill follows Copy from Target", place.afterCopy && place.inRow === "beam-action-bar", JSON.stringify(place));
+  ok("the pill follows Target / Reference in the row of controls", place.afterModel && place.inRow === "beam-action-bar", JSON.stringify(place));
 
   // open every section, so "shown" counts each section's cells
   await openAll();
@@ -463,11 +463,13 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
   ok("every ID in one style, the ID column's", ix.styles.length === 1 && ix.styles[0] === ix.rowId, `${ix.styles.length} style(s): ${ix.styles.join(" || ")}`);
   h = await help();
   ok("help is off in Expert at first", helpIs(h, false), JSON.stringify(h));
+  await p.click("#op-menu-view"); // Help is the View menu's Show Help / Hide Help
   await p.click("#op-help-toggle");
   h = await help();
-  ok("the Help button turns it on in Expert", helpIs(h, true), JSON.stringify(h));
+  ok("View > Show Help turns it on in Expert", helpIs(h, true), JSON.stringify(h));
   await p.click("#op-view-easy");
   await p.waitForTimeout(400);
+  await p.click("#op-menu-view"); // Help is the View menu's Show Help / Hide Help
   await p.click("#op-help-toggle");
   h = await help();
   ok("turned off in Easy: Easy's own setting", helpIs(h, false), JSON.stringify(h));
@@ -488,7 +490,8 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
   ok("Expert is remembered across a reload", !v.easy && v.pill && v.active === "expert", JSON.stringify(v));
   h = await help();
   ok("each view's help setting is remembered", helpIs(h, true), JSON.stringify(h));
-  await p.click("#beam-new-project"); // confirms, clears the project, reloads
+  await p.click("#op-menu-file");
+  await p.click("#beam-new-project"); // File > New: confirms, clears the project, reloads
   await p.waitForTimeout(6500);
   v = await view();
   ok("a new project keeps the view", !v.easy && v.stored === "expert", JSON.stringify(v));

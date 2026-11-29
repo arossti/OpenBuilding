@@ -169,7 +169,7 @@ async function start(browser) {
   await mode("target");
 
   // ---- Copy from Target, All Inputs: the record goes across with everything else ----
-  await p.click("#op-reference-menu");
+  await p.click("#op-menu-edit");
   await p.waitForTimeout(300);
   await p.click("#mirrorAllInputsBtn");
   await p.waitForTimeout(2500);
