@@ -27,6 +27,21 @@ Run from this repo's root; `<out>` is any folder for screenshots:
     node test/witness/f280-summary.cjs <out>       # S21's calculation summary sheet (F280 Annex D / Table E.1)
     node test/witness/easy-expert.cjs <out>        # Easy / Expert: the pill, the Cell IDs, Help; no column letters
 
+The printed report (2026-11-29): `print/` prints the page, every section expanded and every diagram activated,
+through Chrome and through the system WebKit (Safari's engine and print path, by `wkprint.swift`: Playwright's
+WebKit cannot print), on Letter in landscape and portrait, and reads the PDFs back:
+
+    test/witness/print/matrix.sh <out>             # needs swiftc (Xcode's command line tools) and poppler
+
+It must show, on each of its eight lines, no section cut by a page break and `"disclaimerPages":1`; on each
+ruler line the column whole on the sheet (`18 → 774 pt` landscape, `18 → 594 pt` portrait) at the same points per
+column pixel in both engines (0.600 and 0.457); and it leaves a contact sheet of each print in `<out>`. WebKit is
+printed under three host margin settings (0, 0.25 and 0.6 in) because Safari's own are not the page's to know.
+Portrait is printed from `?anyorientation`, which takes the page's fixed landscape sheet away (`prep.js`).
+To try the reader's choices by hand: `?close=emissions,water` closes those sections (they must not print) and
+`?f280=on` turns S21's F280 Mode on (S21 prints only then): `node print/chrome-print.cjs '<url>?close=…' out.pdf
+landscape`, then `node print/analyse.cjs out.pdf -v` lists the sections on paper.
+
 What each must show:
 
 - `parity.cjs`: `2146 / 2146` on each of the 16 Load Sample cases, then `ALL MATCH` (about 4 minutes).

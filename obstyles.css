@@ -2336,6 +2336,19 @@ html.theme-dark body {
   .op-hud .key-values-percent-cell .percent-value {
     padding-right: 0;
   }
+  /* The Reference's captions and tier in the Sankey's two reds, which read on the dark ground (Andy
+     2026-11-29: "the two tones of red in the sankey diagram for wastewater/exhaust ... perhaps we can use those
+     same two shades for reference-related texts"): S16's node red (#BE343D), and its links' shade, the same red
+     at 0.6. V3's dark red (#8B0000) stays on paper. */
+  .op-hud .key-values-ref-cell .key-explanation,
+  .op-hud .key-values-ref-cell .cost-indicator {
+    color: #be343d;
+    opacity: 1;
+  }
+  .op-hud .key-values-ref-cell .key-value[data-tier]::before {
+    color: #be343d;
+    opacity: 0.6;
+  }
 }
 .op-gl-src {
   margin-left: 6px;
@@ -5671,24 +5684,99 @@ body.reference-mode .op-v3 input:disabled {
 /* ── §8d OBJECTIVE in print: the browser's own Print makes the report ───────
    (Andy 2026-11-26: "We lean 100% on the browser's print functions. Nothing fancy.") The page's chrome is
    left out, the one page of cards flows over as many sheets as it needs, and the neutrals are re-pointed
-   to ink on white. Every section prints, open or collapsed on screen. As V3: landscape with narrow margins,
-   colour kept (it is data), buttons and Notes & Debug left out. The sections are laid out for a 1440 px
-   window, so the page is scaled to fit the sheet's width. */
+   to ink on white. As V3: landscape with narrow margins, colour kept (it is data), buttons left out.
+   WHAT PRINTS: the dashboard, then every section that is OPEN on screen. A section closed on screen is left
+   out, so the reader picks the report's pages by opening and closing sections (Andy 2026-11-29: "any closed
+   tab is also a 'do not print' so users can pick and chose which pages they want printed this way (that's
+   how it worked under V3"). Never printed: Notes & Debug and the Glossary ("for a user's own eyes only"),
+   and S21 while its F280 Mode is Off.
+   THE SCALE: the sections are laid out for a 1440 px window, so in print the masthead, the sections and the
+   disclaimer are each a column 1260 px wide (--op-print-w), scaled to the sheet's own width. So the same
+   lines wrap at the same words on any paper, in either orientation, in Chrome and in Safari.
+   - Chrome prints 96 CSS px to the inch and scales nothing itself: the column is zoomed to the sheet
+     (100vw is the sheet's content box in print). Where a browser cannot divide two lengths, the fallback is
+     Letter's: 0.8 in landscape, 0.57 in portrait.
+   - Safari must NOT be zoomed down like that: WebKit keeps zoomed text at 9 px or more, so the small type
+     (the IDs, the units) stays large, wraps, and a section grows by a third. Safari instead shrinks a page
+     that is wider than the sheet to fit it, up to a layout twice the sheet's width in points: so there the
+     column is left nearly at full size (a FIXED 0.84: 1058 px, inside twice a portrait Letter or A4 sheet
+     even with side margins of half an inch; only 10 px type meets the 9 px floor, by 7%) and Safari's own
+     print scale does the rest, to the same size on paper as Chrome's. The zoom must not be
+     computed from 100vw there: WebKit then sizes the page before the zoom settles, and clips the column.
+     `@supports (font: -apple-system-body)` is true in WebKit only.
+   THE PAGES: a section is never cut by a page break (each is under a page tall in landscape, and far under
+   in portrait); the disclaimer and its footer are one page. */
 @media print {
   @page {
     size: landscape;
     margin: 0.25in;
   }
-  .app-beamweb .op-onepage {
+  html.app-beamweb {
+    --op-print-w: 1260px;
+  }
+  .app-beamweb .beam-header,
+  .app-beamweb .op-onepage,
+  .app-beamweb #print-disclaimer-page,
+  .app-beamweb .op-print-footer {
+    box-sizing: border-box;
+    width: var(--op-print-w);
     zoom: 0.8;
+    zoom: calc(100vw / var(--op-print-w));
+  }
+  .app-beamweb .op-onepage {
+    display: block; /* a flex column does not break between its items in every engine */
+  }
+  /* A section is one piece on paper. break-inside alone is not enough in Safari, which still parted S16's
+     heading from its diagram; a full-width inline-block is a box neither engine will cut. */
+  .app-beamweb .op-v3-card {
+    display: inline-block;
+    width: 100%;
+    vertical-align: top;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  /* S21 with F280 Mode On is two sheets long: it starts a sheet of its own and breaks between its rows */
+  .app-beamweb #beam-panel-f280 {
+    display: block;
+    break-before: page;
+    page-break-before: always;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+  /* Nothing scrolls on paper. V3's section wrapper scrolls sideways on screen, and a scrolling box is cut
+     from its heading by a page break in Safari (S16's diagram went to the next page alone) and clips what is
+     wider than it. */
+  .app-beamweb .op-v3 > .section-content {
+    overflow: visible;
+  }
+  /* S18: on screen its chart and table share a box 650 px tall that scrolls; on paper the box is as tall as
+     what it holds, or the table's last rows run on under the next section. Its table of sixteen columns is a
+     little wider than the column: on paper it takes the column's width, shared evenly. */
+  .app-beamweb .op-v3 .parallel-coordinates-container.activated {
+    height: auto;
+  }
+  .app-beamweb .pc-data-table table {
+    width: 100%;
+    table-layout: fixed;
+    font-size: 11px;
+  }
+  .app-beamweb .pc-data-table th,
+  .app-beamweb .pc-data-table td {
+    padding: 2px 3px;
   }
   .app-beamweb #beam-content * {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+  /* Left out of the report (WHAT PRINTS, above): buttons; Notes & Debug and the Glossary, always; a section
+     closed on screen; and S21 while F280 Mode is Off, which is when V3's applyF280Mode hides its rows
+     (.f280-hidden-row), so the test is V3's own, on the model on screen. */
   .app-beamweb #beam-content button,
   .app-beamweb #beam-content .beam-ref-controls,
-  .app-beamweb #beam-panel-notes {
+  .app-beamweb #beam-panel-notes,
+  .app-beamweb #beam-panel-glossary,
+  .app-beamweb .op-v3-card:has(> .bw-asm-group-body[hidden]),
+  .app-beamweb #beam-panel-f280:has(#f280Compliance tr.f280-hidden-row) {
     display: none !important;
   }
   html.app-beamweb {
@@ -5737,7 +5825,6 @@ body.reference-mode .op-v3 input:disabled {
      left out, the logo prints black, and the key values keep V3's frame, at the sections' scale. */
   .app-beamweb .beam-header {
     display: block;
-    zoom: 0.8;
     margin: 0 0 20px;
     padding: 0;
     background: #fff;
@@ -5757,10 +5844,6 @@ body.reference-mode .op-v3 input:disabled {
   }
   .app-beamweb #beam-content .bw-asm-group {
     overflow: visible;
-  }
-  /* every section prints, open or collapsed on screen */
-  .app-beamweb .op-v3-card > .bw-asm-group-body[hidden] {
-    display: block !important; /* over Bootstrap's [hidden] */
   }
   .app-beamweb .bw-asm-group-header {
     break-after: avoid;
@@ -5782,84 +5865,106 @@ body.reference-mode .op-v3 input:disabled {
     margin: 0 0 12px;
   }
 
-  /* The last page: V3's disclaimer, its rules verbatim (andy-rnd src/styles.css) */
-  #print-disclaimer-page {
+  /* The last page: V3's disclaimer and, under it, V3's line of logos: ONE page (Andy 2026-11-29). V3 set it in
+     10 pt with wide margins, which ran to a page and a half on Letter. Here it is in the sheet's scale, sized
+     in em from one font size, to fill no more than about three quarters of a landscape page: Safari gives up
+     part of the sheet to its own header and footer lines. */
+  .app-beamweb #print-disclaimer-page {
     display: block !important;
-    page-break-before: always; /* Start on new page after sections */
-    /* No page-break-after - allow footer to follow on same page if it fits */
-    padding: 0.75in 0.5in;
-    max-width: 100%;
+    break-before: page;
+    page-break-before: always;
+    break-inside: avoid;
+    padding: 0 40px;
+    font-size: 12.5px;
+    color: #000;
   }
-
   .disclaimer-content h2 {
-    font-size: 20pt;
+    margin: 0 0 0.3em;
+    font-size: 1.7em;
     font-weight: bold;
-    margin-bottom: 0.5em;
     text-align: center;
     color: #000;
   }
-
   .disclaimer-content h3 {
-    font-size: 14pt;
+    margin: 0.9em 0 0.3em;
+    font-size: 1.15em;
     font-weight: bold;
-    margin-top: 1em;
-    margin-bottom: 0.5em;
     color: #000;
   }
-
   .disclaimer-content .disclaimer-date {
-    font-size: 9pt;
+    margin-bottom: 0.8em;
+    font-size: 0.9em;
     font-style: italic;
     text-align: center;
-    margin-bottom: 1em;
     color: #666;
   }
-
   .disclaimer-content p {
-    font-size: 10pt;
-    line-height: 1.6;
-    margin-bottom: 0.8em;
+    margin-bottom: 0.6em;
+    font-size: 1em;
+    line-height: 1.4;
     color: #000;
     text-align: justify;
   }
-
-  .disclaimer-content .disclaimer-text {
-    font-size: 10pt;
-    line-height: 1.6;
-    margin-bottom: 1em;
-  }
-
   .disclaimer-content hr {
-    margin: 1.2em 0;
+    margin: 0.9em 0;
     border: none;
     border-top: 2px solid #ccc;
   }
-
   .disclaimer-content a {
     color: #0066cc;
     text-decoration: underline;
   }
-  /* The footer under the disclaimer: V3's line of logos */
-  .op-print-footer {
+  .app-beamweb .op-print-footer {
     display: flex !important;
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
     gap: 16px;
-    margin: 0 0.5in;
-    padding-top: 0.4in;
+    margin: 0;
+    padding: 14px 40px 0;
     border-top: 1px solid #dee2e6;
-    font-size: 9pt;
+    font-size: 11px;
     color: #6c757d;
+    break-before: avoid;
+    page-break-before: avoid;
     break-inside: avoid;
   }
   .op-print-footer img {
-    height: 60px;
+    height: 44px;
   }
   .op-print-footer .bi-github {
-    font-size: 50px;
+    font-size: 38px;
     line-height: 1;
     color: #6c757d;
+  }
+  /* Portrait: the sheet is narrower, so the scale is smaller and the page taller: the disclaimer takes larger
+     type to stay readable, and still fits. */
+  @media (orientation: portrait) {
+    .app-beamweb .beam-header,
+    .app-beamweb .op-onepage,
+    .app-beamweb #print-disclaimer-page,
+    .app-beamweb .op-print-footer {
+      zoom: 0.57;
+      zoom: calc(100vw / var(--op-print-w));
+    }
+    .app-beamweb #print-disclaimer-page {
+      font-size: 17px;
+    }
+    .app-beamweb .op-print-footer {
+      font-size: 15px;
+    }
+    .op-print-footer img {
+      height: 60px;
+    }
+  }
+  /* Safari's scale (see THE SCALE above): after the rules it replaces, in both orientations */
+  @supports (font: -apple-system-body) {
+    .app-beamweb .beam-header,
+    .app-beamweb .op-onepage,
+    .app-beamweb #print-disclaimer-page,
+    .app-beamweb .op-print-footer {
+      zoom: 0.84;
+    }
   }
 }
 
