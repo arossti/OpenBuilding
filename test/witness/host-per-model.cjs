@@ -84,7 +84,7 @@ const fs = require("fs");
   await p.waitForTimeout(3000);
   await log("saved file reloaded:");
   // Copy from Target → All Inputs: the Reference becomes the Target's twin, hosts and all
-  await p.click("#op-reference-menu");
+  await p.click("#op-menu-edit");
   await p.waitForTimeout(300);
   await p.click("#mirrorAllInputsBtn");
   await p.waitForTimeout(2500);

@@ -29,7 +29,7 @@ const { webkit } = require("playwright"); const fs = require("fs");
   await p.click('[data-field-id="g_89"]'); await p.keyboard.press("Meta+A"); await p.keyboard.type("2.2"); await p.keyboard.press("Tab"); await p.waitForTimeout(800);
   console.log("typed 2.2 in Reference:", JSON.stringify((await st()).state));
   // Copy from Target → All Inputs: the Target's assemblies go across with its values
-  await mode("target"); await p.click("#op-reference-menu"); await p.waitForTimeout(300); await p.click("#mirrorAllInputsBtn"); await p.waitForTimeout(2500);
+  await mode("target"); await p.click("#op-menu-edit"); await p.waitForTimeout(300); await p.click("#mirrorAllInputsBtn"); await p.waitForTimeout(2500);
   console.log("after Copy from Target, All Inputs:", JSON.stringify((await st()).state));
   console.log("errors", errs.slice(0, 5)); await b.close();
 })();

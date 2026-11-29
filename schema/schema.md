@@ -25,6 +25,24 @@ deployed to https://arossti.github.io/OpenBuilding/. No other PR is open. Everyt
 repository is display only: no calculation changed all day. Parity against V3: 2146 / 2146 on all 16 cases;
 every witness of `test/witness/README.md` passes.
 
+**IN PROGRESS 2026-11-29 (laptop), branch `UI-Tweaks`, not merged: the top block.** Andy: _"Our goal today is to
+clean up this top block"_, to _"give us more vertical space for the next tranch of work, the Key Values Dashboard
+improvements"_. Done on the branch, display only (no calculation, no saved file):
+
+- **The logo is V3's lateral OBJECTIVE mark as an SVG** (`graphics/objective-lateral.svg`: the mark and wordmark
+  of `objective-logo.svg`, laid out to V3's `OBJECTIVElateral.png` within 2 px at its size).
+- **One row replaces the header's nav buttons and the button row:** logo · File · Edit · View · Target / Reference ·
+  Easy / Expert · the project's name · + / −. **File:** New, Open, Save, Load Sample (a flyout of the 16 case
+  studies; V3's modal is gone, `FileHandler` fills the flyout and still asks before it replaces the project),
+  Import Take Off, Eh! (Trust), Import Take Off, Eh! + Verify (Trust + Verify). **Edit:** Reset; Copy from Target:
+  Geometry, Geometry + Code, All Inputs. **View:** Show Disclaimer, Show / Hide Help, then Home, Take Off, Eh!,
+  Materials and the Assembly, Opening and Section Builders (each in its own tab).
+- **The sections start 73 px higher** (172 px from the top, from 245, at 1288 to 1728 px wide), and the row is one
+  line down to 1000 px (the old two were three lines below 1100).
+- Every control kept its ID. The witnesses that clicked a button now open its menu first (`easy-expert.cjs`,
+  `builders-reference.cjs`, `f280-summary.cjs`, `host-per-model.cjs`); those four, `onepage.cjs` and
+  `v3-reference/` pass. Parity was not re-run: no file under `src/` changed.
+
 **THE NEXT TASK, in Andy's words (2026-11-27, after the CSA work below):** _"we can return to the 'Easy' arc for
 S10+ after the handoff."_ So Easy mode from S10 comes next: "Easy mode goes on from S10" below is how. **RULED the
 same day: _"Easy first then the CSS audit"_.** The audit below has not been started.

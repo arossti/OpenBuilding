@@ -56,10 +56,14 @@ shared with the Builders (cyan on the web). No per-app `.css` files.
   Apply Selected writes the row's RSI (roadmap §10).
 - `src/core/F280Summary.js` + `js/f280-summary.mjs` — the F280 calculation summary sheet (CSA F280-12 Annex D,
   Table E.1): S21's button builds it for the model on screen and `f280-summary.html` draws it; the browser prints it.
-- Easy / Expert (the pill after Copy from Target): `js/objective4.mjs` `showView` sets the class `op-easy` on
+- The masthead is one row over S01's key values: the logo, the File / Edit / View menus (Bootstrap dropdowns;
+  each item keeps the ID its button had, so V3's `FileHandler` and `ReferenceToggle` wire them unchanged; File >
+  Load Sample is a flyout that `FileHandler` fills, `#sample-project-list`), the Target / Reference and Easy /
+  Expert pills, the project's name and + / −. `js/objective4.mjs` `wireMenus` adds the menu-bar behaviour.
+- Easy / Expert (the second pill in the masthead's row): `js/objective4.mjs` `showView` sets the class `op-easy` on
   `<html>`, kept in the browser as `objective4View`. Display only; what Easy hides is `obstyles.css` §8e (so
-  far the Cell IDs: the ID column and the cells `FieldManager.js` `markCellId` marks `cell-id`). The Help button
-  beside it switches V3's field popovers, one setting per view (`objective4Help`). Easy hides a value by
+  far the Cell IDs: the ID column and the cells `FieldManager.js` `markCellId` marks `cell-id`). View > Show Help /
+  Hide Help switches V3's field popovers, one setting per view (`objective4Help`). Easy hides a value by
   blanking its ink (`color: transparent`), never `visibility`, so the row's hairline (§8g) runs on under it.
 - `js/shared/*.mjs` — cross-page utilities (`state-manager.mjs`, `file-handler.mjs`, `indexed-db-store.mjs`, …)
 - Global namespace: `window.BEAM.*` (to become OBJECTIVE's `window.TEUI.*` in the port).

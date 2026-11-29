@@ -2253,54 +2253,54 @@ html.theme-dark body {
   overflow: hidden;
 }
 
-/* ── Header override ───────────────────────────────────── */
+/* ── Masthead: one row, then S01's key values (Andy 2026-11-29) ─────────────
+   The row: the logo (V3's lateral OBJECTIVE mark, graphics/objective-lateral.svg), the File / Edit / View menus,
+   the Target / Reference and Easy / Expert switches, the project's name and + / −. The menus and the row's own
+   rules are under "Action bar" below. */
 .beam-header {
-  padding: 10px 16px;
+  padding: 8px 16px;
+  flex-shrink: 0;
+  justify-content: flex-start;
+  column-gap: 14px;
+}
+.op-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
   flex-shrink: 0;
 }
 .beam-header .header-logo {
-  height: 54px;
+  height: 30px;
   width: auto;
   filter: brightness(0) invert(1);
   opacity: 0.85;
-  margin-right: 12px;
+  margin-right: 0;
 }
-.beam-title-block {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.beam-title {
-  font-family: var(--font-head);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--text);
+.site-header .op-brand .op-brand-tag {
+  display: inline;
   margin: 0;
-  line-height: 1.1;
-}
-.beam-subtitle {
-  font-size: 11px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
   color: var(--text-dim);
+  opacity: 1;
+}
+@media (max-width: 1100px) {
+  .site-header .op-brand .op-brand-tag {
+    display: none;
+  }
 }
 .beam-spacer {
   flex: 1;
 }
-.beam-nav {
-  display: flex;
-  gap: 6px;
-}
-.beam-nav .nav-btn {
-  text-decoration: none;
-}
-.beam-nav .nav-btn.active {
-  background: var(--accent-lit);
-  border-color: var(--accent-lit);
-  cursor: default;
-}
 
 /* ── S01 heads-up display: the three key-value rows in the masthead, on every
    section (schema/schema.md §9.2 P0). The same table, larger, opens S01. ── */
-/* The header wraps: logo · title · spacer · nav on the first line, the HUD
+/* The header wraps: the masthead's row on the first line, the HUD
    as a full-width second line (Andy 2026-11-25: "We can use the browser's
    full width"). */
 .beam-header:has(.op-hud) {
@@ -2995,46 +2995,6 @@ body {
 .op-disclaimer-tools {
   color: var(--text-dim);
 }
-.beam-nav .nav-btn.op-disclaimer-btn {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: #1a1a1c;
-  font-weight: 600;
-  cursor: pointer;
-}
-.beam-nav .nav-btn.op-disclaimer-btn:hover {
-  filter: brightness(1.1);
-}
-/* V3's Load Sample modal (#sampleProjectModal), dark. */
-#sampleProjectModal .modal-content {
-  background: var(--bg-surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-}
-#sampleProjectModal .modal-header,
-#sampleProjectModal .modal-footer {
-  border-color: var(--border);
-}
-#sampleProjectModal .btn-close {
-  filter: invert(1);
-}
-#sampleProjectModal .list-group-item {
-  background: var(--bg-panel);
-  color: var(--text);
-  border-color: var(--border);
-}
-#sampleProjectModal .list-group-item:hover {
-  background: rgba(34, 211, 238, 0.1);
-  color: var(--accent-lit);
-}
-#sampleProjectModal .text-muted {
-  color: var(--text-dim) !important;
-}
-#sampleProjectModal .alert-warning {
-  background: rgba(233, 196, 106, 0.12);
-  color: var(--gold);
-  border-color: rgba(233, 196, 106, 0.4);
-}
 /* V3 hard-codes Reference values dark red; on dark, V4's light red. */
 .op-v3 .ref-value,
 .op-v3 .reference-value {
@@ -3128,15 +3088,13 @@ body {
   border-color: var(--border);
 }
 
-/* ── Action bar (Import / Export / Reset / Tilt buttons) ─ */
+/* ── Action bar: the masthead's row, inside .beam-header ─ */
 #beam-action-bar {
-  padding: 8px 16px;
-  background: var(--bg-surface);
-  border-bottom: 1px solid var(--border);
+  flex: 1 1 600px;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
-  flex-shrink: 0;
 }
 .beam-action-btn {
   background: var(--bg-panel);
@@ -3151,14 +3109,14 @@ body {
   align-items: center;
   gap: 5px;
 }
-/* In the button row a caption stays on one line. When the row is tight the project's name gives way first
-   (240 px down to 90, with an ellipsis), so the row is one line down to about 1260 px; narrower than that,
-   what does not fit goes to a second line instead of off the page. */
+/* In the row a caption stays on one line. When the row is tight the project's name gives way first (240 px down
+   to 90, with an ellipsis); narrower than that, what does not fit goes to a second line instead of off the page. */
 #beam-action-bar {
   flex-wrap: wrap;
   row-gap: 6px;
 }
 #beam-action-bar .beam-action-btn,
+#beam-action-bar .op-menu-btn,
 #beam-action-bar .op-model-toggle,
 #beam-action-bar .op-view-toggle {
   white-space: nowrap;
@@ -3168,6 +3126,157 @@ body {
   flex: 1 1 90px;
   min-width: 90px;
   max-width: 240px;
+}
+
+/* The File / Edit / View menus (Bootstrap's dropdowns, in V4's colours). An item is a <button> or a link with
+   the ID its button had; .op-submenu is a flyout (File > Load Sample), opened by the pointer resting on its
+   item, by a click on it, or by the right arrow key (js/objective4.mjs wireMenus). */
+.op-menubar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.op-menu-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: var(--font);
+  cursor: pointer;
+}
+.op-menu-btn:hover,
+.op-menu-btn.show {
+  background: var(--bg-panel);
+  border-color: var(--border);
+}
+.op-menu-btn.show {
+  color: var(--ob-accent);
+}
+.op-menu-btn:focus-visible {
+  outline: none;
+  border-color: var(--ob-accent);
+}
+.op-menu.dropdown-menu,
+.op-submenu {
+  min-width: 210px;
+  padding: 4px 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  font-family: var(--font);
+}
+.op-menu .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 14px;
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.op-menu .dropdown-item > i {
+  width: 14px;
+  text-align: center;
+  color: var(--text-dim);
+}
+.op-menu .dropdown-item:hover,
+.op-menu .dropdown-item:focus,
+.op-menu .op-submenu-host.open > .dropdown-item {
+  background: rgba(34, 211, 238, 0.1);
+  color: var(--ob-accent);
+  outline: none;
+}
+.op-menu .dropdown-item:active {
+  background: rgba(34, 211, 238, 0.2);
+  color: var(--ob-accent);
+}
+.op-menu .dropdown-item:hover > i,
+.op-menu .dropdown-item:focus > i {
+  color: inherit;
+}
+.op-menu .dropdown-divider {
+  margin: 4px 0;
+  border-top: 1px solid var(--border);
+  opacity: 1;
+}
+.op-menu .dropdown-header {
+  padding: 4px 14px 2px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+/* The Disclaimer keeps the gold of the masthead button it was */
+.op-menu #disclaimerBtn > i {
+  color: var(--gold);
+}
+.op-submenu-host {
+  position: relative;
+}
+.op-submenu-toggle::after {
+  content: "\25B8";
+  margin-left: auto;
+  padding-left: 18px;
+  color: var(--text-dim);
+}
+.op-submenu {
+  display: none;
+  position: absolute;
+  top: -5px;
+  left: calc(100% - 2px);
+  z-index: 1001;
+  max-height: calc(100vh - 150px);
+  overflow-y: auto;
+}
+.op-submenu-host:hover > .op-submenu,
+.op-submenu-host.open > .op-submenu {
+  display: block;
+}
+/* File > Load Sample: V3's FileHandler writes each case study as a Bootstrap list-group link (it was the list in
+   V3's Load Sample modal); here they read as menu items. A "CSA F280 Review Format" row sits under its house. */
+#sample-project-list .list-group-item {
+  gap: 28px;
+  padding: 5px 14px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+#sample-project-list .list-group-item.small {
+  font-size: 11px;
+  color: var(--text-dim);
+}
+#sample-project-list .list-group-item:hover,
+#sample-project-list .list-group-item:focus {
+  background: rgba(34, 211, 238, 0.1);
+  color: var(--ob-accent);
+  outline: none;
+}
+#sample-project-list .text-muted {
+  color: var(--text-dim) !important;
+}
+/* A narrow window: the flyout opens inside its menu, under its item */
+@media (max-width: 800px) {
+  .op-submenu {
+    position: static;
+    min-width: 0;
+    max-height: 50vh;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--bg-panel);
+  }
+  #sample-project-list .list-group-item {
+    white-space: normal;
+  }
 }
 .beam-action-btn:hover {
   border-color: var(--accent-lit);
@@ -5140,7 +5249,7 @@ input.op-pill:checked::before {
 }
 
 /* ── §8e Easy / Expert: how much of each section shows ──────────────────────
-   The pill after Copy from Target (docs/workplans/REFERENCE-MODEL-EXPLAINED.md, "Easy and Expert modes"). It is
+   The pill in the masthead's row, after Target / Reference (docs/workplans/REFERENCE-MODEL-EXPLAINED.md, "Easy and Expert modes"). It is
    cyan at both ends: red belongs to the Reference model. Easy is the class op-easy on <html> and nothing else,
    so it can change no input, no calculation and no saved file.
    WHAT EASY HIDES GOES HERE, one section at a time as Andy marks what is essential, each rule written as
@@ -5154,27 +5263,6 @@ input.op-pill:checked::before {
 .app-beamweb .popover-header {
   color: #1f2328;
   font-weight: 600;
-}
-
-/* Interactive help, on or off (V3's Help button): lit when on. Each view keeps its own setting. */
-#beam-action-bar .op-help-btn {
-  color: var(--text-dim);
-}
-#beam-action-bar .op-help-btn.on {
-  color: var(--ob-accent);
-  border-color: rgba(34, 211, 238, 0.45);
-}
-/* A laptop's width: the row closes up so it stays on one line (Help keeps its icon, its hover says the rest). */
-@media (max-width: 1360px) {
-  #beam-action-bar {
-    gap: 6px;
-  }
-  #beam-action-bar .beam-action-sep {
-    margin: 0;
-  }
-  #beam-action-bar .op-help-label {
-    display: none;
-  }
 }
 
 /* A Cell ID outside the ID column (FieldManager marks it cell-id: T.6.1 beside its value, or the ID that leads

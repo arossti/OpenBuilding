@@ -117,7 +117,7 @@ function boot() {
   wireUse();
 }
 
-// The project's name in the button row IS S02's B.2 (h_14): each follows the other (Andy 2026-11-26). The row's
+// The project's name in the masthead's row IS S02's B.2 (h_14): each follows the other (Andy 2026-11-26). The row's
 // field mirrors V3's own cell, as the HUD mirrors S01; an edit here is written into that cell and handed to
 // V3's own edit handler, so it is stored exactly as an edit made in S02.
 function wireProjectName() {
@@ -151,8 +151,8 @@ function wireProjectName() {
   follow();
 }
 
-// "Using this calculator" (V3's disclaimer modal): shown on the first launch, and from the masthead's
-// yellow Disclaimer button after that.
+// "Using this calculator" (V3's disclaimer modal): shown on the first launch, and from the View menu's
+// Show Disclaimer after that.
 const DISCLAIMER_SEEN = "objective4DisclaimerSeen";
 function showDisclaimerOnFirstLaunch() {
   const el = document.getElementById("disclaimerModal");
@@ -253,7 +253,7 @@ function setCardOpen(card, open) {
   btn.setAttribute("aria-expanded", String(open));
 }
 
-// The + / − at the far right of the button row: − closes every card, + opens them all.
+// The + / − at the far right of the masthead's row: − closes every card, + opens them all.
 function anyCardOpen() {
   return [...document.querySelectorAll(".op-v3-card > .bw-asm-group-body")].some((b) => !b.hidden);
 }
@@ -496,9 +496,11 @@ function wireKeyboard() {
 }
 
 // ──────────────────────────────────────────────────────────────────────
-// Action bar. Open, Save and Load Sample are V3's: FileHandler wires
-// #import-data-btn / #excel-file-input / #export-data-btn, and fills
-// #sampleProjectModal's list with OBJECTIVE's case studies.
+// The masthead's row: the File / Edit / View menus, the two switches, the
+// project's name and + / − (Andy 2026-11-29). Open, Save and Load Sample
+// are V3's: FileHandler wires #import-data-btn / #excel-file-input /
+// #export-data-btn, and fills #sample-project-list (the File menu's Load
+// Sample flyout) with OBJECTIVE's case studies.
 // ──────────────────────────────────────────────────────────────────────
 // Reset returns every value to the last project loaded or imported (V3's
 // "Reset Imported", StateManager.revertToLastImportedState).
@@ -540,7 +542,8 @@ function syncView() {
   syncHelp();
 }
 
-// Interactive help: V3's Help button, the popovers TooltipManager puts on the fields (hover or focus). Each
+// Interactive help (the View menu's Show Help / Hide Help): V3's Help button, the popovers TooltipManager puts
+// on the fields (hover or focus). Each
 // view has its own setting, ON in Easy and OFF in Expert until the user changes it (Andy 2026-11-27), kept in
 // this browser. TooltipManager holds the one switch; this sets it to the view's setting whenever the view or
 // the setting changes. A popover made later takes the manager's state as it is then.
@@ -578,6 +581,8 @@ function syncHelp() {
   btn.classList.toggle("on", on);
   const icon = btn.querySelector("i");
   if (icon) icon.className = on ? "bi bi-question-circle-fill" : "bi bi-question-circle";
+  const label = btn.querySelector(".op-help-label");
+  if (label) label.textContent = on ? "Hide Help" : "Show Help";
   const name = v === "expert" ? "Expert" : "Easy";
   btn.title = on
     ? `Interactive help is on in ${name} view: rest the pointer on a field to read about it. Click to turn it off.`
@@ -656,6 +661,63 @@ function wireActionBar() {
   window.addEventListener("storage", (e) => {
     if (e.key === VIEW_KEY || e.key === HELP_KEY) syncView();
   });
+  wireMenus();
+}
+
+// The File / Edit / View menus are Bootstrap's dropdowns; this adds what a menu bar does beyond them. With one
+// menu open, the pointer crossing to another opens that one. A flyout (File > Load Sample) opens while the
+// pointer rests on its item (obstyles.css), and by a click on it or the right arrow key (the class `open`),
+// closing on the left arrow key, when the pointer moves to another item, and with its menu.
+function wireMenus() {
+  const bar = document.querySelector(".op-menubar");
+  if (!bar || !window.bootstrap) return;
+  const toggles = [...bar.querySelectorAll(".op-menu-btn")];
+  const menuOf = (t) => window.bootstrap.Dropdown.getOrCreateInstance(t);
+  for (const t of toggles) {
+    t.addEventListener("mouseenter", () => {
+      const open = toggles.find((o) => o !== t && o.classList.contains("show"));
+      if (!open) return;
+      menuOf(open).hide();
+      menuOf(t).show();
+    });
+  }
+  const setFlyout = (host, open) => {
+    host.classList.toggle("open", open);
+    host.querySelector(".op-submenu-toggle")?.setAttribute("aria-expanded", String(open));
+  };
+  for (const host of bar.querySelectorAll(".op-submenu-host")) {
+    const toggle = host.querySelector(".op-submenu-toggle");
+    const flyout = host.querySelector(".op-submenu");
+    if (!toggle || !flyout) continue;
+    // V3 writes the flyout's rows as plain links: as menu items the arrow keys reach them
+    const asItems = () => flyout.querySelectorAll("a").forEach((a) => a.classList.add("dropdown-item"));
+    new window.MutationObserver(asItems).observe(flyout, { childList: true });
+    asItems();
+    toggle.addEventListener("click", (e) => {
+      e.stopPropagation(); // or Bootstrap takes the click for a choice and closes the menu
+      setFlyout(host, !host.classList.contains("open"));
+    });
+    toggle.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight") return;
+      e.preventDefault();
+      e.stopPropagation();
+      setFlyout(host, true);
+      flyout.querySelector(".dropdown-item")?.focus();
+    });
+    flyout.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      e.stopPropagation();
+      setFlyout(host, false);
+      toggle.focus();
+    });
+    const menu = host.closest(".dropdown-menu");
+    menu?.addEventListener("mouseover", (e) => {
+      const item = e.target.closest(".dropdown-item");
+      if (item && !host.contains(item)) setFlyout(host, false);
+    });
+    menu?.parentElement.addEventListener("hidden.bs.dropdown", () => setFlyout(host, false));
+  }
 }
 const READY_MSG = "Ready · OBJECTIVE 4.0";
 
