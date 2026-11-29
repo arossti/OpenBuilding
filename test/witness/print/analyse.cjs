@@ -22,5 +22,5 @@ const rows = H2.map((h, i) => {
   return { s: h.s, from: h.page, to: endPage, pages: endPage - h.page + 1, len: Math.round(len), fits: len <= usable, cut: endPage > h.page };
 });
 const cutAvoidable = rows.filter((r) => r.cut && r.fits).map((r) => r.s), cutTall = rows.filter((r) => r.cut && !r.fits).map((r) => `${r.s}(${(r.len / usable).toFixed(1)}pp)`);
-console.log(JSON.stringify({ pdf: pdf.split("/").pop(), pages: P, sheet: `${W}x${H}`, usablePt: Math.round(usable), textTop: Math.round(top), textBottom: Math.round(bottom), sections: rows.length, cutThoughItFits: cutAvoidable, cutBecauseTallerThanAPage: cutTall, disclaimerPages: disc ? P - disc + 1 : 0, disclaimerFrom: disc }));
+console.log(JSON.stringify({ pdf: pdf.split("/").pop(), pages: P, sheet: `${W}x${H}`, usablePt: Math.round(usable), textTop: Math.round(top), textBottom: Math.round(bottom), sections: rows.map((r) => r.s.slice(1)).join(" "), cutThoughItFits: cutAvoidable, cutBecauseTallerThanAPage: cutTall, disclaimerPages: disc ? P - disc + 1 : 0, disclaimerFrom: disc }));
 if (process.argv[3] === "-v") console.log(rows.map((r) => `${r.s} p${r.from}${r.to > r.from ? "-" + r.to : ""} ${r.len}pt${r.cut ? (r.fits ? "  CUT (fits a page)" : "  cut (taller than a page)") : ""}`).join("\n"));

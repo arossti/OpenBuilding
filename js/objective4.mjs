@@ -208,7 +208,7 @@ function renderSidebar() {
 // ──────────────────────────────────────────────────────────────────────
 // Content — ONE page: every section is a card in one container, all present
 // (Andy 2026-11-26, as V3: the sidebar scrolls to a card, one + / − in the
-// button row opens or closes them all, and the browser's Print prints the lot).
+// row of controls opens or closes them all, and the browser's Print prints the open ones).
 // ──────────────────────────────────────────────────────────────────────
 function renderContentShell() {
   const content = document.getElementById("beam-content");

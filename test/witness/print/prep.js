@@ -6,6 +6,10 @@
   await sleep(5000); // the default project auto-imports
   document.querySelectorAll(".op-v3-card").forEach((c) => { if (c.querySelector(".bw-asm-group-body").hidden) c.querySelector(".bw-asm-group-header").click(); });
   await sleep(600);
+  // ?close=emissions,water on the URL closes those sections again (by tab id); ?f280=on turns S21's F280 Mode on
+  const q = new URLSearchParams(location.search);
+  for (const id of (q.get("close") || "").split(",").filter(Boolean)) document.querySelector(`#beam-panel-${id} .bw-asm-group-header`)?.click();
+  if (q.get("f280") === "on") { const sel = document.querySelector('#f280Compliance select[data-field-id="f280_mode"]'); if (sel) { sel.value = "On"; sel.dispatchEvent(new Event("change", { bubbles: true })); await sleep(1500); } }
   const done = [];
   for (const id of ["s16ActivateBtn", "s17ActivateBtn", "s18ActivateBtn", "wombat-activate-btn"]) {
     const b = document.getElementById(id);

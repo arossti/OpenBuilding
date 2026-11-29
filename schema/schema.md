@@ -93,11 +93,18 @@ Try landscape letter and vertical letter page formats."_ Display only, print rul
   let WebKit part S16's heading from its diagram), and V3's section wrappers do not scroll on paper.
 - **The disclaimer is one page:** V3's 10 pt with wide margins ran to a page and a half on Letter landscape. It
   is now set in the sheet's scale (about 7.5 pt on paper), larger in portrait where the page is taller.
-- **The Glossary is left out of the report** (as Notes & Debug is): on paper it showed a dozen of its 59 terms
-  and cut the rest; whole, it is three and a half more sheets. ❓ Andy to confirm.
-- **Still fixed to landscape in Chrome:** `@page { size: landscape }` (V3's) makes Chrome print landscape and
-  hides its orientation choice; Safari offers both. Portrait works in Chrome's engine once that rule is gone
-  (tested by taking it away, `?anyorientation`), with type at 57 % of landscape's. ❓ Andy to rule.
+- **What prints is what is open** (Andy, the same day: _"any closed tab is also a 'do not print' so users can
+  pick and chose which pages they want printed this way (that's how it worked under V3"_): the dashboard, then
+  every section open on screen; a closed one is left out. This replaces his ruling of 2026-11-26 that every
+  section prints, open or collapsed. Only S02 is open at launch, so a full report wants + (expand all) first.
+- **Never printed:** Notes & Debug and the Glossary (_"that is for a user's own eyes only"_; the Glossary on
+  paper showed a dozen of its 59 terms and cut the rest), and S21 while F280 Mode is Off (_"If F280 is OFF or
+  otherwise inactive, then we can skip its page also"_; the test is V3's own: `applyF280Mode` hides S21's rows).
+  With F280 Mode On, S21 is two sheets long: it starts a sheet of its own and breaks between its rows.
+- **Landscape is the default** (Andy: _"Landscape should be the default in both browsers, it just looks
+  better"_): `@page { size: landscape }` stays. Chrome prints landscape and offers no other; Safari is asked for
+  landscape by the same rule but its dialog is the reader's, and portrait there prints whole, at 57 % of
+  landscape's type. Whether Safari's dialog opens on landscape from that rule is NOT verified.
 - **Not tested: Safari's own print dialog.** The WebKit prints are the system WebKit's print path under three
   margin settings; Safari adds its header and footer lines, which the tool cannot switch on.
 - **The Reference's captions and tier in the dashboard take the Sankey's two reds** (Andy: _"the two tones of

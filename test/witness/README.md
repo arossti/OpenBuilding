@@ -38,6 +38,9 @@ ruler line the column whole on the sheet (`18 → 774 pt` landscape, `18 → 594
 column pixel in both engines (0.600 and 0.457); and it leaves a contact sheet of each print in `<out>`. WebKit is
 printed under three host margin settings (0, 0.25 and 0.6 in) because Safari's own are not the page's to know.
 Portrait is printed from `?anyorientation`, which takes the page's fixed landscape sheet away (`prep.js`).
+To try the reader's choices by hand: `?close=emissions,water` closes those sections (they must not print) and
+`?f280=on` turns S21's F280 Mode on (S21 prints only then): `node print/chrome-print.cjs '<url>?close=…' out.pdf
+landscape`, then `node print/analyse.cjs out.pdf -v` lists the sections on paper.
 
 What each must show:
 

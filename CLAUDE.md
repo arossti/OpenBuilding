@@ -19,8 +19,8 @@ handoff. New workplans start from `docs/workplans/WORKPLAN-TEMPLATE.md`.
 - **A push to `main` redeploys Pages.** Work on a branch; merge only on Andy's word in the session.
 - Serve locally: `npm run stage:data` once (copies runtime data into the gitignored `data/`), then
   `python3 schema/scripts/nocache-serve.py <port>`. A plain `python3 -m http.server` lets the browser keep stale modules.
-- Print is the browser's own (`obstyles.css` §8d: one scale for any sheet, sections never cut, a one-page
-  disclaimer; Chrome and Safari need different scale rules, explained there). After touching it, run
+- Print is the browser's own (`obstyles.css` §8d: only the sections open on screen print, one scale for any
+  sheet, sections never cut, a one-page disclaimer; Chrome and Safari need different scale rules, explained there). After touching it, run
   `test/witness/print/matrix.sh <out>` (see `test/witness/README.md`) and look at the contact sheets.
 - Lint and format the web code: `npm run lint`, `npx prettier --write <files you changed>` (run `npm install` once
   per clone). Format only the files you touch; a repo-wide `npm run format` rewrites unrelated files.

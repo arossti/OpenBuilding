@@ -5684,8 +5684,12 @@ body.reference-mode .op-v3 input:disabled {
 /* ── §8d OBJECTIVE in print: the browser's own Print makes the report ───────
    (Andy 2026-11-26: "We lean 100% on the browser's print functions. Nothing fancy.") The page's chrome is
    left out, the one page of cards flows over as many sheets as it needs, and the neutrals are re-pointed
-   to ink on white. Every section prints, open or collapsed on screen. As V3: landscape with narrow margins,
-   colour kept (it is data), buttons and Notes & Debug left out.
+   to ink on white. As V3: landscape with narrow margins, colour kept (it is data), buttons left out.
+   WHAT PRINTS: the dashboard, then every section that is OPEN on screen. A section closed on screen is left
+   out, so the reader picks the report's pages by opening and closing sections (Andy 2026-11-29: "any closed
+   tab is also a 'do not print' so users can pick and chose which pages they want printed this way (that's
+   how it worked under V3"). Never printed: Notes & Debug and the Glossary ("for a user's own eyes only"),
+   and S21 while its F280 Mode is Off.
    THE SCALE: the sections are laid out for a 1440 px window, so in print the masthead, the sections and the
    disclaimer are each a column 1260 px wide (--op-print-w), scaled to the sheet's own width. So the same
    lines wrap at the same words on any paper, in either orientation, in Chrome and in Safari.
@@ -5731,6 +5735,14 @@ body.reference-mode .op-v3 input:disabled {
     break-inside: avoid;
     page-break-inside: avoid;
   }
+  /* S21 with F280 Mode On is two sheets long: it starts a sheet of its own and breaks between its rows */
+  .app-beamweb #beam-panel-f280 {
+    display: block;
+    break-before: page;
+    page-break-before: always;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
   /* Nothing scrolls on paper. V3's section wrapper scrolls sideways on screen, and a scrolling box is cut
      from its heading by a page break in Safari (S16's diagram went to the next page alone) and clips what is
      wider than it. */
@@ -5756,13 +5768,15 @@ body.reference-mode .op-v3 input:disabled {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
-  /* Left out of the report: buttons, Notes & Debug, and the Glossary. The Glossary is the app's reference, not
-     the project's: on screen it scrolls inside a body as tall as the window, which on paper showed its first
-     dozen terms and cut the rest, and printed whole it is three and a half more sheets. */
+  /* Left out of the report (WHAT PRINTS, above): buttons; Notes & Debug and the Glossary, always; a section
+     closed on screen; and S21 while F280 Mode is Off, which is when V3's applyF280Mode hides its rows
+     (.f280-hidden-row), so the test is V3's own, on the model on screen. */
   .app-beamweb #beam-content button,
   .app-beamweb #beam-content .beam-ref-controls,
   .app-beamweb #beam-panel-notes,
-  .app-beamweb #beam-panel-glossary {
+  .app-beamweb #beam-panel-glossary,
+  .app-beamweb .op-v3-card:has(> .bw-asm-group-body[hidden]),
+  .app-beamweb #beam-panel-f280:has(#f280Compliance tr.f280-hidden-row) {
     display: none !important;
   }
   html.app-beamweb {
@@ -5830,10 +5844,6 @@ body.reference-mode .op-v3 input:disabled {
   }
   .app-beamweb #beam-content .bw-asm-group {
     overflow: visible;
-  }
-  /* every section prints, open or collapsed on screen */
-  .app-beamweb .op-v3-card > .bw-asm-group-body[hidden] {
-    display: block !important; /* over Bootstrap's [hidden] */
   }
   .app-beamweb .bw-asm-group-header {
     break-after: avoid;
