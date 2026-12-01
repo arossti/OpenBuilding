@@ -18,12 +18,75 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### ▶ START HERE (handoff 2026-11-27, late afternoon, the laptop `M2max`) — written for a cold start after a /clear
+### ▶ START HERE (handoff 2026-12-01, evening, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is **`11b440a`** (PR #47, S09's cooling caption, merged) plus this handoff,
-deployed to https://arossti.github.io/OpenBuilding/. No other PR is open. Everything of 2026-11-27 in this
-repository is display only: no calculation changed all day. Parity against V3: 2146 / 2146 on all 16 cases;
-every witness of `test/witness/README.md` passes.
+**Where things stand.** `main` is **`bd25fdd`** (PR #53), deployed to https://arossti.github.io/OpenBuilding/.
+No PR is open here. The live arc is in ABCD.EARTH: **the HTML Builders brought to ABCD's numbers, by tranche**
+(below). OBJECTIVE's calculation did not change on 2026-12-01: parity against V3 still 2146 / 2146 (not re-run:
+nothing under `src/` changed except V3's `FileHandler.js`/`ExcelMapper.js`, untouched; the Excel library under
+them changed version, below).
+
+**DONE 2026-12-01 (laptop): PRs #51, #52, #53 here; ABCD #1073, #1074, #1075.**
+
+- **#51, the dependency manifest** (`dependencies.html`) describes O4's site, not BEAMweb's: every library,
+  local vendor file and internal file each page loads, page by page, and a drift detector that also flags a
+  library a page loads but never calls.
+- **#52, O4 housekeeping.**
+  - Three libraries nothing called are gone from `objectivepro.html`: dagre-d3, jsPDF and html2canvas,
+    about 1.3 MB. **Chart.js stays, idle on purpose** (Andy: _"there are graphs in OBJECTIVE 3 (for Excel)
+    that we have not migrated yet but I would like to someday. It may also be useful for additional reports
+    from OBJECTIVE v4"_). **No PDF writer in JS, ever** (_"we did experiment with some and they were total
+    flops"_).
+  - **SheetJS 0.18.5 → 0.20.3** (`cdn.sheetjs.com`): closes CVE-2023-30533 and CVE-2024-22363. V3's
+    ExcelMapper reads TEUIv3046.xlsx identically under both versions (124 Target, 122 Reference fields).
+  - **No BfCA or BEAM in what a visitor reads** (Andy: _"we really need to clear out any/all public facing
+    BfCA and BEAM references now"_): the landing card, Take Off, Eh!'s tooltips, the README. The code names
+    (`js/beam/`, `app-beamweb`, `beam-*` IDs, `window.BEAM`) remain, for the CSS audit.
+- **#53 + ABCD #1073 – #1075, a web Builder's one record into ABCD** (ABCD `ABCD-BUILDERS.md` §7.0a). The
+  Opening and Section Builders have **export to ABCD**: one `.art` holding the selected opening, or the
+  junctions changed in this browser, which ABCD's File ▸ Open, File ▸ Import, File ▸ Merge or Builder
+  Manager ▸ Import .art into This File adds to the open file, replacing nothing. In OBJECTIVE's popup the
+  button is hidden; Apply Selected is unchanged. ABCD's `.artlib` import now refuses an entry whose name
+  leaves the library folder. The **Assembly Builder stays the page of 2026-11-26** until its numbers agree with
+  ABCD's (BUGLIST #266, below).
+- **The laptop has WebKit for andy-rnd's Playwright again** (`cd ../andy-rnd && npx playwright install webkit`,
+  build 2215). The four `builders-*` witnesses pass on #53.
+
+**RULED 2026-12-01 (Andy):**
+
+- **"O4"** is his name for OBJECTIVE v4.0 and its ecosystem.
+- **O4 must be self-sufficient** (_"When we eventually retire V3, V4 will take its place, so it needs to be
+  self sufficient soon"_). `src/` is O4's engine (it came from V3); its run time already needs nothing of V3's.
+  **The self-sufficiency PR comes after the CSS audit** (_"Yes, do it after the CSS audit"_): V3's answers for
+  the 16 cases frozen into a fixture here, which `parity.cjs` reads instead of a live andy-rnd; Playwright
+  installed in this repo; the rule that `src/` stays verbatim dropped; **and a v3.046-only guard on Excel
+  import** (_"Yes, fold it into the self-sufficiency PR"_). No calculation change. The F280 harness, the Annex J
+  fixture and Kieran's cases are a separate decision: they cannot come into this public repo as they are.
+- **Excel is legacy support, and v3.046 is the only workbook it must read** (_"that is the sunset version.
+  Excel will no longer be used for anyone's OBJECTIVE work"_). A v3.030 workbook reads wrong values (its rows
+  moved); that is out of scope, and the guard above will say so instead of loading them.
+- **The CSS audit also renames the code names** (`js/beam/` → `js/objective/`, `app-beamweb` →
+  `app-objective`, the `beam-*` IDs).
+- **The BfCA data stays in the repo** (`docs/csv files from BEAM/`, `docs/beam-samples/`, `schema/materials/`,
+  `database.html`) until Andy has asked BfCA whether we may a) use it or b) trash it.
+- **No material editing in the web Material Builder for now** (_"it must be right or users will contribute to
+  slop-ifying their own ABCD installation"_).
+
+**THE LIVE ARC: the HTML Builders to ABCD's numbers (BUGLIST #266), one tranche per session, a /clear
+between.** Andy: _"ABCD gets these values correct, costs and total ECI ... What is stale is the HTML/JS
+version"_ and _"we should clear between each tranche, Materials first, then Assemblies, then Openings, then
+Section builder pairs"_. The pages carry ABCD's current data but compute it with JavaScript of about
+2026-10-22. **The handoff is ABCD `artex-osx/docs/architecture discipline/ABCD-BUILDERS.md` §7.0b** (the
+baseline, how to measure, each tranche's done-when). Branch `Assembly-Page-Parity` in ABCD (pushed, no PR):
+the page's fold contract restored; the page disagrees with ABCD on 119 of 119 assemblies (cost 119, count
+118, RSI 73, ECI 38). **Tranche 1, Materials, is next.** It matters to O4: S11's Apply Selected writes the
+page's RSI and S05's E.3.5 sums its ECI, so the Assembly page is published only once it agrees with ABCD on all 119. Each finished tranche is published here with `npm run builders:publish` (⚠ until tranche 2 ends, put
+`builders/assembly-builder.html` back with `git checkout HEAD --` after a publish and read its fold banner:
+the script's snapshot takes ABCD's latest commit of the page).
+
+**THE OPENBUILDING QUEUE after the tranches, as ruled:** the `obstyles.css` audit (bring the list and a
+proposed standard before editing; the code-name rename goes with it) → the O4 self-sufficiency PR (with the
+Excel guard). Easy mode from S10 stays as ruled 2026-11-27 (below); Andy sets its place.
 
 **DONE 2026-11-29 (laptop), PR #49: the top block and the dashboard.** Andy: _"Our goal today is to clean up this
 top block"_. Display only: no calculation, no saved file, nothing under `src/`.
@@ -178,8 +241,8 @@ rules on it at his smoke. His rules so far:
 - S15's ∑ Other Energy is hidden at Targeted Use, not zeroed: the engine still multiplies typed bills by prices
   there. Nothing reads it.
 - **Later passes Andy named:** collapsing the empty columns and rows that hiding leaves (S03's Elevation and
-  S04's Nuclear Waste sit alone on their rows); the Builders inside OBJECTIVE brought up to ABCD.EARTH's
-  refinements (_"just not yet"_; until then leave them alone, S11's ID buttons and S05's E.3.5 included).
+  S04's Nuclear Waste sit alone on their rows). (The Builders brought up to ABCD.EARTH, _"just not yet"_ on
+  2026-11-27, STARTED 2026-12-01: the live arc above.)
 
 **The F280 verification: the email to CSA is ready and waits on one file from Kieran.** On 2026-11-27 Andy
 softened the CSA email on his building-science advisor's advice, and it now goes from Andy himself as
@@ -210,7 +273,9 @@ The rest of its state, and the private folder it lives in, are further down ("Wh
 **To start:** `hostname` (the laptop is `M2max`); `git -C ~/.claude/projects/-Users-andrewthomson-Documents-OpenBuilding/memory pull -q`;
 here `git checkout main && git pull`; serve with `python3 schema/scripts/nocache-serve.py 8831` and
 `(cd ../andy-rnd && node test/static-server.cjs 8791)`; `test/witness/README.md` has every probe and what it
-must show (`export NODE_PATH=../andy-rnd/node_modules` in the same shell, or Playwright is not found).
+must show (`export NODE_PATH=../andy-rnd/node_modules` in the same shell, or Playwright is not found; until the
+self-sufficiency PR, Playwright and its WebKit are andy-rnd's). For the Builders arc, also sync ABCD
+(`git -C ~/Documents/ABCD.EARTH pull private main`, its memory) and read its `ABCD-BUILDERS.md` §7.0b.
 
 ### The record of 2026-11-27, newest first (PR #37 – #46: Easy / Expert, the IDs, the reading aids)
 
@@ -1524,3 +1589,4 @@ Witnesses to write with it:
 | 2026-11-25 | `0a318bb`                     | §0 shipped / remaining; `objectivepro.html`; Assemblies published; §9 the port        |
 | 2026-11-25 | `62cb91a`                     | ruled: Pro = v4, the Rust app and the web app                                         |
 | 2026-11-25 | this commit                   | ruled: no BEAM legacy; S01 dashboard + masthead HUD; P0 rewritten; cold-start handoff |
+| 2026-12-01 | handoff PR after `bd25fdd`    | §0: PRs #51 – #53, ABCD #1073 – #1075, the day's rulings, the Builders parity arc     |
