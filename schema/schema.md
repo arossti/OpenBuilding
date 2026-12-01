@@ -77,9 +77,11 @@ between.** Andy: _"ABCD gets these values correct, costs and total ECI ... What 
 version"_ and _"we should clear between each tranche, Materials first, then Assemblies, then Openings, then
 Section builder pairs"_. The pages carry ABCD's current data but compute it with JavaScript of about
 2026-10-22. **The handoff is ABCD `artex-osx/docs/architecture discipline/ABCD-BUILDERS.md` §7.0b** (the
-baseline, how to measure, each tranche's done-when). Branch `Assembly-Page-Parity` in ABCD (pushed, no PR):
-the page's fold contract restored; the page disagrees with ABCD on 119 of 119 assemblies (cost 119, count
-118, RSI 73, ECI 38). **Tranche 1, Materials, is next.** It matters to O4: S11's Apply Selected writes the
+baseline, how to measure, each tranche's done-when). **Tranche 1, Materials, is DONE** (ABCD #1076; published
+here as #55): the Assembly and Opening pages price from ABCD's price book. The Assembly page now disagrees
+with ABCD on 39 of 119 assemblies (cost 0, count 0, RSI 27, ECI 38; from 119 of 119), and the Opening page
+agrees with ABCD's contract on all 13 openings. **Tranche 2, Assemblies (the RSI and ECI fold), is next**,
+in a fresh session; start on a new ABCD branch from `main`. It matters to O4: S11's Apply Selected writes the
 page's RSI and S05's E.3.5 sums its ECI, so the Assembly page is published only once it agrees with ABCD on all 119. Each finished tranche is published here with `npm run builders:publish` (⚠ until tranche 2 ends, put
 `builders/assembly-builder.html` back with `git checkout HEAD --` after a publish and read its fold banner:
 the script's snapshot takes ABCD's latest commit of the page).
