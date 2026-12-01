@@ -62,9 +62,9 @@
         <section class="dep-section">
           <h2>1. External libraries — version-pinned</h2>
           <p class="lede">
-            OBJECTIVE 4.0 runs V3's engine and sections verbatim (<code>src/</code>), so its libraries are V3's, at V3's
-            versions, as classic scripts. Take Off, Eh! keeps PDF.js local. The Builders load nothing: each is one
-            self-contained page published from ABCD.EARTH.
+            OBJECTIVE 4.0 runs V3's engine and sections verbatim (<code>src/</code>), so its libraries are V3's, as
+            classic scripts, at V3's versions except SheetJS (0.20.3, for its security fixes). Take Off, Eh! keeps
+            PDF.js local. The Builders load nothing: each is one self-contained page published from ABCD.EARTH.
           </p>
           <table class="dep-table" id="cdn-table">
             <thead>
@@ -142,16 +142,14 @@
             </thead>
             <tbody>
               <tr>
-                <td>Idle libraries in OBJECTIVE</td>
+                <td>Chart.js, kept idle</td>
                 <td>
-                  <code>objectivepro.html</code> loads four libraries because V3 loads them, and nothing it runs calls
-                  them: Chart.js 3.7.1 (195 KB), dagre-d3 0.6.4 (725 KB), jsPDF 2.5.1 (364 KB) and html2canvas 1.4.1
-                  (199 KB), about 1.5 MB of script on every load (sizes uncompressed). jsPDF is named only in
-                  <code>src/core/init.js</code>, which 4.0 does not load (<code>js/objective-boot.js</code> replaces
-                  it), and there only in a comment: V3 retired its PDF report for the browser's print, as 4.0 does
-                  (<code>obstyles.css</code> §8d). The Dependency graph draws with <code>dagre</code>, not
-                  <code>dagre-d3</code>. The drift detector (§0) flags each one; removing them is four lines in
-                  <code>objectivepro.html</code>.
+                  Nothing in <code>src/</code> or <code>js/</code> draws a Chart yet (195 KB uncompressed). It stays for
+                  the graphs in OBJECTIVE 3's Excel that are still to migrate, and for O4's reports (Andy 2026-12-01).
+                  The drift detector (§0) notes it and will say so once code calls it. dagre-d3, jsPDF and html2canvas,
+                  which V3 also loads, were removed from <code>objectivepro.html</code> on 2026-12-01: nothing called
+                  them (jsPDF only in <code>src/core/init.js</code>, which 4.0 does not load). PDF writers are not to
+                  come back; print is the browser's own (<code>obstyles.css</code> §8d).
                 </td>
               </tr>
               <tr>
@@ -166,12 +164,12 @@
               <tr>
                 <td>SheetJS / xlsx</td>
                 <td>
-                  <code>0.18.5</code>, V3's pin, is the last release on npm and cdnjs; SheetJS now publishes from
-                  <code>cdn.sheetjs.com</code>. It reads the <code>.xlsx</code> / <code>.xls</code> that File &gt; Open
-                  accepts (<code>ExcelMapper.js</code>, <code>FileHandler.js</code>). Two advisories touch 0.18.5 when
-                  it reads a crafted file: prototype pollution (CVE-2023-30533, fixed in 0.19.3) and a ReDoS
-                  (CVE-2024-22363, fixed in 0.20.2). The users open their own files, so the exposure is small; an
-                  upgrade is a V3 change too.
+                  <code>0.20.3</code> from <code>cdn.sheetjs.com</code> (SheetJS no longer publishes to npm or cdnjs; V3
+                  still loads 0.18.5 from cdnjs). It reads the <code>.xlsx</code> / <code>.xls</code> that File &gt;
+                  Open accepts (<code>ExcelMapper.js</code>, <code>FileHandler.js</code>). The upgrade closes
+                  CVE-2023-30533 (prototype pollution) and CVE-2024-22363 (ReDoS), both raised by a crafted file.
+                  Checked 2026-12-01: 0.18.5 and 0.20.3 give V3's ExcelMapper identical Target and Reference values from
+                  a TEUI v3.046 workbook and from a v3.030 one.
                 </td>
               </tr>
               <tr>
@@ -325,8 +323,8 @@
         },
         {
           name: "SheetJS (xlsx)",
-          version: "0.18.5",
-          url: "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
+          version: "0.20.3",
+          url: "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",
           kind: "script",
           purpose: "Reads the .xlsx / .xls that File > Open accepts (ExcelMapper.js, FileHandler.js). Read-only.",
           usedBy: ["OBJECTIVE"],
@@ -338,44 +336,12 @@
           version: "3.7.1",
           url: "https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js",
           kind: "script",
-          purpose: "Loaded because V3 loads it. Nothing in src/ or js/ draws a Chart.",
+          purpose:
+            "Kept on purpose, not yet called: V3's Excel graphs are still to migrate, and O4's reports may use it (Andy 2026-12-01).",
           usedBy: ["OBJECTIVE"],
           status: "idle",
           globals: "window.Chart",
           calledAs: /\bnew Chart\b|\bChart\./
-        },
-        {
-          name: "dagre-d3",
-          version: "0.6.4",
-          url: "https://cdnjs.cloudflare.com/ajax/libs/dagre-d3/0.6.4/dagre-d3.min.js",
-          kind: "script",
-          purpose: "Loaded because V3 loads it. The Dependency graph uses dagre + d3 directly, never dagreD3.",
-          usedBy: ["OBJECTIVE"],
-          status: "idle",
-          globals: "window.dagreD3",
-          calledAs: /\bdagreD3\b/
-        },
-        {
-          name: "jsPDF",
-          version: "2.5.1",
-          url: "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
-          kind: "script",
-          purpose: "Loaded because V3 loads it. Print is the browser's own (obstyles.css §8d); no PDF is built in JS.",
-          usedBy: ["OBJECTIVE"],
-          status: "idle",
-          globals: "window.jspdf",
-          calledAs: /\bjspdf\.|\bjsPDF\b/
-        },
-        {
-          name: "html2canvas",
-          version: "1.4.1",
-          url: "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
-          kind: "script",
-          purpose: "Loaded because V3 loads it (jsPDF's page capture). Nothing calls it.",
-          usedBy: ["OBJECTIVE"],
-          status: "idle",
-          globals: "window.html2canvas",
-          calledAs: /\bhtml2canvas\s*\(/
         },
         {
           name: "PDF.js (core)",
