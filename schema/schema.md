@@ -20,8 +20,8 @@
 
 ### ▶ START HERE (handoff 2026-12-01, evening, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is **`bd25fdd`** (PR #53), deployed to https://arossti.github.io/OpenBuilding/.
-No PR is open here. The live arc is in ABCD.EARTH: **the HTML Builders brought to ABCD's numbers, by tranche**
+**Where things stand.** `main` is **`12da6d2`** (PR #55), deployed to https://arossti.github.io/OpenBuilding/.
+Open here: `Publish-Assembly-Builder` (tranche 2's publish). The live arc is in ABCD.EARTH: **the HTML Builders brought to ABCD's numbers, by tranche**
 (below). OBJECTIVE's calculation did not change on 2026-12-01: parity against V3 still 2146 / 2146 (not re-run:
 nothing under `src/` changed except V3's `FileHandler.js`/`ExcelMapper.js`, untouched; the Excel library under
 them changed version, below).
@@ -80,11 +80,12 @@ Section builder pairs"_. The pages carry ABCD's current data but compute it with
 baseline, how to measure, each tranche's done-when). **Tranche 1, Materials, is DONE** (ABCD #1076; published
 here as #55): the Assembly and Opening pages price from ABCD's price book. The Assembly page now disagrees
 with ABCD on 39 of 119 assemblies (cost 0, count 0, RSI 27, ECI 38; from 119 of 119), and the Opening page
-agrees with ABCD's contract on all 13 openings. **Tranche 2, Assemblies (the RSI and ECI fold), is next**,
-in a fresh session; start on a new ABCD branch from `main`. It matters to O4: S11's Apply Selected writes the
-page's RSI and S05's E.3.5 sums its ECI, so the Assembly page is published only once it agrees with ABCD on all 119. Each finished tranche is published here with `npm run builders:publish` (⚠ until tranche 2 ends, put
-`builders/assembly-builder.html` back with `git checkout HEAD --` after a publish and read its fold banner:
-the script's snapshot takes ABCD's latest commit of the page).
+agrees with ABCD's contract on all 13 openings. **Tranche 2, Assemblies, is DONE** (ABCD #1077, merged
+`b5ad90881`; published here by `Publish-Assembly-Builder`). The Assembly page agrees with ABCD on all 119
+assemblies: cost, RSI and ECI. It has **export to ABCD**, and it is rebuilt from today's seed on every publish (the
+snapshot is gone, so a publish needs no restore). S11's Apply Selected and S05's E.3.5 now carry ABCD's numbers.
+**Tranche 3, Openings, is next**, in a fresh session, on a new ABCD branch from `main`. Each finished tranche
+is published here with `npm run builders:publish`.
 
 **THE OPENBUILDING QUEUE after the tranches, as ruled:** the `obstyles.css` audit (bring the list and a
 proposed standard before editing; the code-name rename goes with it) → the O4 self-sufficiency PR (with the
@@ -1000,8 +1001,8 @@ cached stale copies on 8796, Andy saw a narrow page). andy-rnd for comparison: `
 - Logos as SVG: the OpenBuilding house (`graphics/ob-*.svg`) and OBJECTIVE (`graphics/objective-*.svg`, Quicksand).
 - The PDF-Parser → **Take Off, Eh!** (`takeoffeh.html`, code name `TakeOffEh`).
 - The BEAM page → **OBJECTIVE 4.0** at **`objectivepro.html`** (was `beamweb.html`); its Introduction describes v4.
-- The Builders from ABCD.EARTH in `builders/` (§5.2): Materials and Section Builder from today's seed; Assemblies as
-  a snapshot of 2026-10-22 (ABCD BUGLIST #266), which passes the app's own cross-check.
+- The Builders from ABCD.EARTH in `builders/` (§5.2): all four from today's seed. (Assemblies was a snapshot of
+  2026-10-22 until ABCD BUGLIST #266's tranche 2, 2026-12-01.)
 - One set of design tokens for every web page, cyan on the web (§6).
 - This plan moved here from andy-rnd (andy-rnd #25 merged, `5e0b2f0`: a pointer there).
 
@@ -1169,7 +1170,7 @@ under their wall (`sample csv exports/pdf-parser-measurements.csv`). Two additio
 | Materials         | `builders/material-builder.html`         | published, read-only                                            |
 | Material Database | `database.html`                          | kept for its look until Materials replaces it (Andy)            |
 | OBJECTIVE         | `objectivepro.html` (was `beamweb.html`) | v4 Alpha: the BEAM layout, being repurposed as v4's inputs (§9) |
-| Assemblies        | `builders/assembly-builder.html`         | published as a snapshot of 2026-10-22 (ABCD BUGLIST #266)       |
+| Assemblies        | `builders/assembly-builder.html`         | published from today's seed (a snapshot until 2026-12-01)        |
 | Section Builder   | `builders/section-builder.html`          | published                                                       |
 
 ### 5.2 The Builders are build output from ABCD.EARTH
@@ -1353,8 +1354,8 @@ Builders work in BOTH models, each row holding one assembly per model (§0 REMAI
   `Lg`. For the selected assembly it shows Effective RSI (`#f-rsi-eff`), Effective U (`#f-u-eff`), Embodied Carbon
   Intensity in kgCO2e/m² (`#f-eci`), the biogenic line and the total thickness, by the chosen RSI method (NBC ·
   ISO 6946 · HFT, the last from baked results). It reads no URL parameter and sends no message today.
-- **It is a snapshot** (ABCD BUGLIST #266): the page as committed 2026-10-22 with that day's seed, published as
-  committed. Its script can still be edited at the source; only a re-seed is blocked.
+- **It is rebuilt from today's seed on every publish** (since ABCD #1077, 2026-12-01; a 2026-10-22 snapshot
+  before). Its fold agrees with the app's on all 119 seeded assemblies (`window.__foldCheck`).
 - **The Opening Builder** (`builders/opening-builder.html`) is rebuilt from today's seed on every publish.
 - **S05**: `d_39` chooses the embodied-carbon source; with "Modelled Value" it reads `i_41` (kgCO2e/m²), which is
   typed today.
@@ -1445,6 +1446,9 @@ certified_by, w_mm, h_mm, edited }`. In `js/objective-builders.mjs` the door (B.
   110.22, "sum: all 3" (26.02 × 1304.07 + 47.965 × 705.27 + 51.648 × 1100.93, over 1130.63 m²); a window hosted in
   the wall takes its 81.14 m² off (120.73 / 106.78); `i_41` 345.82 and `d_40` 390.99 unchanged throughout; another
   project clears it.
+  **Republished 2026-12-01 at ABCD's fold (#1077):** the wall `Wa | R36 2x6 + 3" CB110` reads ECI 42.007 (the
+  snapshot had 47.965), so roof + wall + slab is 120.42 / 106.51 and with the window hosted 117.01 / 103.49; the
+  slab alone is unchanged, 56.86 / 50.29.
 
 ### 10.4 Witnesses
 
@@ -1457,8 +1461,8 @@ certified_by, w_mm, h_mm, edited }`. In `js/objective-builders.mjs` the door (B.
 
 - The Assembly Builder is 2.6 MB and the Opening Builder 1.3 MB: each loads once, on the first click, and is cached.
   They are not loaded with OBJECTIVE itself.
-- The Assembly Builder is the 2026-10-22 snapshot until ABCD BUGLIST #266 is fixed: the values applied are that
-  library's (115 assemblies), and its baked HFT results are a month older than the app's.
+- The Assembly Builder applies ABCD's own numbers (119 assemblies, the app's fold and HFT results) since
+  2026-12-01; before, it was the 2026-10-22 snapshot (115 assemblies).
 - A row's assembly is saved in the project's CSV as `ca_<row>`, a column only for a row that has one.
 
 ### 10.6 Answered (Andy 2026-11-26: yes to all four)

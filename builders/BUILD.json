@@ -1,19 +1,13 @@
 {
-  "built_at": "2026-12-01T16:27:17",
-  "abcd_commit": "f91688936",
+  "built_at": "2026-12-01T17:19:05",
+  "abcd_commit": "b5ad90881",
   "source": "ABCD.EARTH artex-osx/docs/mockups (publish_builders.py)",
   "pages": [
     "material-builder.html",
     "section-builder.html",
-    "opening-builder.html"
+    "opening-builder.html",
+    "assembly-builder.html"
   ],
-  "snapshots": {
-    "assembly-builder.html": {
-      "as_committed": "8851a8d61 2026-11-26",
-      "why": "BUGLIST #266 \u2014 rebuilt from today's seed it disagrees with the app; the committed build (its 2026-10-22 seed) agrees with the app's fold fixture on all 115 assemblies (Andy 2026-11-25: port it now)",
-      "kept_at_publish": "2026-12-01: kept as published 2026-11-26. ABCD's later commits of the page (045e2adbb, 59661f0ab) re-pasted a newer seed, and that page's own fold check reads 'THIS PAGE DISAGREES WITH THE APP on 115 of 115'."
-    }
-  },
   "seed": {
     "materials.json": "2c2347ee55b8048a",
     "prices.json": "973b5550234361e5",
