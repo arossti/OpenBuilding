@@ -18,15 +18,14 @@
         <div>
           <h1 class="dep-title">Dependency Manifest</h1>
           <span class="dep-subtitle"
-            >Central registry of every CDN, font, and internal module used across the OpenBuilding app ecosystem. Not
-            linked from the public nav — find via direct URL.</span
+            >Every CDN library, local vendor file and internal module the OpenBuilding.ca pages load: OBJECTIVE 4.0
+            first, then Take Off, Eh!, the Builders and the landing page. Not linked from the public nav.</span
           >
         </div>
         <div style="flex: 1"></div>
         <a href="index.html" class="nav-btn" target="_blank" rel="noopener">Home</a>
-        <a href="takeoffeh.html" class="nav-btn" target="_blank" rel="noopener">Take Off, Eh!</a>
-        <a href="database.html" class="nav-btn" target="_blank" rel="noopener">Database</a>
         <a href="objectivepro.html" class="nav-btn" target="_blank" rel="noopener">OBJECTIVE</a>
+        <a href="takeoffeh.html" class="nav-btn" target="_blank" rel="noopener">Take Off, Eh!</a>
       </header>
 
       <!-- ── Probe status bar ───────────────────────── -->
@@ -42,28 +41,30 @@
       <main class="dep-body">
         <!-- ── §0 Drift detector ─────────────────────── -->
         <section class="dep-section">
-          <h2>0. Drift detector — manifest vs. what apps actually load</h2>
+          <h2>0. Drift detector — manifest vs. what the pages load and call</h2>
           <p class="lede">
-            Fetches every app HTML, parses its <code>&lt;script src&gt;</code> and <code>&lt;link href&gt;</code> tags,
-            compares against the manifest. Catches three drift conditions:
-            <span class="dep-tag" style="border-color: var(--red); color: var(--red)">stale</span> manifest claims app
-            uses a dep but the app does not load it ·
-            <span class="dep-tag" style="border-color: var(--gold); color: var(--gold)">miss</span> app loads a dep not
-            in the manifest ·
-            <span class="dep-tag" style="border-color: var(--accent-lit); color: var(--accent-lit)">ok</span> everything
-            lines up.
+            Fetches every page, parses its <code>&lt;script src&gt;</code> and <code>&lt;link href&gt;</code> tags,
+            reads its local scripts and ES modules, and compares them with the manifest:
+            <span class="dep-tag" style="border-color: var(--red); color: var(--red)">stale</span> the manifest says a
+            page loads a dependency it does not load ·
+            <span class="dep-tag" style="border-color: var(--gold); color: var(--gold)">miss</span> a page loads a
+            dependency the manifest does not list · <span class="dep-tag idle">idle</span> a page loads a library its
+            code never calls, or the manifest calls one idle that the code now calls ·
+            <span class="dep-tag" style="border-color: var(--accent-lit); color: var(--accent-lit)">ok</span>
+            everything lines up.
           </p>
           <div class="dep-drift" id="drift-report">
-            <p class="dep-subtitle">Scanning apps…</p>
+            <p class="dep-subtitle">Scanning pages…</p>
           </div>
         </section>
 
         <!-- ── §1 External CDNs ──────────────────────── -->
         <section class="dep-section">
-          <h2>1. External CDNs — version-pinned</h2>
+          <h2>1. External libraries — version-pinned</h2>
           <p class="lede">
-            Copy the snippets into new apps. Keep versions aligned — bumping Bootstrap Icons from 1.10.3 to 1.11.3 is a
-            minor release and safe; breaking changes on any other library require a cross-app review.
+            OBJECTIVE 4.0 runs V3's engine and sections verbatim (<code>src/</code>), so its libraries are V3's, at V3's
+            versions, as classic scripts. Take Off, Eh! keeps PDF.js local. The Builders load nothing: each is one
+            self-contained page published from ABCD.EARTH.
           </p>
           <table class="dep-table" id="cdn-table">
             <thead>
@@ -71,8 +72,8 @@
                 <th style="width: 60px">Status</th>
                 <th style="width: 160px">Name</th>
                 <th>URL · version</th>
-                <th style="width: 220px">Purpose</th>
-                <th style="width: 180px">Used by</th>
+                <th style="width: 260px">Purpose</th>
+                <th style="width: 140px">Used by</th>
                 <th style="width: 80px">Snippet</th>
               </tr>
             </thead>
@@ -84,29 +85,40 @@
 
         <!-- ── §2 Internal modules ──────────────────── -->
         <section class="dep-section">
-          <h2>2. Internal modules — shared styles + scripts</h2>
-          <p class="lede">CSS foundation + per-app stylesheets, shared ES modules, planned shared/ directory.</p>
+          <h2>2. Internal files — pages, modules, data</h2>
+          <p class="lede">
+            What each page loads or fetches from this repo, page by page. The Pages workflow
+            (<code>.github/workflows/deploy-pages.yml</code>) copies the pages by name and <code>js/</code>,
+            <code>graphics/</code>, <code>lib/</code>, <code>builders/</code>, <code>src/</code>,
+            <code>climate/</code> whole.
+          </p>
           <table class="dep-table" id="internal-table">
             <thead>
               <tr>
                 <th style="width: 60px">Status</th>
-                <th style="width: 200px">Path</th>
+                <th style="width: 240px">Path</th>
                 <th>Purpose</th>
-                <th style="width: 180px">Used by</th>
+                <th style="width: 140px">Used by</th>
               </tr>
             </thead>
             <tbody>
               <!-- rows generated by JS from INTERNAL below -->
             </tbody>
           </table>
+          <p class="dep-subtitle" style="margin-top: 8px">
+            <i class="bi bi-check-circle dep-status-ok"></i> loaded ·
+            <i class="bi bi-pc-display dep-status-pending"></i> local only, never deployed ·
+            <i class="bi bi-dash-circle dep-status-idle"></i> on disk (and deployed) but loaded by nothing
+          </p>
         </section>
 
         <!-- ── §3 Per-app usage matrix ──────────────── -->
         <section class="dep-section">
-          <h2>3. Per-app usage matrix</h2>
+          <h2>3. Per-page usage matrix</h2>
           <p class="lede">
-            Which dependencies each app loads at boot. Gaps are intentional (e.g., Take Off, Eh! does not need Bootstrap
-            JS).
+            The external libraries, and the internal files more than one page shares. Gaps are intentional: only
+            OBJECTIVE needs Bootstrap, and the Builders share nothing at run time (each carries its own copy of the
+            tokens).
           </p>
           <table class="dep-table" id="matrix-table">
             <thead>
@@ -130,47 +142,74 @@
             </thead>
             <tbody>
               <tr>
-                <td>Bootstrap Icons</td>
+                <td>Idle libraries in OBJECTIVE</td>
                 <td>
-                  OpenBuilding.ca apps standardise on <code>1.11.3</code>. OBJECTIVE (sibling repo at
-                  <code>openbuilding-ca/objective</code>) still uses <code>1.10.3</code> — plan to bump on next
-                  OBJECTIVE rev.
+                  <code>objectivepro.html</code> loads four libraries because V3 loads them, and nothing it runs calls
+                  them: Chart.js 3.7.1 (195 KB), dagre-d3 0.6.4 (725 KB), jsPDF 2.5.1 (364 KB) and html2canvas 1.4.1
+                  (199 KB), about 1.5 MB of script on every load (sizes uncompressed). jsPDF is named only in
+                  <code>src/core/init.js</code>, which 4.0 does not load (<code>js/objective-boot.js</code> replaces
+                  it), and there only in a comment: V3 retired its PDF report for the browser's print, as 4.0 does
+                  (<code>obstyles.css</code> §8d). The Dependency graph draws with <code>dagre</code>, not
+                  <code>dagre-d3</code>. The drift detector (§0) flags each one; removing them is four lines in
+                  <code>objectivepro.html</code>.
                 </td>
               </tr>
               <tr>
-                <td>Bootstrap CSS/JS</td>
+                <td>D3</td>
                 <td>
-                  Loaded by BEAMweb only (modal, dropdown, tab, btn-group). Take Off, Eh! / Database do their UI
-                  without Bootstrap; Database viewer is a good reference for how far you can go with raw CSS.
+                  <code>https://d3js.org/d3.v7.min.js</code> is not pinned: it serves the newest 7.x (7.9.2 at this
+                  writing). V3 loads the same URL. To pin, use
+                  <code>https://cdn.jsdelivr.net/npm/d3@7.9.2/dist/d3.min.js</code>. d3-sankey 0.12.3 attaches to the
+                  <code>d3</code> global, so it loads after D3.
                 </td>
               </tr>
               <tr>
                 <td>SheetJS / xlsx</td>
                 <td>
-                  Matches OBJECTIVE's pinned version <code>0.18.5</code>. Attaches to <code>window.XLSX</code>. Used by
-                  BEAMweb for <em>read-only</em> BEAM workbook import. No export planned (one-way convenience per
-                  BEAMweb.md §0).
+                  <code>0.18.5</code>, V3's pin, is the last release on npm and cdnjs; SheetJS now publishes from
+                  <code>cdn.sheetjs.com</code>. It reads the <code>.xlsx</code> / <code>.xls</code> that File &gt; Open
+                  accepts (<code>ExcelMapper.js</code>, <code>FileHandler.js</code>). Two advisories touch 0.18.5 when
+                  it reads a crafted file: prototype pollution (CVE-2023-30533, fixed in 0.19.3) and a ReDoS
+                  (CVE-2024-22363, fixed in 0.20.2). The users open their own files, so the exposure is small; an
+                  upgrade is a V3 change too.
+                </td>
+              </tr>
+              <tr>
+                <td>Bootstrap 5.1.3</td>
+                <td>
+                  OBJECTIVE only, at V3's version, so V3's code runs unchanged: the File / Edit / View menus
+                  (dropdowns), the field help (popovers, <code>TooltipManager.js</code>) and V3's modals. The other
+                  pages do their UI in <code>obstyles.css</code> alone.
+                </td>
+              </tr>
+              <tr>
+                <td>Bootstrap Icons</td>
+                <td>
+                  Every page here uses <code>1.11.3</code>. V3 on Cloudflare (<code>objective.openbuilding.ca</code>)
+                  still loads <code>1.10.3</code>; the icons V3's code names render the same in 1.11.3.
                 </td>
               </tr>
               <tr>
                 <td>PDF.js</td>
                 <td>
-                  Take Off, Eh! uses <code>4.9.155</code> loaded locally from <code>lib/</code> (not CDN). Keep local to
-                  avoid CDN downtime for the core feature.
+                  Take Off, Eh! uses <code>4.9.155</code> from <code>lib/</code> (not a CDN), so the core feature never
+                  waits on one. OBJECTIVE does not load it: its Take Off, Eh! import
+                  (<code>js/beam/pdf-bridge-import.mjs</code>) reads the saved project from IndexedDB.
                 </td>
               </tr>
               <tr>
-                <td>jsPDF + html2canvas</td>
+                <td>Fonts</td>
                 <td>
-                  OBJECTIVE had these loaded but <em>disabled</em> in favour of browser-native
-                  <code>window.print()</code>. BEAMweb follows the same pattern — print is the export.
+                  No web fonts. <code>obstyles.css</code> sets system stacks (Helvetica Neue, Courier New);
+                  <code>builders/tokens.css</code> is its first <code>@import</code>.
                 </td>
               </tr>
               <tr>
-                <td>D3 + dagre + d3-sankey</td>
+                <td>OBJECTIVE Pro, native</td>
                 <td>
-                  OBJECTIVE only. Used for Sankey (S16) and dependency graph (S17). BEAMweb may adopt when Phase 9 (calc
-                  graph) lands.
+                  The Rust app is built in ABCD.EARTH with its own (Cargo) dependencies, and nothing crosses between the
+                  two repos at build time. The one link is <code>npm run builders:publish</code>, which copies the
+                  Builders' built pages into <code>builders/</code> (stamped in <code>builders/BUILD.json</code>).
                 </td>
               </tr>
             </tbody>
@@ -179,14 +218,14 @@
 
         <!-- ── §5 Quick boilerplate ──────────────────── -->
         <section class="dep-section">
-          <h2>5. Quick boilerplate — new app scaffold</h2>
-          <p class="lede">Drop-in head/body stubs for scaffolding a new app that joins the ecosystem.</p>
+          <h2>5. Quick boilerplate — a new page</h2>
+          <p class="lede">Head and body stubs for a new page that joins the site.</p>
           <details class="dep-details" open>
-            <summary>HTML head block (OpenBuilding.ca dark-theme app)</summary>
+            <summary>HTML head block (OpenBuilding.ca dark-theme page)</summary>
             <pre id="boilerplate-dark"></pre>
           </details>
           <details class="dep-details">
-            <summary>HTML head block (OpenBuilding.ca app needing Bootstrap + xlsx, like BEAMweb)</summary>
+            <summary>Add Bootstrap (menus, popovers, modals), as OBJECTIVE does</summary>
             <pre id="boilerplate-bootstrap"></pre>
           </details>
           <details class="dep-details">
@@ -204,7 +243,7 @@
             border-top: 1px solid var(--border);
           "
         >
-          Generated client-side from manifest. Last-edit timestamps live in git. See
+          Generated client-side from the manifest in this page. Last-edit timestamps live in git. See
           <a href="https://github.com/arossti/OpenBuilding" class="db-kv-link">arossti/OpenBuilding</a> for history.
         </footer>
       </main>
@@ -212,12 +251,17 @@
 
     <script type="module">
       /**
-       * Dependency manifest — single source of truth for every external and
-       * internal dependency in the OpenBuilding.ca app ecosystem. Edit MANIFEST + INTERNAL
+       * Dependency manifest — the one list of every external and internal
+       * dependency the OpenBuilding.ca pages load. Edit MANIFEST + INTERNAL
        * below to add / remove / bump versions.
+       *
+       * status: (none) = loaded and called · "idle" = loaded, never called ·
+       *         "local" = local only, never deployed · "unused" = on disk, loaded by nothing
+       * calledAs: a pattern that the page's own scripts match when they call the library;
+       *           markup: the same, matched against the page's HTML (Bootstrap's data-bs-*).
        */
 
-      const USED_BY_APPS = ["Landing", "Take Off, Eh!", "Database", "BEAM", "Deps"];
+      const USED_BY_APPS = ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Builders", "Landing", "Deps", "Database"];
 
       const MANIFEST = [
         {
@@ -225,33 +269,113 @@
           version: "1.11.3",
           url: "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css",
           kind: "css",
-          purpose: "Icon font — toolbar, nav, inline indicators.",
-          usedBy: ["Take Off, Eh!", "Database", "BEAM", "Deps", "Landing"]
+          purpose: "Icon font — menus, toolbars, inline indicators.",
+          usedBy: ["OBJECTIVE", "Take Off, Eh!", "Landing", "Deps", "Database"]
         },
         {
           name: "Bootstrap",
           version: "5.1.3",
           url: "https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css",
           kind: "css",
-          purpose: "UI framework CSS — modals, dropdowns, tabs, form controls.",
-          usedBy: ["BEAM"]
+          purpose: "V3's UI framework CSS — dropdowns, popovers, modals, form controls.",
+          usedBy: ["OBJECTIVE"]
         },
         {
           name: "Bootstrap (JS bundle)",
           version: "5.1.3",
           url: "https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js",
           kind: "script",
-          purpose: "Bootstrap's JS behaviours (Popper bundled). Required for modal / dropdown / tab components.",
-          usedBy: ["BEAM"]
+          purpose:
+            "Bootstrap's behaviours (Popper bundled): the File / Edit / View menus, field-help popovers, modals.",
+          usedBy: ["OBJECTIVE"],
+          globals: "window.bootstrap",
+          calledAs: /\bbootstrap\./,
+          markup: /data-bs-/
+        },
+        {
+          name: "D3",
+          version: "7.x (unpinned)",
+          url: "https://d3js.org/d3.v7.min.js",
+          kind: "script",
+          purpose:
+            "S16's Sankey (Section16.js), the Dependency graph (Dependency.js), parallel coordinates (pcRendering.js).",
+          usedBy: ["OBJECTIVE"],
+          globals: "window.d3",
+          calledAs: /\bd3\.(?!v7)/
+        },
+        {
+          name: "d3-sankey",
+          version: "0.12.3",
+          url: "https://cdn.jsdelivr.net/npm/d3-sankey@0.12.3/dist/d3-sankey.min.js",
+          kind: "script",
+          purpose: "Sankey layout for S16's energy flow diagram. Attaches to the d3 global.",
+          usedBy: ["OBJECTIVE"],
+          globals: "d3.sankey",
+          calledAs: /\bd3\.sankey/
+        },
+        {
+          name: "dagre",
+          version: "0.8.5",
+          url: "https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js",
+          kind: "script",
+          purpose: "Graph layout for the Dependency graph (Dependency.js); idle until the user clicks Activate.",
+          usedBy: ["OBJECTIVE"],
+          globals: "window.dagre",
+          calledAs: /\bdagre\./
         },
         {
           name: "SheetJS (xlsx)",
           version: "0.18.5",
           url: "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
           kind: "script",
-          purpose: "Read .xlsx workbooks into JS. Attaches window.XLSX. Read-only; no export planned.",
-          usedBy: ["BEAM"],
-          globals: "window.XLSX"
+          purpose: "Reads the .xlsx / .xls that File > Open accepts (ExcelMapper.js, FileHandler.js). Read-only.",
+          usedBy: ["OBJECTIVE"],
+          globals: "window.XLSX",
+          calledAs: /\bXLSX\./
+        },
+        {
+          name: "Chart.js",
+          version: "3.7.1",
+          url: "https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js",
+          kind: "script",
+          purpose: "Loaded because V3 loads it. Nothing in src/ or js/ draws a Chart.",
+          usedBy: ["OBJECTIVE"],
+          status: "idle",
+          globals: "window.Chart",
+          calledAs: /\bnew Chart\b|\bChart\./
+        },
+        {
+          name: "dagre-d3",
+          version: "0.6.4",
+          url: "https://cdnjs.cloudflare.com/ajax/libs/dagre-d3/0.6.4/dagre-d3.min.js",
+          kind: "script",
+          purpose: "Loaded because V3 loads it. The Dependency graph uses dagre + d3 directly, never dagreD3.",
+          usedBy: ["OBJECTIVE"],
+          status: "idle",
+          globals: "window.dagreD3",
+          calledAs: /\bdagreD3\b/
+        },
+        {
+          name: "jsPDF",
+          version: "2.5.1",
+          url: "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js",
+          kind: "script",
+          purpose: "Loaded because V3 loads it. Print is the browser's own (obstyles.css §8d); no PDF is built in JS.",
+          usedBy: ["OBJECTIVE"],
+          status: "idle",
+          globals: "window.jspdf",
+          calledAs: /\bjspdf\.|\bjsPDF\b/
+        },
+        {
+          name: "html2canvas",
+          version: "1.4.1",
+          url: "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js",
+          kind: "script",
+          purpose: "Loaded because V3 loads it (jsPDF's page capture). Nothing calls it.",
+          usedBy: ["OBJECTIVE"],
+          status: "idle",
+          globals: "window.html2canvas",
+          calledAs: /\bhtml2canvas\s*\(/
         },
         {
           name: "PDF.js (core)",
@@ -259,7 +383,7 @@
           url: "lib/pdf.min.mjs",
           kind: "script-local",
           purpose:
-            "PDF rendering + text/path extraction. Kept local (not CDN) to keep the core Take Off, Eh! feature robust to CDN downtime.",
+            "PDF rendering + text/path extraction. Local, not a CDN, so Take Off, Eh!'s core feature never waits on one.",
           usedBy: ["Take Off, Eh!"]
         },
         {
@@ -267,75 +391,188 @@
           version: "4.9.155",
           url: "lib/pdf.worker.min.mjs",
           kind: "script-local",
-          purpose: "PDF.js worker thread. Loaded by Take Off, Eh!'s ES module flow.",
+          purpose: "PDF.js worker thread (pdf-loader.mjs sets workerSrc).",
           usedBy: ["Take Off, Eh!"]
-        },
-        {
-          name: "Chart.js",
-          version: "3.7.1",
-          url: "https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js",
-          kind: "script",
-          purpose: "Bar / line charts. Planned for BEAMweb REVIEW / RESULTS tabs.",
-          usedBy: ["BEAM"],
-          status: "planned",
-          globals: "window.Chart"
         }
       ];
 
       const INTERNAL = [
+        // ── OBJECTIVE 4.0 ──
+        { group: "OBJECTIVE 4.0 — objectivepro.html" },
         {
-          path: "obstyles.css",
+          path: "objectivepro.html",
           purpose:
-            "Single-file CSS source for every OpenBuilding.ca app. Sections: reset · shared tokens · shared header · dark theme · Take Off, Eh! · Database · BEAMweb · Landing · Deps. Rules scoped by html class (theme-dark / app-*). Roadmap: unify duplicated patterns into shared utilities; goal is a single ~1500-line file serving the whole ecosystem.",
-          usedBy: ["Landing", "Take Off, Eh!", "Database", "BEAM", "Deps"]
+            "OBJECTIVE 4.0, the web app of OBJECTIVE Pro: S01 Key Values as the masthead's dashboard, the sidebar S02–S21 + S22 Glossary, the File / Edit / View row over the sections.",
+          usedBy: ["OBJECTIVE"]
         },
         {
-          path: "index.html",
+          path: "src/core/*.js (+ computation/, model/, ui/)",
           purpose:
-            "Landing page / app directory. First thing a visitor sees on arossti.github.io/OpenBuilding/. Cards for each app + links to dev dependency manifest.",
-          usedBy: []
+            "V3's engine, verbatim, as classic scripts in V3's order: StateManager, Calculator, FieldManager, Reference* (Target / Reference), FileHandler + ExcelMapper, the climate (ClimateStation*), Aim2, Basesimp, F280Weather, Cooling + CoolingISO52016, the computation graph, the multi-model state, DOMBridge.",
+          usedBy: ["OBJECTIVE"]
         },
         {
-          path: "takeoffeh.html",
-          purpose:
-            "Take Off, Eh! app — area + volume takeoff from construction PDFs. Formerly index.html before the landing page was added.",
-          usedBy: []
+          path: "src/sections/nodes/*.js",
+          purpose: "The computation graph's nodes, one file per section family (21 files).",
+          usedBy: ["OBJECTIVE"]
         },
         {
-          path: "js/database.mjs",
+          path: "src/sections/Section01–21.js",
           purpose:
-            "Database viewer logic — sortable table, lazy per-group fetch, expandable detail with per-stage impact matrix.",
-          usedBy: ["Database"]
+            "V3's sections S01–S21 (+ Section16C), verbatim but for the units-in-brackets captions and Section16's wire-once guard.",
+          usedBy: ["OBJECTIVE"]
+        },
+        {
+          path: "js/objective-boot.js",
+          purpose:
+            "V3's start-up, in init.js's order and timing, without init.js's V3 page chrome; auto-imports case 01.",
+          usedBy: ["OBJECTIVE"]
         },
         {
           path: "js/objective4.mjs",
-          purpose: "BEAMweb app entry + tab router. Global namespace window.BEAM.*; Phase 0 shell is live.",
-          usedBy: ["BEAM"]
-        },
-        {
-          path: "js/beam/state-manager.mjs",
           purpose:
-            "Project state + 3-tier reset + dual-state Target/Reference + localStorage persistence. API mirrors OBJECTIVE's TEUI.StateManager so convergence stays cheap (planned for Phase 1).",
-          usedBy: ["BEAM"],
-          status: "planned"
+            "4.0's page: the S02–S22 router, the dashboard (renderHud), the menu bar (wireMenus), Easy / Expert (showView).",
+          usedBy: ["OBJECTIVE"]
         },
         {
-          path: "js/beam/file-handler.mjs",
-          purpose: "JSON open/save + xlsx import via SheetJS + dirty-flag tracking (planned for Phase 1).",
-          usedBy: ["BEAM"],
-          status: "planned"
+          path: "js/objective-builders.mjs",
+          purpose:
+            "The Builders inside OBJECTIVE: S11's row IDs open the Assembly or Opening Builder in a frame; Apply Selected writes the row's RSI.",
+          usedBy: ["OBJECTIVE"]
         },
         {
-          path: "js/beam/excel-mapper.mjs",
-          purpose: "BEAM workbook → project state, sheet+cell map driven (planned for Phase 6).",
-          usedBy: ["BEAM"],
-          status: "planned"
+          path: "js/beam/pdf-bridge-import.mjs",
+          purpose: "Take Off, Eh! → OBJECTIVE: reads a saved takeoff from IndexedDB (Trust / Trust + Verify).",
+          usedBy: ["OBJECTIVE"]
+        },
+        {
+          path: "js/beam/reference-data.mjs",
+          purpose: "S22 Glossary.",
+          usedBy: ["OBJECTIVE"]
+        },
+        {
+          path: "src/template/case-studies/*.csv",
+          purpose: "The 16 sample projects (File > Load Sample); fetched by FileHandler.js and objective-boot.js.",
+          usedBy: ["OBJECTIVE"]
+        },
+        {
+          path: "climate/stations/",
+          purpose:
+            "The weather stations (314, a .json + .bin each, 12 MB); fetched one at a time by ClimateStation.js.",
+          usedBy: ["OBJECTIVE"]
+        },
+        {
+          path: "src/core/init.js, DevTools.js, MobileDetect.js",
+          purpose:
+            "V3 files kept with the engine but loaded by no page (objective-boot.js replaces init.js). Deployed with src/.",
+          usedBy: [],
+          status: "unused"
+        },
+        {
+          path: "src/obc/",
+          purpose: "V3's OBC Matrix (2.3 MB), carried over with src/. Loaded by no page here; deployed with src/.",
+          usedBy: [],
+          status: "unused"
+        },
+
+        // ── F280 sheet ──
+        { group: "F280 calculation summary — f280-summary.html" },
+        {
+          path: "src/core/F280Summary.js",
+          purpose:
+            "Builds the F280 summary (CSA F280-12 Annex D, Table E.1) for the model on screen; S21's button stores it in localStorage and opens the sheet.",
+          usedBy: ["OBJECTIVE"]
+        },
+        {
+          path: "f280-summary.html + js/f280-summary.mjs",
+          purpose: "Draws the stored sheet in its own tab; the browser prints it.",
+          usedBy: ["F280 sheet"]
+        },
+
+        // ── Shared ──
+        { group: "Shared by more than one page" },
+        {
+          path: "obstyles.css",
+          purpose:
+            "Every page's styles in one file, scoped by html class: app-beamweb (OBJECTIVE), app-f280sheet, app-takeoffeh, app-landing, app-deps, app-database, under §N APP: banners.",
+          usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Landing", "Deps", "Database"]
+        },
+        {
+          path: "builders/tokens.css",
+          purpose:
+            "THE design tokens (--ob-*), published from ABCD.EARTH: obstyles.css @imports it; each Builder carries its own copy inline.",
+          usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Landing", "Deps", "Database"]
+        },
+        {
+          path: "js/shared/state-manager.mjs",
+          purpose:
+            "The BEAM-era state store (one model, no Target / Reference); objective4.mjs still loads and clears it. OBJECTIVE's own state is V3's src/core/StateManager.js.",
+          usedBy: ["OBJECTIVE"]
+        },
+        {
+          path: "js/shared/html-utils.mjs",
+          purpose: "esc() — HTML escaping.",
+          usedBy: ["OBJECTIVE", "Database"]
+        },
+        {
+          path: "js/shared/indexed-db-store.mjs",
+          purpose: "IndexedDB wrapper: Take Off, Eh! saves projects to it, OBJECTIVE reads them back.",
+          usedBy: ["OBJECTIVE", "Take Off, Eh!", "Database"]
+        },
+        {
+          path: "js/shared/polygon-map.mjs",
+          purpose: "Polygons → dimensions (areas, lengths), the one map both Take Off, Eh! and OBJECTIVE's import use.",
+          usedBy: ["OBJECTIVE", "Take Off, Eh!"]
+        },
+        {
+          path: "js/shared/file-handler.mjs",
+          purpose: "A BEAM-era JSON / CSV / xlsx open-save helper. No module imports it.",
+          usedBy: [],
+          status: "unused"
+        },
+
+        // ── Take Off, Eh! ──
+        { group: "Take Off, Eh! — takeoffeh.html" },
+        {
+          path: "js/app.mjs",
+          purpose:
+            "Take Off, Eh!'s entry: pdf-loader, canvas-viewer, polygon-tool, vector-snap, geometry-walk, dim-extract, shrink-wrap, schedule-parser, sheet-classifier, scale-manager, project-store, config.",
+          usedBy: ["Take Off, Eh!"]
+        },
+        {
+          path: "data/sample.pdf",
+          purpose: "The sample drawing set (copied from docs/sample.pdf by the deploy).",
+          usedBy: ["Take Off, Eh!"]
+        },
+
+        // ── Builders ──
+        { group: "The Builders — builders/*.html" },
+        {
+          path: "builders/{material,section,opening,assembly}-builder.html",
+          purpose:
+            "Published from ABCD.EARTH (npm run builders:publish), never edited here. Self-contained: inline scripts and styles, the material library embedded. OBJECTIVE opens them in a frame; Take Off, Eh! fetches the Assembly Builder.",
+          usedBy: ["Builders", "OBJECTIVE", "Take Off, Eh!"]
+        },
+
+        // ── Landing, Deps ──
+        { group: "Landing and this page" },
+        { path: "index.html", purpose: "The landing page: the tools directory.", usedBy: ["Landing"] },
+        { path: "dependencies.html", purpose: "This page.", usedBy: ["Deps"] },
+
+        // ── Local only ──
+        { group: "Local only — never deployed (BfCA's data)" },
+        {
+          path: "database.html + js/database.mjs",
+          purpose: "The BEAM material catalogue viewer. Kept in the repo, never deployed (Andy 2026-11-25).",
+          usedBy: ["Database"],
+          status: "local"
         },
         {
           path: "data/schema/materials/",
           purpose:
-            "Sparse BEAM material catalogue (821 records, 8 material groups, index.json). Staged by npm run stage:data and by the Pages deploy workflow.",
-          usedBy: ["Database", "BEAM"]
+            "BfCA's catalogue (821 records, 8 groups + index.json), staged by npm run stage:data for local use only.",
+          usedBy: ["Database"],
+          status: "local"
         }
       ];
 
@@ -352,48 +589,64 @@
             ${dep.globals ? `<div class="dep-subtitle">global: <code>${escapeHtml(dep.globals)}</code></div>` : ""}
           </td>
           <td>${escapeHtml(dep.purpose)}</td>
-          <td class="dep-used-by">${(dep.usedBy || []).map((a) => `<span class="dep-tag ${a === "BEAM" ? "beam" : ""} ${dep.status === "planned" ? "planned" : ""}">${a}</span>`).join("")}</td>
+          <td class="dep-used-by">${tags(dep)}</td>
           <td><button class="dep-copy-btn" data-snippet="${encodeSnippet(dep)}">copy</button></td>
         `;
         cdnTbody.appendChild(tr);
       }
 
-      // ── Render internal-modules table ────────────────────────────────
+      function tags(dep) {
+        return (dep.usedBy || [])
+          .map((a) => {
+            const cls = dep.status === "idle" ? "idle" : a === "OBJECTIVE" ? "objective" : "";
+            return `<span class="dep-tag ${cls}">${escapeHtml(a)}</span>`;
+          })
+          .join("");
+      }
+
+      // ── Render internal-files table ──────────────────────────────────
+      const STATUS_ICON = {
+        local: `<i class="bi bi-pc-display dep-status-pending" title="local only, never deployed"></i>`,
+        unused: `<i class="bi bi-dash-circle dep-status-idle" title="on disk, loaded by nothing"></i>`,
+        live: `<i class="bi bi-check-circle dep-status-ok" title="loaded"></i>`
+      };
       const internalTbody = document.querySelector("#internal-table tbody");
       for (const mod of INTERNAL) {
         const tr = document.createElement("tr");
-        const statusIcon =
-          mod.status === "planned"
-            ? `<i class="bi bi-clock-history dep-status-pending" title="planned — not yet on disk"></i>`
-            : `<i class="bi bi-check-circle dep-status-ok" title="in repo"></i>`;
+        if (mod.group) {
+          tr.className = "dep-group";
+          tr.innerHTML = `<td colspan="4">${escapeHtml(mod.group)}</td>`;
+          internalTbody.appendChild(tr);
+          continue;
+        }
         tr.innerHTML = `
-          <td class="dep-status-cell">${statusIcon}</td>
+          <td class="dep-status-cell">${STATUS_ICON[mod.status || "live"]}</td>
           <td><code>${escapeHtml(mod.path)}</code></td>
           <td>${escapeHtml(mod.purpose)}</td>
-          <td class="dep-used-by">${(mod.usedBy || []).map((a) => `<span class="dep-tag ${a === "BEAM" ? "beam" : ""} ${mod.status === "planned" ? "planned" : ""}">${a}</span>`).join("")}</td>
+          <td class="dep-used-by">${tags(mod)}</td>
         `;
         internalTbody.appendChild(tr);
       }
 
-      // ── Render per-app matrix ────────────────────────────────────────
+      // ── Render per-page matrix: external libraries + internal files shared by 2+ pages ──
       const mHeader = document.querySelector("#matrix-header");
       mHeader.innerHTML =
         `<th>Dependency</th>` +
         USED_BY_APPS.map((a) => `<th style="text-align:center; width: 80px">${a}</th>`).join("");
       const mTbody = document.querySelector("#matrix-table tbody");
-      for (const dep of [...MANIFEST, ...INTERNAL]) {
+      const shared = INTERNAL.filter((m) => m.path && (m.usedBy || []).length > 1);
+      for (const dep of [...MANIFEST, ...shared]) {
         const name = dep.name || dep.path;
         const tr = document.createElement("tr");
         tr.innerHTML =
           `<td><code style="font-size:10px">${escapeHtml(name)}</code></td>` +
           USED_BY_APPS.map((a) => {
             const uses = (dep.usedBy || []).includes(a);
-            const planned = dep.status === "planned" && uses;
-            const icon = uses
-              ? planned
-                ? '<i class="bi bi-clock-history dep-status-pending"></i>'
-                : '<i class="bi bi-check dep-status-ok"></i>'
-              : "";
+            const icon = !uses
+              ? ""
+              : dep.status === "idle"
+                ? '<i class="bi bi-dash-circle dep-status-idle" title="loaded, never called"></i>'
+                : '<i class="bi bi-check dep-status-ok"></i>';
             return `<td style="text-align:center">${icon}</td>`;
           }).join("");
         mTbody.appendChild(tr);
@@ -416,16 +669,14 @@
 
       function encodeSnippet(dep) {
         if (dep.kind === "css") return encodeURIComponent(`<link rel="stylesheet" href="${dep.url}" />`);
-        if (dep.kind === "script" || dep.kind === "script-local")
-          return encodeURIComponent(`<script src="${dep.url}"></${"script"}>`);
+        if (dep.kind === "script") return encodeURIComponent(`<script src="${dep.url}"></${"script"}>`);
+        if (dep.kind === "script-local") return encodeURIComponent(`import * as pdfjsLib from "../${dep.url}";`);
         return encodeURIComponent(dep.url);
       }
 
       // ── Load probes ──────────────────────────────────────────────────
-      // For each CDN entry, inject a <link preload> or probe via fetch(HEAD).
-      // Classic-script CDNs: HEAD fetch with mode 'no-cors' only tells us the
-      // request didn't throw; rely on version pins as authoritative and treat
-      // the probe as a warning signal, not a gate.
+      // HEAD fetch with mode 'no-cors' only tells us the request didn't
+      // throw; version pins are authoritative, the probe is a warning signal.
       const statusCells = document.querySelectorAll("#cdn-table tbody tr");
       let okCount = 0,
         failCount = 0,
@@ -436,9 +687,11 @@
         const dep = MANIFEST.find((d) => d.name === name);
         const cell = tr.querySelector(".dep-status-cell");
         probeUrl(dep.url).then((ok) => {
-          cell.innerHTML = ok
-            ? '<i class="bi bi-check-circle-fill dep-status-ok" title="loaded"></i>'
-            : '<i class="bi bi-x-circle-fill dep-status-fail" title="probe failed — check network / CORS / version"></i>';
+          cell.innerHTML = !ok
+            ? '<i class="bi bi-x-circle-fill dep-status-fail" title="probe failed — check network / CORS / version"></i>'
+            : dep.status === "idle"
+              ? '<i class="bi bi-dash-circle-fill dep-status-idle" title="reachable; loaded but never called"></i>'
+              : '<i class="bi bi-check-circle-fill dep-status-ok" title="reachable"></i>';
           if (ok) okCount++;
           else failCount++;
           doneCount++;
@@ -472,39 +725,39 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OpenBuilding.ca — My App</title>
+    <title>OpenBuilding.ca — My Page</title>
+    <link rel="icon" type="image/svg+xml" href="graphics/ob-favicon.svg" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="obstyles.css" />
   </head>
   <body>
     <header class="site-header">
       <img src="graphics/ob-mark-small.svg" alt="OpenBuilding.ca" class="header-logo" />
-      <h1>My App</h1>
+      <h1>My Page</h1>
       <div style="flex:1"></div>
       <a href="index.html" class="nav-btn">Home</a>
-      <a href="takeoffeh.html" class="nav-btn">Take Off, Eh!</a>
-      <a href="database.html" class="nav-btn">Database</a>
       <a href="objectivepro.html" class="nav-btn">OBJECTIVE</a>
+      <a href="takeoffeh.html" class="nav-btn">Take Off, Eh!</a>
     </header>
-    <!-- app here -->
-    <!-- Then add your app-specific section to obstyles.css under §11+
-         scoped with html.app-myapp — the single-file CSS convention. -->
-    <script type="module" src="js/my-app.mjs"><\/script>
+    <!-- page here -->
+    <!-- Its styles go in obstyles.css under the next "§N  APP: name" banner (§12),
+         scoped with html.app-myapp — no per-page .css files.
+         Add the page to the cp line in .github/workflows/deploy-pages.yml,
+         and to APP_FILES + USED_BY_APPS in dependencies.html. -->
+    <script type="module" src="js/my-page.mjs"><\/script>
   </body>
 </html>
 `;
 
-      const bootstrapHead = `<!-- Add these on top of the dark-theme block when you need Bootstrap modals / dropdowns / tabs (BEAMweb-style) -->
+      const bootstrapHead = `<!-- On top of the dark-theme block, for Bootstrap's dropdowns / popovers / modals (as OBJECTIVE) -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" />
+<!-- before obstyles.css, so obstyles.css wins -->
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"><\/script>
-<!-- Excel import via SheetJS (attaches window.XLSX) -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"><\/script>
 `;
 
       const navBlock = `<a href="index.html" class="nav-btn" target="_blank" rel="noopener">Home</a>
-<a href="takeoffeh.html" class="nav-btn" target="_blank" rel="noopener">Take Off, Eh!</a>
-<a href="database.html" class="nav-btn" target="_blank" rel="noopener">Database</a>
 <a href="objectivepro.html" class="nav-btn" target="_blank" rel="noopener">OBJECTIVE</a>
+<a href="takeoffeh.html" class="nav-btn" target="_blank" rel="noopener">Take Off, Eh!</a>
 `;
 
       document.querySelector("#boilerplate-dark").textContent = darkHead;
@@ -512,27 +765,37 @@
       document.querySelector("#boilerplate-nav").textContent = navBlock;
 
       // ── Drift detector ───────────────────────────────────────────
-      // Fetch each app's HTML, parse its <script src=> + <link href=> tags,
+      // Fetch each page's HTML, parse its <script src=> + <link href=> tags,
+      // read its local scripts (classic and ES modules, following imports),
       // compare against the manifest. Find:
-      //   stale — manifest says app uses dep but app doesn't load it
-      //   miss  — app loads dep not in manifest
-      //   ok    — everything lines up
+      //   stale — manifest says the page loads a dep but it doesn't
+      //   miss  — the page loads a dep not in the manifest
+      //   idle  — the page loads a library its code never calls (or the
+      //           manifest says idle and the code now calls it)
       const APP_FILES = {
-        "Take Off, Eh!": "takeoffeh.html",
-        Database: "database.html",
-        BEAM: "objectivepro.html",
-        Deps: "dependencies.html",
-        Landing: "index.html"
+        OBJECTIVE: ["objectivepro.html"],
+        "F280 sheet": ["f280-summary.html"],
+        "Take Off, Eh!": ["takeoffeh.html"],
+        Builders: [
+          "builders/material-builder.html",
+          "builders/section-builder.html",
+          "builders/opening-builder.html",
+          "builders/assembly-builder.html"
+        ],
+        Landing: ["index.html"],
+        Deps: ["dependencies.html"],
+        Database: ["database.html"]
       };
+      const LOCAL_ONLY = new Set(["Database"]); // a 404 on Pages is expected
 
       async function runDriftDetector() {
         const report = document.getElementById("drift-report");
 
-        // Module graph walker — transitively fetches ESM imports starting
-        // from a seed list, returns the concatenated text of every module
-        // visited. Lets us detect deps loaded via `import` from a .mjs
-        // entry point, not only deps loaded by a literal <script src>.
-        const moduleCache = new Map(); // path -> text (shared across apps)
+        // Script walker — fetches local scripts from a seed list and follows
+        // ESM imports, returns the concatenated text of every file visited.
+        // Lets us find deps loaded via `import` from a .mjs entry point, and
+        // whether a page's code calls a library at all.
+        const fileCache = new Map(); // path -> text (shared across pages)
         function resolveRel(fromPath, importPath) {
           if (/^https?:/.test(importPath)) return importPath;
           const dir = fromPath.includes("/") ? fromPath.slice(0, fromPath.lastIndexOf("/") + 1) : "";
@@ -545,16 +808,16 @@
           }
           return out.join("/");
         }
-        async function walkModules(seeds) {
+        async function walkScripts(seeds) {
           const visited = new Set();
           const queue = seeds.filter((p) => /\.m?js$/i.test(p) && !/^https?:/.test(p));
           const blobs = [];
-          const MAX = 80; // hard cap so we don't runaway
+          const MAX = 250; // OBJECTIVE alone loads ~100 classic scripts
           while (queue.length && visited.size < MAX) {
             const path = normalise(queue.shift());
             if (visited.has(path)) continue;
             visited.add(path);
-            let text = moduleCache.get(path);
+            let text = fileCache.get(path);
             if (text === undefined) {
               try {
                 const res = await fetch(path, { cache: "no-cache" });
@@ -562,10 +825,12 @@
               } catch {
                 text = "";
               }
-              moduleCache.set(path, text);
+              fileCache.set(path, text);
             }
             if (!text) continue;
             blobs.push(text);
+            // Skip vendored libraries' own internals (pdf.js is huge; its imports are none of ours)
+            if (/(^|\/)lib\//.test(path)) continue;
             // Collect both static imports (`from "..."`) and dynamic (`import("...")`)
             const re = /(?:\bfrom\s+|\bimport\s*\(\s*)["']([^"']+)["']/g;
             let m;
@@ -579,33 +844,38 @@
           return blobs.join("\n");
         }
 
-        // Fetch each app's HTML in parallel; parse tags; walk the ESM graph.
+        // Fetch each page's HTML in parallel; parse tags; read its scripts.
         const apps = {};
         const parser = new DOMParser();
         await Promise.all(
-          Object.entries(APP_FILES).map(async ([name, file]) => {
-            try {
-              const res = await fetch(file, { cache: "no-cache" });
-              if (!res.ok) {
-                apps[name] = { error: `HTTP ${res.status}`, urls: [], moduleText: "" };
-                return;
+          Object.entries(APP_FILES).map(async ([name, files]) => {
+            const app = { urls: [], code: "", markup: "", error: null, notDeployed: false };
+            for (const file of files) {
+              try {
+                const res = await fetch(file, { cache: "no-cache" });
+                if (!res.ok) {
+                  if (LOCAL_ONLY.has(name) && res.status === 404) app.notDeployed = true;
+                  else app.error = `${file}: HTTP ${res.status}`;
+                  continue;
+                }
+                const html = await res.text();
+                const doc = parser.parseFromString(html, "text/html");
+                const seeds = [];
+                for (const s of doc.querySelectorAll("script[src]")) {
+                  const src = normalise(s.getAttribute("src"));
+                  app.urls.push(src);
+                  seeds.push(src);
+                }
+                for (const l of doc.querySelectorAll("link[rel='stylesheet'][href]"))
+                  app.urls.push(normalise(l.getAttribute("href")));
+                const inline = [...doc.querySelectorAll("script:not([src])")].map((s) => s.textContent).join("\n");
+                app.code += "\n" + inline + "\n" + (await walkScripts(seeds));
+                app.markup += "\n" + doc.body.innerHTML;
+              } catch (e) {
+                app.error = `${file}: ${e.message}`;
               }
-              const html = await res.text();
-              const doc = parser.parseFromString(html, "text/html");
-              const urls = [];
-              const moduleSeeds = [];
-              for (const s of doc.querySelectorAll("script[src]")) {
-                const src = s.getAttribute("src");
-                urls.push(normalise(src));
-                if (s.getAttribute("type") === "module") moduleSeeds.push(normalise(src));
-              }
-              for (const l of doc.querySelectorAll("link[rel='stylesheet'][href]"))
-                urls.push(normalise(l.getAttribute("href")));
-              const moduleText = await walkModules(moduleSeeds);
-              apps[name] = { urls, moduleText };
-            } catch (e) {
-              apps[name] = { error: e.message, urls: [], moduleText: "" };
             }
+            apps[name] = app;
           })
         );
 
@@ -613,84 +883,100 @@
         const manifestUrls = new Map(); // url → MANIFEST entry
         for (const dep of MANIFEST) manifestUrls.set(normalise(dep.url), dep);
 
-        // A dep is "loaded" by an app if its URL appears as a <script>/<link>
-        // tag OR as a substring in any module fetched via the ESM graph walk.
-        // The substring check catches both `import "lib/pdf.min.mjs"` and
-        // string-literal worker paths like `GlobalWorkerOptions.workerSrc = "lib/..."`.
+        // A dep is "loaded" by a page if its URL appears as a <script>/<link>
+        // tag OR as a substring in any script read. The substring check
+        // catches both `import "../lib/pdf.min.mjs"` and string-literal
+        // worker paths like `GlobalWorkerOptions.workerSrc = "lib/..."`.
         function isLoaded(app, depUrl) {
-          if (app.urls.some((u) => u === depUrl)) return true;
-          if (app.moduleText && app.moduleText.includes(depUrl)) return true;
-          return false;
+          return app.urls.includes(depUrl) || app.code.includes(depUrl);
+        }
+        function isCalled(app, dep) {
+          return dep.calledAs.test(app.code) || (dep.markup ? dep.markup.test(app.markup) : false);
         }
 
-        // Compute drift
         const findings = [];
-        // Stale: manifest says app X uses dep Y, but X's HTML + module graph doesn't include Y
+        const notes = [];
         for (const dep of MANIFEST) {
-          // Planned deps are aspirational — don't treat them as drift
-          if (dep.status === "planned") continue;
+          const depUrl = normalise(dep.url);
           for (const appName of dep.usedBy || []) {
             const app = apps[appName];
-            if (!app || app.error) continue;
-            const depUrl = normalise(dep.url);
+            if (!app || app.error || app.notDeployed) continue;
+            // Stale: manifest says the page uses dep Y, but it doesn't load Y
             if (!isLoaded(app, depUrl)) {
               findings.push({
                 kind: "stale",
-                text: `manifest says ${appName} uses ${dep.name} (${dep.version}) but ${APP_FILES[appName]} does not load it`
+                text: `manifest says ${appName} uses ${dep.name} (${dep.version}) but ${APP_FILES[appName].join(", ")} does not load it`
               });
+              continue;
             }
+            // Idle: loaded, but does the page's code call it?
+            if (!dep.calledAs) continue;
+            const called = isCalled(app, dep);
+            if (!called && dep.status !== "idle")
+              findings.push({
+                kind: "idle",
+                text: `${appName} loads ${dep.name} but none of its scripts calls it (${dep.calledAs})`
+              });
+            else if (called && dep.status === "idle")
+              findings.push({
+                kind: "idle",
+                text: `the manifest calls ${dep.name} idle in ${appName}, but its code now calls it: drop status "idle"`
+              });
+            else if (!called)
+              notes.push(`${appName} loads ${dep.name} (${dep.version}) and never calls it: known, see §4`);
           }
         }
-        // Miss: app loads a URL we don't see in the manifest
+        // Miss: a page loads a URL we don't see in the manifest
         for (const [appName, app] of Object.entries(apps)) {
-          if (!app || app.error) continue;
+          if (!app || app.error || app.notDeployed) continue;
           for (const u of app.urls) {
-            // Skip local files that aren't vendored CDNs (they're internal css/js — INTERNAL manifest covers those)
-            if (!u.startsWith("http") && !u.includes("/lib/")) continue;
+            // Local css/js is internal (INTERNAL covers it); only CDNs and lib/ are vendored
+            if (!u.startsWith("http") && !/(^|\/)lib\//.test(u)) continue;
             if (!manifestUrls.has(u)) {
               findings.push({
                 kind: "miss",
-                text: `${appName} (${APP_FILES[appName]}) loads a URL not in the manifest: ${u}`
+                text: `${appName} (${APP_FILES[appName].join(", ")}) loads a URL not in the manifest: ${u}`
               });
             }
           }
         }
-        // Fetch failures
+        // Fetch failures, and the local-only pages
         for (const [appName, app] of Object.entries(apps)) {
-          if (app && app.error) {
-            findings.push({
-              kind: "stale",
-              text: `could not fetch ${APP_FILES[appName]} for ${appName}: ${app.error}`
-            });
-          }
+          if (app.error) findings.push({ kind: "stale", text: `could not fetch ${appName}: ${app.error}` });
+          if (app.notDeployed) notes.push(`${appName} is local only (not deployed): skipped`);
         }
 
         // Render
+        const scanned = Object.values(apps).filter((a) => !a.error && !a.notDeployed).length;
+        const noteList = notes.length
+          ? `<ul>${notes.map((n) => `<li class="note">${escapeHtml(n)}</li>`).join("")}</ul>`
+          : "";
         if (findings.length === 0) {
-          const appCount = Object.keys(apps).length;
-          report.innerHTML = `<ul><li class="ok">ok — ${appCount} apps scanned, no drift against the manifest</li></ul>`;
+          report.innerHTML =
+            `<ul><li class="ok">ok — ${scanned} pages scanned, no drift against the manifest</li></ul>` + noteList;
           return;
         }
-        const byKind = { stale: [], miss: [] };
+        const byKind = { stale: [], miss: [], idle: [] };
         for (const f of findings) byKind[f.kind].push(f);
+        const TITLES = {
+          stale: "Stale manifest entries",
+          miss: "Manifest misses",
+          idle: "Loaded but never called (or called but marked idle)"
+        };
         const pieces = [];
-        if (byKind.stale.length)
+        for (const kind of ["stale", "miss", "idle"]) {
+          if (!byKind[kind].length) continue;
           pieces.push(
-            `<h3>Stale manifest entries (${byKind.stale.length})</h3><ul>` +
-              byKind.stale.map((f) => `<li class="stale">${escapeHtml(f.text)}</li>`).join("") +
+            `<h3>${TITLES[kind]} (${byKind[kind].length})</h3><ul>` +
+              byKind[kind].map((f) => `<li class="${kind}">${escapeHtml(f.text)}</li>`).join("") +
               `</ul>`
           );
-        if (byKind.miss.length)
-          pieces.push(
-            `<h3>Manifest misses (${byKind.miss.length})</h3><ul>` +
-              byKind.miss.map((f) => `<li class="miss">${escapeHtml(f.text)}</li>`).join("") +
-              `</ul>`
-          );
-        report.innerHTML = pieces.join("");
+        }
+        report.innerHTML = pieces.join("") + noteList;
       }
       function normalise(url) {
         // Collapse relative paths; leave absolute URLs alone.
-        // "./foo" → "foo"; "../foo" left alone (no apps use it); trailing whitespace trimmed.
+        // "./foo" → "foo"; trailing whitespace trimmed.
         return url.trim().replace(/^\.\//, "");
       }
       runDriftDetector();

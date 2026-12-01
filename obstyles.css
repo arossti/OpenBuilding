@@ -4876,13 +4876,31 @@ table.dep-table code {
   font-size: 10px;
   font-family: var(--font-mono);
 }
-.dep-tag.planned {
-  border-color: var(--gold);
-  color: var(--gold);
-}
-.dep-tag.beam {
+.dep-tag.objective {
   border-color: var(--accent-lit);
   color: var(--accent-lit);
+}
+/* Loaded but never called (or on disk, loaded by nothing): gold, dashed */
+.dep-tag.idle {
+  border-color: var(--gold);
+  border-style: dashed;
+  color: var(--gold);
+}
+.dep-status-idle {
+  color: var(--gold);
+}
+table.dep-table tr.dep-group td {
+  padding-top: 14px;
+  color: var(--accent-lit);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+.dep-drift li.idle {
+  color: var(--gold);
+}
+.dep-drift li.note {
+  color: var(--text-dim);
 }
 .dep-status-cell {
   width: 60px;
