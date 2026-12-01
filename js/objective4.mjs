@@ -701,7 +701,7 @@ async function handleImportTakeOffEh() {
   try {
     importModalState.projects = await PdfBridge.listProjects();
   } catch (err) {
-    console.error("[BEAMweb] failed to read TakeOffEh projects:", err);
+    console.error("[OBJECTIVE] failed to read TakeOffEh projects:", err);
     renderImportEmpty(
       "Could not read saved Take Off, Eh! projects from IndexedDB. Open the Take Off, Eh! tab, load a PDF, then try again."
     );
@@ -727,7 +727,7 @@ async function handleTrustTakeOffEh() {
   try {
     projects = await PdfBridge.listProjects();
   } catch (err) {
-    console.error("[BEAMweb] Trust: failed to read TakeOffEh projects:", err);
+    console.error("[OBJECTIVE] Trust: failed to read TakeOffEh projects:", err);
     setStatus("Trust: could not read Take Off, Eh! sessions from IndexedDB.", "error");
     return;
   }
@@ -740,7 +740,7 @@ async function handleTrustTakeOffEh() {
   try {
     preview = await PdfBridge.buildPreview(project.uuid);
   } catch (err) {
-    console.error("[BEAMweb] Trust: preview failed:", err);
+    console.error("[OBJECTIVE] Trust: preview failed:", err);
     setStatus(`Trust: preview failed · ${err.message}`, "error");
     return;
   }
@@ -759,7 +759,7 @@ async function handleTrustTakeOffEh() {
       "ready"
     );
   } catch (err) {
-    console.error("[BEAMweb] Trust apply failed:", err);
+    console.error("[OBJECTIVE] Trust apply failed:", err);
     setStatus(`Trust: apply failed · ${err.message}`, "error");
   }
 }
@@ -945,7 +945,7 @@ async function applyImportSelection() {
     );
     closeImportModal();
   } catch (err) {
-    console.error("[BEAMweb] TakeOffEh import failed:", err);
+    console.error("[OBJECTIVE] TakeOffEh import failed:", err);
     setStatus(`Take Off, Eh! import failed: ${err.message}`, "error");
   }
 }
