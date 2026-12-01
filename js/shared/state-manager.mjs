@@ -316,7 +316,7 @@ const ARCHITECTURAL_NODES = [
     type: "module",
     architecturalLayer: "Coordination",
     label: "polygon-map (bridge aggregator)",
-    description: "Component tags \u2192 BEAMweb dims + cross-feeds"
+    description: "Component tags \u2192 OBJECTIVE dims + cross-feeds"
   },
   {
     id: "COORDINATION-PdfBridgeImport",
@@ -324,7 +324,7 @@ const ARCHITECTURAL_NODES = [
     type: "module",
     architecturalLayer: "Coordination",
     label: "pdf-bridge-import",
-    description: "BEAMweb-side import flow + preview + apply"
+    description: "OBJECTIVE-side import flow + preview + apply"
   },
   {
     id: "COORDINATION-AutoFill",

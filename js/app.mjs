@@ -880,7 +880,7 @@ function _renderParamsPanel() {
   if (!els.paramsPanel) return;
   var html = '<div class="pdf-params-header">Geometry Parameters</div>';
   html +=
-    '<div class="pdf-params-hint">Fed to BEAMweb on import \u2014 lifts perimeters \u2192 areas + areas \u2192 volumes.</div>';
+    '<div class="pdf-params-hint">Fed to OBJECTIVE on import \u2014 lifts perimeters \u2192 areas + areas \u2192 volumes.</div>';
   html += '<div class="pdf-params-rows">';
   for (var i = 0; i < GEOMETRY_PARAMS.length; i++) {
     var p = GEOMETRY_PARAMS[i];

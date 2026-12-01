@@ -472,7 +472,7 @@
         {
           path: "js/shared/state-manager.mjs",
           purpose:
-            "The BEAM-era state store (one model, no Target / Reference); objective4.mjs still loads and clears it. OBJECTIVE's own state is V3's src/core/StateManager.js.",
+            "The first-generation state store (one model, no Target / Reference); objective4.mjs still loads and clears it. OBJECTIVE's own state is V3's src/core/StateManager.js.",
           usedBy: ["OBJECTIVE"]
         },
         {
@@ -492,7 +492,7 @@
         },
         {
           path: "js/shared/file-handler.mjs",
-          purpose: "A BEAM-era JSON / CSV / xlsx open-save helper. No module imports it.",
+          purpose: "A first-generation JSON / CSV / xlsx open-save helper. No module imports it.",
           usedBy: [],
           status: "unused"
         },
@@ -526,17 +526,17 @@
         { path: "dependencies.html", purpose: "This page.", usedBy: ["Deps"] },
 
         // ── Local only ──
-        { group: "Local only — never deployed (BfCA's data)" },
+        { group: "Local only — never deployed" },
         {
           path: "database.html + js/database.mjs",
-          purpose: "The BEAM material catalogue viewer. Kept in the repo, never deployed (Andy 2026-11-25).",
+          purpose: "The legacy material catalogue viewer. Kept in the repo, never deployed (Andy 2026-11-25).",
           usedBy: ["Database"],
           status: "local"
         },
         {
           path: "data/schema/materials/",
           purpose:
-            "BfCA's catalogue (821 records, 8 groups + index.json), staged by npm run stage:data for local use only.",
+            "The legacy catalogue (821 records, 8 groups + index.json), staged by npm run stage:data for local use only.",
           usedBy: ["Database"],
           status: "local"
         }
