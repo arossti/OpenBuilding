@@ -18,11 +18,12 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### ▶ START HERE (handoff 2026-12-01, evening, the laptop `M2max`) — written for a cold start after a /clear
+### ▶ START HERE (handoff 2026-12-01, late evening, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is **`12da6d2`** (PR #55), deployed to https://arossti.github.io/OpenBuilding/.
-Open here: `Publish-Assembly-Builder` (tranche 2's publish). The live arc is in ABCD.EARTH: **the HTML Builders brought to ABCD's numbers, by tranche**
-(below). OBJECTIVE's calculation did not change on 2026-12-01: parity against V3 still 2146 / 2146 (not re-run:
+**Where things stand.** `main` is **`9915bec`** (PR #56), deployed to https://arossti.github.io/OpenBuilding/;
+this handoff is PR `Tranche-3-Handoff`. The live arc is in ABCD.EARTH: **the HTML Builders brought to ABCD's
+numbers, by tranche** (below). **NEXT: tranche 3, Openings**, on the ABCD branch **`Opening-Page-Parity`**
+(cut from ABCD `main` `b5ad90881`, pushed, no commits yet). OBJECTIVE's calculation did not change on 2026-12-01: parity against V3 still 2146 / 2146 (not re-run:
 nothing under `src/` changed except V3's `FileHandler.js`/`ExcelMapper.js`, untouched; the Excel library under
 them changed version, below).
 
@@ -81,11 +82,19 @@ baseline, how to measure, each tranche's done-when). **Tranche 1, Materials, is 
 here as #55): the Assembly and Opening pages price from ABCD's price book. The Assembly page now disagrees
 with ABCD on 39 of 119 assemblies (cost 0, count 0, RSI 27, ECI 38; from 119 of 119), and the Opening page
 agrees with ABCD's contract on all 13 openings. **Tranche 2, Assemblies, is DONE** (ABCD #1077, merged
-`b5ad90881`; published here by `Publish-Assembly-Builder`). The Assembly page agrees with ABCD on all 119
-assemblies: cost, RSI and ECI. It has **export to ABCD**, and it is rebuilt from today's seed on every publish (the
-snapshot is gone, so a publish needs no restore). S11's Apply Selected and S05's E.3.5 now carry ABCD's numbers.
-**Tranche 3, Openings, is next**, in a fresh session, on a new ABCD branch from `main`. Each finished tranche
-is published here with `npm run builders:publish`.
+`b5ad90881`; published here as #56, live). The Assembly page agrees with ABCD on all 119 assemblies: cost, RSI
+and ECI. It has **export to ABCD**, and it is rebuilt from today's seed on every publish (the snapshot is gone,
+so a publish needs no restore). S11's Apply Selected and S05's E.3.5 now carry ABCD's numbers.
+
+**▶ TRANCHE 3, OPENINGS: the next session.** Start: sync ABCD `main` and the ABCD memory, `git switch
+Opening-Page-Parity`, read §7.0b ③. The Opening page's contract today is `opening_metrics.rs`
+`the_fold_matches_the_mockup`: a table HARVESTED BY HAND from the page (Ug, Uf, Uw, supply and part volumes for
+the 13 seed openings), all 13 agreeing since tranche 1. It pins **no ECI** (its own note: the app folds the
+biogenic line where a material says so, the page never did) and no marked-up cost. The likely shape, as tranche
+2's: a fixture the app writes and a witness holds, the page checking itself against it on load with a banner
+and a `window.__foldCheck`, ECI and the total cost added, then whatever disagrees fixed; then §7.0b's drift list
+(Annex I, the 2-D Uf as a fixture for seed rows). Measure first, as in tranche 2. Done: the page's banner ✓ on
+all 13, then publish here with `npm run builders:publish`. After it: ④ Section pairs.
 
 **THE OPENBUILDING QUEUE after the tranches, as ruled:** the `obstyles.css` audit (bring the list and a
 proposed standard before editing; the code-name rename goes with it) → the O4 self-sufficiency PR (with the
