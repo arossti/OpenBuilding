@@ -39,6 +39,7 @@ The workflow stages a clean `_site/` (HTML, CSS, `js/`, `graphics/`, `lib/`, `bu
 | `/objectivepro.html` | `objectivepro.html` | OBJECTIVE 4.0: S01 Key Values as the masthead's dashboard, sidebar S02–S21 + S22 Glossary          |
 | `/f280-summary.html` | `f280-summary.html` | OBJECTIVE's F280 calculation summary sheet: opened from S21 in its own tab, printed by the browser |
 | `/takeoffeh.html`    | `takeoffeh.html`    | Take Off, Eh! — area + volume takeoff from drawings                                                |
+| `/obcmatrix.html`    | `obcmatrix.html`    | The OBC Matrix: V3's (`src/obc/`, verbatim) in OBJECTIVE 4.0's shell and dark styling (§8i)        |
 | (local only)         | `database.html`     | The BEAM material catalogue viewer (821 records, BfCA data): kept in the repo, never deployed      |
 | `/builders/*.html`   | `builders/`         | Material, Section, Opening and Assembly Builders (published from ABCD.EARTH)                       |
 | `/dependencies.html` | `dependencies.html` | Dev dependency manifest (not nav-linked)                                                           |
@@ -46,7 +47,7 @@ The workflow stages a clean `_site/` (HTML, CSS, `js/`, `graphics/`, `lib/`, `bu
 ### Styling — one file plus the shared tokens
 
 `obstyles.css` holds every page's styles, scoped by html class (`app-takeoffeh`, `app-database`, `app-beamweb` for
-OBJECTIVE, `app-deps`, `app-landing`, `app-f280sheet`) under `§N  APP: name` banners. `builders/tokens.css` (published from ABCD.EARTH) is the one set of design tokens
+OBJECTIVE, `app-deps`, `app-landing`, `app-f280sheet`; the OBC Matrix is `app-beamweb app-obc`) under `§N  APP: name` banners. `builders/tokens.css` (published from ABCD.EARTH) is the one set of design tokens
 shared with the Builders (cyan on the web). No per-app `.css` files.
 
 ### JS — ES modules, no build
@@ -54,6 +55,9 @@ shared with the Builders (cyan on the web). No per-app `.css` files.
 - `js/*.mjs` — Take Off, Eh! core + per-page entries (`app.mjs`, `objective4.mjs` = OBJECTIVE's router, `database.mjs`, …)
 - `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S22 router, the dashboard, and V3's start-up.
   OBJECTIVE itself is V3's code, verbatim, in `src/` (engine, sections S01–S21, case studies) + `climate/`.
+- `js/obcmatrix.mjs` + `js/obc-boot.js` — the OBC Matrix's page, after OBJECTIVE's: the sidebar of sections 01–10,
+  one page of cards, the Part / Edit / View row. The matrix itself is V3's code, verbatim, in `src/obc/`
+  (`src/obc/index.html` is V3's own page, still served; `OBC-Navigation.js` is not loaded by `obcmatrix.html`).
 - `js/beam/*.mjs` — `pdf-bridge-import.mjs` (Trust / Trust + Verify) and `reference-data.mjs` (S22 Glossary).
 - `js/objective-builders.mjs` — the Builders inside OBJECTIVE: S11's row IDs open the Assembly Builder in a popup;
   Apply Selected writes the row's RSI (roadmap §10).
