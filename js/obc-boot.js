@@ -107,6 +107,13 @@
         OBC.StateManager.initializeGlobalInputHandlers();
       });
     }
+    // V3 saves a second after the last change: a value typed just before a reload or a closed tab was lost. Leaving
+    // the page saves at once.
+    if (OBC.StateManager) {
+      window.addEventListener("pagehide", function () {
+        OBC.StateManager.saveState();
+      });
+    }
     wireTooltips();
     wireReset();
     wireNotesToggle();

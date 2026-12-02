@@ -319,6 +319,13 @@
     <script src="src/obc/OBC-FieldManager.js"></script>
     <!-- Section 04 loads this itself by a path relative to src/obc/index.html; loaded here, it finds it present -->
     <script src="src/obc/OBC-ClassificationFilter.js"></script>
+    <!-- Section 01's OAA fields are typed by hand: V3's Smart mode (an auto-complete from the OAA's member directory)
+         is not used, as the OAA does not share its directory (Andy 2026-12-02). V3's Section 01 reads its mode once,
+         as it loads, so it is set here first; the member finds their profile from the link beside 1.10
+         (js/obcmatrix.mjs) and pastes its address. -->
+    <script>
+      localStorage.setItem("oaa_mode", "manual");
+    </script>
     <script src="src/obc/sections/OBC-Section01.js"></script>
     <script src="src/obc/sections/OBC-Section02.js"></script>
     <script src="src/obc/sections/OBC-Section03.js"></script>

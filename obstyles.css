@@ -5788,66 +5788,29 @@ html.app-obc .expandable-remove-btn:active {
   cursor: pointer;
 }
 
-/* Section 01's OAA Mode switch, beside the card's title (OBC-Section01.js puts it after #section-01-title), in the
-   form of O4's Easy / Expert switch: "Smart [pill] Manual", the chosen word lit (js/obcmatrix.mjs adds the pill;
-   the words are .op-view-label's). */
-html.app-obc .bw-asm-group-header .oaa-mode-toggle {
-  margin-left: 18px;
-  padding: 0;
-  background: transparent;
-  border: 0;
-  cursor: default;
+/* Section 01's OAA fields are typed by hand (obcmatrix.html sets V3's Manual mode): V3's Smart / Manual switch,
+   which Section 01 still puts beside the card's title, is not shown. Beside 1.10, the link to the OAA's member
+   directory (js/obcmatrix.mjs addDirectoryLink). */
+html.app-obc .oaa-mode-toggle {
+  display: none !important;
 }
-html.app-obc .oaa-mode-toggle .toggle-wrapper {
-  gap: 6px;
+html.app-obc .obc-oaa-link {
+  margin-left: 6px;
+  font-size: 11px;
+  color: var(--accent-lit);
+  text-decoration: none;
+  white-space: nowrap;
 }
-html.app-obc .oaa-mode-toggle .toggle-label {
-  color: var(--text-dim);
-  font-size: 12px;
-  font-weight: 400;
-  margin-right: 2px;
+html.app-obc .obc-oaa-link:hover {
+  text-decoration: underline;
 }
-html.app-obc .oaa-mode-toggle .mode-btn {
-  background: transparent;
-  border: 0;
-  padding: 0 2px;
-  color: var(--text-dim);
-  font-size: 12px;
-  font-weight: 400;
-  font-family: var(--font);
-}
-html.app-obc .oaa-mode-toggle .mode-btn:hover {
-  background: transparent;
-  color: var(--text);
-}
-html.app-obc .oaa-mode-toggle .mode-btn.active {
-  background: transparent;
-  color: var(--ob-accent);
-  font-weight: 600;
-}
-html.app-obc .oaa-mode-toggle .mode-indicator {
-  display: none; /* its words are the switch's tooltip */
+html.app-obc .obc-oaa-link i {
+  font-size: 10px;
 }
 
-/* The OAA lookup's fields: what the lookup fills in reads as a value, not as a box to type in */
-html.app-obc .op-v3 .auto-populated-text,
-html.app-obc .op-v3 .oaa-validation-status,
-html.app-obc .op-v3 .oaa-license-number {
-  background: transparent !important;
-  border: 0 !important;
-  color: var(--text-dim) !important;
-  font-size: 12px !important;
-  font-weight: 400 !important;
-  padding: 4px 6px !important; /* a typed field's (§8b), so Smart and Manual set their text at one margin */
-}
-/* Smart and Manual lay Section 01 out alike (Andy 2026-12-02: "not jarring between switches"). Smart's lookup
-   prompt in 1.11 was one long unbreakable line (V3's nowrap, on a cell V3 also made a flex box), which widened
-   the value column and pushed the labels over; it wraps now, the labels keep one line, the values take the
-   rest, and a row with no box is as tall as one with. */
-html.app-obc .op-v3 .data-table td.oaa-validation-status {
-  display: table-cell !important;
-  white-space: normal !important;
-}
+/* Section 01's rows: the labels keep one line, the values take the rest, every row one height. (These came in with
+   the fix that made Smart and Manual lay out alike, Andy 2026-12-02; the matrix is Manual only now, and V3's lookup
+   styles went with Smart: the looked-up fields, the validation colours, the auto-complete list.) */
 html.app-obc #buildingInfo .data-table td.col-c {
   white-space: nowrap;
 }
@@ -5856,51 +5819,6 @@ html.app-obc #buildingInfo .data-table td.col-d {
 }
 html.app-obc #buildingInfo .data-table td[data-field-id] {
   height: 36px;
-}
-html.app-obc .op-v3 .validation-success {
-  color: #4ade80 !important;
-}
-html.app-obc .op-v3 .validation-error {
-  color: #f87171 !important;
-}
-html.app-obc .op-v3 .validation-warning {
-  color: var(--gold) !important;
-}
-html.app-obc .op-v3 .validation-pending {
-  color: var(--accent-lit) !important;
-}
-html.app-obc .op-v3 .clickable-url {
-  color: var(--accent-lit) !important;
-  background: transparent !important;
-}
-html.app-obc .oaa-autocomplete-dropdown {
-  background: var(--bg-panel) !important;
-  border: 1px solid var(--border) !important;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5) !important;
-}
-html.app-obc .autocomplete-item {
-  border-bottom-color: var(--border) !important;
-}
-html.app-obc .autocomplete-item:hover {
-  background: var(--bg-surface) !important;
-}
-html.app-obc .autocomplete-firm {
-  color: var(--text) !important;
-}
-html.app-obc .autocomplete-architect {
-  color: var(--text-dim) !important;
-}
-html.app-obc .autocomplete-status.active {
-  background: rgba(74, 222, 128, 0.15) !important;
-  color: #4ade80 !important;
-}
-html.app-obc .autocomplete-status.inactive {
-  background: rgba(248, 113, 113, 0.15) !important;
-  color: #f87171 !important;
-}
-html.app-obc .autocomplete-disclaimer {
-  background: rgba(233, 196, 106, 0.12) !important;
-  color: var(--gold) !important;
 }
 
 /* Section 01's Seal & Signature: a dashed drop zone at the right of the section, the rows stopping short of it */
