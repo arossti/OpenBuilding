@@ -14,6 +14,8 @@
  * certification and designer address are not the OBC's practice (F280 is often done by a non-OAA member).
  */
 
+import { OBC_FIELDS, OBC_ROW_GROUPS } from "./obc-fields.mjs";
+
 export const APPS = {
   objective: { name: "OBJECTIVE", snapshot: "OpenBuilding_Share_OBJECTIVE", inbox: "OpenBuilding_Inbox_OBJECTIVE" },
   obc: { name: "OBC Matrix", snapshot: "OpenBuilding_Share_OBCMatrix", inbox: "OpenBuilding_Inbox_OBCMatrix" }
@@ -256,6 +258,92 @@ function receive(app, status) {
   }
 }
 
+// ── The OBC Matrix in OBJECTIVE's CSV: rows 4 and 5 ──────────────────────────────────────────────────────────
+// Andy 2026-12-02: one OBJECTIVE export holds every OBJECTIVE field (rows 1-3: headers, Target, Reference) AND
+// every OBC Matrix field (row 4: headers, row 5: values), each app's own: a field the two share is written once
+// for each, as each holds it (Fill from / Save to is how they are made to agree). The matrix's values are the ones
+// it keeps in this browser (OBC_Matrix_State). Opening a file with these rows replaces them; a file without them
+// (an older one, a case study) leaves the matrix as it is. Readers that know only rows 1-3 skip rows 4 and 5.
+const OBC_STATE = "OBC_Matrix_State";
+const OBC_PART = "OBC_Current_Part";
+const OBC_OAA_MODE = "oaa_mode";
+const OBC_ROWS = (group) => `OBC_ExpandableRows_${group}`;
+const OBC_RELOAD = "OpenBuilding_Reload_OBCMatrix";
+
+const csvCell = (v) => {
+  const s = String(v ?? "").replace(/\r?\n/g, " "); // the importer splits rows on newlines
+  return /[",]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+function parseCsvRow(line) {
+  const out = [];
+  let cur = "";
+  let quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') quoted = false;
+      else cur += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ",") {
+      out.push(cur);
+      cur = "";
+    } else cur += ch;
+  }
+  out.push(cur);
+  return out;
+}
+
+// The matrix's two rows, from what it keeps in this browser: [headers, values].
+export function obcCsvRows() {
+  const saved = readJSON(OBC_STATE)?.fields || {};
+  const kept = (id) => {
+    const f = saved[id];
+    return f && (f.state === "user-modified" || f.state === "imported") ? f.value : "";
+  };
+  const cols = [
+    ["obc.part", "OBC Part", localStorage.getItem(OBC_PART) || "3"],
+    ["obc.oaaMode", "OAA Mode", localStorage.getItem(OBC_OAA_MODE) || "smart"],
+    ...OBC_ROW_GROUPS.map((g) => [`obc.rows.${g}`, `Rows shown: ${g}`, localStorage.getItem(OBC_ROWS(g)) || ""]),
+    ...OBC_FIELDS.map(([id, label]) => [`obc.${id}`, label, kept(id)])
+  ];
+  return [cols.map(([k, label]) => csvCell(`${k}: ${label}`)).join(","), cols.map(([, , v]) => csvCell(v)).join(",")];
+}
+
+// A file's rows 4 and 5 become the matrix's values (an open matrix reloads to show them). False if they are not
+// the matrix's.
+export function obcCsvImport(headerLine, valueLine) {
+  if (!headerLine || !/^"?obc\./.test(headerLine)) return false;
+  const keys = parseCsvRow(headerLine).map((h) => h.split(":")[0].trim());
+  const vals = parseCsvRow(valueLine || "");
+  const byKey = Object.fromEntries(keys.map((k, i) => [k, (vals[i] ?? "").trim()]));
+  const fields = {};
+  const importedState = {};
+  for (const [id] of OBC_FIELDS) {
+    const v = byKey[`obc.${id}`];
+    if (blank(v)) continue;
+    fields[id] = { value: v, state: "imported" };
+    importedState[id] = v;
+  }
+  localStorage.setItem(OBC_STATE, JSON.stringify({ fields, importedState, timestamp: Date.now() }));
+  if (!blank(byKey["obc.part"])) localStorage.setItem(OBC_PART, byKey["obc.part"]);
+  if (!blank(byKey["obc.oaaMode"])) localStorage.setItem(OBC_OAA_MODE, byKey["obc.oaaMode"]);
+  for (const g of OBC_ROW_GROUPS) {
+    const n = byKey[`obc.rows.${g}`];
+    if (blank(n)) localStorage.removeItem(OBC_ROWS(g));
+    else localStorage.setItem(OBC_ROWS(g), n);
+  }
+  // The matrix's snapshot follows its new values, so Fill from OBC Matrix reads them before the matrix reopens.
+  const values = {};
+  for (const p of PAIRS)
+    if (p.from.includes("obc") && !blank(fields[p.obc]?.value)) values[p.key] = fields[p.obc].value;
+  localStorage.setItem(APPS.obc.snapshot, JSON.stringify({ app: "obc", at: new Date().toISOString(), values }));
+  localStorage.setItem(OBC_RELOAD, String(Date.now()));
+  return true;
+}
+
 /**
  * Wire an app's two menu items and its snapshot. `ready`: the event after which the page's values are its own
  * (OBJECTIVE's start-up loads the default case first); without it, the page is ready on DOMContentLoaded.
@@ -278,6 +366,8 @@ export function initShare(app, { fillButton, saveButton, status, ready }) {
     document.addEventListener("visibilitychange", () => document.hidden && publish(app));
     window.addEventListener("storage", (e) => {
       if (e.key === APPS[app].inbox && e.newValue) receive(app, status);
+      // OBJECTIVE opened a project file with the matrix's rows: the matrix shows them
+      if (app === "obc" && e.key === OBC_RELOAD && e.newValue) window.location.reload();
     });
   };
   if (ready) document.addEventListener(ready, () => window.requestAnimationFrame(start), { once: true });
