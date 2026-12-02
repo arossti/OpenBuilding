@@ -37,14 +37,17 @@ function boot() {
   renderSidebar();
   renderContentShell();
   wireActionBar();
-  dressOaaToggle();
   wireScroll();
   syncToggleAll();
   setActiveTab(readHash() || DEFAULT_TAB);
   showDisclaimerOnFirstLaunch();
   initShare("obc", { fillButton: "obc-fill-objective", saveButton: "obc-save-objective", status: setStatus });
   // Section 01's Seal & Signature, once the matrix's start-up has drawn it (js/obc-boot.js, on DOMContentLoaded)
-  const stamp = () => window.requestAnimationFrame(() => initStamp(setStatus));
+  const stamp = () =>
+    window.requestAnimationFrame(() => {
+      initStamp(setStatus);
+      addDirectoryLink();
+    });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", stamp, { once: true });
   else stamp();
 }
@@ -208,40 +211,22 @@ function wireActionBar() {
   }
 }
 
-// Section 01's OAA Mode switch (OBC-Section01.js puts it beside the card's title) takes the form of O4's two-way
-// switches, Easy / Expert's: "Smart [pill] Manual", the chosen word lit. V3's two buttons stay and still do the
-// work (Section 01 listens for their clicks); the pill clicks the one it points to and follows their state, and
-// V3's indicator line becomes the switch's tooltip.
-function dressOaaToggle() {
-  const header = document.querySelector("#obc-panel-info > .bw-asm-group-header");
-  if (!header) return;
-  const dress = () => {
-    const toggle = header.querySelector(".oaa-mode-toggle");
-    if (!toggle || toggle.dataset.dressed) return;
-    const smart = toggle.querySelector(".mode-smart");
-    const manual = toggle.querySelector(".mode-manual");
-    const indicator = toggle.querySelector(".mode-indicator");
-    if (!smart || !manual) return;
-    toggle.dataset.dressed = "1";
-    smart.textContent = "Smart";
-    manual.textContent = "Manual";
-    const pill = document.createElement("input");
-    pill.type = "checkbox";
-    pill.className = "op-pill op-view-pill";
-    pill.setAttribute("role", "switch");
-    pill.setAttribute("aria-label", "Manual OAA entry");
-    manual.before(pill);
-    pill.addEventListener("change", () => (pill.checked ? manual : smart).click());
-    const sync = () => {
-      pill.checked = manual.classList.contains("active");
-      const tip = (indicator?.textContent || "").replace(/^[^A-Za-z]+/, "").trim();
-      toggle.title = `OAA Mode: ${tip}`;
-    };
-    new window.MutationObserver(sync).observe(manual, { attributes: true, attributeFilter: ["class"] });
-    sync();
-  };
-  dress();
-  new window.MutationObserver(dress).observe(header, { childList: true, subtree: true });
+// Section 01's OAA fields are typed by hand (obcmatrix.html sets V3's Manual mode; Andy 2026-12-02: the OAA does not
+// share its member directory). Beside 1.10 OAA Member Registration, a link to the directory: the member finds their
+// own profile there and pastes its address into 1.10.
+const OAA_DIRECTORY = "https://oaa.on.ca/oaa-directory/search-architects";
+function addDirectoryLink() {
+  const field = document.querySelector('#buildingInfo [data-field-id="c_10"]');
+  const label = field?.closest("tr")?.querySelector("td.col-c");
+  if (!label || label.querySelector(".obc-oaa-link")) return;
+  const a = document.createElement("a");
+  a.className = "obc-oaa-link";
+  a.href = OAA_DIRECTORY;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.title = "Find your profile in the OAA's member directory, then paste its address into 1.10";
+  a.innerHTML = 'OAA directory <i class="bi bi-box-arrow-up-right"></i>';
+  label.append(" ", a);
 }
 
 const DISCLAIMER_SEEN = "obcMatrixDisclaimerSeen";
