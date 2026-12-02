@@ -18,12 +18,12 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### ▶ START HERE (handoff 2026-12-01, late evening, the laptop `M2max`) — written for a cold start after a /clear
+### ▶ START HERE (handoff 2026-12-01, night, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is **`9915bec`** (PR #56), deployed to https://arossti.github.io/OpenBuilding/;
-this handoff is PR `Tranche-3-Handoff`. The live arc is in ABCD.EARTH: **the HTML Builders brought to ABCD's
-numbers, by tranche** (below). **NEXT: tranche 3, Openings**, on the ABCD branch **`Opening-Page-Parity`**
-(cut from ABCD `main` `b5ad90881`, pushed, no commits yet). OBJECTIVE's calculation did not change on 2026-12-01: parity against V3 still 2146 / 2146 (not re-run:
+**Where things stand.** `main` is **`8459e6e`** (PR #57), deployed to https://arossti.github.io/OpenBuilding/;
+open here: PR `Publish-Opening-Parity` (tranche 3's publish). The live arc is in ABCD.EARTH: **the HTML Builders
+brought to ABCD's numbers, by tranche** (below). **Tranche 3, Openings, is DONE** (ABCD #1078, merged
+`2a22a73d2`). **NEXT: tranche 4, Section pairs**, on a NEW ABCD branch cut from `main`. OBJECTIVE's calculation did not change on 2026-12-01: parity against V3 still 2146 / 2146 (not re-run:
 nothing under `src/` changed except V3's `FileHandler.js`/`ExcelMapper.js`, untouched; the Excel library under
 them changed version, below).
 
@@ -86,15 +86,19 @@ agrees with ABCD's contract on all 13 openings. **Tranche 2, Assemblies, is DONE
 and ECI. It has **export to ABCD**, and it is rebuilt from today's seed on every publish (the snapshot is gone,
 so a publish needs no restore). S11's Apply Selected and S05's E.3.5 now carry ABCD's numbers.
 
-**▶ TRANCHE 3, OPENINGS: the next session.** Start: sync ABCD `main` and the ABCD memory, `git switch
-Opening-Page-Parity`, read §7.0b ③. The Opening page's contract today is `opening_metrics.rs`
-`the_fold_matches_the_mockup`: a table HARVESTED BY HAND from the page (Ug, Uf, Uw, supply and part volumes for
-the 13 seed openings), all 13 agreeing since tranche 1. It pins **no ECI** (its own note: the app folds the
-biogenic line where a material says so, the page never did) and no marked-up cost. The likely shape, as tranche
-2's: a fixture the app writes and a witness holds, the page checking itself against it on load with a banner
-and a `window.__foldCheck`, ECI and the total cost added, then whatever disagrees fixed; then §7.0b's drift list
-(Annex I, the 2-D Uf as a fixture for seed rows). Measure first, as in tranche 2. Done: the page's banner ✓ on
-all 13, then publish here with `npm run builders:publish`. After it: ④ Section pairs.
+**Tranche 3, Openings, is DONE** (ABCD #1078, merged `2a22a73d2`; published here as `Publish-Opening-Parity`). The
+contract now runs app → page: ABCD writes `opening-fold-fixture.json` (1301 cases: every seed opening alone, in
+every host it may take with its seeded edge and with a buck, and 21 buck records on four walls), and the page folds
+every case on load (`window.__foldCheck`, its footer ✓). It disagreed on 204; now 0: a hidden host layer is air
+(not dropped), biogenic carbon on the basis's own quantity and in the Σ where the material says, a skylight's
+flange rests on the deck, `profile` round-trips, the head wedge is two pieces on the quantum, the host is seated
+before the drawing. The four `builders-*` witnesses run with no page errors; S11's Uw values and S05's E.3.5
+(120.42 / 106.51, hosted 117.01 / 103.49) are unchanged. Drift list left open (ABCD §7.0b ③): the page draws no
+skylight flashing, Annex I, the 2-D Uf as a fixture for seed rows.
+
+**▶ TRANCHE 4, SECTION PAIRS: the next session.** Start: sync ABCD `main` and the ABCD memory, cut a new branch,
+read §7.0b ④: the Section page against `junctions.rs` / `section_geom.rs` and its `section-fixture*.json`. The
+likely shape, as tranche 3's: the app writes the fixture, the page checks itself on load. Measure first.
 
 **THE OPENBUILDING QUEUE after the tranches, as ruled:** the `obstyles.css` audit (bring the list and a
 proposed standard before editing; the code-name rename goes with it) → the O4 self-sufficiency PR (with the
