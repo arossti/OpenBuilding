@@ -360,6 +360,16 @@ details.sec[open]>summary::before{transform:rotate(90deg)}
 details.sec{padding-left:var(--fold-in)}
 details.sec>summary{margin-left:calc(-1 * var(--fold-in))}
 details.sec>summary::after{content:"";flex:1 1 0;min-width:12px;height:1px;background:var(--line)}
+/* ⭐ ISOTHERMAL (ABCD-BUILDERS §7.0b ②): the legend at the paper's right edge, the desktop-app message across
+   its top (every Builder page that draws a baked field), the Section page's plate — none of them part of the drawing (Save Drawing leaves them out) */
+.iso-legend{position:absolute;right:14px;top:14px;bottom:14px;width:10px;pointer-events:none}
+.iso-legend i{position:absolute;left:0;width:10px}
+.iso-legend b{position:absolute;right:13px;transform:translateY(50%);font:var(--t-small)/1 var(--mono);color:#555;font-weight:400}
+.iso-note{position:absolute;left:50%;top:10px;transform:translateX(-50%);max-width:80%;padding:5px 10px;border-radius:3px;
+  background:rgba(0,0,0,.78);color:#fff;font-size:var(--t-body);text-align:center;cursor:auto}
+.iso-note a{color:#8cc4ff}
+.iso-plate{margin:2px 0 6px var(--fold-in,16px);font:var(--t-small)/1.35 var(--mono);color:var(--dim);white-space:pre-wrap}
+.iso-plate b{display:block;color:var(--text);font-weight:400;margin-top:4px}
 /*CSS-END*/
   body { background: var(--ground); color: var(--text);
     margin: 0; padding: 28px 16px 48px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
@@ -1349,11 +1359,102 @@ const BUILDERS = (() => {
       sync();
     });
   }
+  /* ⭐ THE ISOTHERMAL PICTURE, shared (ABCD-BUILDERS.md §7.0b ②): the pieces of `isothermal.rs` every Builder
+     page that carries a baked solve draws with — the 2 °C bands in Turbo between the outside and the room
+     (blue cold, red hot, whichever side is outside), the isotherms by marching squares, the ABCD wave and the
+     legend. The pages cannot run the solver; they draw the app's answers, carried as data. */
+  const ROOM_C = 22, BAND_C = 2;
+  const celsius = (sh, out) => out + sh * (ROOM_C - out);
+  const spanOf = out => [Math.min(out, ROOM_C), Math.max(out, ROOM_C)];
+  const bandCount = out => { const [lo, hi] = spanOf(out); return Math.max(1, Math.floor((hi - lo + BAND_C - 1) / BAND_C)); };
+  // ratlat-justified: SHOWS — the colour band a displayed temperature paints in (isothermal.rs band_of)
+  const bandOf = (c, out) => Math.min(Math.max(Math.floor((c - spanOf(out)[0]) / BAND_C), 0), bandCount(out) - 1);
+  function turbo(x) {                           // isothermal.rs turbo — Mikhailov 2019, Google's polynomial fit
+    x = Math.max(0, Math.min(1, x));
+    // ratlat-justified: SHOWS — a colour byte at the glass
+    const p = c => Math.round(255 * Math.max(0, Math.min(1, c[0] + x * (c[1] + x * (c[2] + x * (c[3] + x * (c[4] + x * c[5])))))));
+    return [p([0.13572138, 4.61539260, -42.66032258, 132.13108234, -152.94239396, 59.28637943]),
+            p([0.09140261, 2.19418839, 4.84296658, -14.18503333, 4.27729857, 2.82956604]),
+            p([0.10667330, 12.64194608, -60.58204836, 110.36276771, -89.90310912, 27.34824973])];
+  }
+  function colourOf(c, out) {                   // isothermal.rs colour — the band's centre, flat strips between isotherms
+    const [lo, hi] = spanOf(out);
+    return turbo((Math.min(lo + (bandOf(c, out) + 0.5) * BAND_C, hi) - lo) / (hi - lo));
+  }
+  const isothermShare = (k, out) => (spanOf(out)[0] + k * BAND_C - out) / (ROOM_C - out);   // isothermal.rs isotherm_share
+  // 〰 the isotherms "do the wave" in the ABCD rainbow (isothermal.rs wave_colour): a crest moves hot → cold
+  const WAVE_LEN = 6, WAVE_HZ = 0.35, ABCD_RGB = [[255, 255, 0], [255, 0, 0], [0, 102, 255], [0, 204, 51]];
+  function waveColour(b, t) {
+    const q = 4 * ((((b / WAVE_LEN + t * WAVE_HZ) % 1) + 1) % 1), i = Math.floor(q) % 4, f = q - Math.floor(q), A = ABCD_RGB[i], B = ABCD_RGB[(i + 1) % 4];
+    // ratlat-justified: SHOWS — a colour byte at the glass
+    return `rgb(${[0, 1, 2].map(c => Math.floor(A[c] * (1 - f) + B[c] * f)).join(",")})`;
+  }
+  /* isothermal.rs Isolines::of_grid — marching squares over an `nx × ny` grid of shares at cell centres, each
+     crossing placed by linear interpolation along its cell edge; a cell with an `air(i, j)` corner carries none
+     (each surface film is one resistance, not an air field). → Map isotherm k → flat [i0, j0, i1, j1, …] in
+     cell-centre units (the caller places them). */
+  function isoSegments(share, nx, ny, out, air = () => false) {
+    const C = [[0, 0], [1, 0], [1, 1], [0, 1]], byK = new Map();
+    for (let k = 1; k < bandCount(out); k++) {
+      const level = isothermShare(k, out), segs = [];
+      for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+        if (air(i, j) || air(i + 1, j) || air(i + 1, j + 1) || air(i, j + 1)) continue;
+        const v = [share(i, j), share(i + 1, j), share(i + 1, j + 1), share(i, j + 1)], hits = [];
+        for (let e = 0; e < 4; e++) {
+          const a = v[e], b = v[(e + 1) % 4];
+          if ((a < level) !== (b < level)) { const f = (level - a) / (b - a), A = C[e], B = C[(e + 1) % 4]; hits.push(i + A[0] + (B[0] - A[0]) * f, j + A[1] + (B[1] - A[1]) * f); }
+        }
+        if (hits.length === 4) segs.push(...hits);
+        else if (hits.length === 8) {          // a saddle: pair the crossings by the cell's centre
+          const c = (v[0] + v[1] + v[2] + v[3]) / 4;
+          if ((c < level) === (v[0] < level)) segs.push(hits[0], hits[1], hits[6], hits[7], hits[2], hits[3], hits[4], hits[5]);
+          else segs.push(...hits);
+        }
+      }
+      if (segs.length) byK.set(k, segs);
+    }
+    return byK;
+  }
+  /* the legend (isothermal.rs legend): the bands up a bar, cold at the bottom, a label every 10 °C */
+  function isoLegend(el, out) {
+    const [lo, hi] = spanOf(out), frac = c => (c - lo) / (hi - lo);
+    el.textContent = "";
+    for (let b = 0; b < bandCount(out); b++) {
+      const c0 = lo + b * BAND_C, [r, g, bl] = colourOf(c0 + BAND_C / 2, out), s = document.createElement("i");
+      s.style.cssText = `bottom:${(100 * frac(c0)).toFixed(2)}%;height:${(100 * (frac(Math.min(c0 + BAND_C, hi)) - frac(c0))).toFixed(2)}%;background:rgb(${r},${g},${bl})`;
+      el.appendChild(s);
+    }
+    for (let c = lo + (10 - ((lo % 10) + 10) % 10) % 10; c <= hi; c += 10) {
+      const t = document.createElement("b");
+      t.style.bottom = (100 * frac(c)).toFixed(2) + "%"; t.textContent = String(c);
+      el.appendChild(t);
+    }
+    return el;
+  }
+  /* a gzipped base64 payload (a fixture the build pasted), unpacked by the browser's own DecompressionStream */
+  async function gunzipB64(b64) {
+    const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    return new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+  }
+  /* ⭐ THE DESKTOP-APP MESSAGE (Andy 2026-12-01): ANYTHING BUT THE DEFAULT SCENARIO — a baked solve the page no
+     longer describes — shows these words where the field would be, the same on every Builder page. */
+  const SHOP_URL = "https://openbuilding.ca/shop/";
+  const DESKTOP_ONLY = "This feature is only available in the desktop app, visit OpenBuilding.ca/shop for details";
+  function desktopOnly(el) {                    // DESKTOP_ONLY, its address a link
+    el.textContent = "This feature is only available in the desktop app, visit ";
+    const a = document.createElement("a");
+    a.href = SHOP_URL; a.target = "_blank"; a.rel = "noopener"; a.textContent = "OpenBuilding.ca/shop";
+    el.append(a, " for details");
+    return el;
+  }
+
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { folds(); notesToHovers(); });
   else { folds(); notesToHovers(); }
 
   return { SVGNS, svgEl, tip, REF_RED, CELL_BLUE, cellLine, folds, notesToHovers, drawingSvg, panelSvg, saveDrawing, MIN_STRUCTURAL_MM, MIN_SOLID_MASS_MM, massFamily, isAirId, structureRun, ARROW_HIT, HANDLE_R, HANDLE_HIT, arrowPath, arrow, handle, snapNearest, snapTo, drag, edgeSquare,
-           recordArt, recordArtlib, zipStored, crc32, slugId, freeId, canonical, downloadText, downloadRecord };
+           recordArt, recordArtlib, zipStored, crc32, slugId, freeId, canonical, downloadText, downloadRecord,
+           ROOM_C, BAND_C, celsius, spanOf, bandCount, bandOf, turbo, colourOf, isothermShare, waveColour, isoSegments, isoLegend,
+           gunzipB64, SHOP_URL, DESKTOP_ONLY, desktopOnly };
 })();
 /*JS-END*/</script>
 <script>
