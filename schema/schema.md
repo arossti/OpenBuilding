@@ -20,8 +20,8 @@
 
 ### ▶ START HERE (handoff 2026-12-02, afternoon, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is the merge of this PR (#72, 2026-12-02, afternoon: the Section page draws the
-baked junctions and has a Solved junctions picker, ABCD #1087 + #1088);
+**Where things stand.** `main` is the merge of this PR (#73, 2026-12-02, afternoon: a baked section view solves every
+curated junction it shows, ABCD #1089; before it #72, the Section page's baked junctions and picker, ABCD #1087 + #1088);
 deployed to https://arossti.github.io/OpenBuilding/. The live arc is in ABCD.EARTH: **the HTML Builders brought to
 ABCD's numbers and dress** (BUGLIST #266, then §7.0b step ⑤). **Tranches 1–4 are DONE** (ABCD #1076 – #1079).
 **⑤ is DONE but for the bake:** the one-record `.artlib` (ABCD #1080, here #60), the **F95 dress** (ABCD #1081,
@@ -57,8 +57,9 @@ carries `hft-fixture.json`. Baked 2026-12-02 on ABCD branch `Section-Junction-Ba
 34 records (T 9, grade 5, eave 5, plan corner 4); 2 eaves wait on BUGLIST 291 (the R62 TJI's 3-D framing; the page
 shows the app's own "cannot solve" plate); 9 have no field in the app either (collinear, overhang, dormer). ✅ The
 page draws it (ABCD #1087, here #72): View ▸ Isothermal, and a **Solved** picker under it (ABCD #1088: the 23 solved
-junctions, ▲ ▼ to browse, a choice = one undoable step to its scenario with Isothermal on). ⬜ NEXT: see the
-three-junction question in DONE below, then the drift list.
+junctions, ▲ ▼ to browse, a choice = one undoable step to its scenario with Isothermal on). Since #73 a view bakes
+EVERY curated junction it shows: the five slab-at-level views draw grade + eave + T together. ⬜ NEXT: the drift list
+(ABCD-BUILDERS.md §7.0b).
 
 **To re-seed** (each step in ABCD.EARTH's `artex-osx/` unless named):
 
@@ -98,8 +99,12 @@ three-junction question in DONE below, then the drift list.
   the seed's view as shipped, on its face, with Isothermal on, as one undoable step.
 - Checked: the four `builders-*` witnesses pass (E.3.5 120.42 / 106.51, unchanged); on the published page all 24
   scenarios are recognised and the picker walks all 23; fold checks 589 / 119 / 1301, 0 bad.
-- **Open (Andy 2026-12-02):** _"are there not pairs that solve all three we can show?"_ Each scenario bakes only the
-  junction whose record chose it, so no view shows the grade junction together with the T and the eave.
+- **#73 / ABCD #1089 (Andy 2026-12-02: _"are there not pairs that solve all three we can show?"_):** each scenario
+  used to bake only the junction whose record chose it. Now the bake adds every curated record a section view forms
+  (`section_places`). The five slab-at-level views (ICF ↔ Ext. Insulated SOG, 203 mm Concrete, Radiant Concrete +
+  SM, R31 and R42 Crawlspace; the picker's Slab entries) draw grade, the eave and the T together; the TookeTree and
+  Kandalore eave views add their T. Re-bake 41 s (step 2 of the re-seed recipe above, unchanged). Each junction is
+  solved alone in its own box, as the app does, so overlapping pictures meet at a seam.
 
 **DONE 2026-12-02, later (laptop): here #64 – #69, the OBC Matrix in O4.** The landing page's three columns of three
 (#64); the OBC Matrix at `obcmatrix.html`, V3's `src/obc/` in O4's shell and dark dress (#65); File > Fill from /
