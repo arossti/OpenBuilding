@@ -98,6 +98,10 @@
       return;
     }
     OBC.FieldManager.renderAllSections();
+    // The saved values, drawn into the fields now that they exist. V3 loads them (OBC-StateManager.js, its own
+    // DOMContentLoaded) before any section is drawn, so they were kept and summed but never shown: a reload, or a
+    // project file OBJECTIVE opened, showed every placeholder (found 2026-12-02; V3's live matrix does the same).
+    if (OBC.StateManager) OBC.StateManager.loadState();
     if (OBC.StateManager) {
       window.requestAnimationFrame(function () {
         OBC.StateManager.initializeGlobalInputHandlers();

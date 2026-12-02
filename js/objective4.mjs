@@ -15,7 +15,10 @@ import { StateManager } from "./shared/state-manager.mjs";
 import { esc as escapeHtml } from "./shared/html-utils.mjs";
 import * as PdfBridge from "./beam/pdf-bridge-import.mjs";
 import { initBuilders } from "./objective-builders.mjs";
-import { initShare } from "./shared/obc-objective-share.mjs";
+import { initShare, obcCsvRows, obcCsvImport } from "./shared/obc-objective-share.mjs";
+
+// The OBC Matrix's rows 4 and 5 in OBJECTIVE's CSV, for V3's FileHandler (a classic script) to call.
+window.TEUI.OBCMatrixCSV = { rows: obcCsvRows, importRows: obcCsvImport };
 
 // ──────────────────────────────────────────────────────────────────────
 // Section definitions — OBJECTIVE's S01–S21 (schema/schema.md §9.1), plus

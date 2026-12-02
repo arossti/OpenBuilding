@@ -562,8 +562,15 @@
           }
         }
 
+        // Rows 4 and 5, when the file has them: the OBC Matrix's fields, which replace the matrix's (a file
+        // without them leaves the matrix as it is). js/shared/obc-objective-share.mjs obcCsvImport.
+        const obcImported =
+          rows.length > 3 && window.TEUI.OBCMatrixCSV?.importRows(rows[3], rows[4]);
+
         this.showStatus(
-          `Import successful. ${targetCount} target and ${refCount} reference fields imported. All calculations updated.`,
+          `Import successful. ${targetCount} target and ${refCount} reference fields imported${
+            obcImported ? ", and the OBC Matrix's fields" : ""
+          }. All calculations updated.`,
           "success"
         );
       } catch (error) {
@@ -1531,15 +1538,15 @@
         const notesCell = escapeCSV(notes.replace(/\r?\n/g, " "));
         const targetRow = [...targetValues, notesCell].join(",");
         const referenceRow = [...referenceValues, ""].join(",");
+        // Rows 4 and 5: the OBC Matrix's fields, headers then values, as the matrix keeps them in this browser
+        // (Andy 2026-12-02: one export holds both apps; js/shared/obc-objective-share.mjs obcCsvRows)
+        const obcRows = window.TEUI.OBCMatrixCSV?.rows() || [];
         const csvContent = [
           `${headerRow},${notesHeader}`,
           targetRow,
           referenceRow,
+          ...obcRows,
         ].join("\n");
-
-        // Future: Add OBC Matrix export here as additional rows (Row 4+)
-        // const obcHeaderRow = "# OBC Matrix Data";
-        // const obcDataRow = "...";
 
         // Get project name for filename
         const projectName = this.stateManager.getValue("h_14") || "Project";
