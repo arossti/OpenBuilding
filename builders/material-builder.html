@@ -350,12 +350,19 @@ input.sw:disabled{opacity:.4;cursor:default}
 .fold-head{cursor:pointer;user-select:none;-webkit-user-select:none}
 .fold-head::before{content:"▸";color:var(--dim);display:inline-block;width:10px;text-align:center;transform:rotate(90deg);transition:transform .1s}
 .fold-head.folded::before{transform:none}
+/* · .fold-body    what a fold opens sits RIGHT of its chevron, in line with the title (Andy 2026-12-02: "dropped-down
+                   panels should indent to the right of the dropdown arrow"; the app's CollapsingHeader indents
+                   its body too): the chevron's 10px + the eyebrow's 6px gap */
+:root{--fold-in:16px}
+.fold-body{padding-left:var(--fold-in)}
 /* · details.sec   a native fold drawn as the eyebrow fold (no script): its summary is the .sect-head, chevron and rule */
 details.sec>summary{list-style:none;display:flex;align-items:center;gap:6px;margin:12px 0 6px;color:var(--dim);font-size:var(--t-small);
   letter-spacing:var(--track);text-transform:uppercase;line-height:1.2;cursor:pointer;user-select:none;-webkit-user-select:none}
 details.sec>summary::-webkit-details-marker{display:none}
 details.sec>summary::before{content:"▸";width:10px;text-align:center;transition:transform .1s}
 details.sec[open]>summary::before{transform:rotate(90deg)}
+details.sec{padding-left:var(--fold-in)}
+details.sec>summary{margin-left:calc(-1 * var(--fold-in))}
 details.sec>summary::after{content:"";flex:1 1 0;min-width:12px;height:1px;background:var(--line)}
 /*CSS-END*/
   body {
@@ -737,8 +744,12 @@ const BUILDERS = (() => {
     a.href = URL.createObjectURL(new Blob([text], { type }));
     a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    // ⚠ a MINUTE, not a second (Andy 2026-12-02: two Save Drawings in Safari saved nothing, while real Chrome
+    // saved all three): Safari asks "allow downloads on this site?" the first time and fetches the blob only
+    // after the answer; a URL revoked before then downloads nothing, silently.
+    setTimeout(() => URL.revokeObjectURL(a.href), DOWNLOAD_KEEP_MS);
   }
+  const DOWNLOAD_KEEP_MS = 60000;
   /* ⭐ ONE RECORD INTO THE OFFICE LIBRARY (ABCD-BUILDERS.md §7.0a ③, Andy 2026-12-01: a one-record `.artlib`
      as a second button). The same rows `recordArt` carries, as the app's own library bundle
      (`library_bundle.rs`): a zip of `manifest.json` plus one LAYER FILE per library the record touches, each a
