@@ -53,6 +53,11 @@
     });
   }
 
+  // When the start-up is done (the default case loaded, or failed to), the page says so: values the OBC Matrix
+  // saved for OBJECTIVE wait for this, or the default case would overwrite them (js/shared/obc-objective-share.mjs).
+  function announceReady() {
+    document.dispatchEvent(new CustomEvent("objective-ready"));
+  }
   function loadDefaultCase() {
     fetch(DEFAULT_CASE)
       .then(function (r) {
@@ -63,7 +68,8 @@
       })
       .catch(function (e) {
         console.warn("[OBJECTIVE] default case study did not load:", e);
-      });
+      })
+      .then(announceReady);
   }
 
   // A user input field carries "editing-intent" while focused and "user-modified"

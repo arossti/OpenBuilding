@@ -5838,7 +5838,24 @@ html.app-obc .op-v3 .oaa-license-number {
   color: var(--text-dim) !important;
   font-size: 12px !important;
   font-weight: 400 !important;
-  padding: 4px 8px !important;
+  padding: 4px 6px !important; /* a typed field's (§8b), so Smart and Manual set their text at one margin */
+}
+/* Smart and Manual lay Section 01 out alike (Andy 2026-12-02: "not jarring between switches"). Smart's lookup
+   prompt in 1.11 was one long unbreakable line (V3's nowrap, on a cell V3 also made a flex box), which widened
+   the value column and pushed the labels over; it wraps now, the labels keep one line, the values take the
+   rest, and a row with no box is as tall as one with. */
+html.app-obc .op-v3 .data-table td.oaa-validation-status {
+  display: table-cell !important;
+  white-space: normal !important;
+}
+html.app-obc #buildingInfo .data-table td.col-c {
+  white-space: nowrap;
+}
+html.app-obc #buildingInfo .data-table td.col-d {
+  width: 100%;
+}
+html.app-obc #buildingInfo .data-table td[data-field-id] {
+  height: 36px;
 }
 html.app-obc .op-v3 .validation-success {
   color: #4ade80 !important;

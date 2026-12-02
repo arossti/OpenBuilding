@@ -15,6 +15,7 @@ import { StateManager } from "./shared/state-manager.mjs";
 import { esc as escapeHtml } from "./shared/html-utils.mjs";
 import * as PdfBridge from "./beam/pdf-bridge-import.mjs";
 import { initBuilders } from "./objective-builders.mjs";
+import { initShare } from "./shared/obc-objective-share.mjs";
 
 // ──────────────────────────────────────────────────────────────────────
 // Section definitions — OBJECTIVE's S01–S21 (schema/schema.md §9.1), plus
@@ -115,6 +116,14 @@ function boot() {
   initBuilders();
   wireProjectName();
   wireUse();
+  // File > Fill from / Save to OBC Matrix. "objective-ready" (js/objective-boot.js): after the default case
+  // loads, so values the matrix saved for OBJECTIVE are not overwritten by it.
+  initShare("objective", {
+    fillButton: "op-fill-obc",
+    saveButton: "op-save-obc",
+    status: (msg) => setStatus(msg),
+    ready: "objective-ready"
+  });
 }
 
 // The project's name in the row of controls IS S02's B.2 (h_14): each follows the other (Andy 2026-11-26). The row's
