@@ -153,7 +153,7 @@ button.primary:hover{background:#38709f}
 .tblock .sub{font-size:9.5px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tblock .zoom{flex-direction:row;gap:0;padding:4px 8px;align-items:center;justify-content:center}
 .tblock .zoom button{background:#fff;color:#222;border:1px solid #000;border-radius:0;padding:1px 8px;
-  font-size:11px;font-family:var(--mono);line-height:1.4}
+  font-size:11px;font-family:var(--mono);line-height:1.4;height:auto}
 .tblock .zoom button+button{border-left:0}
 .tblock .zoom button:hover{background:#eee}
 
@@ -594,6 +594,8 @@ Pick an opening, switch the list to <b>Materials</b> and click a wood, metal or 
               <div><span class="no" id="tb-no">P-01</span></div>
               <div id="tb-drawing"><span class="k">Drawing</span><span class="v" id="tb-title">—</span><span class="sub" id="tb-sub"></span></div>
               <div><span class="k">Scale · on screen</span><span class="v num" id="tb-scale">—</span></div>
+              <!-- BACKLOG §54 — Save Drawing (the app's, opening_builder.rs), in the title block as the Section page's -->
+              <div class="zoom embed-hide"><button type="button" id="save-drawing" title="Save Drawing — this cut (plan or section) as an SVG file: the parts, fills and labels as lines and shapes you can open, print or place in a drawing. A snapshot: it does not follow later edits.">Save Drawing</button></div>
             </div>
           </div>
         </div>
@@ -1199,6 +1201,103 @@ const BUILDERS = (() => {
     return doc;
   }
 
+  /* ⭐ SAVE DRAWING (the app's, BACKLOG §54; Andy 2026-12-02: "If it is easy to get a save to SVG, as the
+     linework and fills are all drawn, it would be a shame not to … I just don't want a LOT of new machinery").
+     The drawing as an SVG file, exactly as drawn, a snapshot as the app's saved drawing is. `drawingSvg` copies
+     a page's own <svg> (the Opening's cut, the Section's sheets): the editing handles (`g.bh`) and drag arrows
+     (a group with a resize cursor) are left out, white paper goes under it and the page's font is named, so the
+     labels keep it away from the page. The Assembly page draws in HTML, so `panelSvg` writes its panel as one
+     first. `saveDrawing` hands the browser the file and returns its text (the witness reads it). */
+  function drawingSvg(svg) {
+    const c = svg.cloneNode(true);
+    c.querySelectorAll(".bh, g[style*='cursor']").forEach(e => e.remove());
+    const r = svg.getBoundingClientRect(), vb = svg.viewBox && svg.viewBox.baseVal;
+    c.setAttribute("xmlns", SVGNS);
+    // its own size where it names one (the Section's sheet, whatever the zoom), else its size on screen
+    const own = k => /^[\d.]+$/.test(svg.getAttribute(k) || "") ? svg.getAttribute(k) : null;
+    // ratlat-justified: SHOWS — the saved file's size in screen px, decides nothing
+    c.setAttribute("width", own("width") || Math.round(r.width)); c.setAttribute("height", own("height") || Math.round(r.height));
+    c.removeAttribute("style");
+    if (!c.getAttribute("font-family")) c.setAttribute("font-family", getComputedStyle(svg).fontFamily);
+    const paper = vb && vb.width ? { x: vb.x, y: vb.y, width: vb.width, height: vb.height } : { x: 0, y: 0, width: r.width, height: r.height };
+    c.insertBefore(svgEl("rect", { ...paper, fill: "#fff" }), c.firstChild);
+    return new XMLSerializer().serializeToString(c);
+  }
+  /* an HTML drawing panel as one SVG: each visible box's colour and borders, the two CSS gradients the Assembly
+     page draws with (a line layer's dashes, a stud's end-grain rings), its text, a `::after` label (the REF
+     mark's), every <svg> inside it placed where it sits, and a <canvas> (the Isothermal view) as an image.
+     `skip` names the controls that are not the drawing. */
+  function panelSvg(root, skip = "button, select, .switch, .sw-lab, [hidden]") {
+    const R = root.getBoundingClientRect();
+    // ratlat-justified: SHOWS — the saved file's size in screen px, decides nothing
+    const out = svgEl("svg", { xmlns: SVGNS, width: Math.round(R.width), height: Math.round(R.height),
+                               viewBox: `0 0 ${R.width.toFixed(1)} ${R.height.toFixed(1)}` });
+    svgEl("rect", { width: "100%", height: "100%", fill: "#fff" }, out);
+    const box = e => { const r = e.getBoundingClientRect(); return { x: r.left - R.left, y: r.top - R.top, w: r.width, h: r.height }; };
+    const clear = c => !c || c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c);
+    const px = s => (s.match(/[\d.]+px/g) || []).map(parseFloat);
+    let clips = 0;
+    // the page's text is light on its dark ground; on the paper it is dark ink, its colour kept where it is a hue
+    const ink = c => { const v = (c.match(/[\d.]+/g) || []).map(Number);
+      return v.length >= 3 && Math.max(v[0], v[1], v[2]) - Math.min(v[0], v[1], v[2]) < 40 && v[0] + v[1] + v[2] > 300 ? "#333" : c; };
+    const text = (s, x, y, cs, anchor = "start") => {
+      if (cs.textTransform === "uppercase") s = s.toUpperCase();
+      svgEl("text", { x: x.toFixed(1), y: y.toFixed(1), "dominant-baseline": "central", "text-anchor": anchor, fill: ink(cs.color),
+                      "font-family": cs.fontFamily, "font-size": cs.fontSize, "font-weight": cs.fontWeight,
+                      ...(cs.letterSpacing !== "normal" ? { "letter-spacing": cs.letterSpacing } : {}) }, out).textContent = s;
+    };
+    const walk = el => {
+      if (el.matches(skip)) return;
+      const cs = getComputedStyle(el);
+      if (cs.display === "none" || cs.visibility === "hidden" || !el.getClientRects().length) return;
+      const b = box(el), tag = el.tagName.toLowerCase();
+      if (tag === "svg") {
+        const c = el.cloneNode(true);
+        Object.entries({ x: b.x, y: b.y, width: b.w, height: b.h }).forEach(([k, v]) => c.setAttribute(k, v.toFixed(2)));
+        c.removeAttribute("style"); out.appendChild(c); return;
+      }
+      if (tag === "canvas") { svgEl("image", { x: b.x, y: b.y, width: b.w, height: b.h, href: el.toDataURL("image/png") }, out); return; }
+      if (tag === "input") { if (el.value) text(el.value, b.x + parseFloat(cs.paddingLeft), b.y + b.h / 2, cs); return; }   // its words, not its box
+      if (!clear(cs.backgroundColor)) svgEl("rect", { x: b.x, y: b.y, width: b.w, height: b.h, fill: cs.backgroundColor }, out);
+      const bg = cs.backgroundImage, col = (bg.match(/rgba?\([^)]*\)/) || [])[0], n = px(bg);
+      if (/^repeating-linear-gradient/.test(bg) && col && n.length >= 2)        // a line layer: dashes along the band
+        svgEl("line", { x1: b.x, y1: b.y + b.h / 2, x2: b.x + b.w, y2: b.y + b.h / 2, stroke: col, "stroke-width": b.h,
+                        "stroke-dasharray": `${n[1]} ${n[n.length - 1] - n[1]}` }, out);
+      if (/^repeating-radial-gradient/.test(bg) && col && n.length >= 2) {      // a stud's end-grain rings
+        const id = "pclip" + ++clips, ring = n[1], period = n[n.length - 1], cx = b.x + b.w / 2, cy = b.y + b.h / 2;
+        svgEl("rect", { x: b.x, y: b.y, width: b.w, height: b.h }, svgEl("clipPath", { id }, out));
+        const g = svgEl("g", { "clip-path": `url(#${id})`, fill: "none", stroke: col, "stroke-width": ring }, out);
+        for (let k = 0; k * period < Math.hypot(b.w, b.h) / 2 + period; k++) svgEl("circle", { cx, cy, r: k * period + ring / 2 }, g);
+      }
+      for (const [S, x1, y1, x2, y2] of [["Top", 0, 0, 1, 0], ["Right", 1, 0, 1, 1], ["Bottom", 0, 1, 1, 1], ["Left", 0, 0, 0, 1]]) {
+        const w = parseFloat(cs[`border${S}Width`]), st = cs[`border${S}Style`], c = cs[`border${S}Color`];
+        if (!(w > 0) || st === "none" || st === "hidden" || clear(c)) continue;
+        const ix = (x1 === x2 ? (x1 ? -w / 2 : w / 2) : 0), iy = (y1 === y2 ? (y1 ? -w / 2 : w / 2) : 0);
+        svgEl("line", { x1: b.x + x1 * b.w + ix, y1: b.y + y1 * b.h + iy, x2: b.x + x2 * b.w + ix, y2: b.y + y2 * b.h + iy, stroke: c, "stroke-width": w,
+                        ...(st === "dashed" ? { "stroke-dasharray": `${3 * w} ${2 * w}` } : st === "dotted" ? { "stroke-dasharray": `${w} ${w}` } : {}) }, out);
+      }
+      for (const t of el.childNodes) {
+        if (t.nodeType !== 3 || !t.textContent.trim()) continue;
+        const rg = document.createRange(); rg.selectNodeContents(t);
+        const r = rg.getBoundingClientRect();
+        if (r.width) text(t.textContent.trim(), r.left - R.left, r.top - R.top + r.height / 2, cs);
+      }
+      const af = getComputedStyle(el, "::after"), lab = /^"(.*)"$/.exec(af.content || "");
+      if (lab && lab[1] && af.position === "absolute") {
+        const right = af.right !== "auto", fs = parseFloat(af.fontSize);
+        text(lab[1], right ? b.x + b.w - parseFloat(af.right) : b.x + parseFloat(af.left) || b.x,
+             b.y + (parseFloat(af.top) || 0) + fs * 0.7, af, right ? "end" : "start");
+      }
+      [...el.children].forEach(walk);
+    };
+    [...root.children].forEach(walk);
+    return new XMLSerializer().serializeToString(out);
+  }
+  function saveDrawing(svgText, stem) {
+    downloadText(stem.replace(/[\\/:*?"<>|]+/g, "-") + ".svg", svgText, "image/svg+xml");
+    return svgText;
+  }
+
   /* ⭐ THE FOLDS (F95; the app's `chrome::section_open_or`): a `.sect-head.fold-head[data-fold]` folds the
      `.fold-body` right after it. `data-open="1"` opens it by default, as the app's `section_open_or(…, true)`;
      otherwise it starts folded, as `section_open`. Each is remembered per page, as the app remembers its folds. */
@@ -1242,7 +1341,7 @@ const BUILDERS = (() => {
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { folds(); notesToHovers(); });
   else { folds(); notesToHovers(); }
 
-  return { SVGNS, svgEl, tip, REF_RED, CELL_BLUE, cellLine, folds, notesToHovers, MIN_STRUCTURAL_MM, MIN_SOLID_MASS_MM, massFamily, isAirId, structureRun, ARROW_HIT, HANDLE_R, HANDLE_HIT, arrowPath, arrow, handle, snapNearest, snapTo, drag, edgeSquare,
+  return { SVGNS, svgEl, tip, REF_RED, CELL_BLUE, cellLine, folds, notesToHovers, drawingSvg, panelSvg, saveDrawing, MIN_STRUCTURAL_MM, MIN_SOLID_MASS_MM, massFamily, isAirId, structureRun, ARROW_HIT, HANDLE_R, HANDLE_HIT, arrowPath, arrow, handle, snapNearest, snapTo, drag, edgeSquare,
            recordArt, recordArtlib, zipStored, crc32, slugId, freeId, canonical, downloadText, downloadRecord };
 })();
 /*JS-END*/</script>
@@ -5422,6 +5521,13 @@ const BUILDERS = (() => {
   $("lib-export").addEventListener("click", saveSidecar);
   $("lib-record").addEventListener("click", () => exportRecord());
   $("lib-record-lib").addEventListener("click", () => exportRecord(undefined, "artlib"));
+  // BACKLOG §54 — Save Drawing: the cut on screen, plan or section, as an SVG file (builders.js drawingSvg)
+  function saveOpnDrawing() {
+    const o = openings[selIdx]; if (!o) return null;
+    return BUILDERS.saveDrawing(BUILDERS.drawingSvg($("stage")), "OPN - " + o.name + " - " + viewMode);
+  }
+  window.__saveDrawing = saveOpnDrawing;   // the witness reads what the button writes
+  $("save-drawing").addEventListener("click", saveOpnDrawing);
   $("lib-cancel").addEventListener("click", () => { if (!LAST_SAVED) return; openings = JSON.parse(LAST_SAVED).openings; selIdx = Math.min(selIdx, openings.length - 1); renderAll(); });
   $("reset").addEventListener("click", () => {
     if (!confirm("Forget the edits saved in this browser and reload from the seed defaults?")) return;

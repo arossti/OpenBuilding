@@ -18,17 +18,35 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### ▶ START HERE (handoff 2026-12-01, late night, the laptop `M2max`) — written for a cold start after a /clear
+### ▶ START HERE (handoff 2026-12-02, morning, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is **`f127dba`** (PR #60) until `Publish-Builders-Dress` (PR #61, below) merges;
+**Where things stand.** `main` is **`ec6aab8`** (PR #61) until `Publish-Save-Drawing` (PR #62, below) merges;
 deployed to https://arossti.github.io/OpenBuilding/. The live arc is in ABCD.EARTH: **the HTML Builders brought to
 ABCD's numbers and dress** (BUGLIST #266, then §7.0b step ⑤). **Tranches 1–4 are DONE** (ABCD #1076 – #1079).
-**⑤ is two-thirds DONE:** the one-record `.artlib` (ABCD #1080, here #60) and the **F95 dress** (ABCD #1081, here
-#61). **NEXT (tomorrow, a fresh session): Save Drawing on the pages, then the baked Opening and Section solves**
-(ABCD `ABCD-BUILDERS.md` §7.0b step 5: first, time one junction solve in release; it decides whether the
-section bake is minutes or a long once-per-seed run). Each on a NEW ABCD branch cut from `main` (`5942bf4b7` or
-later). OBJECTIVE's calculation did not change on 2026-12-01: parity against V3 still 2146 / 2146 (not re-run:
-nothing under `src/` changed).
+**⑤ is DONE but for the bake:** the one-record `.artlib` (ABCD #1080, here #60), the **F95 dress** (ABCD #1081,
+here #61) and **Save Drawing as SVG** (ABCD #1084, here #62).
+
+**NEXT (a fresh session): MEASURE FIRST.** Time ONE Section Builder junction field solve (release) and report it
+before planning any bake. Andy 2026-12-02: _"before we do all of the HFT solves, let's time just one in SB, so if it
+takes minutes, we aren't at this all day for 400 solves... measure first"_. Then the baked Opening and Section
+solves (ABCD `ABCD-BUILDERS.md` §7.0b step 5, item 2), on a NEW ABCD branch cut from `main` (`a7bfdb1fd` or
+later; the remote is `private`, `origin` is the public ARTexplorer). OBJECTIVE's calculation has not changed since
+2026-12-01: parity against V3 still 2146 / 2146 (not re-run: nothing under `src/` changed).
+
+**DONE 2026-12-02 (laptop): ABCD #1084; here #62.**
+
+- **#62 / ABCD #1084, Save Drawing on the pages, as SVG.** Andy first set it aside (_"something that was inferred
+  we need, not asked for"_; a user may print the whole page), then, measured: _"If it is easy to get a save to SVG,
+  as the linework and fills are all drawn, it would be a shame not to? I just don't want a LOT of new machinery"_.
+  - A Save Drawing button downloads the drawing as an SVG file (the browser's download: Downloads, or its save
+    dialog if set to ask). A snapshot, as the app's saved drawing is.
+  - Opening and Section: `builders.js` `drawingSvg` copies the page's own `<svg>` (handles and drag arrows left
+    out, white paper, the font named, the sheet's own size at any zoom).
+  - Assembly: its panel is HTML, so `panelSvg` writes it as one SVG; the Isothermal view goes in as an image (it is
+    drawn on a canvas).
+  - Buttons where the app has them (Assembly left of the Isothermal switch; Opening and both Section sheets in the
+    title block); hidden in OBJECTIVE's popups. Fold checks unchanged (119 / 1301 / 589); the four `builders-*`
+    witnesses pass.
 
 **DONE 2026-12-01, late (laptop): ABCD #1080, #1081; here #60, #61.**
 
