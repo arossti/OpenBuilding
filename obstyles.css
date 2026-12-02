@@ -4638,19 +4638,12 @@ html.app-landing body {
   margin-bottom: 36px;
 }
 /* Wide enough for three columns: fill top to bottom, column by column, so the
-   page's order of cards is the order down each column. The blank cell holds
-   the first column's third slot; narrower, the cards stack and it goes away. */
-.landing-card-blank {
-  display: none;
-}
+   page's order of cards is the order down each column; narrower, they stack. */
 @media (min-width: 1000px) {
   .landing-grid {
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, auto);
     grid-auto-flow: column;
-  }
-  .landing-card-blank {
-    display: block;
   }
 }
 
