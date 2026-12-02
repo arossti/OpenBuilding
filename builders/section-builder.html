@@ -427,6 +427,10 @@ body{margin:0;padding:10px;display:flex;flex-direction:column;background:var(--g
 .sheet-view.panning svg *{pointer-events:none}
 .sheet-view>div{display:flex;width:max-content;min-width:100%;min-height:100%;padding:8px}
 .sheet-view svg{display:block;margin:auto;width:auto;max-width:none}
+/* the Solved junctions picker: its list, and ▲ ▼ to browse it */
+.jsolved select{flex:1 1 auto;min-width:0;width:0}
+.jstep{flex:none;width:var(--kit-h);height:var(--kit-h);padding:0;border:0;border-radius:3px;background:var(--input);color:var(--dim);font-size:8px;line-height:1}
+.jstep:hover{color:var(--text)}
 /* ⛔ `.tblock` LIVES IN styles.css NOW — moved 2026-09-22 when the Opening Builder
    asked for the same title block. It was about to become a second copy, which is
    §7b's scar exactly (ONE RULE, TWO PLACES was THREE). Do not re-add it here. */
@@ -714,6 +718,7 @@ svg{display:block}
     <label class="krow flag"><span class="klab"><input type="checkbox" class="sw" id="t-fill" checked> Material fills</span></label>
     <label class="krow flag" title="Assemblies attach to this membrane, which forms the thermal envelope for energy modelling"><span class="klab"><input type="checkbox" class="sw" id="t-cell" checked> Cell membrane <span class="hint">the datum</span></span></label>
     <label class="krow flag" title="The app's own steady junction fields (Fast, −25 °C outside, 22 °C room), solved for the curated junctions as shipped — this page cannot run the solver"><span class="klab"><input type="checkbox" class="sw" id="t-iso"> Isothermal</span></label>
+    <div class="krow" title="The curated junctions the app has solved, each in the seed's view as shipped. Choosing one places its pair, resets the junctions to the seed's and turns Isothermal on (⌘Z undoes it); ▲ ▼ step through them"><span class="klab">Solved</span><div class="kctl jsolved"><select id="j-solved" aria-label="Solved junctions"></select><button type="button" class="jstep" id="j-prev" title="The previous solved junction">▲</button><button type="button" class="jstep" id="j-next" title="The next solved junction">▼</button></div></div>
     <div class="iso-plate" id="iso-plate" hidden></div>
     <p class="tip"><b>Pan</b>: drag the paper. <b>Zoom</b>: pinch or &#8984;-scroll, or each sheet's own <b>&minus; Fit +</b> in its title block.</p>
     </div>
@@ -4130,6 +4135,42 @@ function jfieldInto(svg, g, p, b, WPP, n){
   SV("circle", {cx: rx, cy: -ry, r: px(6), fill: "none", stroke: "rgba(0,0,0,.55)", "stroke-width": px(3.5)}, grp);
   SV("circle", {cx: rx, cy: -ry, r: px(6), fill: "none", stroke: "#fff", "stroke-width": px(1.5)}, grp);
 }
+/* ⭐ THE SOLVED JUNCTIONS (Andy 2026-12-02: "a 'Solved Junctions' picker perhaps with a down/up arrow so a user can
+   browse the available options/pairings"): every curated record the app solved (a field, not a wait), from the
+   eave down, then the plan corner. Choosing one puts the page in its scenario as shipped — the seed's junctions,
+   the scenario's view and face, the Thermal cut, no spread — with Isothermal on, as ONE undoable step. The list
+   follows the live view: it names the record whose scenario is showing, else none. */
+const JROLE = {Eave: "Eave", FloorWall: "Typical floor", SlabWall: "Slab", PlanCorner: "Plan corner"}, JROLES = Object.keys(JROLE);
+const JSOLVED = !JFIX ? [] : Object.entries(JFIX.records).filter(([, r]) => r.scenario !== undefined &&
+    JFIX.scenarios[r.scenario].pictures.some(q => q.noun === r.noun && !q.waits)).map(([k, r]) => {
+  const [role, a, b] = k.split("|"), nm = id => (ASM.find(x => x.id === id) || {name: id}).name;
+  return {role, scenario: r.scenario, label: (JROLE[role] || role) + " · " + nm(a) + " ↔ " + nm(b)};
+}).sort((x, y) => JROLES.indexOf(x.role) - JROLES.indexOf(y.role) || x.label.localeCompare(y.label));
+let JSEL = -1;
+(function(){
+  const sel = $("j-solved");
+  sel.appendChild(Object.assign(document.createElement("option"), {value: "", textContent: JSOLVED.length + " solved junctions — choose one"}));
+  JSOLVED.forEach((j, i) => sel.appendChild(Object.assign(document.createElement("option"), {value: String(i), textContent: j.label})));
+  sel.onchange = () => { if (sel.value !== "") goSolved(+sel.value); };
+  $("j-prev").onclick = () => goSolved(JSEL < 0 ? JSOLVED.length - 1 : JSEL - 1);
+  $("j-next").onclick = () => goSolved(JSEL < 0 ? 0 : JSEL + 1);
+})();
+function goSolved(i){
+  if (!JSOLVED.length) return;
+  JSEL = ((i % JSOLVED.length) + JSOLVED.length) % JSOLVED.length;
+  const sc = JFIX.scenarios[JSOLVED[JSEL].scenario];
+  loadLibrary(RAW_JUNCTIONS); applyView(sc.view);
+  cutMode = "between"; for (const k in SPREAD) delete SPREAD[k];
+  $("t-iso").checked = true;
+  syncRuleButtons(); rankTable();
+  if (sc.sheet !== target) flipTo(sc.sheet); else { render(); syncRuleButtons(); }
+  commitState();
+}
+function syncSolved(sc){                             // the list names what is showing
+  const i = !sc ? -1 : JSEL >= 0 && JFIX.scenarios[JSOLVED[JSEL].scenario] === sc ? JSEL : JSOLVED.findIndex(j => JFIX.scenarios[j.scenario] === sc);
+  JSEL = i;
+  $("j-solved").value = i < 0 ? "" : String(i);
+}
 let ISO_RAF = 0;
 function isoWave(now){                               // 〰 the isotherms do the wave while a field shows
   ISO_RAF = 0;
@@ -4143,8 +4184,9 @@ function isoDraw(){
   document.querySelectorAll(".iso-legend, .iso-note, .jfield").forEach(e => e.remove());
   const plate = $("iso-plate"), on = $("t-iso").checked;
   plate.textContent = ""; plate.hidden = true;
-  if (!on) return;
+  if (!on){ syncSolved(null); return; }
   const view = $(target==="plan" ? "view-plan" : "view-section"), sc = JFIX ? liveScenario() : null;
+  syncSolved(sc);
   if (!sc){ view.appendChild(BUILDERS.desktopOnly(Object.assign(document.createElement("aside"), {className: "iso-note"}))); return; }
   const svg = $(target==="plan" ? "plan-host" : "svg-host").querySelector("svg");
   const g = svg && svg.querySelector(":scope > g[transform='scale(1,-1)']");
@@ -4167,6 +4209,7 @@ function isoDraw(){
 }
 window.__junctionField = () => { const sc = $("t-iso").checked && JFIX ? liveScenario() : null;
   return {fixture: !!JFIX, scenarios: JFIX ? JFIX.scenarios.length : 0, keys: jfixKeys(), live: sc ? JFIX.scenarios.indexOf(sc) : -1,
+          solved: JSOLVED.length, sel: JSEL, selLabel: JSEL < 0 ? null : JSOLVED[JSEL].label, face: target,
           drawn: document.querySelectorAll("g.jfield").length, note: !!document.querySelector(".iso-note"), plate: $("iso-plate").innerText,
           key: target==="dormer" ? null : jfixKey(target)}; };
 $("lib-cancel").onclick = ()=>{ if (LAST_SAVED){ applySnapshot(LAST_SAVED); commitState(); } else undo(); };

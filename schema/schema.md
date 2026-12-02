@@ -21,7 +21,7 @@
 ### ▶ START HERE (handoff 2026-12-02, afternoon, the laptop `M2max`) — written for a cold start after a /clear
 
 **Where things stand.** `main` is the merge of this PR (#72, 2026-12-02, afternoon: the Section page draws the
-baked junctions, ABCD #1087);
+baked junctions and has a Solved junctions picker, ABCD #1087 + #1088);
 deployed to https://arossti.github.io/OpenBuilding/. The live arc is in ABCD.EARTH: **the HTML Builders brought to
 ABCD's numbers and dress** (BUGLIST #266, then §7.0b step ⑤). **Tranches 1–4 are DONE** (ABCD #1076 – #1079).
 **⑤ is DONE but for the bake:** the one-record `.artlib` (ABCD #1080, here #60), the **F95 dress** (ABCD #1081,
@@ -56,8 +56,9 @@ The page cannot run the solver, so it carries the app's answers for Andy's curat
 carries `hft-fixture.json`. Baked 2026-12-02 on ABCD branch `Section-Junction-Bake`, at Fast, in **29 s**: 23 of the
 34 records (T 9, grade 5, eave 5, plan corner 4); 2 eaves wait on BUGLIST 291 (the R62 TJI's 3-D framing; the page
 shows the app's own "cannot solve" plate); 9 have no field in the app either (collinear, overhang, dormer). ✅ The
-page draws it (ABCD #1087, here #72): View ▸ Isothermal. ⬜ NEXT: a "Solved junctions" picker beside the switch, with
-▲/▼ to browse the baked pairs (Andy 2026-12-02), then the drift list.
+page draws it (ABCD #1087, here #72): View ▸ Isothermal, and a **Solved** picker under it (ABCD #1088: the 23 solved
+junctions, ▲ ▼ to browse, a choice = one undoable step to its scenario with Isothermal on). ⬜ NEXT: see the
+three-junction question in DONE below, then the drift list.
 
 **To re-seed** (each step in ABCD.EARTH's `artex-osx/` unless named):
 
@@ -91,8 +92,14 @@ page draws it (ABCD #1087, here #72): View ▸ Isothermal. ⬜ NEXT: a "Solved j
   "export to ABCD" count a shown shipped pair as changed (drift list).
 - The isothermal drawing and the message now live once in the Builders' shared `builders.js` / `styles.css`. The
   Assembly page draws with them, and its non-seed HFT message is the shared desktop-app message (ruled 12-01).
+- **The Solved junctions picker** (ABCD #1088; Andy: _"a 'Solved Junctions' picker perhaps with a down/up arrow so a
+  user can browse the available options/pairings"_): a Solved row under the switch lists the 23 solved junctions
+  (eave, typical floor, slab, then plan corner); ▲ ▼ step through them and wrap. Choosing one places the pair in
+  the seed's view as shipped, on its face, with Isothermal on, as one undoable step.
 - Checked: the four `builders-*` witnesses pass (E.3.5 120.42 / 106.51, unchanged); on the published page all 24
-  scenarios are recognised; fold checks 589 / 119 / 1301, 0 bad.
+  scenarios are recognised and the picker walks all 23; fold checks 589 / 119 / 1301, 0 bad.
+- **Open (Andy 2026-12-02):** _"are there not pairs that solve all three we can show?"_ Each scenario bakes only the
+  junction whose record chose it, so no view shows the grade junction together with the T and the eave.
 
 **DONE 2026-12-02, later (laptop): here #64 – #69, the OBC Matrix in O4.** The landing page's three columns of three
 (#64); the OBC Matrix at `obcmatrix.html`, V3's `src/obc/` in O4's shell and dark dress (#65); File > Fill from /
