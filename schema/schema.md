@@ -20,18 +20,42 @@
 
 ### ▶ START HERE (handoff 2026-12-02, morning, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is **`112d232`** (PR #62) until `Publish-Fold-Indent-Downloads` (PR #63, below) merges;
+**Where things stand.** `main` is **`f5067ac`** (PR #69, 2026-12-02, afternoon);
 deployed to https://arossti.github.io/OpenBuilding/. The live arc is in ABCD.EARTH: **the HTML Builders brought to
 ABCD's numbers and dress** (BUGLIST #266, then §7.0b step ⑤). **Tranches 1–4 are DONE** (ABCD #1076 – #1079).
 **⑤ is DONE but for the bake:** the one-record `.artlib` (ABCD #1080, here #60), the **F95 dress** (ABCD #1081,
 here #61) and **Save Drawing as SVG** (ABCD #1084, here #62).
 
-**NEXT (a fresh session): MEASURE FIRST.** Time ONE Section Builder junction field solve (release) and report it
-before planning any bake. Andy 2026-12-02: _"before we do all of the HFT solves, let's time just one in SB, so if it
-takes minutes, we aren't at this all day for 400 solves... measure first"_. Then the baked Opening and Section
-solves (ABCD `ABCD-BUILDERS.md` §7.0b step 5, item 2), on a NEW ABCD branch cut from `main` (`5a9256c47` or
-later; the remote is `private`, `origin` is the public ARTexplorer). OBJECTIVE's calculation has not changed since
-2026-12-01: parity against V3 still 2146 / 2146 (not re-run: nothing under `src/` changed).
+**MEASURED 2026-12-02 (release, M2max, ABCD `main` `5a9256c47`): a junction field solves in SECONDS, so the Section
+bake is minutes.** Andy asked to time one before any bake (_"if it takes minutes, we aren't at this all day for 400
+solves"_). The times, from ABCD's own release witnesses in `junction_thermal/tests.rs`:
+
+| Solve | Fast (the screen's, 16 → 8 mm) | Fine (the scorecard's, → 4 mm) |
+| --- | --- | --- |
+| Eave, energy + hygiene fields (`eave_oracle`) | **1.9 s** | 6.8 s |
+| Plan corner (October's measure, the file's own note) | 4.0 s | 24 s |
+| Grade, the junction's own fields (`grade_oracle`) | 7.5 s | 30.6 s |
+| Grade, Option B's two building-box runs (`grade_psi_option_b_settles`) | 18.4 s (64 mm) | 73.6 s (32 mm) |
+| Grade, the building's ground charged 10 years (`the_building_charges_its_ground`) | ~2 s | ~2 s |
+
+The bake is Andy's curated `seed/junctions.json`, 34 records (floor–wall 9, eave 7, collinear 5, slab–wall 5,
+plan 4, overhang 2, dormer 2), 25 distinct flank assemblies. At Fast: 29 non-grade at ~2–4 s (1–2 min), 5 grade at
+~28 s (~2.5 min), and the flanks' HFT U at most ~3 min if not read from the cache: **~5–8 min on one core, ~1–2 min
+spread over the 12**. At Fine ~15–25 min. For scale, `hft-fixture.json` (119 assemblies) took 934 s and is 1.7 MB.
+**Recommendation: worth it; bake at Fast**, the field the app's own screen shows, so the page reads as ABCD does.
+⚠ Before the run: BUGLIST 291, the shipped eave roof's 3-D framing whose flank U HFT refuses (`eave_oracle` reads
+the eave as it stood at 0.4.1023 for that reason): any shipped record that cannot solve shows the desktop-app message.
+**NEXT:** the bake itself (ABCD `ABCD-BUILDERS.md` §7.0b step 5, item 2), on a NEW ABCD branch cut from `main`
+(`5a9256c47` or later; the remote is `private`, `origin` is the public ARTexplorer). OBJECTIVE's calculation has not
+changed since 2026-12-01: parity against V3 still 2146 / 2146 (not re-run: nothing under `src/` changed).
+
+**DONE 2026-12-02, later (laptop): here #64 – #69, the OBC Matrix in O4.** The landing page's three columns of three
+(#64); the OBC Matrix at `obcmatrix.html`, V3's `src/obc/` in O4's shell and dark dress (#65); File > Fill from /
+Save to between OBJECTIVE and the matrix for their common fields (#66, `js/shared/obc-objective-share.mjs`, Andy's
+pairs); OBJECTIVE's CSV rows 4–5 carry every matrix field, and View > OBC Matrix (#67); the seal image kept and saved
+with the project (#68); the OAA fields typed by hand, Smart mode gone, a link to the OAA directory beside 1.10 (#69).
+Two V3 bugs fixed on the way (the live V3 matrix still has them): saved values never redrawn after a reload, and a
+value typed within a second of a reload lost.
 
 **DONE 2026-12-02 (laptop): ABCD #1084, #1085; here #62, #63.**
 
