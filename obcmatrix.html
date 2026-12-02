@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en" class="theme-dark app-beamweb app-obc">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OBC Matrix | Part 3 — the 2024 Ontario Building Code Data Matrix (OpenBuilding.ca)</title>
+    <link rel="icon" type="image/svg+xml" href="graphics/ob-favicon.svg" />
+    <link rel="icon" type="image/png" href="graphics/ob-logo-sm.png" />
+    <meta
+      name="description"
+      content="The 2024 Ontario Building Code Data Matrix, interactive edition: in development. Fill in the matrix for a building permit application."
+    />
+
+    <!-- CSS: OBJECTIVE 4.0's. The OBC Matrix's own V3 stylesheet (src/obc/OBC-styles.css) is not loaded: its sections
+         take O4's .op-v3 styling (obstyles.css §8b) and the rules of their own in §8i. Bootstrap only for the modal
+         and the menus. -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="obstyles.css" />
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+  </head>
+  <body>
+    <div id="beam-app">
+      <!-- ── Masthead: the logo and the matrix's name -->
+      <header class="site-header beam-header">
+        <h1 class="op-brand" title="The OBC Matrix: in development">
+          <img src="graphics/objective-lateral.svg" alt="OBJECTIVE" class="header-logo" />
+          <span class="op-brand-tag">OBC Matrix · in development</span>
+        </h1>
+        <span class="beam-spacer"></span>
+        <span class="obc-masthead-title">2024 Ontario Building Code Data Matrix</span>
+      </header>
+
+      <!-- ── The OBC Matrix's sections 01–10, verbatim from V3 (src/obc/index.html): each .section-content is what
+           OBC.FieldManager renders into. js/obcmatrix.mjs moves each into its card. -->
+      <div id="op-v3-sections" hidden>
+        <div id="buildingInfo" class="section op-v3">
+          <div class="section-content"><div data-render-section="buildingInfo"></div></div>
+        </div>
+        <div id="buildingOccupancy" class="section op-v3">
+          <div class="section-content"><div data-render-section="buildingOccupancy"></div></div>
+        </div>
+        <div id="buildingAreas" class="section op-v3">
+          <div class="section-content"><div data-render-section="buildingAreas"></div></div>
+        </div>
+        <div id="firefightingSystems" class="section op-v3">
+          <div class="section-content"><div data-render-section="firefightingSystems"></div></div>
+        </div>
+        <div id="structuralRequirements" class="section op-v3">
+          <div class="section-content"><div data-render-section="structuralRequirements"></div></div>
+        </div>
+        <div id="occupantSafety" class="section op-v3">
+          <div class="section-content"><div data-render-section="occupantSafety"></div></div>
+        </div>
+        <div id="fireResistance" class="section op-v3">
+          <div class="section-content"><div data-render-section="fireResistance"></div></div>
+        </div>
+        <div id="plumbingFixtures" class="section op-v3">
+          <div class="section-content"><div data-render-section="plumbingFixtures"></div></div>
+        </div>
+        <div id="energySoundComply" class="section op-v3">
+          <div class="section-content"><div data-render-section="energySoundComply"></div></div>
+        </div>
+        <div id="notes" class="section op-v3">
+          <div class="section-content"><div data-render-section="notes"></div></div>
+        </div>
+      </div>
+
+      <!-- ── "Using the OBC Matrix": V3's disclaimer modal. Shown on the first launch (js/obcmatrix.mjs) and from the
+           View menu's Show Disclaimer. -->
+      <div
+        class="modal fade"
+        id="disclaimerModal"
+        tabindex="-1"
+        aria-labelledby="disclaimerModalLabel"
+        aria-hidden="true"
+      >
+        <div class="modal-dialog modal-dialog-centered op-disclaimer-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title" id="disclaimerModalLabel">Using the OBC Matrix</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <div class="op-disclaimer-alert" role="alert">
+                <strong>&#9888;&#65039; DEMO ONLY</strong> - the OBC Matrix is under active development.
+                <strong>DO NOT USE for real permit applications.</strong> For official OBC compliance documentation,
+                consult with qualified professionals.
+              </div>
+
+              <p>
+                This tool helps you complete the Ontario Building Code Data Matrix for building permit applications.
+              </p>
+              <p>
+                Enter your information in the input fields. The Part selector in the row of controls switches between
+                the Code's Parts: Part 3 (large buildings), Part 9 (housing and small buildings) and the others.
+              </p>
+              <hr />
+              <p>
+                <strong>Disclaimer:</strong> This interactive OBC Matrix is provided as a convenience tool. While every
+                effort has been made to ensure accuracy, the official Ontario Building Code and related regulations
+                should always be consulted for definitive requirements. This form is not a substitute for professional
+                engineering or architectural advice.
+              </p>
+              <p>&copy; Ontario Association of Architects - Interactive version by OpenBuilding.ca</p>
+              <p class="op-disclaimer-tools">
+                Companion tools: <a href="objectivepro.html" class="db-kv-link">OBJECTIVE 4.0</a>,
+                <a href="index.html" class="db-kv-link">all OpenBuilding.ca tools</a>.
+              </p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="beam-action-btn primary" data-bs-dismiss="modal">Got it</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Main: the sections' sidebar + the pane (the row of controls, then the sections) -->
+      <div id="beam-main">
+        <nav id="beam-sidebar">
+          <!-- 01–10, populated by js/obcmatrix.mjs -->
+        </nav>
+
+        <div id="op-pane">
+          <div id="beam-action-bar">
+            <div class="op-menubar" role="group" aria-label="Menus">
+              <!-- Part: the Code's Part the matrix is filled in for (V3's Part selector) -->
+              <div class="dropdown">
+                <button
+                  class="op-menu-btn"
+                  id="obcPartBtn"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                  title="The Ontario Building Code Part this matrix is for"
+                >
+                  Part 3
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark op-menu" aria-labelledby="obcPartBtn">
+                  <li>
+                    <button class="dropdown-item" type="button" data-part="2">
+                      <i class="bi bi-house-door"></i> Part 2 - Farm Buildings
+                    </button>
+                  </li>
+                  <li>
+                    <button class="dropdown-item" type="button" data-part="3">
+                      <i class="bi bi-building"></i> Part 3 - Large Buildings
+                    </button>
+                  </li>
+                  <li>
+                    <button class="dropdown-item" type="button" data-part="9">
+                      <i class="bi bi-house"></i> Part 9 - Housing &amp; Small Buildings
+                    </button>
+                  </li>
+                  <li>
+                    <button class="dropdown-item" type="button" data-part="10">
+                      <i class="bi bi-arrow-repeat"></i> Part 10 - Change of Use
+                    </button>
+                  </li>
+                  <li>
+                    <button class="dropdown-item" type="button" data-part="11">
+                      <i class="bi bi-clock-history"></i> Part 11 - Heritage &amp; Renovation
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- Edit -->
+              <div class="dropdown">
+                <button
+                  class="op-menu-btn"
+                  id="op-menu-edit"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  Edit
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark op-menu" aria-labelledby="op-menu-edit">
+                  <li>
+                    <button
+                      class="dropdown-item"
+                      type="button"
+                      id="reset-imported-btn"
+                      title="Reset all data and clear the saved state"
+                    >
+                      <i class="bi bi-arrow-counterclockwise"></i> Reset
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <!-- View -->
+              <div class="dropdown">
+                <button
+                  class="op-menu-btn"
+                  id="op-menu-view"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  View
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark op-menu" aria-labelledby="op-menu-view">
+                  <li>
+                    <button
+                      class="dropdown-item"
+                      type="button"
+                      id="disclaimerBtn"
+                      data-bs-toggle="modal"
+                      data-bs-target="#disclaimerModal"
+                      title="Using the OBC Matrix, and the disclaimer"
+                    >
+                      <i class="bi bi-info-circle"></i> Show Disclaimer
+                    </button>
+                  </li>
+                  <!-- V3's notes toggle: the Notes column of every section, shown or hidden -->
+                  <li>
+                    <button class="dropdown-item" type="button" id="notes-toggle-btn" aria-pressed="true">
+                      <i class="bi bi-card-text"></i> <span class="obc-notes-label">Hide Notes</span>
+                    </button>
+                  </li>
+                  <li><hr class="dropdown-divider" /></li>
+                  <li><h6 class="dropdown-header">OpenBuilding.ca tools</h6></li>
+                  <li>
+                    <a
+                      class="dropdown-item"
+                      href="index.html"
+                      target="_blank"
+                      rel="noopener"
+                      title="App directory / home"
+                      ><i class="bi bi-house"></i> Home</a
+                    >
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="objectivepro.html" target="_blank" rel="noopener"
+                      ><i class="bi bi-box-arrow-up-right"></i> OBJECTIVE 4.0</a
+                    >
+                  </li>
+                  <li>
+                    <a class="dropdown-item" href="takeoffeh.html" target="_blank" rel="noopener"
+                      ><i class="bi bi-box-arrow-up-right"></i> Take Off, Eh!</a
+                    >
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <span class="beam-spacer"></span>
+
+            <!-- Every section at once: − collapses them all, + expands them all -->
+            <button
+              class="beam-action-btn"
+              id="op-toggle-all"
+              type="button"
+              aria-expanded="true"
+              title="Collapse every section"
+            >
+              &minus;
+            </button>
+          </div>
+
+          <section id="beam-content">
+            <!-- The one page: every section's card, rendered by js/obcmatrix.mjs -->
+          </section>
+        </div>
+      </div>
+
+      <!-- ── Status bar ──────────────────────────────────── -->
+      <div id="beam-status-bar">
+        <span id="beam-status-msg" class="status-ready">Ready · OBC Matrix</span>
+        <span class="beam-spacer"></span>
+        <span class="beam-build-tag"
+          >&copy; Ontario Association of Architects · interactive edition by OpenBuilding.ca</span
+        >
+      </div>
+    </div>
+
+    <!-- The OBC Matrix's engine + sections (V3, verbatim, classic scripts in V3's order). V3's OBC-Navigation.js is
+         not loaded: it is V3's page chrome (tabs, header buttons) and js/obc-boot.js keeps what it started. -->
+    <script src="src/obc/OBC-StateManager.js"></script>
+    <script src="src/obc/OBC-ExpandableRows.js"></script>
+    <script src="src/obc/OBC-FieldManager.js"></script>
+    <!-- Section 04 loads this itself by a path relative to src/obc/index.html; loaded here, it finds it present -->
+    <script src="src/obc/OBC-ClassificationFilter.js"></script>
+    <script src="src/obc/sections/OBC-Section01.js"></script>
+    <script src="src/obc/sections/OBC-Section02.js"></script>
+    <script src="src/obc/sections/OBC-Section03.js"></script>
+    <script src="src/obc/sections/OBC-Section04.js"></script>
+    <script src="src/obc/sections/OBC-Section05.js"></script>
+    <script src="src/obc/sections/OBC-Section06.js"></script>
+    <script src="src/obc/sections/OBC-Section07.js"></script>
+    <script src="src/obc/sections/OBC-Section08.js"></script>
+    <script src="src/obc/sections/OBC-Section09.js"></script>
+    <script src="src/obc/sections/OBC-Section10.js"></script>
+    <script src="js/obc-boot.js"></script>
+    <script type="module" src="js/obcmatrix.mjs"></script>
+  </body>
+</html>
