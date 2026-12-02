@@ -20,7 +20,7 @@
 
 ### ▶ START HERE (handoff 2026-12-02, morning, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is **`ec6aab8`** (PR #61) until `Publish-Save-Drawing` (PR #62, below) merges;
+**Where things stand.** `main` is **`112d232`** (PR #62) until `Publish-Fold-Indent-Downloads` (PR #63, below) merges;
 deployed to https://arossti.github.io/OpenBuilding/. The live arc is in ABCD.EARTH: **the HTML Builders brought to
 ABCD's numbers and dress** (BUGLIST #266, then §7.0b step ⑤). **Tranches 1–4 are DONE** (ABCD #1076 – #1079).
 **⑤ is DONE but for the bake:** the one-record `.artlib` (ABCD #1080, here #60), the **F95 dress** (ABCD #1081,
@@ -29,11 +29,11 @@ here #61) and **Save Drawing as SVG** (ABCD #1084, here #62).
 **NEXT (a fresh session): MEASURE FIRST.** Time ONE Section Builder junction field solve (release) and report it
 before planning any bake. Andy 2026-12-02: _"before we do all of the HFT solves, let's time just one in SB, so if it
 takes minutes, we aren't at this all day for 400 solves... measure first"_. Then the baked Opening and Section
-solves (ABCD `ABCD-BUILDERS.md` §7.0b step 5, item 2), on a NEW ABCD branch cut from `main` (`a7bfdb1fd` or
+solves (ABCD `ABCD-BUILDERS.md` §7.0b step 5, item 2), on a NEW ABCD branch cut from `main` (`5a9256c47` or
 later; the remote is `private`, `origin` is the public ARTexplorer). OBJECTIVE's calculation has not changed since
 2026-12-01: parity against V3 still 2146 / 2146 (not re-run: nothing under `src/` changed).
 
-**DONE 2026-12-02 (laptop): ABCD #1084; here #62.**
+**DONE 2026-12-02 (laptop): ABCD #1084, #1085; here #62, #63.**
 
 - **#62 / ABCD #1084, Save Drawing on the pages, as SVG.** Andy first set it aside (_"something that was inferred
   we need, not asked for"_; a user may print the whole page), then, measured: _"If it is easy to get a save to SVG,
@@ -47,6 +47,12 @@ later; the remote is `private`, `origin` is the public ARTexplorer). OBJECTIVE's
   - Buttons where the app has them (Assembly left of the Isothermal switch; Opening and both Section sheets in the
     title block); hidden in OBJECTIVE's popups. Fold checks unchanged (119 / 1301 / 589); the four `builders-*`
     witnesses pass.
+- **#63 / ABCD #1085, two fixes from Andy's smoke.** A fold's body sits right of its chevron (`--fold-in`, 16px),
+  as the app indents a CollapsingHeader's body. A download's blob URL lives 60 s, not 1 s: Safari fetches it only
+  after its "allow downloads on this site?" answer (Andy saw it save from localhost after the fix).
+  - **Not a bug:** downloads clicked in the Playwright MCP's automated Chrome (profile under
+    `~/Library/Caches/ms-playwright-mcp/`) are listed by GUID and land in `~/Documents/OpenBuilding/.playwright-mcp/`.
+    Andy's own Chrome and Safari save to Downloads under the real names.
 
 **DONE 2026-12-01, late (laptop): ABCD #1080, #1081; here #60, #61.**
 
