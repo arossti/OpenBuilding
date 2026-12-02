@@ -63,6 +63,25 @@
   --blue:var(--ob-accent); --sel:var(--ob-sel); --sel-soft:var(--ob-sel-soft); --ref:var(--ob-ref);
   --ok:var(--ob-ok); --warn:var(--ob-warn); --mono:var(--ob-mono);
 }
+/* ── ⭐ THE TYPE: the app's (ui/styles.rs `Theme::SHIPPED`; Andy 2026-12-01: *"try to match the egui styles to
+   the html's css and consolidate as you go, the goal is a refactored, minimized set of global styles"*). One CSS
+   px = one egui point (parameters-panel.html). THREE sizes, nothing between: body 13 (a label, a name, a value),
+   small 10 (a hint, an eyebrow, and everything in a compact editor, `rows::compact`), heading 18. ONE weight:
+   emphasis is a COLOUR (--strong, or the accent for a title), never bold. The face is the system's: the app's
+   Ubuntu Light would be a download, and a page must open with the network off (§14.17). A page sets NO size of
+   its own; it names a role (.r-*) or inherits one. ── */
+:root{
+  --face:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --t-body:13px; --t-small:10px; --t-heading:18px; --track:.1em; --strong:#fff;
+  --t-value:12px;   /* a computed total's figure (`totals_table`: mono 12 strong) — the one size beside the three */
+}
+body{font:400 var(--t-body)/1.45 var(--face)}
+b,strong,th,h1,h2,h3,h4,h5{font-weight:400}
+table,input,select,textarea,button{font-size:inherit}   /* a table and a control take their scope's size, not the UA's */
+.r-title{font-size:var(--t-body);color:var(--blue)}
+.r-strong{font-size:var(--t-body);color:var(--strong)}
+.r-eyebrow{font-size:var(--t-small);letter-spacing:var(--track);text-transform:uppercase;color:var(--faint)}
+.r-hint{font-size:var(--t-small);color:var(--faint)}
 *{box-sizing:border-box}
 /* BUGLIST #81 — `hidden` MUST WIN. The UA sheet's [hidden]{display:none} loses to ANY author
    display rule on the same element, so `el.hidden = true` silently did nothing (.sheet, .fld and
@@ -78,11 +97,11 @@
   background:linear-gradient(#232326,#1d1d20);border-bottom:1px solid var(--line)}
 .titlebar .dots{display:flex;gap:7px}
 .titlebar .dot{width:11px;height:11px;border-radius:50%;background:#3c3c41}
-.titlebar h1{flex:1;text-align:center;font-size:13px;font-weight:600;letter-spacing:.01em;margin:0;color:#bdbdc2}
-.titlebar h1 small{color:var(--faint);font-weight:400;margin-left:10px}
+.titlebar h1{flex:1;text-align:center;font-size:var(--t-body);letter-spacing:.01em;margin:0;color:var(--strong)}
+.titlebar h1 small{color:var(--faint);margin-left:10px}
 .titlebar .close{color:var(--faint);width:33px;text-align:right;cursor:default}
 .titlebar .hist{display:flex;gap:4px;margin-right:10px}
-.titlebar .hist button{padding:3px 8px;font-size:13px;line-height:1;display:inline-flex;align-items:center}
+.titlebar .hist button{padding:3px 8px;line-height:1;display:inline-flex;align-items:center}
 .titlebar .hist button svg{display:block;overflow:visible}
 .titlebar .hist button:disabled{opacity:.35;cursor:default}
 /* reset keeps the dim COLOUR as its de-emphasis but takes the same font as its neighbours
@@ -91,8 +110,8 @@
 .win-foot{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 20px;
   border-top:1px solid var(--line);background:#1c1c1f}
 .win-foot .spacer{flex:1}
-.win-foot .store{color:var(--faint);font-size:11.5px}
-.win-foot .store code{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.win-foot .store{color:var(--faint);font-size:var(--t-small)}
+.win-foot .store code{font-family:var(--mono);color:var(--dim)}
 button.primary{background:var(--sel);border-color:#3a6da0;color:#fff}
 button.primary:hover{background:#38709f}
 
@@ -103,8 +122,8 @@ button.primary:hover{background:#38709f}
 .cost-disclaimer{max-width:1120px;width:100%;box-sizing:border-box;
   background:var(--win);border:1px solid var(--line-soft);
   border-left:3px solid var(--warn);border-radius:8px;padding:12px 14px;
-  color:var(--dim);font-size:12px;line-height:1.55;margin:14px auto 0}
-.cost-disclaimer h4{margin:0 0 6px;font-size:12px;font-weight:600;
+  color:var(--dim);line-height:1.55;margin:14px auto 0}
+.cost-disclaimer h4{margin:0 0 6px;font-size:inherit;
   color:var(--warn);letter-spacing:.01em}
 .cost-disclaimer a{color:var(--blue);text-decoration:none}
 .cost-disclaimer a:hover{text-decoration:underline}
@@ -177,17 +196,18 @@ button.primary:hover{background:#38709f}
 
 /* ── THE PICK LIST, THE BUTTON, THE FIELD LABEL — identical on every Builder
    page (lifted 2026-10-06, byte-for-byte; a page may still extend them) ── */
-.asm-group{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:8px 8px 2px}
+.asm-group{font-size:var(--t-small);color:var(--strong);padding:8px 8px 2px}   /* `chrome::group_header`: small, strong */
 .asm-row{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:6px;cursor:pointer;color:#c3c3c8}
 .asm-row:hover{background:var(--panel-2)}
 .asm-row.sel{background:var(--sel);color:#fff}
-.asm-row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
-.asm-row .th{font-family:var(--mono);font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.asm-row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asm-row .code{font-size:var(--t-small);color:var(--faint)}
+.asm-row.sel .code{color:#cfe3f5}   /* the name's code, small at the right (the app's list) */
+.asm-row .th{font-family:var(--mono);font-size:var(--t-small);color:var(--dim);font-variant-numeric:tabular-nums}
 .asm-row.sel .th{color:#cfe3f5}
 button{font:inherit;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:4px 12px;cursor:pointer}
 button:hover{background:#333338}
-.fld-lab{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;display:block}
-.sect-head .count{color:var(--faint);font-weight:400;font-size:11.5px;font-family:var(--mono)}
+.fld-lab{font-size:var(--t-small);letter-spacing:var(--track);text-transform:uppercase;color:var(--faint);margin-bottom:4px;display:block}
 
 /* ── THE DRAWING CONTROLS (builders.js — the app's chrome.rs) ─────────────
    ⛔ A Builder's drawing is a DRAWING, not a document: nothing in it is meant
@@ -213,14 +233,133 @@ button:hover{background:#333338}
 .fgrid .fld-lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fgrid select{width:100%}
 .fs2{grid-column:span 2}.fs3{grid-column:span 3}.fs4{grid-column:span 4}.fs6{grid-column:span 6}
+
+/* ── ⭐ THE ROW KIT'S DRESS (FEATURES F95, Andy 2026-12-01: *"Smaller buttons, stacked vertically, tidy
+   grid, cleaner UI"*). The app drew every Builder's choices and folds through ONE painter each
+   (`chrome::seg`, `chrome::section_open`), so they all changed at once; these rules are the pages' twin,
+   and a page keeps only its LAYOUT of them (where a strip sits, whether it fills its cell). The look is
+   the row kit's (`ui/rows.rs`, mocked in parameters-panel.html): one control height, a 1 px inset strip,
+   2 px corners, the switch beside its word, the eyebrow heading with a rule to the edge.
+   · .seg          one of a few, in one strip: <button>s (.on / aria-pressed / aria-checked), or
+                   <label>s round radio inputs (the checked one lit; the inputs keep their listeners)
+   · input.sw      a checkbox drawn as the kit's switch: `.checked` and its listeners are unchanged
+   · .switch       the button form (a .knob inside, .on), for a switch the page drives itself
+   · .sect-head    the eyebrow: caps, tracked, weak, a rule to the edge; a fold's chevron before it */
+:root{ --kit-h:calc(var(--t-small) + 5px); }   /* `compact_h`: the small type plus a hair */
+.seg{display:inline-flex;align-items:stretch;height:var(--kit-h);padding:1px;gap:1px;border:0;border-radius:3px;
+  background:var(--input);overflow:hidden}
+.seg>button,.seg>label{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;margin:0;
+  border:0;border-radius:2px;background:transparent;color:var(--dim);padding:0 7px;font:inherit;font-size:var(--t-small);line-height:1;
+  white-space:nowrap;cursor:pointer;font-family:var(--face);font-variant-numeric:normal}
+.seg>button+button,.seg>label+label{border-left:0}
+.seg>button:hover,.seg>label:hover{background:transparent;color:var(--text)}
+.seg>button.on,.seg>button[aria-pressed=true],.seg>button[aria-checked=true],.seg>label:has(input:checked){background:var(--sel);color:#fff}
+.seg>button:disabled{opacity:.4;cursor:default}
+.seg>label>input{position:absolute;opacity:0;width:0;height:0;margin:0;pointer-events:none}
+.seg>label:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:-1px}
+input.sw{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:22px;height:12px;margin:0;border:0;border-radius:6px;
+  vertical-align:middle;cursor:pointer;
+  background:#505055 radial-gradient(circle,#dcdce0 3.6px,transparent 4.2px) no-repeat 0 50%/12px 12px;
+  transition:background-position .1s}
+input.sw:checked{background-color:var(--sel);background-image:radial-gradient(circle,#fff 3.6px,transparent 4.2px);background-position:10px 50%}
+input.sw:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+input.sw:disabled{opacity:.4;cursor:default}
+.switch{position:relative;flex:0 0 auto;width:22px;height:12px;border-radius:6px;border:0;padding:0;background:#505055;cursor:pointer;vertical-align:middle}
+.switch:hover{background:#5a5a60}
+.switch .knob{position:absolute;top:2px;left:2px;width:8px;height:8px;border-radius:50%;background:#dcdce0;transition:left .1s}
+.switch.on{background:var(--sel)}
+.switch.on .knob{left:12px;background:#fff}
+.sect-head{display:flex;align-items:center;gap:6px;margin:12px 0 6px;color:var(--dim);font-size:var(--t-small);
+  letter-spacing:var(--track);text-transform:uppercase;line-height:1.2}
+.sect-head::after{content:"";flex:1 1 0;min-width:12px;height:1px;background:var(--line)}
+.sect-head .count{letter-spacing:0;text-transform:none;color:var(--faint);font-family:var(--mono)}
+/* · .kit          the compact dress (`rows::compact`): inside it every field, picker and button takes the one
+                   control height and the small type; a picker draws the kit's one caret, not the system's two */
+.kit{font-size:var(--t-small)}
+.kit select,.kit input[type="text"],.kit input[type="number"]{height:var(--kit-h);padding:0 5px;border-radius:3px;
+  font-size:inherit;line-height:calc(var(--kit-h) - 2px)}
+.kit select{-webkit-appearance:none;appearance:none;padding-right:18px;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M.5.5 4 4 7.5.5' fill='none' stroke='%238b8b92' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 6px center}
+.kit button{height:var(--kit-h);padding:0 8px;border-radius:3px;font-size:inherit;line-height:1}
+.kit .seg>button{height:auto;padding:0 7px}
+.kit .switch{height:12px;padding:0;border-radius:6px}
+.kit input[type="number"]{-moz-appearance:textfield;appearance:textfield}   /* no spinners (the kit's Scrub has none); ↑ ↓ still step */
+.kit input[type="number"]::-webkit-inner-spin-button,.kit input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* · .krow         a ROW (`rows::row` / `row_marked`): gutter | label | control, one label column for the surface, so
+                   every control starts on one vertical line. .kmark sits in the gutter (a slot's ✎), .klab on the label
+                   column (a switch beside its word: `slot_lead`), .kctl the control. .krow.flag: the switch and its word
+                   alone, across label and control (`flag_row`). .kgroup / .kslot are id-carrying wrappers that lay out as
+                   if absent (a page hides rows by id); a row whose .kslot is hidden says "off" (the app's hint). */
+:root{ --gut:24px; --lab-w:94px; }
+.kgroup,.kslot{display:contents}
+.krow{display:grid;grid-template-columns:var(--gut) var(--lab-w) minmax(0,1fr);align-items:center;column-gap:6px;
+  min-height:var(--kit-h);margin:0 0 3px}
+.krow>.kmark,.krow>.kslot>.kmark{grid-column:1;grid-row:1;justify-self:center}
+.krow>.klab{grid-column:2;grid-row:1;display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;color:var(--text)}
+.krow>.kctl,.krow>.kslot>.kctl{grid-column:3;grid-row:1;display:flex;align-items:center;gap:6px;min-width:0}
+.krow.flag>.klab{grid-column:2/4;cursor:pointer}
+.krow:has(>.kslot[hidden])::after{content:"off";grid-column:3;grid-row:1;color:var(--faint)}
+.krow .unit,.krow .hint{color:var(--faint);white-space:nowrap}
+.kit .kctl input[type="number"]{width:64px;flex:0 0 auto}
+/* · .scrub        the Scrub (`rows::Scrub`): a range input and its value in ONE cell, the value inside its right end
+                   (.sv), a bar handle in the highlight ink crossing the track by HANDLE_OVERSHOOT at each edge (Andy
+                   2026-11-19: "Architects like lines to cross to show the graphic extent") */
+:root{ --hi:var(--ob-accent); }
+.scrub{position:relative;display:inline-flex;align-items:center;height:var(--kit-h);border-radius:2px;background:var(--input)}
+.scrub:hover{background:var(--panel-2)}
+.scrub>input[type="range"]{-webkit-appearance:none;appearance:none;flex:1 1 auto;width:100%;height:100%;margin:0;padding:0 1px;
+  background:transparent;cursor:ew-resize}
+.scrub>input[type="range"]::-webkit-slider-runnable-track{height:100%;background:transparent}
+.scrub>input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:calc(var(--kit-h) + 3px);margin-top:-1.5px;
+  background:var(--hi);border:0;border-radius:0}
+.scrub>input[type="range"]::-moz-range-track{background:transparent}
+.scrub>input[type="range"]::-moz-range-thumb{width:2px;height:calc(var(--kit-h) + 3px);background:var(--hi);border:0;border-radius:0}
+.scrub>.sv{position:absolute;right:4px;top:0;bottom:0;display:flex;align-items:center;pointer-events:none;color:var(--text);
+  font-family:var(--mono);font-variant-numeric:tabular-nums}
+.seg>button{display:block;min-width:0;line-height:calc(var(--kit-h) - 2px);overflow:hidden;text-overflow:ellipsis}   /* a word wider than its button ellipsizes at its end, never clipped both sides */
+/* · .perf .ptab   COMPUTED TOTALS (`totals_table`): label | value | unit [| delta], the label LEFT on the section's edge,
+                   the value mono --t-value strong and right-justified so the decimals stack, the unit mono small weak.
+                   .pv / .pu / .pd WRAP the cells the script writes (it resets their own class). .perf sets two halves
+                   side by side; .ptab.d4 adds the delta column (a certified value's difference). .pwide spans a row.
+   · .pnote        an explanatory line: its .src (written by id) is the hover of its headline; .shown, only what is
+                   wrong, is all that stays on screen (builders.js `notesToHovers`) */
+.perf{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start}
+.ptab{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(72px,auto);column-gap:6px;row-gap:3px;align-content:start;align-items:center}
+.ptab.d4{grid-template-columns:minmax(0,1fr) auto minmax(72px,auto) minmax(56px,auto)}
+.ptab>.pl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.ptab>.pl.head{color:var(--strong)}
+.ptab>.pv{font-family:var(--mono);font-size:var(--t-value);color:var(--strong);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ptab>.pv .unpriced,.ptab>.pv .bio{color:var(--dim)}
+.ptab>.pu{font-family:var(--mono);color:var(--faint);white-space:nowrap}
+.ptab>.pd{font-family:var(--mono);text-align:right;white-space:nowrap}
+.ptab>.pwide,.ptab>.pnote{grid-column:1/-1;font-family:var(--mono);color:var(--faint)}
+.ptab .rsub{margin-left:6px}
+.pnote>.src{display:none}
+.pnote:not(.wrong){display:none}
+.pnote>.shown{color:var(--warn);white-space:normal}
+.pfoot{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.pfoot .pgap{margin-left:18px}
+.pfoot select{width:180px}
+/* · .fold-head    a fold's eyebrow (`chrome::section_open`): the kit's chevron before it, turned while open */
+.fold-head{cursor:pointer;user-select:none;-webkit-user-select:none}
+.fold-head::before{content:"▸";color:var(--dim);display:inline-block;width:10px;text-align:center;transform:rotate(90deg);transition:transform .1s}
+.fold-head.folded::before{transform:none}
+/* · details.sec   a native fold drawn as the eyebrow fold (no script): its summary is the .sect-head, chevron and rule */
+details.sec>summary{list-style:none;display:flex;align-items:center;gap:6px;margin:12px 0 6px;color:var(--dim);font-size:var(--t-small);
+  letter-spacing:var(--track);text-transform:uppercase;line-height:1.2;cursor:pointer;user-select:none;-webkit-user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"▸";width:10px;text-align:center;transition:transform .1s}
+details.sec[open]>summary::before{transform:rotate(90deg)}
+details.sec>summary::after{content:"";flex:1 1 0;min-width:12px;height:1px;background:var(--line)}
 /*CSS-END*/
   body { background: var(--ground); color: var(--text);
-    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
     margin: 0; padding: 28px 16px 48px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
-  .caption { max-width: 1120px; width: 100%; color: var(--dim); font-size: 12.5px; }
-  .caption b { color: var(--text); font-weight: 600; }
+  .caption { max-width: 1120px; width: 100%; color: var(--dim);  }
+  .caption b { color: var(--text);  }
   .caption .sec { color: var(--blue); }
-  .caption code, .note code, .store code { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .caption code, .note code, .store code { font-family: var(--mono); font-size: var(--t-small); color: var(--dim); }
 
   .window { width: 100%; max-width: 1120px; background: var(--win); border: 1px solid var(--line);
     border-radius: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.55); overflow: hidden; }
@@ -233,9 +372,9 @@ button:hover{background:#333338}
   .search { margin: 10px 12px 8px; display: flex; align-items: center; gap: 7px; background: var(--input);
     border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; color: var(--faint); }
   .search input { background: none; border: none; outline: none; color: var(--text); font: inherit; width: 100%; }
-  .list-head { font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); padding: 8px 16px 4px; }
-  .armline { padding: 2px 16px 6px; font-size: 11px; color: var(--dim); }
-  .armline b { color: var(--blue); font-weight: 600; }
+  .list-head { font-size: var(--t-small); letter-spacing: .09em; text-transform: uppercase; color: var(--faint); padding: 8px 16px 4px; }
+  .armline { padding: 2px 16px 6px;  color: var(--dim); }
+  .armline b { color: var(--blue);  }
   .asm-list { flex: 1; overflow-y: auto; padding: 0 8px 8px; max-height: 640px; }
   .asm-row .chip { width: 22px; height: 30px; flex: none; border: 1px solid rgba(0,0,0,.5); border-radius: 2px; display: flex; overflow: hidden; }
   .asm-row .sw { width: 26px; height: 17px; flex: none; border: 1px solid rgba(0,0,0,.55); border-radius: 2px; }
@@ -268,18 +407,13 @@ button:hover{background:#333338}
   input[type="text"], select, input[type="number"] { background: var(--input); border: 1px solid var(--line);
     border-radius: 6px; color: var(--text); font: inherit; padding: 5px 8px; }
   input[type="text"] { width: 100%; }
-  input[type="number"] { width: 68px; text-align: right; font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-  .seg button { border: none; border-radius: 0; background: var(--input); color: var(--dim); padding: 5px 13px; }
-  .seg button + button { border-left: 1px solid var(--line); }
-  .seg button.on { background: var(--sel); color: #fff; }
-  .sect-head { color: var(--blue); font-size: 12.5px; font-weight: 600; margin: 6px 0 8px; display: flex; align-items: baseline; gap: 10px; }
+  input[type="number"] { width: 68px; text-align: right; font-family: var(--mono);  font-variant-numeric: tabular-nums; }
 
   /* ---------- the drawing panel ---------- */
   .pv-box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px 14px; margin-bottom: 18px; }
   .pv-head { display: flex; align-items: center; gap: 12px; margin-bottom: 9px; }
-  .pv-title { font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); }
-  .pv-total { font-family: var(--mono); font-size: 12px; color: var(--text); font-variant-numeric: tabular-nums; margin-left: auto; }
+  .pv-title {  letter-spacing: .09em; text-transform: uppercase; color: var(--faint); }
+  .pv-total { font-family: var(--mono);  color: var(--text); font-variant-numeric: tabular-nums; margin-left: auto; }
   .pv-total span { color: var(--faint); }
   /* THE STAGE IS PAPER — a window section is a DRAWING that gets printed, so it sits on white
      whatever the chrome does, exactly as the Assembly Builder's band does. */
@@ -300,34 +434,30 @@ button:hover{background:#333338}
            border: 1px solid #000; border-radius: 2px; overflow: hidden; }
   .stage { background: #fff; width: 100%; height: 430px; display: block; }   /* + `.drawing` (styles.css) */
   .name-inline { flex: 1; margin: 0 10px; background: var(--input); border: 1px solid var(--line);
-    border-radius: 6px; color: var(--text); font: inherit; font-weight: 600; padding: 4px 9px; }
+    border-radius: 6px; color: var(--strong); font: inherit; font-size: var(--t-body); padding: 4px 9px; }   /* the title at the Body size (F95) */
 
   /* component table */
   table.parts { width: 100%; border-collapse: collapse; }
-  table.parts th { text-align: left; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase;
-    color: var(--faint); font-weight: 500; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+  table.parts th { text-align: left;  letter-spacing: .08em; text-transform: uppercase;
+    color: var(--faint);  padding: 3px 6px; border-bottom: 1px solid var(--line); }
   table.parts th.num, table.parts td.num { text-align: right; }
   table.parts td { padding: 3px 6px; border-bottom: 1px solid var(--line-soft); }
   table.parts tr.part:hover td { background: rgba(255,255,255,.025); }
   table.parts tr.armed td { background: var(--sel-soft); }
-  td.role { width: 92px; color: var(--dim); font-size: 11.5px; }
+  td.role { width: 92px; color: var(--dim);  }
   td.sw-cell { width: 30px; }
   .fillsw { width: 26px; height: 17px; border: 1px solid rgba(0,0,0,.55); border-radius: 2px; }
   td.mat { min-width: 210px; }
   td.mat select { width: 100%; }
-  td.num { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+  td.num { font-family: var(--mono);  font-variant-numeric: tabular-nums; }
   /* $ per part (Andy 2026-09-21: "we have costs for materials, can we add them too?").
      Monospace so the decimals stack with the total beneath, which is the point of a subtotal. */
-  th.costhead, td.cost { width: 78px; text-align: right; font-family: var(--mono); font-size: 11.5px; }
+  th.costhead, td.cost { width: 78px; text-align: right; font-family: var(--mono);  }
   td.cost.unpriced { color: var(--faint); font-family: inherit; }
   .cost-count { color: var(--warn); margin-left: 6px; }
-  .fold-head td { padding-top: 10px; }
-  .fold-btn { background: none; border: none; padding: 0; color: var(--text); font-weight: 600; cursor: pointer; }
-  .fold-btn:hover { background: none; color: var(--blue); }
-  table.cost-folded tr.cost-row { display: none; }
   /* the glazing-seat invariant — quiet when it holds, loud when it does not */
   #glz-check.glz-ok  { color: var(--faint); }
-  #glz-check.glz-bad { color: #fff; background: #a11; padding: 5px 7px; border-radius: 4px; font-weight: 600; }
+  #glz-check.glz-bad { color: #fff; background: #a11; padding: 5px 7px; border-radius: 4px;  }
   td.del { width: 56px; text-align: right; white-space: nowrap; }
   tr.glz td.role { white-space: nowrap; }
   td.del span.eye { display: inline-flex; vertical-align: middle; }
@@ -339,33 +469,25 @@ button:hover{background:#333338}
   td.del span { color: var(--faint); cursor: pointer; padding: 2px 5px; border-radius: 4px; }
   td.del span:hover { color: var(--ref); background: rgba(229,72,77,.12); }
   tr.glz td { background: rgba(255,255,255,.03); }
-  tr.total td { border-bottom: none; padding-top: 8px; color: var(--text); font-weight: 600; }
-  tr.total td.num { font-size: 13px; }
-  tr.metric td { border-bottom: none; padding-top: 2px; color: var(--dim); font-weight: 500; }
-  tr.metric td.num { color: var(--text); }
-  tr.metric td.num.unpriced, tr.metric td.num.bio { color: var(--dim); }
-  tr.metric.micro td { font-family: var(--mono); font-size: 9.5px; color: var(--faint); padding-top: 0; font-variant-numeric: tabular-nums; }
-  td.unit-cell { text-align: left; white-space: nowrap; font-family: var(--mono); font-size: 11px; color: var(--dim); padding-left: 4px; }
-  .rsub { color: var(--faint); font-size: 11px; font-family: var(--mono); }
-  .unit { color: var(--dim); font-size: 11px; margin-left: 4px; }
+  .rsub { color: var(--faint);  font-family: var(--mono); }
+  .unit { color: var(--dim);  margin-left: 4px; }
   .tip { border-bottom: 1px dotted var(--faint); cursor: help; }
   .warn { color: var(--warn); }
   .add-layer { margin-top: 10px; }
-  .cap-note { color: var(--faint); font-size: 11.5px; margin-left: 10px; }
+  .cap-note { color: var(--faint);  margin-left: 10px; }
 
   /* provenance footer */
   .prov { border-top: 1px solid var(--line); background: #18181b; padding: 9px 20px 10px; }
   .prov-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
-  .prov-head b { font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
-  .prov-head .leg { font-size: 9.5px; color: var(--faint); font-family: var(--mono); }
-  .prov table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 9.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .prov-head b { font-size: var(--t-small); letter-spacing: .09em; text-transform: uppercase; color: var(--faint);  }
+  .prov-head .leg { font-size: var(--t-small); color: var(--faint); font-family: var(--mono); }
+  .prov table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: var(--t-small); color: var(--dim); font-variant-numeric: tabular-nums; }
   .prov td { padding: 1px 6px 1px 0; vertical-align: top; border-bottom: 1px solid #202024; }
   .prov tr:last-child td { border-bottom: none; }
   .prov td.n { color: var(--faint); width: 60px; }
   .cert-row td { border-top: 1px dashed var(--line); }
   #cert-head { color: var(--text); padding-top: 6px; }
-  td.delta { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 11.5px; }
-  td.delta.ok { color: #2e7d32; } td.delta.warn { color: #b26a00; } td.delta.bad { color: #b3261e; }
+  .delta.ok { color: var(--ok); } .delta.warn { color: var(--warn); } .delta.bad { color: var(--ref); }   /* a certified value's difference */
   #cert-bf.ok { color: #2e7d32; } #cert-bf.bad { color: #b3261e; }
   #cert-note { color: var(--faint); line-height: 1.5; white-space: normal; }
   #cert-note a { color: inherit; }
@@ -378,8 +500,8 @@ button:hover{background:#333338}
   .prov .bio { color: #8fb7a0; }
 
   .notes { max-width: 1120px; width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-  .note { background: var(--win); border: 1px solid var(--line-soft); border-radius: 8px; padding: 12px 14px; color: var(--dim); font-size: 12px; line-height: 1.55; }
-  .note b { color: var(--text); font-weight: 600; }
+  .note { background: var(--win); border: 1px solid var(--line-soft); border-radius: 8px; padding: 12px 14px; color: var(--dim);  line-height: 1.55; }
+  .note b { color: var(--text);  }
   .note .sec { color: var(--blue); }
   .note .q { color: var(--warn); }
   @media (max-width: 760px) { .body { flex-direction: column; } .list-col { width: 100%; border-right: none; border-bottom: 1px solid var(--line); } .asm-list { max-height: 260px; } }
@@ -390,7 +512,7 @@ button:hover{background:#333338}
      page is unchanged. ---------- */
   #embed-apply, #embed-cancel { display: none; }
   html.embed, html.embed body { height: 100%; overflow: hidden; }
-  html.embed body { padding: 0; gap: 0; display: block; font-size: 12px; }
+  html.embed body { padding: 0; gap: 0; display: block;  }
   html.embed .embed-hide { display: none !important; }
   html.embed .window { max-width: none; height: 100vh; display: flex; flex-direction: column; border: none; border-radius: 0; box-shadow: none; }
   html.embed .titlebar { flex: none; }
@@ -401,12 +523,12 @@ button:hover{background:#333338}
   html.embed .titlebar .dots, html.embed .titlebar .close,
   html.embed #lib-export, html.embed #lib-record, html.embed #lib-record-lib, html.embed #lib-import, html.embed #lib-cancel, html.embed #reset { display: none; }
   html.embed #embed-apply, html.embed #embed-cancel { display: inline-flex; }
-  html.embed #embed-apply { background: var(--blue); border-color: var(--blue); color: #101014; font-weight: 600; padding: 3px 12px; }
+  html.embed #embed-apply { background: var(--blue); border-color: var(--blue); color: #101014;  padding: 3px 12px; }
   /* the provenance strip and the page's own footer line are the standalone page's: the popup is for choosing */
   html.embed .prov, html.embed .win-foot { display: none; }
   /* BUGLIST #266, tranche 3 — the page's own fold against the app's (opening-fold-fixture.json) */
   #fold-check.fold-ok  { color: var(--dim); }
-  #fold-check.fold-bad { color: #fff; background: #a11; padding: 6px 8px; border-radius: 4px; font-weight: 600; }
+  #fold-check.fold-bad { color: #fff; background: #a11; padding: 6px 8px; border-radius: 4px;  }
 </style>
 
 <p class="caption"><b>Opening Builder — the OPENING product, reading THE library.</b>
@@ -445,14 +567,14 @@ Pick an opening, switch the list to <b>Materials</b> and click a wood, metal or 
       <div class="list-head" id="list-head"></div>
       <div class="armline" id="armline"></div>
       <div class="asm-list" id="list"></div>
-      <div class="list-foot">
+      <div class="list-foot kit">
         <button id="btn-new">＋ New</button>
         <button id="btn-dup">Duplicate</button>
         <button class="danger" id="btn-del">Delete</button>
       </div>
     </div>
 
-    <div class="editor">
+    <div class="editor kit">
       <div class="ed-grid">
         <div class="pv-box">
           <div class="pv-head">
@@ -476,40 +598,10 @@ Pick an opening, switch the list to <b>Materials</b> and click a wood, metal or 
           </div>
         </div>
 
-        <div class="fgrid">
-          <div class="fld fs2"><span class="fld-lab">Class</span><span class="seg" id="f-class" role="radiogroup" aria-label="Opening class"></span></div>
-          <label class="fld fs2"><span class="fld-lab tip" id="lab-op" title="A jump, not a dial: Tilt-Turn, Fixed and Slider are different PRODUCTS, so this selects the one in the library that IS that type rather than bending the one on screen into it.">Operation</span><select id="f-op" aria-label="Operation — jumps to a product of that type"></select></label>
-          <label class="fld"><span class="fld-lab">Width</span><input type="number" id="f-w" step="5" min="100" aria-label="Unit width, millimetres"><span class="unit">mm</span></label>
-          <label class="fld"><span class="fld-lab">Height</span><input type="number" id="f-h" step="5" min="100" aria-label="Unit height, millimetres"><span class="unit">mm</span></label>
-        </div>
-
-        <div class="fgrid">
-          <label class="fld fs2"><span class="fld-lab tip" id="lab-pclass">Performance class</span><select id="f-pclass" aria-label="NAFS performance class"></select></label>
-          <label class="fld fs2"><span class="fld-lab tip" id="lab-pgrade">Performance grade</span><input type="number" id="f-pgrade" step="5" min="0" aria-label="NAFS performance grade, PG"><span class="unit">PG</span></label>
-          <label class="fld fs2"><span class="fld-lab tip" id="lab-air">Air infiltration / exfiltration</span><select id="f-air" aria-label="NAFS air infiltration and exfiltration rating"></select></label>
-        </div>
-
-        <div class="fgrid">
-          <label class="fld"><span class="fld-lab tip" id="lab-reb">Rebate</span><input type="number" id="f-reb" step="1" min="2" aria-label="Rebate depth, millimetres"><span class="unit">mm</span></label>
-          <label class="fld"><span class="fld-lab tip" id="lab-joint">Joint</span><input type="number" id="f-joint" step="1" min="0" aria-label="Sash to frame clearance, millimetres"><span class="unit">mm</span></label>
-          <label class="fld"><span class="fld-lab tip" id="lab-gk">Seal</span><input type="number" id="f-gk" step="1" min="0" aria-label="Seal run along the joint, millimetres"><span class="unit">mm</span></label>
-          <label class="fld"><span class="fld-lab tip" id="lab-sp">Spacer</span><input type="number" id="f-sp" step="1" min="0" aria-label="Spacer reach into the unit, millimetres"><span class="unit">mm</span></label>
-          <label class="fld"><span class="fld-lab tip" id="lab-stop">Stop lap</span><input type="number" id="f-stop" step="1" min="0" aria-label="How far the stop laps over the unit, millimetres"><span class="unit">mm</span></label>
-          <label class="fld"><span class="fld-lab tip" id="lab-stopd">Stop depth</span><input type="number" id="f-stopd" step="1" min="0" aria-label="How deep the stop stands, millimetres"><span class="unit">mm</span></label>
-          <div class="fld fs2"><span class="fld-lab tip" id="lab-integral">Stop is</span><span class="seg" id="f-integral" role="radiogroup" aria-label="Whether the stop is applied or integral"></span></div>
-          <div class="fld fs2"><span class="fld-lab tip" id="lab-anchor">Glass anchor</span><span class="seg" id="f-anchor" role="radiogroup" aria-label="Where the unit is seated in its host"></span></div>
-          <label class="fld"><span class="fld-lab tip" id="lab-goff">Set in</span><input type="number" id="f-goff" step="1" min="0" aria-label="Rebate in from the anchor face, millimetres"><span class="unit">mm</span></label>
-          <div class="fld fs2"><span class="fld-lab tip" id="lab-opens">Opens</span><span class="seg" id="f-opens" role="radiogroup" aria-label="Which way the sash opens"></span></div>
-          <label class="fld fs4"><span class="fld-lab">Gasket material</span><span id="f-gmat-wrap"></span></label>
-        </div>
-        <!-- §1.15 — THE PRODUCT'S OWN HAND, and the EU V's pen and line (the app's rows). The page draws no
-             elevation, so these are the record only: a placed window wears them in the model. -->
-        <div class="fgrid" id="hand-row">
-          <div class="fld fs2"><span class="fld-lab tip" id="lab-hand">Hand</span><span class="seg" id="f-hand" role="radiogroup" aria-label="Which way the EU V points"></span></div>
-          <label class="fld"><span class="fld-lab tip" id="lab-handpen">V pen</span><input type="number" id="f-handpen" step="1" min="1" max="255" aria-label="The EU V's pen number"></label>
-          <div class="fld fs3"><span class="fld-lab tip" id="lab-handline">V line</span><span class="seg" id="f-handline" role="radiogroup" aria-label="The EU V's linetype"></span></div>
-        </div>
-
+        <!-- ⭐ THE APP'S FOLDS, IN ITS ORDER (F95; `opening_builder.rs` `section_open`): Host wall — context, Product,
+             Profile, Glazing unit — EN 673 and Parts start folded; Performance and Cost Properties open. Each remembered. -->
+        <div class="sect-head fold-head" data-fold="host">Host wall — context</div>
+        <div class="fold-body">
         <!-- §2.4h.3a — EDGE CONTEXT. ⚠ "Set in" one row above is the GLAZING offset inside
              the rebate; this one sites the WHOLE OPENING in its host wall. Two different
              things, so two different words: "Set in" vs "Host set-in". -->
@@ -519,8 +611,7 @@ Pick an opening, switch the list to <b>Materials</b> and click a wood, metal or 
              second SELECT: two halves of a fixed split cannot squeeze each other. ✅ Since 2026-10-06 the
              split is the field grid's (`.fgrid`, three tracks each), so no option text can win. -->
         <div class="fgrid">
-          <label class="fld fs3"><span class="fld-lab tip" id="lab-host">Host wall</span><select id="f-host" style="width:100%" aria-label="The wall assembly this opening is sited in"></select></label>
-          <label class="fld fs3"><span class="fld-lab">Spacer material</span><span id="f-smat-wrap"></span></label>
+          <label class="fld fs6"><span class="fld-lab tip" id="lab-host">Host wall</span><select id="f-host" style="width:100%" aria-label="The wall assembly this opening is sited in"></select></label>
         </div>
         <div class="fgrid">
           <label class="fld"><span class="fld-lab tip" id="lab-setin">Host set-in</span><input type="number" id="f-setin" step="1" aria-label="How far the frame reference face sits from the host assembly reference plane, millimetres"><span class="unit">mm</span></label>
@@ -601,6 +692,45 @@ Pick an opening, switch the list to <b>Materials</b> and click a wood, metal or 
           <label class="fld"><span class="fld-lab tip" id="lab-casingt">Casing thick</span><input type="number" id="f-casingt" step="1" min="1" max="60"><span class="unit">mm</span></label>
         </div>
 
+        </div>
+        <div class="sect-head fold-head" data-fold="product">Product</div>
+        <div class="fold-body">
+        <div class="fgrid">
+          <div class="fld fs2"><span class="fld-lab">Class</span><span class="seg" id="f-class" role="radiogroup" aria-label="Opening class"></span></div>
+          <label class="fld fs2"><span class="fld-lab tip" id="lab-op" title="A jump, not a dial: Tilt-Turn, Fixed and Slider are different PRODUCTS, so this selects the one in the library that IS that type rather than bending the one on screen into it.">Operation</span><select id="f-op" aria-label="Operation — jumps to a product of that type"></select></label>
+          <label class="fld"><span class="fld-lab">Width</span><input type="number" id="f-w" step="5" min="100" aria-label="Unit width, millimetres"><span class="unit">mm</span></label>
+          <label class="fld"><span class="fld-lab">Height</span><input type="number" id="f-h" step="5" min="100" aria-label="Unit height, millimetres"><span class="unit">mm</span></label>
+        </div>
+        </div>
+        <div class="sect-head fold-head" data-fold="profile">Profile</div>
+        <div class="fold-body">
+        <div class="fgrid">
+          <label class="fld"><span class="fld-lab tip" id="lab-reb">Rebate</span><input type="number" id="f-reb" step="1" min="2" aria-label="Rebate depth, millimetres"><span class="unit">mm</span></label>
+          <label class="fld"><span class="fld-lab tip" id="lab-joint">Joint</span><input type="number" id="f-joint" step="1" min="0" aria-label="Sash to frame clearance, millimetres"><span class="unit">mm</span></label>
+          <label class="fld"><span class="fld-lab tip" id="lab-gk">Seal</span><input type="number" id="f-gk" step="1" min="0" aria-label="Seal run along the joint, millimetres"><span class="unit">mm</span></label>
+          <label class="fld"><span class="fld-lab tip" id="lab-sp">Spacer</span><input type="number" id="f-sp" step="1" min="0" aria-label="Spacer reach into the unit, millimetres"><span class="unit">mm</span></label>
+          <label class="fld"><span class="fld-lab tip" id="lab-stop">Stop lap</span><input type="number" id="f-stop" step="1" min="0" aria-label="How far the stop laps over the unit, millimetres"><span class="unit">mm</span></label>
+          <label class="fld"><span class="fld-lab tip" id="lab-stopd">Stop depth</span><input type="number" id="f-stopd" step="1" min="0" aria-label="How deep the stop stands, millimetres"><span class="unit">mm</span></label>
+          <div class="fld fs2"><span class="fld-lab tip" id="lab-integral">Stop is</span><span class="seg" id="f-integral" role="radiogroup" aria-label="Whether the stop is applied or integral"></span></div>
+          <div class="fld fs2"><span class="fld-lab tip" id="lab-anchor">Glass anchor</span><span class="seg" id="f-anchor" role="radiogroup" aria-label="Where the unit is seated in its host"></span></div>
+          <label class="fld"><span class="fld-lab tip" id="lab-goff">Set in</span><input type="number" id="f-goff" step="1" min="0" aria-label="Rebate in from the anchor face, millimetres"><span class="unit">mm</span></label>
+          <div class="fld fs2"><span class="fld-lab tip" id="lab-opens">Opens</span><span class="seg" id="f-opens" role="radiogroup" aria-label="Which way the sash opens"></span></div>
+          <label class="fld fs4"><span class="fld-lab">Gasket material</span><span id="f-gmat-wrap"></span></label>
+        </div>
+        <!-- §1.15 — THE PRODUCT'S OWN HAND, and the EU V's pen and line (the app's rows). The page draws no
+             elevation, so these are the record only: a placed window wears them in the model. -->
+        <div class="fgrid" id="hand-row">
+          <div class="fld fs2"><span class="fld-lab tip" id="lab-hand">Hand</span><span class="seg" id="f-hand" role="radiogroup" aria-label="Which way the EU V points"></span></div>
+          <label class="fld"><span class="fld-lab tip" id="lab-handpen">V pen</span><input type="number" id="f-handpen" step="1" min="1" max="255" aria-label="The EU V's pen number"></label>
+          <div class="fld fs3"><span class="fld-lab tip" id="lab-handline">V line</span><span class="seg" id="f-handline" role="radiogroup" aria-label="The EU V's linetype"></span></div>
+        </div>
+
+        <div class="fgrid">
+          <label class="fld fs3"><span class="fld-lab">Spacer material</span><span id="f-smat-wrap"></span></label>
+        </div>
+        </div>
+        <div class="sect-head fold-head" data-fold="glazing">Glazing unit — EN 673</div>
+        <div class="fold-body">
         <!-- ⭐ §2.4h.6f — EN 673's two inputs a designer actually chooses. The coating is a DROPDOWN, as
              HOT2000 does it (Andy: *"Low-e coatings are generally specified by architect/engineer
              teams, they can most reliably be a dropdown"*); WHICH surfaces carry it stays derived. -->
@@ -608,49 +738,69 @@ Pick an opening, switch the list to <b>Materials</b> and click a wood, metal or 
           <label class="fld fs3"><span class="fld-lab tip" id="lab-coat">Low-e coating</span><select id="f-coat" aria-label="Low-e coating type"></select></label>
           <label class="fld"><span class="fld-lab tip" id="lab-fill">Gas fill</span><input type="number" id="f-fill" step="1" min="0" max="100" aria-label="Gas fill, percent by volume"><span class="unit">%</span></label>
         </div>
-        <div class="sect-head">Parts <span class="count" id="part-count"></span><span class="count" id="arm-note"></span></div>
+        </div>
+        <div class="sect-head fold-head" data-fold="parts">Parts <span class="count" id="part-count"></span><span class="count" id="arm-note"></span></div>
+        <div class="fold-body">
         <table class="parts" id="part-table">
           <thead><tr>
             <th></th><th></th><th>Material</th>
             <th class="num" id="h1">Depth</th><th class="num" id="h2">Blank</th><th class="num" id="h3">Face</th><th class="costhead">$</th><th></th>
           </tr></thead>
           <tbody id="part-body"></tbody>
-          <tfoot>
-            <tr class="total"><td colspan="3">Construction depth</td><td class="num" id="f-depth"></td><td class="unit-cell" colspan="2">mm</td><td colspan="2"></td></tr>
-            <tr class="metric"><td colspan="3"><span class="tip" title="Frame face + sash face at the head, and at the sill. The two numbers a profile drawing puts down its right-hand edge.">Build-up — head · sill</span></td><td class="num" id="f-build"></td><td class="unit-cell" colspan="2">mm</td><td colspan="2"></td></tr>
-            <tr class="metric"><td colspan="3"><span class="tip" title="The sealed unit: every pane and every gap.">Glazing unit</span></td><td class="num" id="f-igu"></td><td class="unit-cell" colspan="2">mm</td><td colspan="2"></td></tr>
-            <tr class="metric micro"><td colspan="8" id="glz-check"></td></tr>
-            <tr class="metric"><td colspan="3"><span class="tip" title="Daylight opening × unit area. The frame area is what is left.">Glass area · unit area</span></td><td class="num" id="f-area"></td><td class="unit-cell" colspan="2">m²</td><td colspan="2"></td></tr>
-            <tr class="metric"><td colspan="3"><span class="tip" id="tip-ug">U — glazing (Ug)</span></td><td class="num" id="f-ug"></td><td class="unit-cell" colspan="2">W/m²K</td><td colspan="2"></td></tr>
-            <tr class="metric"><td colspan="3"><span class="tip" id="tip-uf">U — frame (Uf)</span></td><td class="num" id="f-uf"></td><td class="unit-cell" colspan="2">W/m²K</td><td colspan="2"></td></tr>
-            <tr class="total"><td colspan="3"><span class="tip" id="tip-uw">U — whole window (Uw)</span></td><td class="num" id="f-uw"></td><td class="unit-cell" colspan="2">W/m²K</td><td colspan="2"></td></tr>
-            <tr class="metric micro"><td colspan="8" id="f-u-note"></td></tr>
-            <tr class="metric cert-row"><td colspan="8" id="cert-head"></td></tr>
-            <tr class="metric cert-row"><td colspan="3"><span class="tip" id="tip-cert-ug">Certified — glazing (Ug)</span></td><td class="num" id="f-cert-ug"></td><td class="unit-cell" colspan="2">W/m²K</td><td class="num delta" colspan="2" id="d-ug"></td></tr>
-            <tr class="metric cert-row"><td colspan="3"><span class="tip" id="tip-cert-uf">Certified — frame (Uf)</span></td><td class="num" id="f-cert-uf"></td><td class="unit-cell" colspan="2">W/m²K</td><td class="num delta" colspan="2" id="d-uf"></td></tr>
-            <tr class="total cert-row"><td colspan="3"><span class="tip" id="tip-cert-uw">Certified — whole window (Uw)</span></td><td class="num" id="f-cert-uw"></td><td class="unit-cell" colspan="2">W/m²K</td><td class="num delta" colspan="2" id="d-uw"></td></tr>
-            <tr class="metric micro"><td colspan="8" id="cert-bf"></td></tr>
-            <tr class="metric micro"><td colspan="8" id="cert-note"></td></tr>
-            <tr class="metric"><td colspan="3"><span class="tip" id="tip-air">Air leakage limit — NAFS</span></td><td class="num" id="f-air-val"></td><td class="unit-cell" colspan="2">L/(s·m²) @ 75 Pa</td><td colspan="2"></td></tr>
-            <tr class="metric"><td colspan="3"><span class="tip" id="tip-water">Water penetration test — NAFS</span></td><td class="num" id="f-water"></td><td class="unit-cell" colspan="2">Pa</td><td colspan="2"></td></tr>
-            <tr class="metric micro"><td colspan="8" id="f-std-note"></td></tr>
-            <tr class="metric"><td colspan="3"><span class="tip" title="Fossil A1–A3, folded per UNIT — a window is bought as a thing, not by the square metre.">Embodied Carbon</span></td><td class="num" id="f-eci"></td><td class="unit-cell" colspan="2">kgCO₂e</td><td colspan="2"></td></tr>
-            <tr class="metric"><td colspan="3"><span class="tip" title="The biogenic line, standalone — never folded into the Σ above unless the material says so.">Biogenic CO₂ stored</span></td><td class="num bio" id="f-bio"></td><td class="unit-cell" colspan="2">kgCO₂e</td><td colspan="2"></td></tr>
-            <!-- COST — a panel that folds, as the Materials palette's Cost Properties and the app's Opening Builder (Andy
-                 2026-10-06: *"put cost data into a foldable panel like we do for Materials … fold open"*). The app adds an
-                 "In this scene" schedule beneath; the page has no scene, so it has the unit's fold only. -->
-            <tr class="metric fold-head" id="cost-fold"><td colspan="8"><button type="button" class="fold-btn" aria-expanded="true">▾ Cost Properties</button></td></tr>
-            <tr class="cost-row total"><td colspan="3"><span class="tip" title="Supply + install + P&amp;O + tax, folded per UNIT from the material library — the same multipliers the Assembly Builder uses.">Material Cost — the unit</span></td><td class="num" id="f-cost"></td><td class="unit-cell" colspan="2" id="u-cost">CAD</td><td colspan="2"></td></tr>
-            <tr class="cost-row metric micro"><td colspan="8" id="f-cost-split"></td></tr>
-            <tr class="cost-row metric"><td colspan="3"><span class="tip" title="The same total over the unit area — the number a supplier quote can actually be held against, because windows are compared per square metre.">Material Cost — per m² of unit</span></td><td class="num" id="f-cost-m2"></td><td class="unit-cell" colspan="2" id="u-cost-m2">CAD/m²</td><td colspan="2"></td></tr>
-            <tr class="cost-row metric"><td colspan="3"><span class="tip" title="The same fold at the rate below — Madrid prices in euros.">Material Cost — the unit</span></td><td class="num" id="f-cost-eur"></td><td class="unit-cell" colspan="2" id="u-cost-eur">EUR</td><td colspan="2"></td></tr>
-            <tr class="cost-row metric micro"><td colspan="8" id="f-fx-row"></td></tr>
-            <tr class="cost-row metric micro"><td colspan="8" id="f-cost-note"></td></tr>
-          </tfoot>
         </table>
         <button class="add-layer" id="btn-pane">＋ Insert Pane</button>
         <button class="add-layer" id="btn-gap">＋ Insert Gap</button>
         <span class="cap-note" id="cap-note"></span>
+        </div>
+        <div class="sect-head fold-head" data-fold="performance" data-open="1">Performance</div>
+        <div class="fold-body">
+          <div class="fgrid">
+          <label class="fld fs2"><span class="fld-lab tip" id="lab-pclass">Performance class</span><select id="f-pclass" aria-label="NAFS performance class"></select></label>
+          <label class="fld fs2"><span class="fld-lab tip" id="lab-pgrade">Performance grade</span><input type="number" id="f-pgrade" step="5" min="0" aria-label="NAFS performance grade, PG"><span class="unit">PG</span></label>
+          <label class="fld fs2"><span class="fld-lab tip" id="lab-air">Air infiltration / exfiltration</span><select id="f-air" aria-label="NAFS air infiltration and exfiltration rating"></select></label>
+        </div>
+          <!-- the headline values (F95, the app's: "just keep the headline values"); what explains a row is its
+               hover (builders.js notesToHovers), and only what is WRONG with it stays on screen -->
+          <div class="ptab d4">
+            <span class="pl head">Construction depth</span><span class="pv"><span id="f-depth"></span></span><span class="pu">mm</span><span class="pd"></span>
+            <span class="pl"><span class="tip" title="Frame face + sash face at the head, and at the sill. The two numbers a profile drawing puts down its right-hand edge.">Build-up — head · sill</span></span><span class="pv"><span id="f-build"></span></span><span class="pu">mm</span><span class="pd"></span>
+            <span class="pl"><span class="tip" id="tip-igu" title="The sealed unit: every pane and every gap.">Glazing unit</span></span><span class="pv"><span id="f-igu"></span></span><span class="pu">mm</span><span class="pd"></span>
+            <div class="pnote" data-for="tip-igu"><div class="src" id="glz-check"></div><div class="shown"></div></div>
+            <span class="pl"><span class="tip" title="Daylight opening × unit area. The frame area is what is left.">Glass area · unit area</span></span><span class="pv"><span id="f-area"></span></span><span class="pu">m²</span><span class="pd"></span>
+            <span class="pl"><span class="tip" id="tip-ug">U — glazing (Ug)</span></span><span class="pv"><span id="f-ug"></span></span><span class="pu">W/m²K</span><span class="pd"></span>
+            <span class="pl"><span class="tip" id="tip-uf">U — frame (Uf)</span></span><span class="pv"><span id="f-uf"></span></span><span class="pu">W/m²K</span><span class="pd"></span>
+            <span class="pl head"><span class="tip" id="tip-uw">U — whole window (Uw)</span></span><span class="pv"><span id="f-uw"></span></span><span class="pu">W/m²K</span><span class="pd"></span>
+            <div class="pnote" data-for="tip-uw"><div class="src" id="f-u-note"></div><div class="shown"></div></div>
+          </div>
+          <div class="ptab d4 cert-row">
+            <div class="pwide" id="cert-head"></div>
+            <span class="pl"><span class="tip" id="tip-cert-ug">Certified — glazing (Ug)</span></span><span class="pv"><span id="f-cert-ug"></span></span><span class="pu">W/m²K</span><span class="pd"><span id="d-ug"></span></span>
+            <span class="pl"><span class="tip" id="tip-cert-uf">Certified — frame (Uf)</span></span><span class="pv"><span id="f-cert-uf"></span></span><span class="pu">W/m²K</span><span class="pd"><span id="d-uf"></span></span>
+            <span class="pl head"><span class="tip" id="tip-cert-uw">Certified — whole window (Uw)</span></span><span class="pv"><span id="f-cert-uw"></span></span><span class="pu">W/m²K</span><span class="pd"><span id="d-uw"></span></span>
+            <div class="pnote" data-for="tip-cert-uw"><div class="src" id="cert-bf"></div><div class="shown"></div></div>
+            <div class="pnote" data-for="tip-cert-uw"><div class="src" id="cert-note"></div><div class="shown"></div></div>
+          </div>
+          <div class="ptab d4">
+            <span class="pl"><span class="tip" id="tip-air">Air leakage limit — NAFS</span></span><span class="pv"><span id="f-air-val"></span></span><span class="pu">L/(s·m²) @ 75 Pa</span><span class="pd"></span>
+            <span class="pl"><span class="tip" id="tip-water">Water penetration test — NAFS</span></span><span class="pv"><span id="f-water"></span></span><span class="pu">Pa</span><span class="pd"></span>
+            <div class="pnote" data-for="tip-water"><div class="src" id="f-std-note"></div><div class="shown"></div></div>
+            <span class="pl"><span class="tip" title="Fossil A1–A3, folded per UNIT — a window is bought as a thing, not by the square metre.">Embodied Carbon</span></span><span class="pv"><span id="f-eci"></span></span><span class="pu">kgCO₂e</span><span class="pd"></span>
+            <span class="pl"><span class="tip" title="The biogenic line, standalone — never folded into the Σ above unless the material says so.">Biogenic CO₂ stored</span></span><span class="pv"><span class="bio" id="f-bio"></span></span><span class="pu">kgCO₂e</span><span class="pd"></span>
+          </div>
+        </div>
+        <!-- COST — a fold (Andy 2026-10-06: *"put cost data into a foldable panel like we do for Materials … fold open"*);
+             the app adds an "In this scene" schedule beneath; the page has no scene, so the unit's fold only. -->
+        <div class="sect-head fold-head" data-fold="cost" data-open="1" id="cost-fold">Cost Properties</div>
+        <div class="fold-body">
+          <div class="ptab d4">
+            <span class="pl head"><span class="tip" id="tip-cost" title="Supply + install + P&amp;O + tax, folded per UNIT from the material library — the same multipliers the Assembly Builder uses.">Material Cost — the unit</span></span><span class="pv"><span id="f-cost"></span></span><span class="pu" id="u-cost">CAD</span><span class="pd"></span>
+            <div class="pnote" data-for="tip-cost"><div class="src" id="f-cost-split"></div><div class="shown"></div></div>
+            <span class="pl"><span class="tip" title="The same total over the unit area — the number a supplier quote can actually be held against, because windows are compared per square metre.">Material Cost — per m² of unit</span></span><span class="pv"><span id="f-cost-m2"></span></span><span class="pu" id="u-cost-m2">CAD/m²</span><span class="pd"></span>
+            <span class="pl"><span class="tip" title="The same fold at the rate below — Madrid prices in euros.">Material Cost — the unit</span></span><span class="pv"><span id="f-cost-eur"></span></span><span class="pu" id="u-cost-eur">EUR</span><span class="pd"></span>
+            <div class="pwide" id="f-fx-row"></div>
+            <div class="pnote" data-for="tip-cost"><div class="src" id="f-cost-note"></div><div class="shown"></div></div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1049,7 +1199,50 @@ const BUILDERS = (() => {
     return doc;
   }
 
-  return { SVGNS, svgEl, tip, REF_RED, CELL_BLUE, cellLine, MIN_STRUCTURAL_MM, MIN_SOLID_MASS_MM, massFamily, isAirId, structureRun, ARROW_HIT, HANDLE_R, HANDLE_HIT, arrowPath, arrow, handle, snapNearest, snapTo, drag, edgeSquare,
+  /* ⭐ THE FOLDS (F95; the app's `chrome::section_open_or`): a `.sect-head.fold-head[data-fold]` folds the
+     `.fold-body` right after it. `data-open="1"` opens it by default, as the app's `section_open_or(…, true)`;
+     otherwise it starts folded, as `section_open`. Each is remembered per page, as the app remembers its folds. */
+  function folds(root = document) {
+    root.querySelectorAll(".sect-head.fold-head[data-fold]").forEach(h => {
+      const body = h.nextElementSibling;
+      if (!body || !body.classList.contains("fold-body")) return;
+      const key = "fold:" + location.pathname.split("/").pop() + ":" + h.dataset.fold;
+      const set = open => { h.classList.toggle("folded", !open); h.setAttribute("aria-expanded", String(open)); body.hidden = !open;
+                            try { localStorage.setItem(key, open ? "1" : "0"); } catch (e) {} };
+      let stored = null; try { stored = localStorage.getItem(key); } catch (e) {}
+      set(stored === null ? h.dataset.open === "1" : stored === "1");
+      h.setAttribute("role", "button");
+      h.addEventListener("click", () => set(h.classList.contains("folded")));
+    });
+  }
+  /* ⭐ PROSE INTO THE HOVER (F95; the app's Opening Builder, Andy 2026-12-01: *"just keep the headline values"*):
+     a `.pnote[data-for]` holds a page's explanatory line in its `.src` (the script writes it by id, as before). Its
+     text becomes the hover of the headline it explains (#data-for); what stays on screen, in `.shown`, is only
+     what is WRONG with this row, as the page's script marks it: the note's `.bad` spans, else, where the note
+     itself carries a bad state (`bad`, `glz-bad`), its words from the first ⚠ on. A standing caveat, however
+     it is marked, is the hover's. */
+  function notesToHovers(root = document) {
+    root.querySelectorAll(".pnote[data-for]").forEach(n => {
+      const src = n.querySelector(".src"), shown = n.querySelector(".shown"), anchor = document.getElementById(n.dataset.for);
+      if (!src || !shown || !anchor) return;
+      if (anchor.dataset.baseTitle === undefined) anchor.dataset.baseTitle = anchor.title || "";
+      const sync = () => {
+        const text = src.innerText.trim();
+        const others = [...root.querySelectorAll('.pnote[data-for="' + n.dataset.for + '"] .src')].map(s => s.innerText.trim()).filter(Boolean);
+        anchor.title = [anchor.dataset.baseTitle, ...others].filter(Boolean).join("\n\n");
+        const bads = [...src.querySelectorAll(".bad")].map(w => w.innerText.trim()).filter(Boolean);
+        const at = text.indexOf("⚠");
+        shown.textContent = bads.length ? bads.join("  ") : /(^|[\s-])bad\b/.test(src.className) ? (at >= 0 ? text.slice(at) : text) : "";
+        n.classList.toggle("wrong", !!shown.textContent);
+      };
+      new MutationObserver(sync).observe(src, { childList: true, subtree: true, characterData: true });
+      sync();
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { folds(); notesToHovers(); });
+  else { folds(); notesToHovers(); }
+
+  return { SVGNS, svgEl, tip, REF_RED, CELL_BLUE, cellLine, folds, notesToHovers, MIN_STRUCTURAL_MM, MIN_SOLID_MASS_MM, massFamily, isAirId, structureRun, ARROW_HIT, HANDLE_R, HANDLE_HIT, arrowPath, arrow, handle, snapNearest, snapTo, drag, edgeSquare,
            recordArt, recordArtlib, zipStored, crc32, slugId, freeId, canonical, downloadText, downloadRecord };
 })();
 /*JS-END*/</script>
@@ -3997,8 +4190,7 @@ const BUILDERS = (() => {
             const b = document.createElement("div"); b.style.flex = "1"; b.style.background = m.c; chip.appendChild(b);
           });
           const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = o.name; nm.title = o.name;
-          const th = document.createElement("div"); th.className = "th"; th.textContent = fmt(o.frame.depth);
-          row.append(chip, nm, th);
+          row.append(chip, nm);   // the whole name, nothing at the right: the app's openings list (`code_row`, split off)
           const pick = () => { selIdx = i; renderAll(); };
           row.addEventListener("click", pick);
           row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
@@ -5024,7 +5216,7 @@ const BUILDERS = (() => {
     // ⚠ THE CAVEAT IS THE POINT when the number is being held against a supplier quote:
     // this fold counts MATERIAL and nothing else.
     $("f-cost-note").innerHTML =
-      (mx.unpriced ? '<span class="warn">⚠ ' + mx.unpriced + " of " + mx.priceable
+      (mx.unpriced ? '<span class="warn bad">⚠ ' + mx.unpriced + " of " + mx.priceable
         + " materials carry no rate — the $1 sentinel is CARRIED into the total and counted, so the figure is a floor.</span><br>" : "")
       + '<span class="warn">⚠ MATERIAL ONLY — this is not a window price.</span> It counts the timber, the glass and the sill — and, with a buck, the installation kit (buck, sacrificial sill and trims, XPS, the head membrane; the head flashing is drawn but not yet folded). '
       + "It does NOT count hardware (a tilt-turn gear set is a real line), IGU fabrication (toughening, the low-e coating, the argon fill, the warm-edge spacer, sealing), "
@@ -5154,11 +5346,6 @@ const BUILDERS = (() => {
   function undo() { if (HIST.idx > 0) { HIST.idx--; applyEntry(HIST.stack[HIST.idx]); } }
   function redo() { if (HIST.idx < HIST.stack.length - 1) { HIST.idx++; applyEntry(HIST.stack[HIST.idx]); } }
   /* the Cost Properties fold — open by default, a viewer's choice, never stored */
-  $("cost-fold").querySelector("button").addEventListener("click", e => {
-    const t = $("part-table"), folded = t.classList.toggle("cost-folded");
-    e.currentTarget.textContent = (folded ? "▸" : "▾") + " Cost Properties";
-    e.currentTarget.setAttribute("aria-expanded", String(!folded));
-  });
   $("undo").addEventListener("click", undo);
   $("redo").addEventListener("click", redo);
   window.addEventListener("keydown", e => {

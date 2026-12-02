@@ -63,6 +63,25 @@
   --blue:var(--ob-accent); --sel:var(--ob-sel); --sel-soft:var(--ob-sel-soft); --ref:var(--ob-ref);
   --ok:var(--ob-ok); --warn:var(--ob-warn); --mono:var(--ob-mono);
 }
+/* ── ⭐ THE TYPE: the app's (ui/styles.rs `Theme::SHIPPED`; Andy 2026-12-01: *"try to match the egui styles to
+   the html's css and consolidate as you go, the goal is a refactored, minimized set of global styles"*). One CSS
+   px = one egui point (parameters-panel.html). THREE sizes, nothing between: body 13 (a label, a name, a value),
+   small 10 (a hint, an eyebrow, and everything in a compact editor, `rows::compact`), heading 18. ONE weight:
+   emphasis is a COLOUR (--strong, or the accent for a title), never bold. The face is the system's: the app's
+   Ubuntu Light would be a download, and a page must open with the network off (§14.17). A page sets NO size of
+   its own; it names a role (.r-*) or inherits one. ── */
+:root{
+  --face:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --t-body:13px; --t-small:10px; --t-heading:18px; --track:.1em; --strong:#fff;
+  --t-value:12px;   /* a computed total's figure (`totals_table`: mono 12 strong) — the one size beside the three */
+}
+body{font:400 var(--t-body)/1.45 var(--face)}
+b,strong,th,h1,h2,h3,h4,h5{font-weight:400}
+table,input,select,textarea,button{font-size:inherit}   /* a table and a control take their scope's size, not the UA's */
+.r-title{font-size:var(--t-body);color:var(--blue)}
+.r-strong{font-size:var(--t-body);color:var(--strong)}
+.r-eyebrow{font-size:var(--t-small);letter-spacing:var(--track);text-transform:uppercase;color:var(--faint)}
+.r-hint{font-size:var(--t-small);color:var(--faint)}
 *{box-sizing:border-box}
 /* BUGLIST #81 — `hidden` MUST WIN. The UA sheet's [hidden]{display:none} loses to ANY author
    display rule on the same element, so `el.hidden = true` silently did nothing (.sheet, .fld and
@@ -78,11 +97,11 @@
   background:linear-gradient(#232326,#1d1d20);border-bottom:1px solid var(--line)}
 .titlebar .dots{display:flex;gap:7px}
 .titlebar .dot{width:11px;height:11px;border-radius:50%;background:#3c3c41}
-.titlebar h1{flex:1;text-align:center;font-size:13px;font-weight:600;letter-spacing:.01em;margin:0;color:#bdbdc2}
-.titlebar h1 small{color:var(--faint);font-weight:400;margin-left:10px}
+.titlebar h1{flex:1;text-align:center;font-size:var(--t-body);letter-spacing:.01em;margin:0;color:var(--strong)}
+.titlebar h1 small{color:var(--faint);margin-left:10px}
 .titlebar .close{color:var(--faint);width:33px;text-align:right;cursor:default}
 .titlebar .hist{display:flex;gap:4px;margin-right:10px}
-.titlebar .hist button{padding:3px 8px;font-size:13px;line-height:1;display:inline-flex;align-items:center}
+.titlebar .hist button{padding:3px 8px;line-height:1;display:inline-flex;align-items:center}
 .titlebar .hist button svg{display:block;overflow:visible}
 .titlebar .hist button:disabled{opacity:.35;cursor:default}
 /* reset keeps the dim COLOUR as its de-emphasis but takes the same font as its neighbours
@@ -91,8 +110,8 @@
 .win-foot{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 20px;
   border-top:1px solid var(--line);background:#1c1c1f}
 .win-foot .spacer{flex:1}
-.win-foot .store{color:var(--faint);font-size:11.5px}
-.win-foot .store code{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.win-foot .store{color:var(--faint);font-size:var(--t-small)}
+.win-foot .store code{font-family:var(--mono);color:var(--dim)}
 button.primary{background:var(--sel);border-color:#3a6da0;color:#fff}
 button.primary:hover{background:#38709f}
 
@@ -103,8 +122,8 @@ button.primary:hover{background:#38709f}
 .cost-disclaimer{max-width:1120px;width:100%;box-sizing:border-box;
   background:var(--win);border:1px solid var(--line-soft);
   border-left:3px solid var(--warn);border-radius:8px;padding:12px 14px;
-  color:var(--dim);font-size:12px;line-height:1.55;margin:14px auto 0}
-.cost-disclaimer h4{margin:0 0 6px;font-size:12px;font-weight:600;
+  color:var(--dim);line-height:1.55;margin:14px auto 0}
+.cost-disclaimer h4{margin:0 0 6px;font-size:inherit;
   color:var(--warn);letter-spacing:.01em}
 .cost-disclaimer a{color:var(--blue);text-decoration:none}
 .cost-disclaimer a:hover{text-decoration:underline}
@@ -177,17 +196,18 @@ button.primary:hover{background:#38709f}
 
 /* ── THE PICK LIST, THE BUTTON, THE FIELD LABEL — identical on every Builder
    page (lifted 2026-10-06, byte-for-byte; a page may still extend them) ── */
-.asm-group{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:8px 8px 2px}
+.asm-group{font-size:var(--t-small);color:var(--strong);padding:8px 8px 2px}   /* `chrome::group_header`: small, strong */
 .asm-row{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:6px;cursor:pointer;color:#c3c3c8}
 .asm-row:hover{background:var(--panel-2)}
 .asm-row.sel{background:var(--sel);color:#fff}
-.asm-row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
-.asm-row .th{font-family:var(--mono);font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.asm-row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asm-row .code{font-size:var(--t-small);color:var(--faint)}
+.asm-row.sel .code{color:#cfe3f5}   /* the name's code, small at the right (the app's list) */
+.asm-row .th{font-family:var(--mono);font-size:var(--t-small);color:var(--dim);font-variant-numeric:tabular-nums}
 .asm-row.sel .th{color:#cfe3f5}
 button{font:inherit;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:4px 12px;cursor:pointer}
 button:hover{background:#333338}
-.fld-lab{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;display:block}
-.sect-head .count{color:var(--faint);font-weight:400;font-size:11.5px;font-family:var(--mono)}
+.fld-lab{font-size:var(--t-small);letter-spacing:var(--track);text-transform:uppercase;color:var(--faint);margin-bottom:4px;display:block}
 
 /* ── THE DRAWING CONTROLS (builders.js — the app's chrome.rs) ─────────────
    ⛔ A Builder's drawing is a DRAWING, not a document: nothing in it is meant
@@ -213,11 +233,130 @@ button:hover{background:#333338}
 .fgrid .fld-lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fgrid select{width:100%}
 .fs2{grid-column:span 2}.fs3{grid-column:span 3}.fs4{grid-column:span 4}.fs6{grid-column:span 6}
+
+/* ── ⭐ THE ROW KIT'S DRESS (FEATURES F95, Andy 2026-12-01: *"Smaller buttons, stacked vertically, tidy
+   grid, cleaner UI"*). The app drew every Builder's choices and folds through ONE painter each
+   (`chrome::seg`, `chrome::section_open`), so they all changed at once; these rules are the pages' twin,
+   and a page keeps only its LAYOUT of them (where a strip sits, whether it fills its cell). The look is
+   the row kit's (`ui/rows.rs`, mocked in parameters-panel.html): one control height, a 1 px inset strip,
+   2 px corners, the switch beside its word, the eyebrow heading with a rule to the edge.
+   · .seg          one of a few, in one strip: <button>s (.on / aria-pressed / aria-checked), or
+                   <label>s round radio inputs (the checked one lit; the inputs keep their listeners)
+   · input.sw      a checkbox drawn as the kit's switch: `.checked` and its listeners are unchanged
+   · .switch       the button form (a .knob inside, .on), for a switch the page drives itself
+   · .sect-head    the eyebrow: caps, tracked, weak, a rule to the edge; a fold's chevron before it */
+:root{ --kit-h:calc(var(--t-small) + 5px); }   /* `compact_h`: the small type plus a hair */
+.seg{display:inline-flex;align-items:stretch;height:var(--kit-h);padding:1px;gap:1px;border:0;border-radius:3px;
+  background:var(--input);overflow:hidden}
+.seg>button,.seg>label{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;margin:0;
+  border:0;border-radius:2px;background:transparent;color:var(--dim);padding:0 7px;font:inherit;font-size:var(--t-small);line-height:1;
+  white-space:nowrap;cursor:pointer;font-family:var(--face);font-variant-numeric:normal}
+.seg>button+button,.seg>label+label{border-left:0}
+.seg>button:hover,.seg>label:hover{background:transparent;color:var(--text)}
+.seg>button.on,.seg>button[aria-pressed=true],.seg>button[aria-checked=true],.seg>label:has(input:checked){background:var(--sel);color:#fff}
+.seg>button:disabled{opacity:.4;cursor:default}
+.seg>label>input{position:absolute;opacity:0;width:0;height:0;margin:0;pointer-events:none}
+.seg>label:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:-1px}
+input.sw{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:22px;height:12px;margin:0;border:0;border-radius:6px;
+  vertical-align:middle;cursor:pointer;
+  background:#505055 radial-gradient(circle,#dcdce0 3.6px,transparent 4.2px) no-repeat 0 50%/12px 12px;
+  transition:background-position .1s}
+input.sw:checked{background-color:var(--sel);background-image:radial-gradient(circle,#fff 3.6px,transparent 4.2px);background-position:10px 50%}
+input.sw:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+input.sw:disabled{opacity:.4;cursor:default}
+.switch{position:relative;flex:0 0 auto;width:22px;height:12px;border-radius:6px;border:0;padding:0;background:#505055;cursor:pointer;vertical-align:middle}
+.switch:hover{background:#5a5a60}
+.switch .knob{position:absolute;top:2px;left:2px;width:8px;height:8px;border-radius:50%;background:#dcdce0;transition:left .1s}
+.switch.on{background:var(--sel)}
+.switch.on .knob{left:12px;background:#fff}
+.sect-head{display:flex;align-items:center;gap:6px;margin:12px 0 6px;color:var(--dim);font-size:var(--t-small);
+  letter-spacing:var(--track);text-transform:uppercase;line-height:1.2}
+.sect-head::after{content:"";flex:1 1 0;min-width:12px;height:1px;background:var(--line)}
+.sect-head .count{letter-spacing:0;text-transform:none;color:var(--faint);font-family:var(--mono)}
+/* · .kit          the compact dress (`rows::compact`): inside it every field, picker and button takes the one
+                   control height and the small type; a picker draws the kit's one caret, not the system's two */
+.kit{font-size:var(--t-small)}
+.kit select,.kit input[type="text"],.kit input[type="number"]{height:var(--kit-h);padding:0 5px;border-radius:3px;
+  font-size:inherit;line-height:calc(var(--kit-h) - 2px)}
+.kit select{-webkit-appearance:none;appearance:none;padding-right:18px;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M.5.5 4 4 7.5.5' fill='none' stroke='%238b8b92' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 6px center}
+.kit button{height:var(--kit-h);padding:0 8px;border-radius:3px;font-size:inherit;line-height:1}
+.kit .seg>button{height:auto;padding:0 7px}
+.kit .switch{height:12px;padding:0;border-radius:6px}
+.kit input[type="number"]{-moz-appearance:textfield;appearance:textfield}   /* no spinners (the kit's Scrub has none); ↑ ↓ still step */
+.kit input[type="number"]::-webkit-inner-spin-button,.kit input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* · .krow         a ROW (`rows::row` / `row_marked`): gutter | label | control, one label column for the surface, so
+                   every control starts on one vertical line. .kmark sits in the gutter (a slot's ✎), .klab on the label
+                   column (a switch beside its word: `slot_lead`), .kctl the control. .krow.flag: the switch and its word
+                   alone, across label and control (`flag_row`). .kgroup / .kslot are id-carrying wrappers that lay out as
+                   if absent (a page hides rows by id); a row whose .kslot is hidden says "off" (the app's hint). */
+:root{ --gut:24px; --lab-w:94px; }
+.kgroup,.kslot{display:contents}
+.krow{display:grid;grid-template-columns:var(--gut) var(--lab-w) minmax(0,1fr);align-items:center;column-gap:6px;
+  min-height:var(--kit-h);margin:0 0 3px}
+.krow>.kmark,.krow>.kslot>.kmark{grid-column:1;grid-row:1;justify-self:center}
+.krow>.klab{grid-column:2;grid-row:1;display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;color:var(--text)}
+.krow>.kctl,.krow>.kslot>.kctl{grid-column:3;grid-row:1;display:flex;align-items:center;gap:6px;min-width:0}
+.krow.flag>.klab{grid-column:2/4;cursor:pointer}
+.krow:has(>.kslot[hidden])::after{content:"off";grid-column:3;grid-row:1;color:var(--faint)}
+.krow .unit,.krow .hint{color:var(--faint);white-space:nowrap}
+.kit .kctl input[type="number"]{width:64px;flex:0 0 auto}
+/* · .scrub        the Scrub (`rows::Scrub`): a range input and its value in ONE cell, the value inside its right end
+                   (.sv), a bar handle in the highlight ink crossing the track by HANDLE_OVERSHOOT at each edge (Andy
+                   2026-11-19: "Architects like lines to cross to show the graphic extent") */
+:root{ --hi:var(--ob-accent); }
+.scrub{position:relative;display:inline-flex;align-items:center;height:var(--kit-h);border-radius:2px;background:var(--input)}
+.scrub:hover{background:var(--panel-2)}
+.scrub>input[type="range"]{-webkit-appearance:none;appearance:none;flex:1 1 auto;width:100%;height:100%;margin:0;padding:0 1px;
+  background:transparent;cursor:ew-resize}
+.scrub>input[type="range"]::-webkit-slider-runnable-track{height:100%;background:transparent}
+.scrub>input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:calc(var(--kit-h) + 3px);margin-top:-1.5px;
+  background:var(--hi);border:0;border-radius:0}
+.scrub>input[type="range"]::-moz-range-track{background:transparent}
+.scrub>input[type="range"]::-moz-range-thumb{width:2px;height:calc(var(--kit-h) + 3px);background:var(--hi);border:0;border-radius:0}
+.scrub>.sv{position:absolute;right:4px;top:0;bottom:0;display:flex;align-items:center;pointer-events:none;color:var(--text);
+  font-family:var(--mono);font-variant-numeric:tabular-nums}
+.seg>button{display:block;min-width:0;line-height:calc(var(--kit-h) - 2px);overflow:hidden;text-overflow:ellipsis}   /* a word wider than its button ellipsizes at its end, never clipped both sides */
+/* · .perf .ptab   COMPUTED TOTALS (`totals_table`): label | value | unit [| delta], the label LEFT on the section's edge,
+                   the value mono --t-value strong and right-justified so the decimals stack, the unit mono small weak.
+                   .pv / .pu / .pd WRAP the cells the script writes (it resets their own class). .perf sets two halves
+                   side by side; .ptab.d4 adds the delta column (a certified value's difference). .pwide spans a row.
+   · .pnote        an explanatory line: its .src (written by id) is the hover of its headline; .shown, only what is
+                   wrong, is all that stays on screen (builders.js `notesToHovers`) */
+.perf{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start}
+.ptab{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(72px,auto);column-gap:6px;row-gap:3px;align-content:start;align-items:center}
+.ptab.d4{grid-template-columns:minmax(0,1fr) auto minmax(72px,auto) minmax(56px,auto)}
+.ptab>.pl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.ptab>.pl.head{color:var(--strong)}
+.ptab>.pv{font-family:var(--mono);font-size:var(--t-value);color:var(--strong);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ptab>.pv .unpriced,.ptab>.pv .bio{color:var(--dim)}
+.ptab>.pu{font-family:var(--mono);color:var(--faint);white-space:nowrap}
+.ptab>.pd{font-family:var(--mono);text-align:right;white-space:nowrap}
+.ptab>.pwide,.ptab>.pnote{grid-column:1/-1;font-family:var(--mono);color:var(--faint)}
+.ptab .rsub{margin-left:6px}
+.pnote>.src{display:none}
+.pnote:not(.wrong){display:none}
+.pnote>.shown{color:var(--warn);white-space:normal}
+.pfoot{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.pfoot .pgap{margin-left:18px}
+.pfoot select{width:180px}
+/* · .fold-head    a fold's eyebrow (`chrome::section_open`): the kit's chevron before it, turned while open */
+.fold-head{cursor:pointer;user-select:none;-webkit-user-select:none}
+.fold-head::before{content:"▸";color:var(--dim);display:inline-block;width:10px;text-align:center;transform:rotate(90deg);transition:transform .1s}
+.fold-head.folded::before{transform:none}
+/* · details.sec   a native fold drawn as the eyebrow fold (no script): its summary is the .sect-head, chevron and rule */
+details.sec>summary{list-style:none;display:flex;align-items:center;gap:6px;margin:12px 0 6px;color:var(--dim);font-size:var(--t-small);
+  letter-spacing:var(--track);text-transform:uppercase;line-height:1.2;cursor:pointer;user-select:none;-webkit-user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"▸";width:10px;text-align:center;transition:transform .1s}
+details.sec[open]>summary::before{transform:rotate(90deg)}
+details.sec>summary::after{content:"";flex:1 1 0;min-width:12px;height:1px;background:var(--line)}
 /*CSS-END*/
   body {
     background: var(--ground);
     color: var(--text);
-    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
     margin: 0;
     padding: 28px 16px 48px;
     display: flex;
@@ -225,10 +364,10 @@ button:hover{background:#333338}
     align-items: center;
     gap: 22px;
   }
-  .caption { max-width: 1150px; width: 100%; color: var(--dim); font-size: 12.5px; }
-  .caption b { color: var(--text); font-weight: 600; }
+  .caption { max-width: 1150px; width: 100%; color: var(--dim);  }
+  .caption b { color: var(--text);  }
   .caption .sec { color: var(--blue); }
-  .caption code, .note code, .store code { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .caption code, .note code, .store code { font-family: var(--mono); font-size: var(--t-small); color: var(--dim); }
 
   /* the palette is 1150 wide since the 👁 joined ⌶ ✎ ✕ (2026-09-23) — the shared disclaimer follows it here */
   .cost-disclaimer { max-width: 1150px; }
@@ -248,7 +387,7 @@ button:hover{background:#333338}
   .list-col { width: 296px; flex: none; border-right: 1px solid var(--line); display: flex; flex-direction: column; background: #1c1c1f; }
   .search { margin: 12px 12px 8px; display: flex; align-items: center; gap: 7px; background: var(--input); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; color: var(--faint); }
   .search input { background: none; border: none; outline: none; color: var(--text); font: inherit; width: 100%; }
-  .list-head { font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); padding: 8px 16px 4px; }
+  .list-head { font-size: var(--t-small); letter-spacing: .09em; text-transform: uppercase; color: var(--faint); padding: 8px 16px 4px; }
   .asm-list { flex: 1; overflow-y: auto; padding: 0 8px 8px; max-height: 640px; }
   .asm-row .chip { width: 22px; height: 30px; flex: none; border: 1px solid rgba(0,0,0,.5); border-radius: 2px; display: flex; flex-direction: column; overflow: hidden; }
   .list-foot { border-top: 1px solid var(--line); padding: 10px 12px; display: flex; gap: 8px; }
@@ -261,22 +400,17 @@ button:hover{background:#333338}
   label.fld { display: block; margin-bottom: 12px; }
   input[type="text"], select, input[type="number"] { background: var(--input); border: 1px solid var(--line); border-radius: 6px; color: var(--text); font: inherit; padding: 5px 8px; }
   input[type="text"] { width: 100%; }
-  input[type="number"] { width: 68px; text-align: right; font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+  input[type="number"] { width: 68px; text-align: right; font-family: var(--mono);  font-variant-numeric: tabular-nums; }
   .rowline { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
   .rowline .fld { margin-bottom: 12px; }
-  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
-  .seg button { border: none; border-radius: 0; background: var(--input); color: var(--dim); padding: 5px 13px; }
-  .seg button + button { border-left: 1px solid var(--line); }
-  .seg button.on { background: var(--sel); color: #fff; }
-  .sect-head { color: var(--blue); font-size: 12.5px; font-weight: 600; margin: 6px 0 8px; display: flex; align-items: baseline; gap: 10px; }
 
   /* layer table */
   table.layers { width: 100%; border-collapse: collapse; }
-  table.layers th { text-align: left; font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); font-weight: 500; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+  table.layers th { text-align: left;  letter-spacing: .08em; text-transform: uppercase; color: var(--faint);  padding: 3px 6px; border-bottom: 1px solid var(--line); }
   table.layers th.num, table.layers td.num { text-align: right; }
   table.layers td { padding: 3px 6px; border-bottom: 1px solid var(--line-soft); }
   table.layers tr.lay:hover td { background: rgba(255,255,255,.025); }
-  td.grip { color: var(--faint); cursor: grab; width: 16px; font-size: 11px; user-select: none; -webkit-user-select: none; touch-action: none; }
+  td.grip { color: var(--faint); cursor: grab; width: 16px;  user-select: none; -webkit-user-select: none; touch-action: none; }
   /* ⣿ drag-to-reorder (Andy 2026-09-23: "it just ends up selecting text") — the lifted
      layer dims, the landing line is the house blue, the page never selects text mid-drag */
   body.layer-dragging, body.layer-dragging * { user-select: none !important; -webkit-user-select: none !important; cursor: grabbing !important; }
@@ -288,12 +422,13 @@ button:hover{background:#333338}
   .fillsw { width: 26px; height: 17px; border: 1px solid rgba(0,0,0,.55); border-radius: 2px; }
   td.mat { min-width: 240px; }
   td.mat select { width: 100%; }
-  td.num { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; }
+  td.num { font-family: var(--mono);  font-variant-numeric: tabular-nums; }
   /* ◉ THE CORE — a RADIO, not a checkbox: an assembly has at most one core. */
   th.corehead { width: 22px; text-align: center; }
   /* $/m² per layer (Andy 2026-09-16). Monospace so the decimals stack with the
      total beneath, which is the whole point of a subtotal column. */
-  th.costhead, td.cost { width: 74px; text-align: right; font-family: var(--mono); font-size: 11.5px; }
+  th.costhead, td.cost { width: 74px; text-align: right; font-family: var(--mono); }
+  td.cost { font-size: var(--t-body); }   /* a layer's $/m² at the mono body size: `.monospace()`, which the compact dress leaves alone */
   td.cost.unpriced { color: var(--faint); font-family: inherit; }
   td.core { width: 22px; text-align: center; }
   td.core input { accent-color: var(--ref); cursor: pointer; margin: 0; }
@@ -306,7 +441,7 @@ button:hover{background:#333338}
   td.del span.notebtn:hover { color: var(--blue); background: var(--sel-soft); }
   td.del span.notebtn.on { color: var(--blue); }
   tr.noterow td { border-bottom: 1px solid var(--line-soft); padding: 0 6px 5px; }
-  tr.noterow input { width: 100%; font-size: 11px; font-style: italic; color: var(--dim); background: none; border: none; border-left: 2px solid var(--line); border-radius: 0; padding: 1px 8px; }
+  tr.noterow input { width: 100%; font-size: var(--t-small); font-style: italic; color: var(--dim); background: none; border: none; border-left: 2px solid var(--line); border-radius: 0; padding: 1px 8px; }
   tr.noterow input:focus { color: var(--text); border-left-color: var(--blue); outline: none; }
   tr.grouped td { background: rgba(255,255,255,.035); }
   tr.memberrow td { border-bottom: 1px solid var(--line-soft); padding: 2px 6px 5px; }
@@ -314,8 +449,8 @@ button:hover{background:#333338}
   .memline { display: flex; align-items: center; gap: 7px; padding-left: 26px; flex-wrap: nowrap; }
   .memline select { flex: 1 1 auto; min-width: 90px; max-width: 250px; }
   .memline > :not(select) { flex: none; }
-  .memline input { width: 58px; text-align: right; font-family: var(--mono); font-size: 12px; }
-  .memlab { color: var(--faint); font-size: 11px; }
+  .memline input { width: 58px; text-align: right; font-family: var(--mono);  }
+  .memlab { color: var(--faint);  }
   .memline .rm { color: var(--faint); padding: 2px 5px; border-radius: 4px; cursor: pointer; }
   .memline .rm:hover { color: var(--ref); background: rgba(229,72,77,.12); }
   /* ⛔ THE SPAN TOGGLE IS A CONTROL, NOT AN ANNOTATION (Andy 2026-09-17: "so
@@ -323,27 +458,19 @@ button:hover{background:#333338}
      the affordance is visible before the pointer arrives, and never `.rm`'s red
      hover — that one DELETES. Its styling and glyphs live in styles.css
      (`.spanbtn`, `.ico-span`), shared by every Builder page; Along reads RED. */
-  tr.total td { border-bottom: none; padding-top: 8px; color: var(--text); font-weight: 600; }
-  tr.total td.num { font-size: 13px; }
-  tr.metric td { border-bottom: none; padding-top: 2px; color: var(--dim); font-weight: 500; }
-  tr.metric td.num { color: var(--text); }
-  tr.metric td.num.unpriced, tr.metric td.num.bio { color: var(--dim); }
   /* the cross-engine fold check — quiet when it agrees, loud when it does not */
   #fold-check.fold-ok  { color: var(--dim); }
-  #fold-check.fold-bad { color: #fff; background: #a11; padding: 6px 8px; border-radius: 4px; font-weight: 600; }
-  tr.metric.micro td { font-family: var(--mono); font-size: 9.5px; color: var(--faint); padding-top: 0; font-variant-numeric: tabular-nums; }
-  .rsub { color: var(--faint); font-size: 11px; font-family: var(--mono); }
-  .unit { color: var(--dim); font-size: 11px; margin-left: 4px; }
+  #fold-check.fold-bad { color: #fff; background: #a11; padding: 6px 8px; border-radius: 4px;  }
+  .rsub { color: var(--faint);  font-family: var(--mono); }
+  .unit { color: var(--dim);  margin-left: 4px; }
   .add-layer { margin-top: 10px; }
-  .cap-note { color: var(--faint); font-size: 11.5px; margin-left: 10px; }
+  .cap-note { color: var(--faint);  margin-left: 10px; }
   .cap-note.full { color: var(--ref); }
-  .name-inline { flex: 1; margin: 0 10px; background: var(--input); border: 1px solid var(--line); border-radius: 6px; color: var(--text); font: inherit; font-weight: 600; padding: 4px 9px; }
+  .name-inline { flex: 1; margin: 0 10px; background: var(--input); border: 1px solid var(--line); border-radius: 6px; color: var(--strong); font: inherit; font-size: var(--t-body); padding: 4px 9px; }   /* the title at the Body size (F95) */
   .tip { border-bottom: 1px dotted var(--faint); cursor: help; }
-  td.unit-cell { text-align: left; white-space: nowrap; font-family: var(--mono); font-size: 11px; color: var(--dim); padding-left: 4px; }
-  td.unit-cell .rsub { margin-left: 6px; }
   .warn { color: var(--warn); }
   .cost-count { color: var(--warn); margin-left: 6px; }
-  label.chk { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--dim); cursor: pointer; margin-left: 8px; }
+  label.chk { display: inline-flex; align-items: center; gap: 5px;  color: var(--dim); cursor: pointer; margin-left: 8px; }
   label.chk input { margin: 0; }
 
   /* ---------- section banner ---------- */
@@ -356,18 +483,18 @@ button:hover{background:#333338}
      white whatever the chrome around it does — and an AIR SPACE is the paper showing through,
      never a grey that reads as a material (the app draws both the same way). */
   .bstack { flex: 1; height: 250px; display: flex; flex-direction: column; border: 1px solid #000; position: relative; background: #fff; }
-  .pv-title { font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); margin-bottom: 9px; }
-  .pv-lab { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); text-align: center; }
+  .pv-title {  letter-spacing: .09em; text-transform: uppercase; color: var(--faint); margin-bottom: 9px; }
+  .pv-lab {  letter-spacing: .1em; text-transform: uppercase; color: var(--dim); text-align: center; }
   .stack { display: flex; flex-direction: column; }
   .band { position: relative; border-bottom: 1px solid rgba(0,0,0,.65); overflow: hidden; }
   .band:last-child { border-bottom: none; }
   .bstack .refmark { position: absolute; left: -7px; right: -7px; height: 0; border-top: 2px solid var(--ref); z-index: 2; }
   .refmark.dashed { border-top-style: dashed; }
-  .refmark::after { content: "REF"; position: absolute; right: 5px; top: -13px; font-size: 9px; letter-spacing: .08em; color: var(--ref); }
+  .refmark::after { content: "REF"; position: absolute; right: 5px; top: -13px;  letter-spacing: .08em; color: var(--ref); }
   .refmark.at-top::after { top: 3px; }
-  .dims { width: 44px; display: flex; flex-direction: column; font-family: var(--mono); font-size: 9.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .dims { width: 44px; display: flex; flex-direction: column; font-family: var(--mono);  color: var(--dim); font-variant-numeric: tabular-nums; }
   .dims div { display: flex; align-items: center; justify-content: flex-end; padding-right: 4px; border-right: 1px solid var(--line); }
-  .pv-total { font-family: var(--mono); font-size: 12px; color: var(--text); font-variant-numeric: tabular-nums; }
+  .pv-total { font-family: var(--mono);  color: var(--text); font-variant-numeric: tabular-nums; }
   /* ---------- HFT §0 ① — THE ISOTHERMAL VIEW, synced with the app (2026-10-08) ----------
      SAME SIZE, SAME PLACE (ruling isothermal_view_same_size_same_place): the stack keeps its size
      in both views; the air bands are whitespace here and the field's room/outside airs there. The
@@ -379,33 +506,27 @@ button:hover{background:#333338}
   .iso-canvas { position: absolute; top: 0; left: 52px; width: calc(100% - 52px); height: 100%; display: none; cursor: crosshair; z-index: 3; }
   .bwrap.iso .iso-canvas { display: block; }
   .bwrap.iso .dims, .bwrap.iso .refmark { visibility: hidden; }
-  .iso-tip { position: absolute; pointer-events: none; background: rgba(0,0,0,.8); color: #fff; font: 11px var(--mono); padding: 2px 6px; border-radius: 3px; display: none; white-space: nowrap; z-index: 4; }
+  .iso-tip { position: absolute; pointer-events: none; background: rgba(0,0,0,.8); color: #fff; font-family: var(--mono); font-size: var(--t-small); padding: 2px 6px; border-radius: 3px; display: none; white-space: nowrap; z-index: 4; }
   .pv-foot { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
   .pv-foot .pv-lab { text-align: left; flex: 1; }
-  .pv-foot select { font-size: 11px; }
+  .pv-foot select {  }
   /* the app's ON/OFF switch (ui::widgets::toggle — the sidebar's Shop Drawings / Papercut) */
-  .switch { position: relative; width: 32px; height: 17px; border-radius: 9px; border: none; padding: 0; background: #3c3c40; cursor: pointer; vertical-align: middle; }
-  .switch .knob { position: absolute; top: 2px; left: 2px; width: 13px; height: 13px; border-radius: 50%; background: #ccc; transition: left .12s; }
-  .switch.on { background: #2f6fbf; }
-  .switch.on .knob { left: 17px; background: #fff; }
-  .sw-lab { font-size: 11.5px; color: var(--dim); margin: 0 10px 0 6px; vertical-align: middle; }
+  .sw-lab {  color: var(--dim); margin: 0 10px 0 6px; vertical-align: middle; }
   #iso-ctl select { margin-right: 10px; }
   /* the app's fold (egui CollapsingHeader — the Info panel's own): a strong heading, its
      triangle, and a rule under it; "Layers & totals" folds in BOTH views */
   /* the layers fold — the app's CollapsingHeader look on the Layers heading; it folds the LAYER ROWS only,
      the totals (the table's footer, the RSI the HFT radio computes) always show (Andy 2026-10-09) */
   .layer-fold { cursor: pointer; user-select: none; }
-  .layer-fold::before { content: "▼"; font-size: 9px; color: var(--dim); display: inline-block; width: 16px; }
-  .layer-fold.folded::before { content: "▶"; }
-  #layer-table.folded > thead, #layer-table.folded > tbody, .ed-grid.folded #btn-add, .ed-grid.folded #cap-note { display: none; }
+  #layer-table.folded, .ed-grid.folded #btn-add, .ed-grid.folded #cap-note { display: none; }
   .pv-total span { color: var(--faint); font-family: inherit; }
 
   /* ---------- the provenance footer (microtext) ---------- */
   .prov { border-top: 1px solid var(--line); background: #18181b; padding: 9px 20px 10px; }
   .prov-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 4px; }
-  .prov-head b { font-size: 10.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--faint); font-weight: 600; }
-  .prov-head .leg { font-size: 9.5px; color: var(--faint); font-family: var(--mono); }
-  .prov table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 9.5px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .prov-head b { font-size: var(--t-small); letter-spacing: .09em; text-transform: uppercase; color: var(--faint);  }
+  .prov-head .leg { font-size: var(--t-small); color: var(--faint); font-family: var(--mono); }
+  .prov table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: var(--t-small); color: var(--dim); font-variant-numeric: tabular-nums; }
   .prov td { padding: 1px 6px 1px 0; vertical-align: top; border-bottom: 1px solid #202024; }
   .prov tr:last-child td { border-bottom: none; }
   .prov td.n { color: var(--faint); width: 18px; }
@@ -421,35 +542,35 @@ button:hover{background:#333338}
 
   /* the folded cost panel (a future arc) */
   details.fold { width: 100%; max-width: 1150px; }
-  details.fold > summary { cursor: pointer; color: var(--dim); font-size: 12px; padding: 6px 0; list-style: none; }
+  details.fold > summary { cursor: pointer; color: var(--dim);  padding: 6px 0; list-style: none; }
   details.fold > summary::before { content: "▸ "; color: var(--faint); }
   details.fold[open] > summary::before { content: "▾ "; }
   .costpanel { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
   .cp-win { background: var(--win); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; box-shadow: 0 12px 34px rgba(0,0,0,.45); }
-  .cp-win .titlebar h1 { font-size: 12.5px; }
+  .cp-win .titlebar h1 {  }
   .cp-body { padding: 12px 16px 14px; }
-  .cp-crumb { font-size: 11px; color: var(--faint); margin-bottom: 8px; }
-  .cp-crumb b { color: var(--blue); font-weight: 600; }
+  .cp-crumb { font-size: var(--t-small); color: var(--faint); margin-bottom: 8px; }
+  .cp-crumb b { color: var(--blue);  }
   .cp-mat { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
   .cp-mat select { flex: 1; }
-  .cp-sect { color: var(--text); font-weight: 600; font-size: 12.5px; margin: 6px 0 6px; }
+  .cp-sect { color: var(--text);   margin: 6px 0 6px; }
   .cp-sect::before { content: "▾ "; color: var(--dim); }
   .cp-grid { display: grid; grid-template-columns: 92px 1fr; row-gap: 5px; column-gap: 10px; align-items: center; margin-left: 12px; }
-  .cp-grid .k { font-size: 11px; color: var(--dim); }
+  .cp-grid .k { font-size: var(--t-small); color: var(--dim); }
   .cp-grid .v { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .cp-grid input[type="number"] { width: 84px; }
   .cp-grid input[type="text"].wide { width: 100%; }
-  .cp-grid input[type="text"].date { width: 100px; font-family: var(--mono); font-size: 12px; }
-  .cp-grid .pct { font-size: 11px; color: var(--dim); }
-  .cp-rate { margin: 8px 0 0 12px; font-family: var(--mono); font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .cp-grid input[type="text"].date { width: 100px; font-family: var(--mono);  }
+  .cp-grid .pct { font-size: var(--t-small); color: var(--dim); }
+  .cp-rate { margin: 8px 0 0 12px; font-family: var(--mono); font-size: var(--t-small); color: var(--dim); font-variant-numeric: tabular-nums; }
   .cp-rate .na { color: var(--faint); }
-  .cp-phys { margin-left: 12px; font-size: 11px; color: var(--faint); margin-bottom: 4px; }
-  button.small { padding: 2px 8px; font-size: 11.5px; }
+  .cp-phys { margin-left: 12px; font-size: var(--t-small); color: var(--faint); margin-bottom: 4px; }
+  button.small { padding: 2px 8px;  }
 
   /* annotations under the window */
   .notes { max-width: 1150px; width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-  .note { background: var(--win); border: 1px solid var(--line-soft); border-radius: 8px; padding: 12px 14px; color: var(--dim); font-size: 12px; line-height: 1.55; }
-  .note b { color: var(--text); font-weight: 600; }
+  .note { background: var(--win); border: 1px solid var(--line-soft); border-radius: 8px; padding: 12px 14px; color: var(--dim);  line-height: 1.55; }
+  .note b { color: var(--text);  }
   .note .sec { color: var(--blue); }
   .note .q { color: var(--warn); }
   @media (max-width: 760px) { .body { flex-direction: column; } .list-col { width: 100%; border-right: none; border-bottom: 1px solid var(--line); } .asm-list { max-height: 260px; } .costpanel { grid-template-columns: 1fr; } }
@@ -472,29 +593,24 @@ button:hover{background:#333338}
   /* COMPACT, at the host's sizes (OBJECTIVE's S11: 12 px text, one-line rows; Andy 2026-11-26: "if your
      dropdowns and modal's text matched the CSS sizes for S11 ... the whole modal might just fit with no
      scrolling"): a shorter section drawing, tighter rows. */
-  html.embed body { font-size: 12px; }
+  html.embed body {  }
   html.embed .bstack { height: 150px; }
   html.embed .bwrap { padding: 30px 0; }
   html.embed .pv-box { padding: 8px 10px 8px; }
   html.embed .pv-banner { margin-bottom: 8px; }
-  html.embed input[type="text"], html.embed select, html.embed input[type="number"] { padding: 2px 6px; font-size: 12px; }
-  html.embed .seg button { padding: 3px 10px; }
+  html.embed .list-col input[type="text"] { padding: 2px 6px;  }   /* the editor's fields: the kit's (F95) */
   html.embed label.fld, html.embed .rowline .fld { margin-bottom: 6px; }
   html.embed .sect-head { margin: 2px 0 4px; }
   html.embed table.layers td { padding: 1px 6px; }
   html.embed tr.noterow td { padding: 0 6px 2px; }
-  html.embed tr.total td { padding-top: 4px; }
-  html.embed tr.metric td { padding-top: 0; padding-bottom: 0; line-height: 1.35; }
   html.embed .asm-row { padding-top: 3px; padding-bottom: 3px; }
   html.embed .asm-row .chip { height: 22px; }
-  html.embed table.layers tr.total td, html.embed table.layers tr.metric td,
-  html.embed table.layers tr.total td.num { font-size: 12px; }
   /* the provenance strip and the page's own footer line are the standalone page's: the popup is for choosing */
   html.embed .prov, html.embed .win-foot { display: none; }
   html.embed .titlebar .dots, html.embed .titlebar .close,
   html.embed #lib-export, html.embed #lib-record, html.embed #lib-record-lib, html.embed #lib-import, html.embed #lib-cancel, html.embed #reset { display: none; }
   html.embed #embed-apply, html.embed #embed-cancel { display: inline-flex; }
-  html.embed #embed-apply { background: var(--blue); border-color: var(--blue); color: #101014; font-weight: 600; padding: 3px 12px; }
+  html.embed #embed-apply { background: var(--blue); border-color: var(--blue); color: #101014;  padding: 3px 12px; }
 </style>
 
 <p class="caption"><b>Assembly Builder — reading THE library.</b>
@@ -523,14 +639,14 @@ The window is live: pick one of the seeded assemblies, switch its element class,
       <div class="search">⌕<input type="text" id="asm-search" placeholder="Search assemblies" aria-label="Search assemblies"></div>
       <div class="list-head">Library — <span id="asm-count"></span> assemblies</div>
       <div class="asm-list" id="asm-list"></div>
-      <div class="list-foot">
+      <div class="list-foot kit">
         <button id="btn-new">＋ New</button>
         <button id="btn-dup">Duplicate</button>
         <button class="danger" id="btn-del">Delete</button>
       </div>
     </div>
 
-    <div class="editor">
+    <div class="editor kit">
       <div class="pv-box pv-banner">
         <div class="pv-head">
           <div class="pv-title">Section</div>
@@ -573,7 +689,7 @@ The window is live: pick one of the seeded assemblies, switch its element class,
       </div>
       <div class="ed-grid">
         <div>
-          <div class="sect-head layer-fold" id="layer-fold" role="button" aria-expanded="true" title="Fold the layers — the totals below stay in view (Andy 2026-10-09: constrain the fold to Layers only)">Layers
+          <div class="sect-head fold-head layer-fold" id="layer-fold" role="button" aria-expanded="true" title="Fold the layers — the totals below stay in view (Andy 2026-10-09: constrain the fold to Layers only)">Assembly Layers
             <span class="count" id="layer-count"></span>
             <span class="count" id="dir-note"></span>
           </div>
@@ -582,86 +698,43 @@ The window is live: pick one of the seeded assemblies, switch its element class,
               <tr><th></th><th>#</th><th></th><th>Material</th><th class="num" style="white-space:nowrap">Thickness <span style="text-transform:none;letter-spacing:0">(mm)</span></th><th class="corehead" title="THE CORE — the layer a Centre of Structure reference measures. One per assembly; click the marked one again to clear it and let the rule derive the core.">◉</th><th class="num costhead" title="Supply cost per m² of assembly face, before labour, P&amp;O and HST. A bridged layer is split: the field carries (1 − area fraction), the member carries the rest. Unpriced layers show — and are counted in the total's (n of N unpriced).">$/m²</th><th></th></tr>
             </thead>
             <tbody id="layer-body"></tbody>
-            <tfoot>
-              <tr class="total">
-                <td colspan="3"></td><td colspan="3">Total thickness</td>
-                <td class="num" id="f-total"></td><td class="unit-cell">mm</td>
-              </tr>
-              <tr class="metric">
-                <td colspan="3"></td>
-                <td colspan="3"><span id="lab-eci" class="tip">Embodied Carbon Intensity</span> <span class="rsub" id="eci-kind">fossil A1–A3</span></td>
-                <td class="num" id="f-eci"></td><td class="unit-cell">kgCO₂e/m²</td>
-              </tr>
-              <tr class="metric">
-                <td colspan="3"></td>
-                <td colspan="3"><span id="lab-bio" class="tip">Biogenic CO₂ stored</span>
-                  <label class="chk"><input type="checkbox" id="f-bio-sum"> Σ + biogenic</label></td>
-                <td class="num bio" id="f-bio"></td><td class="unit-cell">kgCO₂e/m²</td>
-              </tr>
-              <tr class="metric">
-                <td colspan="3"></td>
-                <td colspan="3"><span id="lab-rsi" class="tip">Nominal RSI Value</span></td>
-                <td class="num" id="f-rsi"></td><td class="unit-cell" id="u-rsi"></td>
-              </tr>
-              <tr class="metric">
-                <td colspan="3"></td>
-                <td colspan="3"><span id="lab-rsi-eff" class="tip">Effective RSI Value</span></td>
-                <td class="num" id="f-rsi-eff"></td><td class="unit-cell" id="u-rsi-eff"></td>
-              </tr>
-              <tr class="metric">
-                <td colspan="3"></td>
-                <td colspan="3"><span id="lab-u-eff" class="tip">Effective U-value</span></td>
-                <td class="num" id="f-u-eff"></td><td class="unit-cell">W/m²K</td>
-              </tr>
-              <tr class="metric">
-                <td colspan="3"></td>
-                <td colspan="3"><span id="lab-r-eff" class="tip">Effective R-value</span></td>
-                <td class="num" id="f-r-eff"></td><td class="unit-cell">imperial</td>
-              </tr>
-              <tr class="metric micro">
-                <td colspan="3"></td>
-                <td colspan="5" id="f-rsi-method">
-                  <span class="rsub">RSI method</span>
-                  <label class="chk"><input type="radio" name="rsi-method" value="nbc" checked> NBC 9.36</label>
-                  <label class="chk"><input type="radio" name="rsi-method" value="iso"> ISO 6946</label>
-                  <label class="chk"><input type="radio" name="rsi-method" value="hft"> HFT</label>
-                  <span class="rsub" id="f-rsi-both"></span>
-                </td>
-              </tr>
-              <tr class="metric">
-                <td colspan="3"></td>
-                <td colspan="3"><span id="lab-cost" class="tip" style="font-weight:700">Total Assembly Cost (1 m²)</span></td>
-                <td class="num" id="f-cost"></td><td class="unit-cell" id="u-cost"></td>
-              </tr>
-              <!-- ⭐ §7d — THE EURO TWIN. Verbatim in form to the CAD row above, and the
-                   TOTAL only — no sub-component converts. ⛔ NOT fetched: the app rules
-                   that out on the launch budget, and a page that phoned out while
-                   the app did not would be the worse inconsistency. -->
-              <tr class="metric">
-                <td colspan="3"></td>
-                <td colspan="3"><span id="lab-cost-eur" class="tip" style="font-weight:700">Total Assembly Cost (1 m²)</span></td>
-                <td class="num" id="f-cost-eur"></td><td class="unit-cell" id="u-cost-eur"></td>
-              </tr>
-              <tr class="metric micro">
-                <td colspan="3"></td>
-                <td colspan="5" id="f-fx-row"></td>
-              </tr>
-              <tr class="metric micro">
-                <td colspan="3"></td>
-                <td colspan="5" id="f-cost-split"></td>
-              </tr>
-            </tfoot>
           </table>
           <button class="add-layer" id="btn-add">＋ Insert Layer</button>
           <span class="cap-note" id="cap-note"></span>
 
-          <div class="rowline" style="margin-top:18px">
-            <label class="fld">
-              <span class="fld-lab">Airtightness Req.</span>
+          <!-- ⭐ PERFORMANCE, the app's fold (F95; `assembly_builder.rs` `totals_table`): two halves, the physical
+               and the cost, each row label | value | unit — the label LEFT on the section's edge, the value mono 12
+               strong and right-justified so the decimals stack, the unit mono 10 weak. The value cells' class is the
+               script's ("num", "num unpriced"): the look comes from their column, never from that class. -->
+          <div class="sect-head fold-head" id="perf-fold" data-fold="performance" data-open="1">Performance</div>
+          <div class="fold-body" id="perf-body">
+            <div class="perf">
+              <div class="ptab">
+                <span class="pl">Total thickness</span><span class="pv"><span id="f-total"></span></span><span class="pu"><span>mm</span></span>
+                <span class="pl"><span id="lab-eci" class="tip">Embodied Carbon Intensity</span> <span class="rsub" id="eci-kind">fossil A1–A3</span></span><span class="pv"><span id="f-eci"></span></span><span class="pu"><span>kgCO₂e/m²</span></span>
+                <span class="pl"><span id="lab-bio" class="tip">Biogenic CO₂ stored</span> <label class="chk"><input type="checkbox" class="sw" id="f-bio-sum"> Σ + biogenic</label></span><span class="pv"><span class="bio" id="f-bio"></span></span><span class="pu"><span>kgCO₂e/m²</span></span>
+                <span class="pl"><span id="lab-rsi" class="tip">Nominal RSI Value</span></span><span class="pv"><span id="f-rsi"></span></span><span class="pu"><span id="u-rsi"></span></span>
+                <span class="pl"><span id="lab-rsi-eff" class="tip">Effective RSI Value</span></span><span class="pv"><span id="f-rsi-eff"></span></span><span class="pu"><span id="u-rsi-eff"></span></span>
+                <span class="pl"><span id="lab-u-eff" class="tip">Effective U-value</span></span><span class="pv"><span id="f-u-eff"></span></span><span class="pu"><span>W/m²K</span></span>
+                <span class="pl"><span id="lab-r-eff" class="tip">Effective R-value</span></span><span class="pv"><span id="f-r-eff"></span></span><span class="pu"><span>imperial</span></span>
+              </div>
+              <div class="ptab">
+                <span class="pl"><span id="lab-cost" class="tip">Total Assembly Cost (1 m²)</span></span><span class="pv"><span id="f-cost"></span></span><span class="pu"><span id="u-cost"></span></span>
+                <!-- ⭐ §7d — THE EURO TWIN. Verbatim in form to the CAD row above, and the TOTAL only — no
+                     sub-component converts. ⛔ NOT fetched: the app rules that out on the launch budget. -->
+                <span class="pl"><span id="lab-cost-eur" class="tip">Total Assembly Cost (1 m²)</span></span><span class="pv"><span id="f-cost-eur"></span></span><span class="pu"><span id="u-cost-eur"></span></span>
+                <div class="pwide" id="f-fx-row"></div>
+                <div class="pwide"><div id="f-cost-split"></div></div>
+              </div>
+            </div>
+            <div class="pfoot">
+              <span class="pl">RSI method</span>
+              <span class="seg" role="radiogroup" aria-label="RSI method" id="f-rsi-method"><!-- the method one strip, each citation in its hover -->
+              <label><input type="radio" name="rsi-method" value="nbc" checked>NBC 9.36</label><label><input type="radio" name="rsi-method" value="iso">ISO 6946</label><label><input type="radio" name="rsi-method" value="hft">HFT</label></span>
+              <span class="rsub" id="f-rsi-both"></span>
+              <span class="pl pgap">Airtightness Req.</span>
               <select id="f-air" aria-label="Airtightness requirement"></select>
-            </label>
-            <div class="fld"><span class="fld-lab">&nbsp;</span>
-              <span class="num" id="f-air-val" style="font-family:var(--mono);font-size:12px"></span>
+              <span class="rsub" id="f-air-val"></span>
             </div>
           </div>
         </div>
@@ -1088,7 +1161,50 @@ const BUILDERS = (() => {
     return doc;
   }
 
-  return { SVGNS, svgEl, tip, REF_RED, CELL_BLUE, cellLine, MIN_STRUCTURAL_MM, MIN_SOLID_MASS_MM, massFamily, isAirId, structureRun, ARROW_HIT, HANDLE_R, HANDLE_HIT, arrowPath, arrow, handle, snapNearest, snapTo, drag, edgeSquare,
+  /* ⭐ THE FOLDS (F95; the app's `chrome::section_open_or`): a `.sect-head.fold-head[data-fold]` folds the
+     `.fold-body` right after it. `data-open="1"` opens it by default, as the app's `section_open_or(…, true)`;
+     otherwise it starts folded, as `section_open`. Each is remembered per page, as the app remembers its folds. */
+  function folds(root = document) {
+    root.querySelectorAll(".sect-head.fold-head[data-fold]").forEach(h => {
+      const body = h.nextElementSibling;
+      if (!body || !body.classList.contains("fold-body")) return;
+      const key = "fold:" + location.pathname.split("/").pop() + ":" + h.dataset.fold;
+      const set = open => { h.classList.toggle("folded", !open); h.setAttribute("aria-expanded", String(open)); body.hidden = !open;
+                            try { localStorage.setItem(key, open ? "1" : "0"); } catch (e) {} };
+      let stored = null; try { stored = localStorage.getItem(key); } catch (e) {}
+      set(stored === null ? h.dataset.open === "1" : stored === "1");
+      h.setAttribute("role", "button");
+      h.addEventListener("click", () => set(h.classList.contains("folded")));
+    });
+  }
+  /* ⭐ PROSE INTO THE HOVER (F95; the app's Opening Builder, Andy 2026-12-01: *"just keep the headline values"*):
+     a `.pnote[data-for]` holds a page's explanatory line in its `.src` (the script writes it by id, as before). Its
+     text becomes the hover of the headline it explains (#data-for); what stays on screen, in `.shown`, is only
+     what is WRONG with this row, as the page's script marks it: the note's `.bad` spans, else, where the note
+     itself carries a bad state (`bad`, `glz-bad`), its words from the first ⚠ on. A standing caveat, however
+     it is marked, is the hover's. */
+  function notesToHovers(root = document) {
+    root.querySelectorAll(".pnote[data-for]").forEach(n => {
+      const src = n.querySelector(".src"), shown = n.querySelector(".shown"), anchor = document.getElementById(n.dataset.for);
+      if (!src || !shown || !anchor) return;
+      if (anchor.dataset.baseTitle === undefined) anchor.dataset.baseTitle = anchor.title || "";
+      const sync = () => {
+        const text = src.innerText.trim();
+        const others = [...root.querySelectorAll('.pnote[data-for="' + n.dataset.for + '"] .src')].map(s => s.innerText.trim()).filter(Boolean);
+        anchor.title = [anchor.dataset.baseTitle, ...others].filter(Boolean).join("\n\n");
+        const bads = [...src.querySelectorAll(".bad")].map(w => w.innerText.trim()).filter(Boolean);
+        const at = text.indexOf("⚠");
+        shown.textContent = bads.length ? bads.join("  ") : /(^|[\s-])bad\b/.test(src.className) ? (at >= 0 ? text.slice(at) : text) : "";
+        n.classList.toggle("wrong", !!shown.textContent);
+      };
+      new MutationObserver(sync).observe(src, { childList: true, subtree: true, characterData: true });
+      sync();
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { folds(); notesToHovers(); });
+  else { folds(); notesToHovers(); }
+
+  return { SVGNS, svgEl, tip, REF_RED, CELL_BLUE, cellLine, folds, notesToHovers, MIN_STRUCTURAL_MM, MIN_SOLID_MASS_MM, massFamily, isAirId, structureRun, ARROW_HIT, HANDLE_R, HANDLE_HIT, arrowPath, arrow, handle, snapNearest, snapTo, drag, edgeSquare,
            recordArt, recordArtlib, zipStored, crc32, slugId, freeId, canonical, downloadText, downloadRecord };
 })();
 /*JS-END*/</script>
@@ -2211,6 +2327,7 @@ wx_w1f_1xgypsum_13_89_w_stud	29.75	0	2	0.4242	0.4383	2.973
     [a.id, a.layers.map((l, i) => l[3] ? [i, memberFirstMm(a, l), l[3].s] : null).filter(Boolean)]));
 
   // ---------- left list ----------
+  const NOTES_OPEN = new WeakSet();   // the layers whose note row is open (this session's view)
   function renderList() {
     const holder = $("asm-list");
     holder.innerHTML = "";
@@ -2236,9 +2353,11 @@ wx_w1f_1xgypsum_13_89_w_stud	29.75	0	2	0.4242	0.4383	2.973
         b.style.background = tileImage(M(l[0]), l[1]);
         chip.appendChild(b);
       });
-      const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = a.name; nm.title = a.name;
-      const th = document.createElement("div"); th.className = "th"; th.textContent = fmt(t);
-      row.append(chip, nm, th);
+      // the name's BODY, its code small at the right, and no thickness (the app's list, Andy 2026-11-20: a sort
+      // list is for finding; the thickness is in the editor; the group header already names the code)
+      const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = a.name.replace(/^\s*[A-Za-z]{1,3}\s*\|\s*/, ""); nm.title = a.name;
+      const code = document.createElement("div"); code.className = "code"; code.textContent = prefix;
+      row.append(chip, nm, code);
       const pick = () => { selIdx = i; renderAll(); };
       row.addEventListener("click", pick);
       row.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
@@ -2357,7 +2476,7 @@ wx_w1f_1xgypsum_13_89_w_stud	29.75	0	2	0.4242	0.4383	2.973
        A THICKNESS, a member WIDTH or SPACING, and the note TEXT change none of them — those
        are exactly the live inputs, so they are absent from the signature by design. */
     const layerSig = JSON.stringify([selIdx, a.cls, a.layers.length,
-      a.layers.map(l => [l[0], l[2] !== undefined, l[3] ? l[3].mat : null, l[3] ? l[3].span : null, !!l[5], !!l[7]])]);
+      a.layers.map(l => [l[0], l[2] !== undefined && NOTES_OPEN.has(l), l[3] ? l[3].mat : null, l[3] ? l[3].span : null, !!l[5], !!l[7]])]);
     const body = $("layer-body");
     const reuseRows = layerSig === LAST_LAYER_SIG && body.children.length > 0;
     LAST_LAYER_SIG = layerSig;
@@ -2430,9 +2549,21 @@ wx_w1f_1xgypsum_13_89_w_stud	29.75	0	2	0.4242	0.4383	2.973
       const mb = document.createElement("span"); mb.className = "notebtn" + (l[3] ? " on" : "");
       mb.textContent = "⌶"; mb.title = "Framing / strapping member (studs, strapping — width @ spacing)";
       mb.addEventListener("click", () => { if (!l[3]) { l[3] = { mat: MATS["bc_wood_spf_cwc"] ? "bc_wood_spf_cwc" : MAT_KEYS[0], w: 38, s: 400, span: "Across" }; renderAll(); } });
-      const nb = document.createElement("span"); nb.className = "notebtn" + (l[2] !== undefined ? " on" : "");
-      nb.textContent = "✎"; nb.title = "Layer note — spec callout, rides schedules";
-      nb.addEventListener("click", () => { if (l[2] === undefined) { l[2] = ""; renderAll(); } else if (l[2] === "") { l[2] = undefined; renderAll(); } });
+      // ⭐ A NOTE ROW SHOWS ONLY WHILE ITS ✎ HAS IT OPEN (the app's, Andy 2026-11-16: "the pencil icon … was
+      // originally meant to hide/show the layer note row … The note can hide until the edit button is shown").
+      // The note is data; what is open is this session's view (NOTES_OPEN, by the layer itself). The ✎'s hover
+      // reads a closed note, so it is never out of sight; an emptied note is dropped on close.
+      const noteOpen = NOTES_OPEN.has(l);
+      const nb = document.createElement("span"); nb.className = "notebtn" + (noteOpen || l[2] ? " on" : "");
+      nb.textContent = "✎";
+      nb.title = noteOpen ? "Hide the note row — the note is kept (an empty one is dropped)"
+               : l[2] ? "Layer note: " + l[2] + "\n\nClick to show and edit it"
+               : "Layer note — spec callout, rides schedules: click to add one";
+      nb.addEventListener("click", () => {
+        if (noteOpen) { NOTES_OPEN.delete(l); if (l[2] === "") l[2] = undefined; }
+        else { NOTES_OPEN.add(l); if (l[2] === undefined) l[2] = ""; }
+        renderAll();
+      });
       const x = document.createElement("span"); x.className = "rm"; x.textContent = "✕"; x.title = "Remove layer";
       x.addEventListener("click", () => { a.layers.splice(i, 1); renderAll(); });
       del.append(mb, nb, eye, x);                  // 👁 between ✎ and ✕, as in the app (Andy 2026-09-23)
@@ -2498,7 +2629,7 @@ wx_w1f_1xgypsum_13_89_w_stud	29.75	0	2	0.4242	0.4383	2.973
         mr.appendChild(document.createElement("td"));
         body.appendChild(mr);
       }
-      if (l[2] !== undefined) {
+      if (l[2] !== undefined && NOTES_OPEN.has(l)) {
         const nr = document.createElement("tr"); nr.className = "noterow" + (l[3] ? " grouped" : "");
         nr.dataset.li = String(i);
         const ntd = document.createElement("td"); ntd.colSpan = 8;
@@ -2577,10 +2708,13 @@ wx_w1f_1xgypsum_13_89_w_stud	29.75	0	2	0.4242	0.4383	2.973
       $("u-cost-eur").innerHTML = eurSet ? "EUR/m²" : '<span class="cost-count" style="margin-left:0">— set a rate</span>';
     }
     renderFxRow(fx);
-    $("f-cost-split").innerHTML = caveat
-      + (priced ? "supply " + fmt2(mx.cost) + " · install " + fmt2(mx.labour) + " · P&O " + fmt2(mx.po) + " · HST " + fmt2(mx.tax) + "  —  " : "")
-      + "per material: Supply + Install + P&O + HST, where the library carries a price (pricing is a separate arc)";
-    $("lab-cost").title = "Σ over the layers of rate per m³ × thickness (field and member by area fraction), then each material's own Install ×, P&O × and tax rate. Materials priced $1 (unknown) or per kg without a density are left out and counted.";
+    // F95 (the app's CAD row, Andy 2026-12-01: "too wordy for a UI, it can go in a tooltip"): the breakdown and
+    // where it is defined move into the CAD row's hover; an unpriced or substituted layer still shows here
+    $("f-cost-split").innerHTML = caveat;
+    $("f-cost-split").hidden = !caveat;
+    $("lab-cost").title = "Σ over the layers of rate per m³ × thickness (field and member by area fraction), then each material's own Install ×, P&O × and tax rate. Materials priced $1 (unknown) or per kg without a density are left out and counted."
+      + (priced ? "\n\nsupply " + fmt2(mx.cost) + " · install " + fmt2(mx.labour) + " · P&O " + fmt2(mx.po) + " · HST " + fmt2(mx.tax) : "")
+      + "\n\nPer material: Supply + Install + P&O + HST, defined in the Material Builder.";
     $("f-air-val").innerHTML = AIRTIGHT[a.air || 0].val ? AIRTIGHT[a.air || 0].val : '<span class="rsub">—</span>';
     const cap = $("cap-note");
     cap.textContent = a.layers.length >= CAP ? "Layer cap reached (20)" : "unit from Settings ▸ Units";

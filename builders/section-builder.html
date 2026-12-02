@@ -69,6 +69,25 @@
   --blue:var(--ob-accent); --sel:var(--ob-sel); --sel-soft:var(--ob-sel-soft); --ref:var(--ob-ref);
   --ok:var(--ob-ok); --warn:var(--ob-warn); --mono:var(--ob-mono);
 }
+/* ── ⭐ THE TYPE: the app's (ui/styles.rs `Theme::SHIPPED`; Andy 2026-12-01: *"try to match the egui styles to
+   the html's css and consolidate as you go, the goal is a refactored, minimized set of global styles"*). One CSS
+   px = one egui point (parameters-panel.html). THREE sizes, nothing between: body 13 (a label, a name, a value),
+   small 10 (a hint, an eyebrow, and everything in a compact editor, `rows::compact`), heading 18. ONE weight:
+   emphasis is a COLOUR (--strong, or the accent for a title), never bold. The face is the system's: the app's
+   Ubuntu Light would be a download, and a page must open with the network off (§14.17). A page sets NO size of
+   its own; it names a role (.r-*) or inherits one. ── */
+:root{
+  --face:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --t-body:13px; --t-small:10px; --t-heading:18px; --track:.1em; --strong:#fff;
+  --t-value:12px;   /* a computed total's figure (`totals_table`: mono 12 strong) — the one size beside the three */
+}
+body{font:400 var(--t-body)/1.45 var(--face)}
+b,strong,th,h1,h2,h3,h4,h5{font-weight:400}
+table,input,select,textarea,button{font-size:inherit}   /* a table and a control take their scope's size, not the UA's */
+.r-title{font-size:var(--t-body);color:var(--blue)}
+.r-strong{font-size:var(--t-body);color:var(--strong)}
+.r-eyebrow{font-size:var(--t-small);letter-spacing:var(--track);text-transform:uppercase;color:var(--faint)}
+.r-hint{font-size:var(--t-small);color:var(--faint)}
 *{box-sizing:border-box}
 /* BUGLIST #81 — `hidden` MUST WIN. The UA sheet's [hidden]{display:none} loses to ANY author
    display rule on the same element, so `el.hidden = true` silently did nothing (.sheet, .fld and
@@ -84,11 +103,11 @@
   background:linear-gradient(#232326,#1d1d20);border-bottom:1px solid var(--line)}
 .titlebar .dots{display:flex;gap:7px}
 .titlebar .dot{width:11px;height:11px;border-radius:50%;background:#3c3c41}
-.titlebar h1{flex:1;text-align:center;font-size:13px;font-weight:600;letter-spacing:.01em;margin:0;color:#bdbdc2}
-.titlebar h1 small{color:var(--faint);font-weight:400;margin-left:10px}
+.titlebar h1{flex:1;text-align:center;font-size:var(--t-body);letter-spacing:.01em;margin:0;color:var(--strong)}
+.titlebar h1 small{color:var(--faint);margin-left:10px}
 .titlebar .close{color:var(--faint);width:33px;text-align:right;cursor:default}
 .titlebar .hist{display:flex;gap:4px;margin-right:10px}
-.titlebar .hist button{padding:3px 8px;font-size:13px;line-height:1;display:inline-flex;align-items:center}
+.titlebar .hist button{padding:3px 8px;line-height:1;display:inline-flex;align-items:center}
 .titlebar .hist button svg{display:block;overflow:visible}
 .titlebar .hist button:disabled{opacity:.35;cursor:default}
 /* reset keeps the dim COLOUR as its de-emphasis but takes the same font as its neighbours
@@ -97,8 +116,8 @@
 .win-foot{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:10px 20px;
   border-top:1px solid var(--line);background:#1c1c1f}
 .win-foot .spacer{flex:1}
-.win-foot .store{color:var(--faint);font-size:11.5px}
-.win-foot .store code{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.win-foot .store{color:var(--faint);font-size:var(--t-small)}
+.win-foot .store code{font-family:var(--mono);color:var(--dim)}
 button.primary{background:var(--sel);border-color:#3a6da0;color:#fff}
 button.primary:hover{background:#38709f}
 
@@ -109,8 +128,8 @@ button.primary:hover{background:#38709f}
 .cost-disclaimer{max-width:1120px;width:100%;box-sizing:border-box;
   background:var(--win);border:1px solid var(--line-soft);
   border-left:3px solid var(--warn);border-radius:8px;padding:12px 14px;
-  color:var(--dim);font-size:12px;line-height:1.55;margin:14px auto 0}
-.cost-disclaimer h4{margin:0 0 6px;font-size:12px;font-weight:600;
+  color:var(--dim);line-height:1.55;margin:14px auto 0}
+.cost-disclaimer h4{margin:0 0 6px;font-size:inherit;
   color:var(--warn);letter-spacing:.01em}
 .cost-disclaimer a{color:var(--blue);text-decoration:none}
 .cost-disclaimer a:hover{text-decoration:underline}
@@ -183,17 +202,18 @@ button.primary:hover{background:#38709f}
 
 /* ── THE PICK LIST, THE BUTTON, THE FIELD LABEL — identical on every Builder
    page (lifted 2026-10-06, byte-for-byte; a page may still extend them) ── */
-.asm-group{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:8px 8px 2px}
+.asm-group{font-size:var(--t-small);color:var(--strong);padding:8px 8px 2px}   /* `chrome::group_header`: small, strong */
 .asm-row{display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:6px;cursor:pointer;color:#c3c3c8}
 .asm-row:hover{background:var(--panel-2)}
 .asm-row.sel{background:var(--sel);color:#fff}
-.asm-row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
-.asm-row .th{font-family:var(--mono);font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.asm-row .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.asm-row .code{font-size:var(--t-small);color:var(--faint)}
+.asm-row.sel .code{color:#cfe3f5}   /* the name's code, small at the right (the app's list) */
+.asm-row .th{font-family:var(--mono);font-size:var(--t-small);color:var(--dim);font-variant-numeric:tabular-nums}
 .asm-row.sel .th{color:#cfe3f5}
 button{font:inherit;color:var(--text);background:var(--panel-2);border:1px solid var(--line);border-radius:6px;padding:4px 12px;cursor:pointer}
 button:hover{background:#333338}
-.fld-lab{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-bottom:4px;display:block}
-.sect-head .count{color:var(--faint);font-weight:400;font-size:11.5px;font-family:var(--mono)}
+.fld-lab{font-size:var(--t-small);letter-spacing:var(--track);text-transform:uppercase;color:var(--faint);margin-bottom:4px;display:block}
 
 /* ── THE DRAWING CONTROLS (builders.js — the app's chrome.rs) ─────────────
    ⛔ A Builder's drawing is a DRAWING, not a document: nothing in it is meant
@@ -219,6 +239,126 @@ button:hover{background:#333338}
 .fgrid .fld-lab{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fgrid select{width:100%}
 .fs2{grid-column:span 2}.fs3{grid-column:span 3}.fs4{grid-column:span 4}.fs6{grid-column:span 6}
+
+/* ── ⭐ THE ROW KIT'S DRESS (FEATURES F95, Andy 2026-12-01: *"Smaller buttons, stacked vertically, tidy
+   grid, cleaner UI"*). The app drew every Builder's choices and folds through ONE painter each
+   (`chrome::seg`, `chrome::section_open`), so they all changed at once; these rules are the pages' twin,
+   and a page keeps only its LAYOUT of them (where a strip sits, whether it fills its cell). The look is
+   the row kit's (`ui/rows.rs`, mocked in parameters-panel.html): one control height, a 1 px inset strip,
+   2 px corners, the switch beside its word, the eyebrow heading with a rule to the edge.
+   · .seg          one of a few, in one strip: <button>s (.on / aria-pressed / aria-checked), or
+                   <label>s round radio inputs (the checked one lit; the inputs keep their listeners)
+   · input.sw      a checkbox drawn as the kit's switch: `.checked` and its listeners are unchanged
+   · .switch       the button form (a .knob inside, .on), for a switch the page drives itself
+   · .sect-head    the eyebrow: caps, tracked, weak, a rule to the edge; a fold's chevron before it */
+:root{ --kit-h:calc(var(--t-small) + 5px); }   /* `compact_h`: the small type plus a hair */
+.seg{display:inline-flex;align-items:stretch;height:var(--kit-h);padding:1px;gap:1px;border:0;border-radius:3px;
+  background:var(--input);overflow:hidden}
+.seg>button,.seg>label{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;margin:0;
+  border:0;border-radius:2px;background:transparent;color:var(--dim);padding:0 7px;font:inherit;font-size:var(--t-small);line-height:1;
+  white-space:nowrap;cursor:pointer;font-family:var(--face);font-variant-numeric:normal}
+.seg>button+button,.seg>label+label{border-left:0}
+.seg>button:hover,.seg>label:hover{background:transparent;color:var(--text)}
+.seg>button.on,.seg>button[aria-pressed=true],.seg>button[aria-checked=true],.seg>label:has(input:checked){background:var(--sel);color:#fff}
+.seg>button:disabled{opacity:.4;cursor:default}
+.seg>label>input{position:absolute;opacity:0;width:0;height:0;margin:0;pointer-events:none}
+.seg>label:has(input:focus-visible){outline:2px solid var(--blue);outline-offset:-1px}
+input.sw{-webkit-appearance:none;appearance:none;flex:0 0 auto;width:22px;height:12px;margin:0;border:0;border-radius:6px;
+  vertical-align:middle;cursor:pointer;
+  background:#505055 radial-gradient(circle,#dcdce0 3.6px,transparent 4.2px) no-repeat 0 50%/12px 12px;
+  transition:background-position .1s}
+input.sw:checked{background-color:var(--sel);background-image:radial-gradient(circle,#fff 3.6px,transparent 4.2px);background-position:10px 50%}
+input.sw:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+input.sw:disabled{opacity:.4;cursor:default}
+.switch{position:relative;flex:0 0 auto;width:22px;height:12px;border-radius:6px;border:0;padding:0;background:#505055;cursor:pointer;vertical-align:middle}
+.switch:hover{background:#5a5a60}
+.switch .knob{position:absolute;top:2px;left:2px;width:8px;height:8px;border-radius:50%;background:#dcdce0;transition:left .1s}
+.switch.on{background:var(--sel)}
+.switch.on .knob{left:12px;background:#fff}
+.sect-head{display:flex;align-items:center;gap:6px;margin:12px 0 6px;color:var(--dim);font-size:var(--t-small);
+  letter-spacing:var(--track);text-transform:uppercase;line-height:1.2}
+.sect-head::after{content:"";flex:1 1 0;min-width:12px;height:1px;background:var(--line)}
+.sect-head .count{letter-spacing:0;text-transform:none;color:var(--faint);font-family:var(--mono)}
+/* · .kit          the compact dress (`rows::compact`): inside it every field, picker and button takes the one
+                   control height and the small type; a picker draws the kit's one caret, not the system's two */
+.kit{font-size:var(--t-small)}
+.kit select,.kit input[type="text"],.kit input[type="number"]{height:var(--kit-h);padding:0 5px;border-radius:3px;
+  font-size:inherit;line-height:calc(var(--kit-h) - 2px)}
+.kit select{-webkit-appearance:none;appearance:none;padding-right:18px;text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' viewBox='0 0 8 5'%3E%3Cpath d='M.5.5 4 4 7.5.5' fill='none' stroke='%238b8b92' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 6px center}
+.kit button{height:var(--kit-h);padding:0 8px;border-radius:3px;font-size:inherit;line-height:1}
+.kit .seg>button{height:auto;padding:0 7px}
+.kit .switch{height:12px;padding:0;border-radius:6px}
+.kit input[type="number"]{-moz-appearance:textfield;appearance:textfield}   /* no spinners (the kit's Scrub has none); ↑ ↓ still step */
+.kit input[type="number"]::-webkit-inner-spin-button,.kit input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+/* · .krow         a ROW (`rows::row` / `row_marked`): gutter | label | control, one label column for the surface, so
+                   every control starts on one vertical line. .kmark sits in the gutter (a slot's ✎), .klab on the label
+                   column (a switch beside its word: `slot_lead`), .kctl the control. .krow.flag: the switch and its word
+                   alone, across label and control (`flag_row`). .kgroup / .kslot are id-carrying wrappers that lay out as
+                   if absent (a page hides rows by id); a row whose .kslot is hidden says "off" (the app's hint). */
+:root{ --gut:24px; --lab-w:94px; }
+.kgroup,.kslot{display:contents}
+.krow{display:grid;grid-template-columns:var(--gut) var(--lab-w) minmax(0,1fr);align-items:center;column-gap:6px;
+  min-height:var(--kit-h);margin:0 0 3px}
+.krow>.kmark,.krow>.kslot>.kmark{grid-column:1;grid-row:1;justify-self:center}
+.krow>.klab{grid-column:2;grid-row:1;display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;color:var(--text)}
+.krow>.kctl,.krow>.kslot>.kctl{grid-column:3;grid-row:1;display:flex;align-items:center;gap:6px;min-width:0}
+.krow.flag>.klab{grid-column:2/4;cursor:pointer}
+.krow:has(>.kslot[hidden])::after{content:"off";grid-column:3;grid-row:1;color:var(--faint)}
+.krow .unit,.krow .hint{color:var(--faint);white-space:nowrap}
+.kit .kctl input[type="number"]{width:64px;flex:0 0 auto}
+/* · .scrub        the Scrub (`rows::Scrub`): a range input and its value in ONE cell, the value inside its right end
+                   (.sv), a bar handle in the highlight ink crossing the track by HANDLE_OVERSHOOT at each edge (Andy
+                   2026-11-19: "Architects like lines to cross to show the graphic extent") */
+:root{ --hi:var(--ob-accent); }
+.scrub{position:relative;display:inline-flex;align-items:center;height:var(--kit-h);border-radius:2px;background:var(--input)}
+.scrub:hover{background:var(--panel-2)}
+.scrub>input[type="range"]{-webkit-appearance:none;appearance:none;flex:1 1 auto;width:100%;height:100%;margin:0;padding:0 1px;
+  background:transparent;cursor:ew-resize}
+.scrub>input[type="range"]::-webkit-slider-runnable-track{height:100%;background:transparent}
+.scrub>input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:2px;height:calc(var(--kit-h) + 3px);margin-top:-1.5px;
+  background:var(--hi);border:0;border-radius:0}
+.scrub>input[type="range"]::-moz-range-track{background:transparent}
+.scrub>input[type="range"]::-moz-range-thumb{width:2px;height:calc(var(--kit-h) + 3px);background:var(--hi);border:0;border-radius:0}
+.scrub>.sv{position:absolute;right:4px;top:0;bottom:0;display:flex;align-items:center;pointer-events:none;color:var(--text);
+  font-family:var(--mono);font-variant-numeric:tabular-nums}
+.seg>button{display:block;min-width:0;line-height:calc(var(--kit-h) - 2px);overflow:hidden;text-overflow:ellipsis}   /* a word wider than its button ellipsizes at its end, never clipped both sides */
+/* · .perf .ptab   COMPUTED TOTALS (`totals_table`): label | value | unit [| delta], the label LEFT on the section's edge,
+                   the value mono --t-value strong and right-justified so the decimals stack, the unit mono small weak.
+                   .pv / .pu / .pd WRAP the cells the script writes (it resets their own class). .perf sets two halves
+                   side by side; .ptab.d4 adds the delta column (a certified value's difference). .pwide spans a row.
+   · .pnote        an explanatory line: its .src (written by id) is the hover of its headline; .shown, only what is
+                   wrong, is all that stays on screen (builders.js `notesToHovers`) */
+.perf{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-items:start}
+.ptab{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(72px,auto);column-gap:6px;row-gap:3px;align-content:start;align-items:center}
+.ptab.d4{grid-template-columns:minmax(0,1fr) auto minmax(72px,auto) minmax(56px,auto)}
+.ptab>.pl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.ptab>.pl.head{color:var(--strong)}
+.ptab>.pv{font-family:var(--mono);font-size:var(--t-value);color:var(--strong);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ptab>.pv .unpriced,.ptab>.pv .bio{color:var(--dim)}
+.ptab>.pu{font-family:var(--mono);color:var(--faint);white-space:nowrap}
+.ptab>.pd{font-family:var(--mono);text-align:right;white-space:nowrap}
+.ptab>.pwide,.ptab>.pnote{grid-column:1/-1;font-family:var(--mono);color:var(--faint)}
+.ptab .rsub{margin-left:6px}
+.pnote>.src{display:none}
+.pnote:not(.wrong){display:none}
+.pnote>.shown{color:var(--warn);white-space:normal}
+.pfoot{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.pfoot .pgap{margin-left:18px}
+.pfoot select{width:180px}
+/* · .fold-head    a fold's eyebrow (`chrome::section_open`): the kit's chevron before it, turned while open */
+.fold-head{cursor:pointer;user-select:none;-webkit-user-select:none}
+.fold-head::before{content:"▸";color:var(--dim);display:inline-block;width:10px;text-align:center;transform:rotate(90deg);transition:transform .1s}
+.fold-head.folded::before{transform:none}
+/* · details.sec   a native fold drawn as the eyebrow fold (no script): its summary is the .sect-head, chevron and rule */
+details.sec>summary{list-style:none;display:flex;align-items:center;gap:6px;margin:12px 0 6px;color:var(--dim);font-size:var(--t-small);
+  letter-spacing:var(--track);text-transform:uppercase;line-height:1.2;cursor:pointer;user-select:none;-webkit-user-select:none}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{content:"▸";width:10px;text-align:center;transition:transform .1s}
+details.sec[open]>summary::before{transform:rotate(90deg)}
+details.sec>summary::after{content:"";flex:1 1 0;min-width:12px;height:1px;background:var(--line)}
 /*CSS-END*/
 html,body{height:100%}
 /* ⭐ THE TALL LAYOUT: a wall section is a TALL drawing, not a wide one.
@@ -227,8 +367,7 @@ html,body{height:100%}
    rules side by side, Pens in play under them, Assembly Information under that with the
    leftover height. The dock scrolls when a viewport is too short for it; below the
    window's floor the PAGE scrolls. */
-body{margin:0;padding:10px;display:flex;flex-direction:column;background:var(--ground);color:var(--text);
-  font:13px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow:auto}
+body{margin:0;padding:10px;display:flex;flex-direction:column;background:var(--ground);color:var(--text);overflow:auto}
 
 /* ---------- palette window — assembly-builder.html .window ---------- */
 /* flex 1 1 auto with a FLOOR: fills a tall viewport so the sheet gets the height, and
@@ -289,20 +428,14 @@ body{margin:0;padding:10px;display:flex;flex-direction:column;background:var(--g
    the rules column: 372+200 on Section, 246+200 on Plan.                                */
 .col.mode{flex:1 1 372px}                                        /* absorbs the dock's spare width; rules stays fixed */
 .dock[data-target="plan"] .col.mode{flex-basis:246px}
-.mode-head{display:flex;align-items:center;gap:8px}
-.mode-head .count{flex:1}
 /* The face switch is a TWO-STATE segment, not a single button: a lone button whose label
    is the DESTINATION reads as the current state and hides that the card flips back at all
    (Andy 2026-09-14: "needs to be showing as a Toggle or the user will not know"). Same
    .seg idiom as every other control in the panel, so it is recognisable on sight.
    It IS the block's title and sits LEFT — Andy 2026-09-14: "the button can take over the
    Title as the button IS the title", and pinned left it does not jump when the card flips. */
-.mode-head{padding-bottom:2px}
-.mode-head .seg-face{margin:0;flex:0 0 auto}
-.mode-head .seg-face button{flex:0 0 auto;padding:3px 13px;font-size:12px;line-height:1.6;font-weight:600}
-.mode-head{flex-wrap:wrap;row-gap:6px}                          /* the rise toggle sits to the right of Section/Plan, and drops to its own line on the narrower Plan face */
-.mode-head .seg-rise button{padding:3px 9px;font-weight:500}
-#block-view{margin-top:13px;border-top:1px solid var(--line-soft);padding-top:11px}
+                          /* the rise toggle sits to the right of Section/Plan, and drops to its own line on the narrower Plan face */
+#block-view{margin-top:6px}
 /* The right region is the dock's LOWER band, the dock's full width: Pens on top,
    Assembly Information beneath it with the leftover height — full width so the log
    wraps far less than it would as a side column.
@@ -321,8 +454,6 @@ body{margin:0;padding:10px;display:flex;flex-direction:column;background:var(--g
    UA display:none — so hiding a face needs this explicitly or both cards keep painting
    while .hidden reads true. */
 .sheet[hidden]{display:none}
-.fld[hidden]{display:none}       /* same trap: .fld is display:flex, so `hidden` needs an author rule too (the §14.19 toggle and the overhang field both rely on it) */
-.pickrow .inl[hidden]{display:none}   /* same trap: the roof row's `mm run` cell is display:flex, so its `hidden` needs an author rule too */
 .sheet.flip-in{animation:flipIn 430ms cubic-bezier(.22,.61,.36,1)}
 @keyframes flipIn{from{transform:rotateY(-92deg);opacity:.15}to{transform:none;opacity:1}}
 
@@ -340,7 +471,7 @@ body{margin:0;padding:10px;display:flex;flex-direction:column;background:var(--g
    label printed on the edge (Andy 2026-09-14). */
 /* horizontal now that the panel is a full-width band, and the blue stays sized to the text */
 .drawer-tab{flex:0 0 auto;align-self:flex-start;border:0;border-radius:6px;background:var(--sel);
-  color:#fff;font-size:9.5px;letter-spacing:.14em;padding:5px 12px;cursor:pointer;margin-bottom:8px}
+  color:#fff;font-size: var(--t-small);letter-spacing:.14em;padding:5px 12px;cursor:pointer;margin-bottom:8px}
 .drawer-tab:hover{background:#38709f}
 .info[data-open="false"] .drawer-tab{margin-bottom:0}
 .info[data-open="false"] .readout-wrap{display:none}
@@ -355,34 +486,24 @@ body{margin:0;padding:10px;display:flex;flex-direction:column;background:var(--g
 @media (prefers-reduced-motion:reduce){.sheet.flip-in{animation:none}}
 .col{flex:0 0 218px;min-width:0;padding:10px 12px;border-right:1px solid var(--line-soft);overflow:visible}
   /* min-width:0 — else a long assembly name in a picker widens the column past its basis and starves the readout */
-.pickrow .inl{display:flex;align-items:center;gap:4px;flex:0 0 auto}
-.pickrow .inl input[type="number"]{width:62px;padding:2px 5px}
-.pickrow .inl .unit{font-size:9.5px;color:var(--faint);white-space:nowrap}
 .col.rules{flex:0 0 200px;border-right:0}   /* it sits at the dock's edge now */
 .col.right{border-right:0;background:var(--win)}
-.sect-head{color:var(--blue);font-size:12.5px;font-weight:600;margin:0 0 8px;display:flex;
-  align-items:baseline;gap:10px}
+.sect-head{margin:0 0 8px}   /* the eyebrow itself: styles.css, the row kit's dress (F95) */
 
-label.fld,div.fld{display:block;margin-bottom:8px}
-input[type="text"],select,input[type="number"]{background:var(--input);border:1px solid var(--line);
-  border-radius:6px;color:var(--text);font:inherit;font-size:12px;padding:5px 8px;width:100%}
-input[type="number"]{width:84px;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+input[type="text"],select,input[type="number"]{background:var(--input);border:1px solid var(--line);color:var(--text);font:inherit;width:100%}
+input[type="number"]{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
 button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 
-.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:0 0 6px}
-.seg button{flex:1;border:none;border-radius:0;background:var(--input);color:var(--dim);
-  padding:5px 6px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seg button+button{border-left:1px solid var(--line)}
-.seg button[aria-pressed=true]{background:var(--sel);color:#fff}
-.tip{color:var(--faint);font-size:10px;line-height:1.4;margin:0 0 9px}
+.seg{display:flex;margin:0 0 6px}            /* the strip fills the dock's column; its look: styles.css (F95) */
+.seg>button{flex:1 1 0;min-width:0;padding:0 6px;overflow:hidden;text-overflow:ellipsis}
+.tip{color:var(--faint);line-height:1.4;margin:0 0 9px}
 .jn{margin:0 -5px 3px;padding:2px 5px 1px;border-radius:6px;cursor:pointer}
 .jn.active{background:var(--sel-soft)}           /* the row whose knife carries live handles */
-.jn-lab{font-size:10px;color:var(--dim);margin:0 0 2px;line-height:1.3}
+.jn-lab{color:var(--dim);margin:0 0 2px;line-height:1.3}
 .jn.active .jn-lab{color:var(--text)}
 .jn .seg{margin:0 0 2px}
-.jn .seg button{padding:2px 4px;font-size:10px}
+.jn .seg button{padding:2px 4px;}
 .tip b{color:var(--warn)}
-.chk{display:flex;align-items:center;gap:7px;margin:0 0 6px;color:var(--dim);font-size:12px;cursor:pointer}
 
 /* the assembly row + band chip — the viewer's own component */
 .asm-row .chip{width:22px;height:30px;flex:none;border:1px solid rgba(0,0,0,.5);border-radius:2px;
@@ -390,23 +511,6 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 
 /* the picker: a chip-preview button that opens the same rows in a popup */
 .pick{position:relative;flex:1 1 auto;min-width:0}
-.pickrow{display:flex;gap:4px;align-items:stretch}
-.pickrow[hidden]{display:none}   /* the same [hidden]-vs-flex trap (the Lower Wall switch) */
-.edit-btn{flex:0 0 26px;padding:0;font-size:13px;line-height:1;color:var(--dim);background:var(--input)}
-.edit-btn[aria-pressed=true]{background:var(--sel);color:#fff;border-color:#3a6da0}
-.offrow{display:flex;align-items:center;gap:6px;margin-top:4px}
-.offrow .fld-lab{margin:0;flex:0 0 auto}
-.offrow input[type="number"]{width:64px;padding:2px 6px}
-.offrow .unit{font-size:9.5px;color:var(--faint)}
-.sw{font-size:10px;letter-spacing:0;text-transform:none;color:var(--dim);margin-left:8px;cursor:pointer}
-.sw input{margin:0 3px 0 0;vertical-align:middle}
-.pick-btn{display:flex;align-items:center;gap:8px;width:100%;padding:3px 7px;text-align:left;
-  background:var(--input);border:1px solid var(--line);border-radius:6px}
-.pick-btn .chip{width:18px;height:24px;flex:none;border:1px solid rgba(0,0,0,.5);border-radius:2px;
-  display:flex;flex-direction:column;overflow:hidden}
-.pick-btn .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
-.pick-btn .th{font-family:var(--mono);font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums}
-.pick-btn .car{color:var(--faint);font-size:9px}
 /* opens DOWNWARD: the pickers sit at the top of the dock now, and an upward popup would
    leave the dock's scroll box and be clipped */
 .pick-pop{position:absolute;left:0;top:calc(100% + 4px);z-index:40;width:330px;max-height:330px;
@@ -416,31 +520,45 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-o
 .pick-find{margin:7px;width:calc(100% - 14px)}
 .pick-list{overflow-y:auto;padding:0 5px 6px}
 
-.readout{overflow:auto;padding:11px 10px;font-family:var(--mono);font-size:10.5px;
+.readout{overflow:auto;padding:11px 10px;font-family:var(--mono);font-size: var(--t-small);
   line-height:1.55;color:var(--dim);white-space:pre-wrap;word-break:break-word}   /* wraps rather than widening the column */
 .readout .hit{color:var(--ref)}
 .readout .good{color:var(--ok)}
 .stack{margin:5px 0 0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.stack div{display:flex;justify-content:space-between;gap:6px;padding:3px 7px;font-size:10.5px;
+.stack div{display:flex;justify-content:space-between;gap:6px;padding:3px 7px;
   border-bottom:1px solid var(--line-soft)}
 .stack div:last-child{border-bottom:0}
 .stack .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text)}
-.stack .mm{font-family:var(--mono);font-size:9.5px;color:var(--dim);flex:0 0 auto}
+.stack .mm{font-family:var(--mono);color:var(--dim);flex:0 0 auto}
 /* §7g — a Structure spread row: label · slider · the spread · the depiction it derives.
    The label elides, the numbers never do (feedback_numeric_cells_never_clip). */
 #col-spread{flex:0 0 auto;margin-bottom:12px}
 .stack .spread-row{display:flex;align-items:center;gap:8px;padding:3px 7px}
 .spread-row .nm{flex:1 1 auto;min-width:0}
-.spread-row input[type=range]{flex:0 0 110px;width:110px;accent-color:var(--blue);margin:0;cursor:pointer}
-.spread-row .sv{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;color:var(--text);font-variant-numeric:tabular-nums;min-width:30px;text-align:right}
-.spread-row .dp{flex:0 0 104px;font-size:9.5px;color:var(--dim);text-align:right;white-space:nowrap}
+.spread-row .scrub{flex:0 0 140px}
+.spread-row .dp{flex:0 0 104px;color:var(--dim);text-align:right;white-space:nowrap}
 .spread-row .dp.long{color:var(--warn)}
 .spread-row.moved .nm{color:var(--blue)}      /* stored, i.e. off its derived default */
-#spread-tbl .none{color:var(--faint);font-size:10.5px;padding:5px 7px}
+#spread-tbl .none{color:var(--faint);padding:5px 7px}
 .badge{display:inline-block;min-width:15px;text-align:center;border-radius:3px;padding:0 3px;
-  font-family:var(--mono);font-size:9.5px;font-weight:600;background:var(--input);
+  font-family:var(--mono);background:var(--input);
   border:1px solid var(--line);color:var(--text)}
 svg{display:block}
+
+/* ── the dock on the row kit (F95): the ✎ in the gutter, the pick at the control height ── */
+.kctl .seg{margin:0;flex:1 1 auto}
+.krow:has(#seg-trv[hidden]){display:none}                 /* the Cut row is the Section face's, Low Rise only */
+.flagword{display:inline-flex;align-items:center;gap:5px;color:var(--text);cursor:pointer;white-space:nowrap}
+.edit-btn{width:20px;height:var(--kit-h);padding:0;line-height:1;color:var(--dim);background:transparent;border:0;border-radius:3px}
+.edit-btn:hover{background:var(--input);color:var(--text)}
+.edit-btn[aria-pressed=true]{background:var(--sel);color:#fff}
+.pick-btn{display:flex;align-items:center;gap:6px;width:100%;height:var(--kit-h);padding:0 5px 0 2px;text-align:left;
+  background:var(--input);border:0;border-radius:3px}
+.pick-btn .chip{width:9px;height:calc(var(--kit-h) - 4px);flex:none;border:1px solid rgba(0,0,0,.5);border-radius:1px;
+  display:flex;flex-direction:column;overflow:hidden}
+.pick-btn .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pick-btn .th{font-family:var(--mono);color:var(--dim);font-variant-numeric:tabular-nums}
+.pick-btn .car{color:var(--faint)}
 </style>
 <div class="window" role="application" aria-label="Section Builder">
   <div class="titlebar">
@@ -489,110 +607,93 @@ svg{display:block}
   </div>
 
 <div class="dock" id="dock" data-target="section">
-  <div class="controls">
+  <div class="controls kit">
   <div class="col mode">
-    <div class="sect-head mode-head">
-      <div class="seg seg-face" id="seg-face" title="Flip the card — the drawing, these controls and the rules all follow (§14.18)">
+    <!-- ⭐ THE ROW KIT (FEATURES F95, the app's f29af35af): one row per choice and per slot — the ✎ in the gutter
+         ("so they read clearly … where a user sets the edit"), the word (its switch beside it) on the label column,
+         the pick after; offsets, storeys, width and grade their own rows; View's switches flag rows. The ids are the
+         ones the script toggles: a .kgroup (fld-*) hides its rows, a hidden .kslot (pr-*) makes its row say "off". -->
+    <div class="sect-head">Junctions</div>
+    <div class="krow"><span class="klab">Face</span><div class="kctl"><div class="seg seg-face" id="seg-face" title="Flip the card — the drawing, these controls and the rules all follow (§14.18)">
         <button type="button" data-t="section" aria-pressed="true">Section</button>
         <button type="button" data-t="plan" aria-pressed="false">Plan</button>
         <button type="button" data-t="dormer" aria-pressed="false" title="FEATURES F85 — a wall standing on a roof: the Eave's pair, turned over">Dormer</button>
-      </div>
-      <!-- §14.19: LOW RISE = the roof and the slab switched on; MULTI-STOREY = the typical storey
-           repeated (roof + slab roles gated off, the walls break above and below). Each side
-           carries a PRESET of picks (Andy 2026-09-15) — a starting position, not a lock. -->
-      <div class="seg seg-face seg-rise" id="seg-rise" title="§14.19 — a house is the roof and the slab switched ON; a tower is the typical storey repeated">
+      </div></div></div>
+    <div class="krow"><span class="klab">Rise</span><div class="kctl"><div class="seg seg-face seg-rise" id="seg-rise" title="§14.19 — a house is the roof and the slab switched ON; a tower is the typical storey repeated">
         <button type="button" data-r="low" aria-pressed="true">Low Rise</button>
         <button type="button" data-r="multi" aria-pressed="false">Multi-Storey</button>
-      </div>
-      <!-- ABCD-TOPOLOGY §6 #7: the TRANSVERSE sheet — the same section cut SQUARE TO THE RAKE, where the
-           roof and the gable wall meet at 90° (pitch 0, true thicknesses). A variant of the section
-           sheet, not a third card face; LOW RISE ONLY (Andy 2026-10-03: "Multi-storey does not have roofs"). -->
-      <div class="seg seg-face seg-rise" id="seg-trv" title="ABCD-TOPOLOGY §6 #7 — cut at the EAVE (the slope) or square to the RAKE (the gable wall under the roof's edge)">
+      </div></div></div>
+    <div class="krow row-cut"><span class="klab">Cut</span><div class="kctl"><div class="seg seg-face seg-rise" id="seg-trv" title="ABCD-TOPOLOGY §6 #7 — cut at the EAVE (the slope) or square to the RAKE (the gable wall under the roof's edge)">
         <button type="button" data-c="eave" aria-pressed="true">Eave</button>
         <button type="button" data-c="rake" aria-pressed="false">Rake</button>
-      </div>
-    </div>
+      </div></div></div>
     <div id="block-section">
-    <!-- each assembly: a ✎ toggle FIRST (the pencils stack on the left as the rows' bullets),
-         then its picker; the toggle shows ITS end-cut line and nodes (§14.13 #1),
-         and for the vertical ones a Cell Offset in mm (§14.13 #3, mirrored by the drag handle) -->
-    <div class="fld" id="fld-roof"><span class="fld-lab">Roof <label class="sw" title="§14.13: a Roof Overhang assembly rides the main roof's TOP plane past the wall"><input type="checkbox" id="over-on"> Add a separate Overhang Assembly</label></span>
-      <div class="pickrow"><button type="button" class="edit-btn" data-e="roof" aria-pressed="false" title="Edit the roof's end-cut line">✎</button><div class="pick" id="p-roof"></div>
-        <span class="inl" id="inl-run-roof"><input type="number" id="overhang" value="240" min="0" max="1500" step="20" title="Overhang run, mm past the wall's exterior face"><span class="unit">mm run</span></span></div></div>
-    <div class="fld" id="fld-over" hidden><span class="fld-lab">Roof overhang assembly: exterior to wall</span>
-      <div class="pickrow"><button type="button" class="edit-btn" data-e="over" aria-pressed="false" title="Edit the overhang's end-cut line">✎</button><div class="pick" id="p-over"></div>
-        <span class="inl"><input type="number" id="overhang2" value="240" min="0" max="1500" step="20" title="Overhang run, mm past the wall's exterior face"><span class="unit">mm run</span></span></div></div>
-    <!-- the pitch belongs to the ROOF group, the storey heights to the WALL group -->
-    <label class="fld" id="fld-pitch"><span class="fld-lab">Roof pitch — rise : 12</span><input type="number" id="pitch" value="12" min="1" max="24" step="1"></label>
-    <div class="fld"><span class="fld-lab">Upper Wall</span>
-      <div class="pickrow"><button type="button" class="edit-btn" data-e="upper" aria-pressed="true" title="Edit the upper wall's end-cut lines">✎</button><div class="pick" id="p-upper"></div>
-        <span class="inl"><input type="number" id="off-upper" value="0" step="1" min="-300" max="600" title="Push-pull, mm — the wall's cell face moves out and the CELL INFLATES (the membrane moves with it, the roof follows) — or drag ⇔ on the drawing"><span class="unit">mm out</span></span></div></div>
-    <!-- the controls follow the DRAWING, top to bottom: Roof ·
-         Overhang · pitch · Upper Wall · Typical Floor · Lower Wall · storey heights · Slab. In
-         Multi-Storey the roof and slab rows hide and the same order reads Upper · Floor · Lower. -->
-    <div class="fld" id="fld-floor"><span class="fld-lab">Typical Floor <label class="sw" title="Off = single storey: no typical floor — the upper wall runs to the lower wall (or to the slab when that is off too); Multi-Storey keeps it on — a typical storey IS a floor"><input type="checkbox" id="floor-on" checked> On</label></span>
-      <div class="pickrow" id="pr-floor"><button type="button" class="edit-btn" data-e="floor" aria-pressed="true" title="Edit the floor's end-cut line">✎</button><div class="pick" id="p-floor"></div></div></div>
-    <div class="fld" id="fld-lower"><span class="fld-lab">Lower Wall <label class="sw" title="Off = slab-on-grade: the upper wall's assembly runs down to the slab in one piece (Multi-Storey keeps it on — a typical storey always has a wall below)"><input type="checkbox" id="lower-on" checked> On</label></span>
-      <div class="pickrow" id="pr-lower"><button type="button" class="edit-btn" data-e="lower" aria-pressed="false" title="Edit the lower wall's end-cut lines">✎</button><div class="pick" id="p-lower"></div>
-        <span class="inl"><input type="number" id="off-lower" value="0" step="1" min="-300" max="600" title="Push-pull, mm — the wall's cell face moves out and the CELL INFLATES (the membrane moves with it, the roof follows) — or drag ⇔ on the drawing"><span class="unit">mm out</span></span></div></div>
-    <!-- #8: TWO storey heights on one row — the wall above the typical
-         floor and the wall below it. The height is a DRAWING convenience (700 mm fits a sheet), so in
-         Low Rise each wall BREAKS at mid-height. ⚠ STUB: a THIRD typical level may be wanted later
-         (Fdn · Main · Upper, or levels −1 · 0 · 1) — add a third cell here and a third wall segment
-         in buildSection; do not widen the two into a list before that case is real. -->
-    <div class="fld" id="fld-storey"><span class="fld-lab">Storey height (mm) &mdash; upper level(s) &middot; lower levels</span>
-      <div class="pickrow"><span class="inl"><input type="number" id="storey" value="700" min="300" max="3000" step="50" title="Upper level(s): the wall above the typical floor"><span class="unit">upper</span></span>
-        <span class="inl"><input type="number" id="storey-lo" value="700" min="300" max="3000" step="50" title="Lower levels: the wall below the typical floor"><span class="unit">lower</span></span></div></div>
-    <div class="fld" id="fld-slab"><span class="fld-lab">Slab · the floor in contact with the earth <label class="sw" title="Architecture-2 §30 T3 — Off = no slab: nothing in contact with the earth here, and no slab offset (the foundation wall's bottom is the floor level)"><input type="checkbox" id="slab-on" checked> On</label></span>
-      <div class="pickrow" id="pr-slab"><button type="button" class="edit-btn" data-e="slab" aria-pressed="false" title="Edit the slab's end-cut line">✎</button><div class="pick" id="p-slab"></div>
-        <span class="inl"><input type="number" id="off-slab" value="101.6" step="5" min="-600" max="600" title="§7k #3 — how far the slab rides over the footing, mm (+ up): the slab's TOP is the floor level, so the foundation wall and the footing drop this far below it; structural concrete often rides over the footing, the slab's insulation does not"><span class="unit">mm up</span></span></div></div>
-    <!-- §7k THE FOOTING (Andy 2026-09-18): centred on the foundation wall's STRUCTURAL CORE, its top
-         at the wall's bottom, drawn as a horizontal assembly (top-first, like a floor). The Fx
-         assembly carries the DEPTH; the WIDTH is this cell (default 460). No knives yet. -->
-    <div class="fld" id="fld-footing"><span class="fld-lab">Footing · centred on the foundation wall's structural core <label class="sw" title="Architecture-2 §30 T3 (Andy 2026-10-03) — Off = no footing (a helical pier or another foundation type is its own element, later); the width and the pick are kept for when it comes back on"><input type="checkbox" id="footing-on" checked> On</label></span>
-      <div class="pickrow" id="pr-footing"><div class="pick" id="p-footing"></div>
-        <span class="inl"><input type="number" id="footing-w" value="460" step="10" min="100" max="2000" title="§7k #2 — footing width, mm; the Fx assembly carries the depth"><span class="unit">mm wide</span></span>
-        <!-- §7k #7: the footing's insulation layer stood on end at either edge — slab-edge transmission -->
-        <label class="sw" title="§7k #7 — the same insulation the footing carries, stood on its EXTERIOR edge from the footing's top to the insulation's bottom (limits slab-edge transmission; most practitioners want at least this side)"><input type="checkbox" id="fins-ext" checked> ins. ext</label>
-        <label class="sw" title="§7k #7 — the same insulation on the INTERIOR edge"><input type="checkbox" id="fins-int"> ins. int</label></div></div>
-    <!-- §7k #4 THE EARTH: one material, chosen once; the ground field below grade and outside the
-         foundation wall is drawn in its fill, under everything -->
-    <div class="fld" id="fld-earth"><span class="fld-lab">Earth · the ground field below grade</span>
-      <div class="pickrow"><select id="earth-mat" title="The material whose fill draws the ground"></select>
-        <span class="inl"><input type="number" id="grade-below" value="200" step="10" min="0" max="1500" title="Grade, mm BELOW the typical floor line (Andy 2026-09-18): code wants earth ≥ 6&quot; under the top of the foundation wall; adjustable so grade can drop"><span class="unit">mm below floor</span></span></div></div>
+    <div class="kgroup" id="fld-roof">
+      <div class="krow"><button type="button" class="edit-btn kmark" data-e="roof" aria-pressed="false" title="Edit the roof's end-cut line">✎</button><span class="klab">Roof</span><div class="kctl"><div class="pick" id="p-roof"></div></div></div>
+      <div class="krow" id="inl-run-roof"><span class="klab">Overhang</span><div class="kctl"><input type="number" id="overhang" value="240" min="0" max="1500" step="20" title="Overhang run, mm past the wall's exterior face"><span class="unit">mm run</span></div></div>
+      <div class="krow"><span class="klab">Overhang of</span><div class="kctl"><label class="flagword" title="§14.13: a Roof Overhang assembly rides the main roof's TOP plane past the wall"><input type="checkbox" class="sw" id="over-on"> a separate assembly</label></div></div>
+    </div>
+    <div class="kgroup" id="fld-over" hidden>
+      <div class="krow"><button type="button" class="edit-btn kmark" data-e="over" aria-pressed="false" title="Edit the overhang's end-cut line">✎</button><span class="klab">Overhang</span><div class="kctl"><div class="pick" id="p-over"></div></div></div>
+      <div class="krow"><span class="klab">Overhang run</span><div class="kctl"><input type="number" id="overhang2" value="240" min="0" max="1500" step="20" title="Overhang run, mm past the wall's exterior face"><span class="unit">mm run</span></div></div>
+    </div>
+    <!-- the controls follow the DRAWING, top to bottom: Roof · Overhang · pitch · Upper wall · Typical floor ·
+         Lower wall · storeys · Slab · Footing · Earth. In Multi-Storey the roof and slab rows hide. -->
+    <div class="kgroup" id="fld-pitch"><div class="krow"><span class="klab">Roof pitch</span><div class="kctl"><input type="number" id="pitch" value="12" min="1" max="24" step="1"><span class="unit">rise : 12</span></div></div></div>
+    <div class="krow"><button type="button" class="edit-btn kmark" data-e="upper" aria-pressed="true" title="Edit the upper wall's end-cut lines">✎</button><span class="klab">Upper wall</span><div class="kctl"><div class="pick" id="p-upper"></div></div></div>
+    <div class="krow"><span class="klab">Offset</span><div class="kctl"><input type="number" id="off-upper" value="0" step="1" min="-300" max="600" title="Push-pull, mm — the wall's cell face moves out and the CELL INFLATES (the membrane moves with it, the roof follows) — or drag ⇔ on the drawing"><span class="unit">mm out</span></div></div>
+    <div class="kgroup" id="fld-floor">
+      <div class="krow"><span class="kslot" id="pr-floor"><button type="button" class="edit-btn kmark" data-e="floor" aria-pressed="true" title="Edit the floor's end-cut line">✎</button><span class="kctl"><span class="pick" id="p-floor"></span></span></span><label class="klab" title="Off = single storey: no typical floor — the upper wall runs to the lower wall (or to the slab when that is off too); Multi-Storey keeps it on — a typical storey IS a floor"><input type="checkbox" class="sw" id="floor-on" checked> Typical floor</label></div>
+    </div>
+    <div class="kgroup" id="fld-lower">
+      <div class="krow"><span class="kslot" id="pr-lower"><button type="button" class="edit-btn kmark" data-e="lower" aria-pressed="false" title="Edit the lower wall's end-cut lines">✎</button><span class="kctl"><span class="pick" id="p-lower"></span></span></span><label class="klab" title="Off = slab-on-grade: the upper wall's assembly runs down to the slab in one piece (Multi-Storey keeps it on — a typical storey always has a wall below)"><input type="checkbox" class="sw" id="lower-on" checked> Lower wall</label></div>
+      <div class="krow"><span class="klab">Offset</span><div class="kctl"><input type="number" id="off-lower" value="0" step="1" min="-300" max="600" title="Push-pull, mm — the wall's cell face moves out and the CELL INFLATES (the membrane moves with it, the roof follows) — or drag ⇔ on the drawing"><span class="unit">mm out</span></div></div>
+    </div>
+    <div class="kgroup" id="fld-storey">
+      <div class="krow"><span class="klab">Upper storey</span><div class="kctl"><input type="number" id="storey" value="700" min="300" max="3000" step="50" title="Upper level(s): the wall above the typical floor"><span class="unit">mm</span></div></div>
+      <div class="krow"><span class="klab">Lower storey</span><div class="kctl"><input type="number" id="storey-lo" value="700" min="300" max="3000" step="50" title="Lower levels: the wall below the typical floor"><span class="unit">mm</span></div></div>
+    </div>
+    <div class="kgroup" id="fld-slab">
+      <div class="krow"><span class="kslot" id="pr-slab"><button type="button" class="edit-btn kmark" data-e="slab" aria-pressed="false" title="Edit the slab's end-cut line">✎</button><span class="kctl"><span class="pick" id="p-slab"></span></span></span><label class="klab" title="The floor in contact with the earth. Architecture-2 §30 T3 — Off = no slab: nothing in contact with the earth here, and no slab offset (the foundation wall's bottom is the floor level)"><input type="checkbox" class="sw" id="slab-on" checked> Slab</label></div>
+      <div class="krow"><span class="klab">Offset</span><div class="kctl"><input type="number" id="off-slab" value="101.6" step="5" min="-600" max="600" title="§7k #3 — how far the slab rides over the footing, mm (+ up): the slab's TOP is the floor level, so the foundation wall and the footing drop this far below it; structural concrete often rides over the footing, the slab's insulation does not"><span class="unit">mm up</span></div></div>
+    </div>
+    <div class="kgroup" id="fld-footing">
+      <div class="krow"><span class="kslot" id="pr-footing"><span class="kctl"><span class="pick" id="p-footing"></span></span></span><label class="klab" title="Centred on the foundation wall's structural core. Architecture-2 §30 T3 (Andy 2026-10-03) — Off = no footing (a helical pier or another foundation type is its own element, later); the width and the pick are kept for when it comes back on"><input type="checkbox" class="sw" id="footing-on" checked> Footing</label></div>
+      <div class="krow"><span class="klab">Width</span><div class="kctl"><input type="number" id="footing-w" value="460" step="10" min="100" max="2000" title="§7k #2 — footing width, mm; the Fx assembly carries the depth"><span class="unit">mm</span></div></div>
+      <div class="krow"><span class="klab">Insulation</span><div class="kctl"><label class="flagword" title="§7k #7 — the same insulation the footing carries, stood on its EXTERIOR edge from the footing's top to the insulation's bottom (limits slab-edge transmission; most practitioners want at least this side)"><input type="checkbox" class="sw" id="fins-ext" checked> Exterior</label><label class="flagword" title="§7k #7 — the same insulation on the INTERIOR edge"><input type="checkbox" class="sw" id="fins-int"> Interior</label></div></div>
+    </div>
+    <div class="kgroup" id="fld-earth">
+      <div class="krow"><span class="klab" title="The ground field below grade">Earth</span><div class="kctl"><select id="earth-mat" title="The material whose fill draws the ground"></select></div></div>
+      <div class="krow"><span class="klab">Grade</span><div class="kctl"><input type="number" id="grade-below" value="200" step="10" min="0" max="1500" title="Grade, mm BELOW the typical floor line (Andy 2026-09-18): code wants earth ≥ 6&quot; under the top of the foundation wall; adjustable so grade can drop"><span class="unit">mm below floor</span></div></div>
+    </div>
     </div>
 
     <div id="block-plan" hidden>
-    <div class="fld"><span class="fld-lab">Wall A — runs right</span><div class="pickrow"><button type="button" class="edit-btn" data-e="pa" aria-pressed="true" title="Edit wall A's end-cut line">✎</button><div class="pick" id="p-pa"></div></div></div>
-    <div class="fld"><span class="fld-lab">Wall B — runs up</span><div class="pickrow"><button type="button" class="edit-btn" data-e="pb" aria-pressed="false" title="Edit wall B's end-cut line">✎</button><div class="pick" id="p-pb"></div></div></div>
-    <!-- #9: the 3-stud corner. Each wall already ends on a stud (#10),
-         which is the two-stud corner; the THIRD backs the other wall's finish and is a CHOICE —
-         one wall or the other, draggable along it. -->
-    <span class="fld-lab">Third corner stud</span>
-    <div class="seg" id="seg-third">
+    <div class="krow"><button type="button" class="edit-btn kmark" data-e="pa" aria-pressed="true" title="Edit wall A's end-cut line">✎</button><span class="klab" title="Wall A runs right">Wall A</span><div class="kctl"><div class="pick" id="p-pa"></div></div></div>
+    <div class="krow"><button type="button" class="edit-btn kmark" data-e="pb" aria-pressed="false" title="Edit wall B's end-cut line">✎</button><span class="klab" title="Wall B runs up">Wall B</span><div class="kctl"><div class="pick" id="p-pb"></div></div></div>
+    <!-- #9: the 3-stud corner. Each wall already ends on a stud (#10), which is the two-stud corner; the THIRD backs
+         the other wall's finish and is a CHOICE — one wall or the other, draggable along it. -->
+    <div class="krow"><span class="klab">Third stud</span><div class="kctl"><div class="seg" id="seg-third">
       <button data-v="none" aria-pressed="true" title="Two corner studs — each wall's end stud (#10)">None</button>
       <button data-v="pa" aria-pressed="false" title="A third stud in Wall A's structure layer, backing Wall B's finish — drag it along A">In Wall A</button>
       <button data-v="pb" aria-pressed="false" title="A third stud in Wall B's structure layer, backing Wall A's finish — drag it along B">In Wall B</button>
-    </div>
+    </div></div></div>
     <p class="tip"><b>Low Rise</b> opens on a <b>like-stack, unlike-thickness</b> pair — 2&times; vs 3&times; CB110, 9 shared layers; <b>Multi-Storey</b> on the section's two walls meeting. Either face may test ANY pair — each mode keeps its own picks.</p>
     </div>
 
     <div id="block-dormer" hidden>
-      <div class="fld"><span class="fld-lab">Wall — it stands on the roof</span>
-        <div class="pickrow"><button type="button" class="edit-btn" data-e="upper" aria-pressed="false" title="Edit the foot's knife: the wall's ends">✎</button><span class="v" id="dormer-wall"></span></div></div>
-      <div class="fld"><span class="fld-lab">Roof — below the wall</span>
-        <div class="pickrow"><button type="button" class="edit-btn" data-e="roof" aria-pressed="false" title="Edit the foot's knife: the roof's ends">✎</button><span class="v" id="dormer-roof"></span></div></div>
+      <div class="krow"><button type="button" class="edit-btn kmark" data-e="upper" aria-pressed="false" title="Edit the foot's knife: the wall's ends">✎</button><span class="klab" title="It stands on the roof">Wall</span><div class="kctl"><span class="v" id="dormer-wall"></span></div></div>
+      <div class="krow"><button type="button" class="edit-btn kmark" data-e="roof" aria-pressed="false" title="Edit the foot's knife: the roof's ends">✎</button><span class="klab" title="Below the wall">Roof</span><div class="kctl"><span class="v" id="dormer-roof"></span></div></div>
       <p class="tip">The Dormer draws the Eave's pair: change either on the Section face (Low Rise, Eave).</p>
-      <span class="fld-lab">Joins</span>
+      <div class="sect-head">Joins</div>
       <p class="tip" id="dormer-foot-tip"></p>
       <p class="tip"><b>HEAD</b> · the dormer's own roof on its walls: an eave, so the Section face draws it.</p>
       <p class="tip"><b>ENDS</b> · the dormer's end walls on a truncated gable: their outer layers meet on the foot's datum, read from the FOOT's knife — no control of their own.</p>
     </div>
     <div id="block-view"><div class="sect-head">View</div>
-    <label class="chk"><input type="checkbox" id="t-rank" checked> Rank badges</label>
-    <label class="chk"><input type="checkbox" id="t-fill" checked> Material fills</label>
-    <label class="chk"><input type="checkbox" id="t-cell" checked> Cell membrane (datum)</label>
-    <p class="tip" style="margin-top:2px">Assemblies attach to this membrane, which forms the thermal envelope for energy modelling.</p>
+    <label class="krow flag"><span class="klab"><input type="checkbox" class="sw" id="t-rank" checked> Rank badges</span></label>
+    <label class="krow flag"><span class="klab"><input type="checkbox" class="sw" id="t-fill" checked> Material fills</span></label>
+    <label class="krow flag" title="Assemblies attach to this membrane, which forms the thermal envelope for energy modelling"><span class="klab"><input type="checkbox" class="sw" id="t-cell" checked> Cell membrane <span class="hint">the datum</span></span></label>
     <p class="tip"><b>Pan</b>: drag the paper. <b>Zoom</b>: pinch or &#8984;-scroll, or each sheet's own <b>&minus; Fit +</b> in its title block.</p>
     </div>
   </div>
@@ -670,7 +771,7 @@ svg{display:block}
   </div>
   </div><!-- /.controls -->
 
-  <div class="col right">
+  <div class="col right kit">
   <!-- ⭐ §7g.3a — "a per-instance Structure Spread slider … we need only have these spread
        sliders for layers with members, not all layers" (Andy 2026-09-17). The mockup has no
        placement, so here it is a drawing control; in the app it edits the INSTANCE, and it
@@ -1041,7 +1142,50 @@ const BUILDERS = (() => {
     return doc;
   }
 
-  return { SVGNS, svgEl, tip, REF_RED, CELL_BLUE, cellLine, MIN_STRUCTURAL_MM, MIN_SOLID_MASS_MM, massFamily, isAirId, structureRun, ARROW_HIT, HANDLE_R, HANDLE_HIT, arrowPath, arrow, handle, snapNearest, snapTo, drag, edgeSquare,
+  /* ⭐ THE FOLDS (F95; the app's `chrome::section_open_or`): a `.sect-head.fold-head[data-fold]` folds the
+     `.fold-body` right after it. `data-open="1"` opens it by default, as the app's `section_open_or(…, true)`;
+     otherwise it starts folded, as `section_open`. Each is remembered per page, as the app remembers its folds. */
+  function folds(root = document) {
+    root.querySelectorAll(".sect-head.fold-head[data-fold]").forEach(h => {
+      const body = h.nextElementSibling;
+      if (!body || !body.classList.contains("fold-body")) return;
+      const key = "fold:" + location.pathname.split("/").pop() + ":" + h.dataset.fold;
+      const set = open => { h.classList.toggle("folded", !open); h.setAttribute("aria-expanded", String(open)); body.hidden = !open;
+                            try { localStorage.setItem(key, open ? "1" : "0"); } catch (e) {} };
+      let stored = null; try { stored = localStorage.getItem(key); } catch (e) {}
+      set(stored === null ? h.dataset.open === "1" : stored === "1");
+      h.setAttribute("role", "button");
+      h.addEventListener("click", () => set(h.classList.contains("folded")));
+    });
+  }
+  /* ⭐ PROSE INTO THE HOVER (F95; the app's Opening Builder, Andy 2026-12-01: *"just keep the headline values"*):
+     a `.pnote[data-for]` holds a page's explanatory line in its `.src` (the script writes it by id, as before). Its
+     text becomes the hover of the headline it explains (#data-for); what stays on screen, in `.shown`, is only
+     what is WRONG with this row, as the page's script marks it: the note's `.bad` spans, else, where the note
+     itself carries a bad state (`bad`, `glz-bad`), its words from the first ⚠ on. A standing caveat, however
+     it is marked, is the hover's. */
+  function notesToHovers(root = document) {
+    root.querySelectorAll(".pnote[data-for]").forEach(n => {
+      const src = n.querySelector(".src"), shown = n.querySelector(".shown"), anchor = document.getElementById(n.dataset.for);
+      if (!src || !shown || !anchor) return;
+      if (anchor.dataset.baseTitle === undefined) anchor.dataset.baseTitle = anchor.title || "";
+      const sync = () => {
+        const text = src.innerText.trim();
+        const others = [...root.querySelectorAll('.pnote[data-for="' + n.dataset.for + '"] .src')].map(s => s.innerText.trim()).filter(Boolean);
+        anchor.title = [anchor.dataset.baseTitle, ...others].filter(Boolean).join("\n\n");
+        const bads = [...src.querySelectorAll(".bad")].map(w => w.innerText.trim()).filter(Boolean);
+        const at = text.indexOf("⚠");
+        shown.textContent = bads.length ? bads.join("  ") : /(^|[\s-])bad\b/.test(src.className) ? (at >= 0 ? text.slice(at) : text) : "";
+        n.classList.toggle("wrong", !!shown.textContent);
+      };
+      new MutationObserver(sync).observe(src, { childList: true, subtree: true, characterData: true });
+      sync();
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { folds(); notesToHovers(); });
+  else { folds(); notesToHovers(); }
+
+  return { SVGNS, svgEl, tip, REF_RED, CELL_BLUE, cellLine, folds, notesToHovers, MIN_STRUCTURAL_MM, MIN_SOLID_MASS_MM, massFamily, isAirId, structureRun, ARROW_HIT, HANDLE_R, HANDLE_HIT, arrowPath, arrow, handle, snapNearest, snapTo, drag, edgeSquare,
            recordArt, recordArtlib, zipStored, crc32, slugId, freeId, canonical, downloadText, downloadRecord };
 })();
 /*JS-END*/</script>
@@ -3212,7 +3356,8 @@ function spreadTable(){
       row.classList.add("moved");
     };
     sl.onchange=()=>{ if(SPREAD_DRAG===null) SPREAD[key]=turnSpread(r.cls, +sl.value/24); SPREAD_DRAG=null; render(); commitState(); };
-    row.append(nm, sl, sv, dp);
+    const sc=document.createElement("span"); sc.className="scrub"; sc.append(sl, sv);   // the kit's Scrub: the value inside the cell (F95)
+    row.append(nm, sc, dp);
     row.ondblclick=()=>{ if(key in SPREAD){ delete SPREAD[key]; render(); commitState(); } };
     host.appendChild(row);
   });
