@@ -20,10 +20,11 @@
 
 ### ▶ START HERE (handoff 2026-12-01, night, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is **`8459e6e`** (PR #57), deployed to https://arossti.github.io/OpenBuilding/;
-open here: PR `Publish-Opening-Parity` (tranche 3's publish). The live arc is in ABCD.EARTH: **the HTML Builders
-brought to ABCD's numbers, by tranche** (below). **Tranche 3, Openings, is DONE** (ABCD #1078, merged
-`2a22a73d2`). **NEXT: tranche 4, Section pairs**, on a NEW ABCD branch cut from `main`. OBJECTIVE's calculation did not change on 2026-12-01: parity against V3 still 2146 / 2146 (not re-run:
+**Where things stand.** `main` is **`7a44202`** (PR #58), deployed to https://arossti.github.io/OpenBuilding/;
+open here: PR `Publish-Section-Parity` (tranche 4's publish). The live arc is in ABCD.EARTH: **the HTML Builders
+brought to ABCD's numbers, by tranche** (below). **Tranches 1–4 are DONE** (ABCD #1076 – #1079; #1079 merged
+`f1e66b6eb`). **NEXT: ⑤, the Builders' UI dress (F95), Save Drawing and the one-record `.artlib`**, on a NEW ABCD
+branch cut from `main`. OBJECTIVE's calculation did not change on 2026-12-01: parity against V3 still 2146 / 2146 (not re-run:
 nothing under `src/` changed except V3's `FileHandler.js`/`ExcelMapper.js`, untouched; the Excel library under
 them changed version, below).
 
@@ -96,9 +97,18 @@ before the drawing. The four `builders-*` witnesses run with no page errors; S11
 (120.42 / 106.51, hosted 117.01 / 103.49) are unchanged. Drift list left open (ABCD §7.0b ③): the page draws no
 skylight flashing, Annex I, the 2-D Uf as a fixture for seed rows.
 
-**▶ TRANCHE 4, SECTION PAIRS: the next session.** Start: sync ABCD `main` and the ABCD memory, cut a new branch,
-read §7.0b ④: the Section page against `junctions.rs` / `section_geom.rs` and its `section-fixture*.json`. The
-likely shape, as tranche 3's: the app writes the fixture, the page checks itself on load. Measure first.
+**Tranche 4, Section pairs, is DONE** (ABCD #1079, merged `f1e66b6eb`; published here as `Publish-Section-Parity`).
+The app writes `section-page-fixture.json` (589 cases: the section, the plan corner and the Dormer, every seed assembly
+per slot, the overhang's settings, every junction row's rules and presets), and the Section page checks every case
+after init, the user's state snapshotted and restored (`window.__foldCheck`, its footer ✓). It disagreed on 241 of the
+first 381; now 0: the plates on the storey lines, the eave's seat, the REF on the layer's outline (all dashed), one
+thin-layer rule, the overhang's level, fascia cut and edges, the plan corner's rule (unlike walls meet by the
+Ziggurat), a row's rule never the last pair's, and **the Dormer face (F85), new on the page** (D-01). The four
+`builders-*` witnesses pass with no page errors. Drift left (ABCD §7.0b ④): an edited unlike corner viewed swapped,
+the app's boundary-owner linework.
+
+**▶ ⑤ NEXT (ABCD §7.0b, the tranches' step 5):** the UI dress (F95 row-kit), Save Drawing, the one-record `.artlib`.
+Start: sync ABCD `main` and the ABCD memory, cut a new branch, read §7.0b.
 
 **THE OPENBUILDING QUEUE after the tranches, as ruled:** the `obstyles.css` audit (bring the list and a
 proposed standard before editing; the code-name rename goes with it) → the O4 self-sufficiency PR (with the
