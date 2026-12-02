@@ -20,11 +20,14 @@
 
 ### ▶ START HERE (handoff 2026-12-01, night, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is **`7a44202`** (PR #58), deployed to https://arossti.github.io/OpenBuilding/;
-open here: PR `Publish-Section-Parity` (tranche 4's publish). The live arc is in ABCD.EARTH: **the HTML Builders
-brought to ABCD's numbers, by tranche** (below). **Tranches 1–4 are DONE** (ABCD #1076 – #1079; #1079 merged
-`f1e66b6eb`). **NEXT: ⑤, the Builders' UI dress (F95), Save Drawing and the one-record `.artlib`**, on a NEW ABCD
-branch cut from `main`. OBJECTIVE's calculation did not change on 2026-12-01: parity against V3 still 2146 / 2146 (not re-run:
+**Where things stand.** `main` is **`b0cffb1`** (PR #59, tranche 4's publish), deployed to
+https://arossti.github.io/OpenBuilding/; open here: PR `Publish-Artlib-Record` (the `.artlib` button's publish). The
+live arc is in ABCD.EARTH: **the HTML Builders brought to ABCD's numbers, by tranche** (below). **Tranches 1–4 are
+DONE** (ABCD #1076 – #1079). **⑤ has begun: the one-record `.artlib` is DONE** (ABCD #1080, merged `0154de77f`): the
+Opening, Assembly and Section pages have **export to Office Library** beside export to ABCD, the same rows as a
+`.artlib` that ABCD's Builder Manager ▸ Import .artlib into Office Library lays over the user's shelf (ABCD
+`ABCD-BUILDERS.md` §7.0a ③). **NEXT: the rest of ⑤, the Builders' UI dress (F95) and Save Drawing**, then the baked
+Opening and Section solves (§7.0b step 5; first step: time one junction solve), each on a NEW ABCD branch cut from `main`. OBJECTIVE's calculation did not change on 2026-12-01: parity against V3 still 2146 / 2146 (not re-run:
 nothing under `src/` changed except V3's `FileHandler.js`/`ExcelMapper.js`, untouched; the Excel library under
 them changed version, below).
 

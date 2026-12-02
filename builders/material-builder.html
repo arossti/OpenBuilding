@@ -598,7 +598,7 @@ const BUILDERS = (() => {
   /* JSON with every object's keys sorted: two rows compare equal whatever order their fields were written in */
   const canonical = v => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x))
     ? Object.fromEntries(Object.keys(x).sort().map(key => [key, x[key]])) : x);
-  /* hand the browser a file to save */
+  /* hand the browser a file to save: `text` a string or a Uint8Array */
   function downloadText(name, text, type = "application/json") {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([text], { type }));
@@ -606,12 +606,81 @@ const BUILDERS = (() => {
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
-  function downloadRecord(stem, library) {
-    downloadText(stem + ".art", JSON.stringify(recordArt(library), null, 2) + "\n");
+  /* ⭐ ONE RECORD INTO THE OFFICE LIBRARY (ABCD-BUILDERS.md §7.0a ③, Andy 2026-12-01: a one-record `.artlib`
+     as a second button). The same rows `recordArt` carries, as the app's own library bundle
+     (`library_bundle.rs`): a zip of `manifest.json` plus one LAYER FILE per library the record touches, each a
+     Phase B difference file (`library_layer`: `format` 2, the rows, `removed` empty), the shape the app keeps in
+     Application Support. ABCD's Builder Manager ▸ Import .artlib into Office Library lays it over the user's
+     shelf: a layer the shelf lacks is written as it comes; one it has gains the rows whose key it lacks, the
+     user's own rows winning; every file touched is backed up first. Unlike a `.art` (where the open file
+     wins), a changed SHIPPED junction pair in an `.artlib` becomes the user's version of that pair on their
+     shelf, by the layering's rule (Andy 2026-10-23: "their versions will trump our own"). `page` names the
+     writer in the manifest. Witnessed by `a_web_builders_artlib_joins_the_office_library`
+     (web-record-*.artlib beside this file). */
+  const LAYER_FILES = { materials: "Materials/materials.json", assemblies: "Assemblies/assemblies.json",
+                        openings: "Openings/openings.json", junctions: "Junctions/junctions.json", prices: "Prices/prices.json" };
+  const LAYER_FORMAT = 2;                              // library_layer::FORMAT
+  function recordArtlib(library, page) {
+    const enc = new TextEncoder(), json = v => enc.encode(JSON.stringify(v, null, 2) + "\n");
+    const keys = Object.keys(LAYER_FILES).filter(k => Array.isArray(library[k]) && library[k].length);
+    const entries = [["manifest.json", json({ format: LAYER_FORMAT, kind: "ABCD.EARTH Library", app_version: "web " + page,
+                                              files: keys.map(k => LAYER_FILES[k]) })]];
+    keys.forEach(k => entries.push([LAYER_FILES[k], json({ version: 1, format: LAYER_FORMAT, [k]: library[k], removed: [] })]));
+    return zipStored(entries);
+  }
+  /* A zip of [name, bytes] entries, every one STORED (method 0), which the app's `zip_read` takes as it takes
+     its own deflated ones. The header fields are the app's `zip_write`'s (UTF-8 names, 1980-01-01 00:00), so
+     the same record writes the same bytes. */
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function zipStored(entries) {
+    const enc = new TextEncoder(), parts = [], central = [];
+    let offset = 0;
+    const record = (sig, n) => { const b = new Uint8Array(n), v = new DataView(b.buffer); v.setUint32(0, sig, true); return [b, v]; };
+    entries.forEach(([name, data]) => {
+      const nb = enc.encode(name), crc = crc32(data);
+      const [loc, l] = record(0x04034b50, 30);                 // local file header
+      l.setUint16(4, 20, true); l.setUint16(6, 0x0800, true); l.setUint16(8, 0, true);
+      l.setUint16(10, 0, true); l.setUint16(12, 0x21, true); l.setUint32(14, crc, true);
+      l.setUint32(18, data.length, true); l.setUint32(22, data.length, true); l.setUint16(26, nb.length, true);
+      const [cen, c] = record(0x02014b50, 46);                 // its central directory entry
+      c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+      c.setUint16(12, 0, true); c.setUint16(14, 0x21, true); c.setUint32(16, crc, true);
+      c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, nb.length, true);
+      c.setUint32(42, offset, true);
+      parts.push(loc, nb, data); central.push(cen, nb);
+      offset += 30 + nb.length + data.length;
+    });
+    const [end, e] = record(0x06054b50, 22);                   // end of central directory
+    e.setUint16(8, entries.length, true); e.setUint16(10, entries.length, true);
+    e.setUint32(12, central.reduce((s, b) => s + b.length, 0), true); e.setUint32(16, offset, true);
+    const all = [...parts, ...central, end], out = new Uint8Array(all.reduce((s, b) => s + b.length, 0));
+    let at = 0; all.forEach(b => { out.set(b, at); at += b.length; });
+    return out;
+  }
+  /* hand the browser the record, `kind` "art" (export to ABCD: the open file) or "artlib" (export to Office
+     Library), and return what was written, so the witness reads exactly the button's file */
+  function downloadRecord(stem, library, kind = "art", page = "builder") {
+    if (kind === "artlib") {
+      const bytes = recordArtlib(library, page);
+      downloadText(stem + ".artlib", bytes, "application/zip");
+      return bytes;
+    }
+    const doc = recordArt(library);
+    downloadText(stem + ".art", JSON.stringify(doc, null, 2) + "\n");
+    return doc;
   }
 
   return { SVGNS, svgEl, tip, REF_RED, CELL_BLUE, cellLine, MIN_STRUCTURAL_MM, MIN_SOLID_MASS_MM, massFamily, isAirId, structureRun, ARROW_HIT, HANDLE_R, HANDLE_HIT, arrowPath, arrow, handle, snapNearest, snapTo, drag, edgeSquare,
-           recordArt, slugId, freeId, canonical, downloadText, downloadRecord };
+           recordArt, recordArtlib, zipStored, crc32, slugId, freeId, canonical, downloadText, downloadRecord };
 })();
 /*JS-END*/</script>
 <script>
