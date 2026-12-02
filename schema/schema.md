@@ -18,20 +18,51 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### ▶ START HERE (handoff 2026-12-01, night, the laptop `M2max`) — written for a cold start after a /clear
+### ▶ START HERE (handoff 2026-12-01, late night, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is **`b0cffb1`** (PR #59, tranche 4's publish), deployed to
-https://arossti.github.io/OpenBuilding/; open here: PR `Publish-Artlib-Record` (the `.artlib` button's publish). The
-live arc is in ABCD.EARTH: **the HTML Builders brought to ABCD's numbers, by tranche** (below). **Tranches 1–4 are
-DONE** (ABCD #1076 – #1079). **⑤ has begun: the one-record `.artlib` is DONE** (ABCD #1080, merged `0154de77f`): the
-Opening, Assembly and Section pages have **export to Office Library** beside export to ABCD, the same rows as a
-`.artlib` that ABCD's Builder Manager ▸ Import .artlib into Office Library lays over the user's shelf (ABCD
-`ABCD-BUILDERS.md` §7.0a ③). **NEXT: the rest of ⑤, the Builders' UI dress (F95) and Save Drawing**, then the baked
-Opening and Section solves (§7.0b step 5; first step: time one junction solve), each on a NEW ABCD branch cut from `main`. OBJECTIVE's calculation did not change on 2026-12-01: parity against V3 still 2146 / 2146 (not re-run:
-nothing under `src/` changed except V3's `FileHandler.js`/`ExcelMapper.js`, untouched; the Excel library under
-them changed version, below).
+**Where things stand.** `main` is **`f127dba`** (PR #60) until `Publish-Builders-Dress` (PR #61, below) merges;
+deployed to https://arossti.github.io/OpenBuilding/. The live arc is in ABCD.EARTH: **the HTML Builders brought to
+ABCD's numbers and dress** (BUGLIST #266, then §7.0b step ⑤). **Tranches 1–4 are DONE** (ABCD #1076 – #1079).
+**⑤ is two-thirds DONE:** the one-record `.artlib` (ABCD #1080, here #60) and the **F95 dress** (ABCD #1081, here
+#61). **NEXT (tomorrow, a fresh session): Save Drawing on the pages, then the baked Opening and Section solves**
+(ABCD `ABCD-BUILDERS.md` §7.0b step 5: first, time one junction solve in release; it decides whether the
+section bake is minutes or a long once-per-seed run). Each on a NEW ABCD branch cut from `main` (`5942bf4b7` or
+later). OBJECTIVE's calculation did not change on 2026-12-01: parity against V3 still 2146 / 2146 (not re-run:
+nothing under `src/` changed).
 
-**DONE 2026-12-01 (laptop): PRs #51, #52, #53 here; ABCD #1073, #1074, #1075.**
+**DONE 2026-12-01, late (laptop): ABCD #1080, #1081; here #60, #61.**
+
+- **#60 / ABCD #1080, export to Office Library.** The Opening, Assembly and Section pages write the selected
+  record as a one-record `.artlib` beside the `.art`. ABCD's Builder Manager ▸ Import .artlib into Office Library
+  lays it over the user's shelf, unchanged code. A changed shipped junction pair becomes the user's version on
+  their shelf (the layering rule); in a `.art` the open file's row wins. Witness
+  `a_web_builders_artlib_joins_the_office_library`.
+- **#61 / ABCD #1081, F95: the Builders in the app's row-kit dress, on one stylesheet.** Andy: _"try to match the
+  egui styles to the html's css and consolidate as you go, the goal is a refactored, minimized set of global
+  styles"_.
+  - `builders/styles.css` (ABCD `docs/mockups/styles.css`) carries the app's type as tokens: `--t-body` 13,
+    `--t-small` 10, `--t-heading` 18, `--t-value` 12. One weight; emphasis is a colour.
+  - It also carries the kit (`.kit` = the compact dress, `.seg`, `input.sw`, `.scrub`, `.krow` rows), the eyebrow
+    folds and the totals layout. `builders.js` folds and moves prose into hovers. The pages set no size of their own.
+  - **Assembly:** the list's code at the right; Performance its own fold, two halves; notes behind their ✎ (Andy's
+    smoke against the app).
+  - **Section:** one row per slot, the ✎ column.
+  - **Opening:** the app's seven folds, headline values only.
+  - **Material:** eyebrow folds.
+  - Fold checks unchanged (119 / 1301 / 589); the four `builders-*` witnesses pass.
+- **RULED 2026-12-01 (Andy), the design intent of the two views:** _"We can keep the text bordering the builder's
+  palettes in the main pages of those html apps, but when they form part of the OBJECTIVE html app's
+  picker-popups/modals, we see only the panel frame, not all of the explanatory text."_ It already holds:
+  - OBJECTIVE's Builders menu opens the four full pages in new tabs, text included.
+  - S11's pickers open the Assembly and Opening Builders with `?embed=1` (`html.embed`): the frame only.
+    Measured: 0 characters outside the window in the popup, against 6.5 k and 4.8 k on the pages.
+  - A new Builder control that explains itself on the page must stay hidden under `html.embed`.
+- **Open on the pages (the drift list):**
+  - the overhang's level, fascia and edges have no controls (the state and the fold have them);
+  - the pages have no doctype (quirks mode), so tables are told to inherit their size;
+  - the web lists keep their colour chips (the app's have none; Andy to say).
+
+**DONE 2026-12-01, earlier (laptop): PRs #51, #52, #53 here; ABCD #1073, #1074, #1075.**
 
 - **#51, the dependency manifest** (`dependencies.html`) describes O4's site, not BEAMweb's: every library,
   local vendor file and internal file each page loads, page by page, and a drift detector that also flags a
@@ -1196,7 +1227,7 @@ under their wall (`sample csv exports/pdf-parser-measurements.csv`). Two additio
 | Materials         | `builders/material-builder.html`         | published, read-only                                            |
 | Material Database | `database.html`                          | kept for its look until Materials replaces it (Andy)            |
 | OBJECTIVE         | `objectivepro.html` (was `beamweb.html`) | v4 Alpha: the BEAM layout, being repurposed as v4's inputs (§9) |
-| Assemblies        | `builders/assembly-builder.html`         | published from today's seed (a snapshot until 2026-12-01)        |
+| Assemblies        | `builders/assembly-builder.html`         | published from today's seed (a snapshot until 2026-12-01)       |
 | Section Builder   | `builders/section-builder.html`          | published                                                       |
 
 ### 5.2 The Builders are build output from ABCD.EARTH
