@@ -14,7 +14,7 @@
  * certification and designer address are not the OBC's practice (F280 is often done by a non-OAA member).
  */
 
-import { OBC_FIELDS, OBC_ROW_GROUPS } from "./obc-fields.mjs";
+import { OBC_FIELDS, OBC_ROW_GROUPS, OBC_STAMP_KEY } from "./obc-fields.mjs";
 
 export const APPS = {
   objective: { name: "OBJECTIVE", snapshot: "OpenBuilding_Share_OBJECTIVE", inbox: "OpenBuilding_Inbox_OBJECTIVE" },
@@ -307,7 +307,9 @@ export function obcCsvRows() {
     ["obc.part", "OBC Part", localStorage.getItem(OBC_PART) || "3"],
     ["obc.oaaMode", "OAA Mode", localStorage.getItem(OBC_OAA_MODE) || "smart"],
     ...OBC_ROW_GROUPS.map((g) => [`obc.rows.${g}`, `Rows shown: ${g}`, localStorage.getItem(OBC_ROWS(g)) || ""]),
-    ...OBC_FIELDS.map(([id, label]) => [`obc.${id}`, label, kept(id)])
+    ...OBC_FIELDS.map(([id, label]) => [`obc.${id}`, label, kept(id)]),
+    // last, as its cell is long: Section 01's seal image, a PNG data URL (js/obc-stamp.mjs)
+    ["obc.stamp", "Seal & Signature image (PNG)", localStorage.getItem(OBC_STAMP_KEY) || ""]
   ];
   return [cols.map(([k, label]) => csvCell(`${k}: ${label}`)).join(","), cols.map(([, , v]) => csvCell(v)).join(",")];
 }
@@ -330,6 +332,9 @@ export function obcCsvImport(headerLine, valueLine) {
   localStorage.setItem(OBC_STATE, JSON.stringify({ fields, importedState, timestamp: Date.now() }));
   if (!blank(byKey["obc.part"])) localStorage.setItem(OBC_PART, byKey["obc.part"]);
   if (!blank(byKey["obc.oaaMode"])) localStorage.setItem(OBC_OAA_MODE, byKey["obc.oaaMode"]);
+  if (String(byKey["obc.stamp"] || "").startsWith("data:image/"))
+    localStorage.setItem(OBC_STAMP_KEY, byKey["obc.stamp"]);
+  else localStorage.removeItem(OBC_STAMP_KEY);
   for (const g of OBC_ROW_GROUPS) {
     const n = byKey[`obc.rows.${g}`];
     if (blank(n)) localStorage.removeItem(OBC_ROWS(g));

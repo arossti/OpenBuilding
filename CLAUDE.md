@@ -66,6 +66,8 @@ shared with the Builders (cyan on the web). No per-app `.css` files.
 - OBJECTIVE's CSV is rows 1-3 (headers, Target, Reference) plus rows 4-5: every OBC Matrix field
   (`js/shared/obc-fields.mjs`, 240 fields + Part, OAA mode, repeating rows), as the matrix keeps them in this browser.
   Opening a file with those rows replaces the matrix's values (an open matrix reloads); a 3-row file leaves it alone.
+- `js/obc-stamp.mjs` — Section 01's Seal & Signature: V3's uploader, plus the image kept in this browser
+  (`OBC_Stamp_Image`, a PNG of at most 400 px a side), carried in the CSV as `obc.stamp`, and a question before removal.
 - `js/beam/*.mjs` — `pdf-bridge-import.mjs` (Trust / Trust + Verify) and `reference-data.mjs` (S22 Glossary).
 - `js/objective-builders.mjs` — the Builders inside OBJECTIVE: S11's row IDs open the Assembly Builder in a popup;
   Apply Selected writes the row's RSI (roadmap §10).

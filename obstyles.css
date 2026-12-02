@@ -5931,9 +5931,11 @@ html.app-obc .stamp-hint {
   color: var(--text-dim) !important;
   opacity: 0.7;
 }
+/* The seal itself on white, as on the paper it is stamped on (a transparent PNG's ink would vanish on the dark) */
 html.app-obc .stamp-preview {
-  background: transparent !important;
+  background: #fff !important;
   border-color: var(--border) !important;
+  cursor: pointer;
 }
 
 /* ── §8d OBJECTIVE in print: the browser's own Print makes the report ───────

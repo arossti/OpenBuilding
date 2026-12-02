@@ -250,6 +250,10 @@ export const OBC_FIELDS = [
   ["d_95", "10.95 Notes"]
 ];
 
+// Section 01's Seal & Signature image (js/obc-stamp.mjs): a PNG data URL, kept in this browser under this key and
+// carried in OBJECTIVE's CSV as the column obc.stamp.
+export const OBC_STAMP_KEY = "OBC_Stamp_Image";
+
 // The matrix's groups of repeating rows (OBC-ExpandableRows.js): how many rows of each are shown rides in the file.
 export const OBC_ROW_GROUPS = [
   "occupancy-classifications",
