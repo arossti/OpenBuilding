@@ -8,6 +8,7 @@
  */
 
 import { esc as escapeHtml } from "./shared/html-utils.mjs";
+import { initShare } from "./shared/obc-objective-share.mjs";
 
 // The matrix's sections, in V3's order; `v3` is the section's #id in obcmatrix.html's #op-v3-sections.
 const OBC_TABS = [
@@ -40,6 +41,12 @@ function boot() {
   syncToggleAll();
   setActiveTab(readHash() || DEFAULT_TAB);
   showDisclaimerOnFirstLaunch();
+  initShare("obc", { fillButton: "obc-fill-objective", saveButton: "obc-save-objective", status: setStatus });
+}
+
+function setStatus(msg) {
+  const el = document.getElementById("beam-status-msg");
+  if (el) el.textContent = msg;
 }
 
 // ── Sidebar: one group, its header the Part the matrix is for (js/obc-boot.js writes it) ──

@@ -166,6 +166,41 @@
                 </ul>
               </div>
 
+              <!-- File: the fields OBJECTIVE shares with the matrix, both ways (js/shared/obc-objective-share.mjs) -->
+              <div class="dropdown">
+                <button
+                  class="op-menu-btn"
+                  id="op-menu-file"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  File
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark op-menu" aria-labelledby="op-menu-file">
+                  <li>
+                    <button
+                      class="dropdown-item"
+                      type="button"
+                      id="obc-fill-objective"
+                      title="Fill this matrix's fields that OBJECTIVE shares (project, address, practice, licence, occupancy, compliance path, climate zone, storeys) from OBJECTIVE's latest values in this browser"
+                    >
+                      <i class="bi bi-box-arrow-in-down"></i> Fill from OBJECTIVE
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      class="dropdown-item"
+                      type="button"
+                      id="obc-save-objective"
+                      title="Save this matrix's shared fields for OBJECTIVE: they fill in there at once if it is open, or the next time it opens"
+                    >
+                      <i class="bi bi-box-arrow-up"></i> Save to OBJECTIVE
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
               <!-- Edit -->
               <div class="dropdown">
                 <button

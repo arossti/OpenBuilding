@@ -58,6 +58,11 @@ shared with the Builders (cyan on the web). No per-app `.css` files.
 - `js/obcmatrix.mjs` + `js/obc-boot.js` — the OBC Matrix's page, after OBJECTIVE's: the sidebar of sections 01–10,
   one page of cards, the Part / Edit / View row. The matrix itself is V3's code, verbatim, in `src/obc/`
   (`src/obc/index.html` is V3's own page, still served; `OBC-Navigation.js` is not loaded by `obcmatrix.html`).
+- `js/shared/obc-objective-share.mjs` — the fields OBJECTIVE and the OBC Matrix share (`PAIRS`, Andy's rulings of
+  2026-12-02; areas are not shared yet). File > Fill from / Save to, in both apps: each keeps a snapshot of its
+  shareable values in localStorage; Save to leaves them in the other app's inbox, filled at once if it is open or at
+  its next launch (OBJECTIVE's after `objective-ready`, which `js/objective-boot.js` fires once the default case
+  has loaded).
 - `js/beam/*.mjs` — `pdf-bridge-import.mjs` (Trust / Trust + Verify) and `reference-data.mjs` (S22 Glossary).
 - `js/objective-builders.mjs` — the Builders inside OBJECTIVE: S11's row IDs open the Assembly Builder in a popup;
   Apply Selected writes the row's RSI (roadmap §10).
