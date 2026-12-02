@@ -9,6 +9,7 @@
 
 import { esc as escapeHtml } from "./shared/html-utils.mjs";
 import { initShare } from "./shared/obc-objective-share.mjs";
+import { initStamp } from "./obc-stamp.mjs";
 
 // The matrix's sections, in V3's order; `v3` is the section's #id in obcmatrix.html's #op-v3-sections.
 const OBC_TABS = [
@@ -42,6 +43,10 @@ function boot() {
   setActiveTab(readHash() || DEFAULT_TAB);
   showDisclaimerOnFirstLaunch();
   initShare("obc", { fillButton: "obc-fill-objective", saveButton: "obc-save-objective", status: setStatus });
+  // Section 01's Seal & Signature, once the matrix's start-up has drawn it (js/obc-boot.js, on DOMContentLoaded)
+  const stamp = () => window.requestAnimationFrame(() => initStamp(setStatus));
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", stamp, { once: true });
+  else stamp();
 }
 
 function setStatus(msg) {
