@@ -35,6 +35,7 @@ function boot() {
   renderSidebar();
   renderContentShell();
   wireActionBar();
+  dressOaaToggle();
   wireScroll();
   syncToggleAll();
   setActiveTab(readHash() || DEFAULT_TAB);
@@ -193,6 +194,42 @@ function wireActionBar() {
       menuOf(t).show();
     });
   }
+}
+
+// Section 01's OAA Mode switch (OBC-Section01.js puts it beside the card's title) takes the form of O4's two-way
+// switches, Easy / Expert's: "Smart [pill] Manual", the chosen word lit. V3's two buttons stay and still do the
+// work (Section 01 listens for their clicks); the pill clicks the one it points to and follows their state, and
+// V3's indicator line becomes the switch's tooltip.
+function dressOaaToggle() {
+  const header = document.querySelector("#obc-panel-info > .bw-asm-group-header");
+  if (!header) return;
+  const dress = () => {
+    const toggle = header.querySelector(".oaa-mode-toggle");
+    if (!toggle || toggle.dataset.dressed) return;
+    const smart = toggle.querySelector(".mode-smart");
+    const manual = toggle.querySelector(".mode-manual");
+    const indicator = toggle.querySelector(".mode-indicator");
+    if (!smart || !manual) return;
+    toggle.dataset.dressed = "1";
+    smart.textContent = "Smart";
+    manual.textContent = "Manual";
+    const pill = document.createElement("input");
+    pill.type = "checkbox";
+    pill.className = "op-pill op-view-pill";
+    pill.setAttribute("role", "switch");
+    pill.setAttribute("aria-label", "Manual OAA entry");
+    manual.before(pill);
+    pill.addEventListener("change", () => (pill.checked ? manual : smart).click());
+    const sync = () => {
+      pill.checked = manual.classList.contains("active");
+      const tip = (indicator?.textContent || "").replace(/^[^A-Za-z]+/, "").trim();
+      toggle.title = `OAA Mode: ${tip}`;
+    };
+    new window.MutationObserver(sync).observe(manual, { attributes: true, attributeFilter: ["class"] });
+    sync();
+  };
+  dress();
+  new window.MutationObserver(dress).observe(header, { childList: true, subtree: true });
 }
 
 const DISCLAIMER_SEEN = "obcMatrixDisclaimerSeen";
