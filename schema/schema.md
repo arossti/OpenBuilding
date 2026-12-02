@@ -49,6 +49,33 @@ the eave as it stood at 0.4.1023 for that reason): any shipped record that canno
 (`5a9256c47` or later; the remote is `private`, `origin` is the public ARTexplorer). OBJECTIVE's calculation has not
 changed since 2026-12-01: parity against V3 still 2146 / 2146 (not re-run: nothing under `src/` changed).
 
+**THE SECTION BUILDER'S BAKED JUNCTIONS — and how to re-seed them (Andy 2026-12-02: _"When we have more junctions
+solved at a final release date in March 2027, then we should re-seed these, so the process should be repeatable"_).**
+The page cannot run the solver, so it carries the app's answers for Andy's curated junctions, as the Assembly page
+carries `hft-fixture.json`. Baked 2026-12-02 on ABCD branch `Section-Junction-Bake`, at Fast, in **29 s**: 23 of the
+34 records (T 9, grade 5, eave 5, plan corner 4); 2 eaves wait on BUGLIST 291 (the R62 TJI's 3-D framing; the page
+shows the app's own "cannot solve" plate); 9 have no field in the app either (collinear, overhang, dormer). ⬜ The
+page's drawing of the fixture is the next step (ABCD `ABCD-BUILDERS.md` §7.0b ②, "NEXT: the page").
+
+**To re-seed** (each step in ABCD.EARTH's `artex-osx/` unless named):
+
+1. **Curate the junctions in the app** and bake them into the seed (ABCD memory `reference_seed_bake`: Advanced ▸
+   Builder Bake to Seed App, or `tools/bake_seed.py`), so `seed/junctions.json` holds the release's records. If
+   assemblies changed too, first re-run the assemblies' own bake: `cargo test --release --bin artexplorer-native
+   regenerate_hft_fixture -- --ignored` (~15 min), then `python3 docs/mockups/build_assembly_builder.py`.
+2. **Bake the junctions:** `cargo test --release --bin artexplorer-native regenerate_junction_fixture -- --ignored
+   --nocapture` writes `docs/mockups/junction-fixture.json`. Each record → its scenario (the seed's view with the
+   pair placed; a slab–wall pair with the slab at level) → the app's own pictures solved at Fast. Cost: about 2–8 s
+   per T, eave or corner and ~20 s per grade junction, spread over the cores (29 s for today's 34).
+3. **Check:** `cargo test the_page_carries_the_seed_junctions` must be green: it reddens whenever the seed's junctions
+   or their scenarios change without step 2. A record listed `"none"` (no view places its pair) or a picture with
+   `"waits"` (the app cannot solve it) is the app's own answer: fix it in the app, not in the fixture.
+4. **Paste into the page:** `python3 docs/mockups/build_section_builder.py` (it pastes the seed and the fixtures
+   between the page's markers), then open `docs/mockups/section-builder.html` and turn Isothermal on in the seed's view.
+5. **Ship:** ABCD's gate (`tools/sync_kg.py --write`, then `tools/gate.sh`), PR, merge; then in THIS repo
+   `npm run builders:publish` as its own PR (`builders/` is build output: never edited here), merge, and Pages
+   redeploys. The four `builders-*` witnesses (`test/witness/README.md`) before the merge.
+
 **DONE 2026-12-02, later (laptop): here #64 – #69, the OBC Matrix in O4.** The landing page's three columns of three
 (#64); the OBC Matrix at `obcmatrix.html`, V3's `src/obc/` in O4's shell and dark dress (#65); File > Fill from /
 Save to between OBJECTIVE and the matrix for their common fields (#66, `js/shared/obc-objective-share.mjs`, Andy's
