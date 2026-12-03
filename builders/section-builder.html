@@ -429,6 +429,11 @@ body{margin:0;padding:10px;display:flex;flex-direction:column;background:var(--g
 .sheet-view svg{display:block;margin:auto;width:auto;max-width:none}
 /* the Solved junctions picker: its list, and ▲ ▼ to browse it */
 .jsolved select{flex:1 1 auto;min-width:0;width:0}
+/* the overhang's edge square stands taller than a row (the app's row_lead) */
+.krow.kedges{height:auto;padding:2px 0}
+#fascia-cut{flex:0 0 auto;width:auto}
+#fascia-rise{width:64px}
+#fascia-words{white-space:nowrap}
 .jstep{flex:none;width:var(--kit-h);height:var(--kit-h);padding:0;border:0;border-radius:3px;background:var(--input);color:var(--dim);font-size:8px;line-height:1}
 .jstep:hover{color:var(--text)}
 /* ⛔ `.tblock` LIVES IN styles.css NOW — moved 2026-09-22 when the Opening Builder
@@ -654,11 +659,16 @@ svg{display:block}
     <div class="kgroup" id="fld-roof">
       <div class="krow"><button type="button" class="edit-btn kmark" data-e="roof" aria-pressed="false" title="Edit the roof's end-cut line">✎</button><span class="klab">Roof</span><div class="kctl"><div class="pick" id="p-roof"></div></div></div>
       <div class="krow" id="inl-run-roof"><span class="klab">Overhang</span><div class="kctl"><input type="number" id="overhang" value="240" min="0" max="1500" step="20" title="Overhang run, mm past the wall's exterior face"><span class="unit">mm run</span></div></div>
+      <div class="krow kedges" title="Which edges of a roof plane take the overhang. Click an edge of the square: the bottom is the eave, the two sides are the rakes (one switch), the top is a shed&#39;s high side. All on until switched. An edge a wall rises from (a roof under a clerestory, a lean-to against a taller wall) never takes one, whatever is switched here."><span class="klab">Overhang edges</span><div class="kctl" id="over-edges"></div></div>
       <div class="krow"><span class="klab">Overhang of</span><div class="kctl"><label class="flagword" title="§14.13: a Roof Overhang assembly rides the main roof's TOP plane past the wall"><input type="checkbox" class="sw" id="over-on"> a separate assembly</label></div></div>
     </div>
     <div class="kgroup" id="fld-over" hidden>
       <div class="krow"><button type="button" class="edit-btn kmark" data-e="over" aria-pressed="false" title="Edit the overhang's end-cut line">✎</button><span class="klab">Overhang</span><div class="kctl"><div class="pick" id="p-over"></div></div></div>
       <div class="krow"><span class="klab">Overhang run</span><div class="kctl"><input type="number" id="overhang2" value="240" min="0" max="1500" step="20" title="Overhang run, mm past the wall's exterior face"><span class="unit">mm run</span></div></div>
+      <div class="krow" title="How far the overhang stands off the roof&#39;s datum, mm, square to the roof: up is +. 0 = its layers start on the datum, a tier under the roof&#39;s top when the roof is the deeper stack. The joint&#39;s knife still details how each layer ends at the wall."><span class="klab">Overhang level</span><div class="kctl"><input type="number" id="over-level" value="0" min="-600" max="600" step="1"><span class="unit">mm</span></div></div>
+    </div>
+    <div class="kgroup" id="fld-fascia">
+      <div class="krow"><span class="klab">Fascia cut</span><div class="kctl"><select id="fascia-cut" title="How the overhang ends at its eave&#39;s fascia: one cut through the fascia line, and every layer and every tail ends on it. Plumb: nothing stands past the line. Square: square to the roof&#39;s slope, a saw at 90° to the rafter. Custom: square to a slope of its own, a rise : 12 from plumb (0) toward level; the roof&#39;s own pitch is the square cut. The cut&#39;s spread from level is shown beside it: 1 is plumb, 0 is level (a spread is the squared sine of the angle, a ratio and never a root). A rake ends plumb, which is also its square."><option value="plumb">Plumb cut</option><option value="square">Square cut</option><option value="slope">Custom</option></select><input type="number" id="fascia-rise" min="0" max="24" step="0.25" hidden title="The cut is square to a slope of this rise per 12, resting on the twenty-fourths: 0 is plumb, the roof&#39;s own pitch is square"><span class="unit" id="fascia-rise-u" hidden>: 12</span><span class="hint" id="fascia-words"></span></div></div>
     </div>
     <!-- the controls follow the DRAWING, top to bottom: Roof · Overhang · pitch · Upper wall · Typical floor ·
          Lower wall · storeys · Slab · Footing · Earth. In Multi-Storey the roof and slab rows hide. -->
@@ -2077,7 +2087,8 @@ function inheritRake(A, B, role = "rake"){            // F85: a dormer's FOOT st
 const planJoin = (A, B) => { const rec = pairRec("plan", A, B);
   return (rec && rec.rule) || (A && B && A.id !== B.id ? "knife" : MODES.plan.join || "mitre"); };
 function planPair(){ if (!pick.pa || !pick.pb) return null; const pk = pairKey("plan", pick.pa, pick.pb);
-  return PAIRS[pk] || (PAIRS[pk] = {role:"plan", a:pick.pa.id, b:pick.pb.id, rule:planJoin(pick.pa, pick.pb), preset:null, shift:0, dv:null}); }
+  if (!PAIRS[pk]){ PAIRS[pk] = {role:"plan", a:pick.pa.id, b:pick.pb.id, rule:planJoin(pick.pa, pick.pb), preset:null, shift:0, dv:null}; AUTO[autoKey(PAIRS[pk])] = recordIntent(recordOf(PAIRS[pk])); }
+  return PAIRS[pk]; }
 function thirdStud(){ if (!pick.pa || !pick.pb) return null; const k = PAIRS[pairKey("plan", pick.pa, pick.pb)]; return (k && k.third) || null; }
 /* derive a knife from its preset, stamping what it was derived under (corr · shift) */
 const deriveStamp = sh => corrMode+"|"+(sh||0).toFixed(1)+"|"+CUR_RR.toFixed(3);   // a preset re-derives when any input moves (pitch included — PLUMB reads it)
@@ -2089,13 +2100,14 @@ function knifeFor(role, A, B, rule, defPreset, shift){
   if (rule !== "knife"){                // run / mitre: always derived, never stored
     const t = {preset: rule==="mitre" ? "mitre" : defPreset, shift: sh, transient:true}; derive(t,A,B); return KN[key]=t;
   }
-  const pk = pairKey(role,A,B);
+  const pk = pairKey(role,A,B), born = !PAIRS[pk] || untouched(PAIRS[pk]);
   const k = PAIRS[pk] || (PAIRS[pk] = {role, a:A.id, b:B.id, rule, preset:null, shift:sh, dv:null});
   if (!k.preset || !shapeOk(k,A,B)){    // no knife yet, or the assembly's layer count changed under it: start from the preset
     k.preset = defPreset; k.dv = null; delete k.cA; delete k.cB; delete k.pts;
   }
   k.shift = sh;
   if (k.preset !== "edited" && k.dv !== deriveStamp(sh)) derive(k,A,B);   // a preset re-derives when its inputs move; an EDITED knife is the user's, kept verbatim
+  if (born) AUTO[autoKey(k)] = recordIntent(recordOf(k));
   return KN[key]=k;
 }
 /* ⭐ THE YIELD IS DERIVED, NEVER STORED ("if one adapts, it should heal again").
@@ -3734,6 +3746,7 @@ function syncRuleButtons(){
   $("fld-footing").hidden = HI.on || trv; $("fld-earth").hidden = HI.on || trv;
   $("pr-slab").hidden = !SLAB.on; $("slab-on").checked = SLAB.on; $("pr-footing").hidden = !FOOT.on; $("footing-on").checked = FOOT.on;   // §30 T3                                  // §7k: no footing, no earth in a typical storey
   $("fld-over").hidden = HI.on || !OVER.on; $("inl-run-roof").hidden = HI.on || OVER.on;
+  syncOverRows();
   on($("seg-join"),"v",planJoin(pick.pa, pick.pb));   // the corner's rule: its record's, else its default
   { const pt = thirdStud(); on($("seg-third"),"v", pt ? pt.wall : "none"); }   // #9
   const knifeOnPlan = planJoin(pick.pa, pick.pb)==="knife";
@@ -3890,23 +3903,39 @@ $("reset").onclick=()=>{ try{ localStorage.removeItem(LS_KEY); }catch(e){} locat
    The plan's "rank" join is the app's `run` rule on the wire (run-through by the role's default).
    Numbers: JSON.stringify writes `0`, serde writes `0.0` — both sides parse both.          */
 function libraryJSON(){
-  const junctions = Object.values(PAIRS).filter(k=>k.rule && !k.inherited).map(k=>{   // §6 #22: an unedited rake is its eave's
-    const rec = {role:k.role, a:k.a, b:k.b, rule: (k.role==="plan" && k.rule==="rank") ? "run" : k.rule};
-    if (k.preset){
-      rec.preset = k.preset; rec.corr = (k.dv || corrMode+"|").split("|")[0]; rec.shift_mm = k.shift||0;
-      if (k.cA) rec.reach_a = k.cA.map(c=>c.map(x=>-x));
-      if (k.cB) rec.reach_b = k.cB.map(c=>c.map(y=>-y));
-      /* §7j ② — the file carries INTENT + the drag order beside the drawn reach, so a reloaded
-         knife can heal (the app's JunctionKnife owns the same four fields) */
-      if (k.iA && k.seq){ rec.intent_a = k.iA.map(c=>c.map(x=>-x)); rec.intent_b = k.iB.map(c=>c.map(y=>-y));
-        rec.order_a = k.cA.map((c,i)=>k.seq.A[i]||0); rec.order_b = k.cB.map((c,j)=>k.seq.B[j]||0); }
-      if (k.pts) rec.pts = k.pts.map(q=>[-q[0], q[1]]);
-    }
-    if (k.third) rec.third_stud = {wall: k.third.wall==="pa" ? "a" : "b", at_mm: k.third.at};   // #9
-    return rec;
-  });
+  const junctions = Object.values(PAIRS).filter(k=>k.rule && !k.inherited).map(recordOf);   // §6 #22: an unedited rake is its eave's
   return {version:1, junctions, view: viewState()};
 }
+/* one pair's record, as the file carries it */
+function recordOf(k){
+  const rec = {role:k.role, a:k.a, b:k.b, rule: (k.role==="plan" && k.rule==="rank") ? "run" : k.rule};
+  if (k.preset){
+    rec.preset = k.preset; rec.corr = (k.dv || corrMode+"|").split("|")[0]; rec.shift_mm = k.shift||0;
+    if (k.cA) rec.reach_a = k.cA.map(c=>c.map(x=>-x));
+    if (k.cB) rec.reach_b = k.cB.map(c=>c.map(y=>-y));
+    /* §7j ② — the file carries INTENT + the drag order beside the drawn reach, so a reloaded
+       knife can heal (the app's JunctionKnife owns the same four fields) */
+    if (k.iA && k.seq){ rec.intent_a = k.iA.map(c=>c.map(x=>-x)); rec.intent_b = k.iB.map(c=>c.map(y=>-y));
+      rec.order_a = k.cA.map((c,i)=>k.seq.A[i]||0); rec.order_b = k.cB.map((c,j)=>k.seq.B[j]||0); }
+    if (k.pts) rec.pts = k.pts.map(q=>[-q[0], q[1]]);
+  }
+  if (k.third) rec.third_stud = {wall: k.third.wall==="pa" ? "a" : "b", at_mm: k.third.at};   // #9
+  return rec;
+}
+/* ⭐ WHAT A RECORD SAYS, as against what it derives (the healed-export drift, 2026-12-02): a PRESET knife's reach,
+   intent, order, points and shift are re-derived whenever its pair is shown — `knifeFor` heals a shipped knife on
+   today's thicknesses and offsets, as the app's does — so they are not anyone's edit. What the user decides is the
+   pair's rule, its preset, its correspondence and its third stud; an EDITED knife is the user's verbatim, every
+   field but its shift (the offset the view hands `knifeFor` on every build, never an edit). `changedJunctions`
+   compares this, so showing a shipped pair no longer counts as changing it. */
+const recordIntent = r => r.preset === "edited" ? BUILDERS.canonical({...r, shift_mm: undefined})
+  : BUILDERS.canonical({role: r.role, a: r.a, b: r.b, rule: r.rule, preset: r.preset ?? null, corr: r.corr ?? null, third_stud: r.third_stud ?? null});
+/* a pair that becomes a record only by being SHOWN (a knife rule by default, or the plan corner's pair) is measured
+   against what it was born as, so it is not a change until the user makes one; it follows the record while
+   untouched (the plan corner is born without a preset, then given its Ziggurat) */
+const AUTO = {};
+const autoKey = k => k.role + "|" + k.a + "|" + k.b;
+const untouched = k => AUTO[autoKey(k)] !== undefined && AUTO[autoKey(k)] === recordIntent(recordOf(k));
 /* THE VIEW BLOCK: the seed must load the DEMONSTRATION, so the file carries the page's
    opening state beside the pair library: the rise mode, storey, pitch, the overhang, and per
    mode the picks and the cell offsets. The app carries it verbatim (`JunctionLibrary::view`)
@@ -4006,8 +4035,10 @@ $("lib-record-lib").onclick = ()=>exportRecord(undefined, "artlib");
    name, asked unless given (the witness gives it). */
 let SHIPPED = {};                       // "role|a|b" → the canonical row as loaded from the seed
 const shippedKey = r => r.role+"|"+r.a+"|"+r.b;
-function takeShipped(){ SHIPPED = {}; libraryJSON().junctions.forEach(r=>{ SHIPPED[shippedKey(r)] = BUILDERS.canonical(r); }); }
-function changedJunctions(){ return libraryJSON().junctions.filter(r=>SHIPPED[shippedKey(r)] !== BUILDERS.canonical(r)); }
+function takeShipped(){ SHIPPED = {}; libraryJSON().junctions.forEach(r=>{ SHIPPED[shippedKey(r)] = recordIntent(r); }); }
+function changedJunctions(){ return libraryJSON().junctions.filter(r=>{ const k = shippedKey(r), now = recordIntent(r);
+  return SHIPPED[k] !== undefined ? SHIPPED[k] !== now : AUTO[k] !== now; }); }
+window.__changedJunctions = () => changedJunctions().map(shippedKey);   // the harness: what export to ABCD would carry
 function exportRecord(stem, kind="art"){
   const rows = changedJunctions();
   if (!rows.length){ alert("No junction here differs from the ones ABCD ships: change a pair's rule or knife first."); return null; }
@@ -4236,6 +4267,44 @@ $("svg-host").addEventListener("pointerdown", () => { if (LAST_FIT) FIT_HOLD = {
 window.addEventListener("pointerup", () => { if (FIT_HOLD) { FIT_HOLD = null; render(); } });
 $("off-slab").oninput=()=>{ SLAB_OFF = Math.max(-600, Math.min(600, +$("off-slab").value||0)); render(); syncRuleButtons(); }; $("off-slab").addEventListener("change", commitState);
 $("grade-below").oninput=()=>{ GRADE_BELOW = Math.max(0, Math.min(1500, +$("grade-below").value||0)); render(); }; $("grade-below").addEventListener("change", commitState);
+/* ⭐ THE OVERHANG'S EDGES, LEVEL AND FASCIA CUT (BUILDERS §12 OV10 · OV2 · OV13; the app's `overhang_rows`, the same
+   words, tips and order): the page drew all three from the view and had no control for any (the F95 drift). The
+   edges are the app's square (`chrome::overhang_edges`: top · left · right · bottom, the two sides one switch);
+   the level a field on the model grid, shown while a separate assembly carries the overhang; the fascia's cut
+   the app's `chrome::fascia_cut` — Plumb, Square, or Custom (a rise : 12 resting on the twenty-fourths) with
+   its degrees and exact spread beside it (`architecture::fascia_words`). */
+const OVER_EDGE_TITLES = ["overhang at a high side", "overhang at the rakes", "overhang at the rakes", "overhang at the eave"];
+// ratlat-justified: SHOWS — a custom cut's rise rests on the pitch's twenty-fourths (Lat::pitch_rest)
+const pitchRest = r => Math.max(0, Math.min(24, Math.round(r * 24) / 24));
+function fasciaWords(f){
+  if (f === "square") return "";
+  // ratlat-justified: SHOWS — the rise in twenty-fourths, whole (Lat::pitch_24)
+  const rise = fasciaRise(f), k = Math.round(rise * 24), num = 144 * 576, den = num + k * k;
+  const gcd = (a, b) => b ? gcd(b, a % b) : a, g = gcd(num, den);
+  const deg = (Math.atan2(12, rise) * 180 / Math.PI).toFixed(2).replace(/\.?0+$/, "");   // readout only, as the app's
+  return `d: ${deg}°  s: ${den === num ? "1" : (num / g) + "/" + (den / g)}`;
+}
+function syncOverRows(){
+  const host = $("over-edges"), e = OVER.edges;
+  host.textContent = "";
+  BUILDERS.edgeSquare(host, {on: [e.top, e.sides, e.sides, e.bottom], titles: OVER_EDGE_TITLES, onToggle: k => {
+    if (k === 0) e.top = !e.top; else if (k === 3) e.bottom = !e.bottom; else e.sides = !e.sides;
+    render(); syncRuleButtons(); commitState(); }});
+  const lv = $("over-level"), fr = $("fascia-rise"), f = OVER.fascia;
+  if (document.activeElement !== lv) lv.value = +OVER.level || 0;
+  const kind = f === "square" ? "square" : (f && typeof f === "object") ? "slope" : "plumb";
+  $("fascia-cut").value = kind;
+  fr.hidden = $("fascia-rise-u").hidden = kind !== "slope";
+  if (kind === "slope" && document.activeElement !== fr) fr.value = fasciaRise(f);
+  $("fascia-words").textContent = fasciaWords(f);
+  $("fld-fascia").hidden = HI.on;
+}
+// ratlat-justified: SHOWS — the level rests on the model grid, as the app's commit_grid
+$("over-level").oninput = () => { OVER.level = G(Math.max(-600, Math.min(600, +$("over-level").value || 0))); render(); syncRuleButtons(); };
+$("over-level").addEventListener("change", () => { $("over-level").value = OVER.level; commitState(); });
+$("fascia-cut").onchange = () => { const v = $("fascia-cut").value; OVER.fascia = v === "slope" ? {slope: 0} : v; render(); syncRuleButtons(); commitState(); };
+$("fascia-rise").oninput = () => { OVER.fascia = {slope: pitchRest(+$("fascia-rise").value || 0)}; render(); syncRuleButtons(); };
+$("fascia-rise").addEventListener("change", () => { $("fascia-rise").value = fasciaRise(OVER.fascia); commitState(); });
 const setRun = v => { OVERHANG = Math.max(0, v||0); $("overhang").value=OVERHANG; $("overhang2").value=OVERHANG; render(); };
 $("overhang").oninput=()=>setRun(+$("overhang").value); $("overhang2").oninput=()=>setRun(+$("overhang2").value);
 

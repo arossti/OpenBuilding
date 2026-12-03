@@ -20,8 +20,9 @@
 
 ### ▶ START HERE (handoff 2026-12-02, afternoon, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is the merge of this PR (#73, 2026-12-02, afternoon: a baked section view solves every
-curated junction it shows, ABCD #1089; before it #72, the Section page's baked junctions and picker, ABCD #1087 + #1088);
+**Where things stand.** `main` is the merge of this PR (#74, 2026-12-02, evening: the Builders drift list, ABCD #1090;
+before it #73, a baked section view solves every curated junction it shows, ABCD #1089; #72, the Section page's baked
+junctions and picker, ABCD #1087 + #1088);
 deployed to https://arossti.github.io/OpenBuilding/. The live arc is in ABCD.EARTH: **the HTML Builders brought to
 ABCD's numbers and dress** (BUGLIST #266, then §7.0b step ⑤). **Tranches 1–4 are DONE** (ABCD #1076 – #1079).
 **⑤ is DONE but for the bake:** the one-record `.artlib` (ABCD #1080, here #60), the **F95 dress** (ABCD #1081,
@@ -105,6 +106,12 @@ EVERY curated junction it shows: the five slab-at-level views draw grade + eave 
   SM, R31 and R42 Crawlspace; the picker's Slab entries) draw grade, the eave and the T together; the TookeTree and
   Kandalore eave views add their T. Re-bake 41 s (step 2 of the re-seed recipe above, unchanged). Each junction is
   solved alone in its own box, as the app does, so overlapping pictures meet at a seam.
+- **#74 / ABCD #1090, the Builders drift list:** the Section page's dock gains the app's Overhang edges (edge square),
+  Overhang level and Fascia cut (Plumb / Square / Custom rise : 12, with the app's angle and spread); the Assembly and
+  Opening pages gain a doctype, their table row heights pinned so every page keeps its pixel height; "Export to ABCD"
+  compares each junction record's intent (rule, preset, correspondence, third stud, or a hand-edited knife), so a
+  pair healed or born by being shown no longer counts as changed. Four witnesses pass, E.3.5 120.42 / 106.51.
+  NEXT: the Opening Builder bake (2-D Uf + isotherms for the 13 seed windows; measure one solve first).
 
 **DONE 2026-12-02, later (laptop): here #64 – #69, the OBC Matrix in O4.** The landing page's three columns of three
 (#64); the OBC Matrix at `obcmatrix.html`, V3's `src/obc/` in O4's shell and dark dress (#65); File > Fill from /
