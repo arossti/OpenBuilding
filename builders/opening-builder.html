@@ -635,8 +635,52 @@ Pick an opening, switch the list to <b>Materials</b> and click a wood, metal or 
           <div class="iso-plate" id="iso-plate" hidden></div>
         </div>
 
-        <!-- ⭐ THE APP'S FOLDS, IN ITS ORDER (F95; `opening_builder.rs` `section_open`): Host wall — context, Product,
-             Profile, Glazing unit — EN 673 and Parts start folded; Performance and Cost Properties open. Each remembered. -->
+        <!-- ⭐ THE APP'S FOLDS, IN ITS ORDER (F95; `opening_builder.rs` `section_open`): PERFORMANCE FIRST (Andy
+             2026-10-11: *"push the 'Readouts' section to the top of the stack of panels, rename it 'Performance'"*;
+             matched on the page 2026-12-02), then Host wall — context, Product, Profile, Glazing unit — EN 673 and Parts
+             (folded), then Cost Properties. Performance and Cost Properties start open. Each remembered. -->
+        <div class="sect-head fold-head" data-fold="performance" data-open="1">Performance</div>
+        <div class="fold-body">
+          <!-- ⭐ THE HEADLINE AND THE STANDARDS, first, as the app's Performance opens (`headline`, `standards_line`) -->
+          <div class="headline">
+            <div><div class="hl-lab">U — whole window (Uw)</div><div><span class="hl-val" id="hl-uw"></span><span class="hl-unit">W/m²K</span></div></div>
+            <div><div class="hl-lab" id="hl-inst-lab">Uw installed</div><div><span class="hl-val" id="hl-inst"></span><span class="hl-unit" id="hl-inst-unit">W/m²K</span></div></div>
+          </div>
+          <div class="std-chips" id="std-chips" aria-label="Standards"></div>
+          <div class="fgrid">
+          <label class="fld fs2"><span class="fld-lab tip" id="lab-pclass">Performance class</span><select id="f-pclass" aria-label="NAFS performance class"></select></label>
+          <label class="fld fs2"><span class="fld-lab tip" id="lab-pgrade">Performance grade</span><input type="number" id="f-pgrade" step="5" min="0" aria-label="NAFS performance grade, PG"><span class="unit">PG</span></label>
+          <label class="fld fs2"><span class="fld-lab tip" id="lab-air">Air infiltration / exfiltration</span><select id="f-air" aria-label="NAFS air infiltration and exfiltration rating"></select></label>
+        </div>
+          <!-- the headline values (F95, the app's: "just keep the headline values"); what explains a row is its
+               hover (builders.js notesToHovers), and only what is WRONG with it stays on screen -->
+          <div class="ptab d4">
+            <span class="pl head">Construction depth</span><span class="pv"><span id="f-depth"></span></span><span class="pu">mm</span><span class="pd"></span>
+            <span class="pl"><span class="tip" title="Frame face + sash face at the head, and at the sill. The two numbers a profile drawing puts down its right-hand edge.">Build-up — head · sill</span></span><span class="pv"><span id="f-build"></span></span><span class="pu">mm</span><span class="pd"></span>
+            <span class="pl"><span class="tip" id="tip-igu" title="The sealed unit: every pane and every gap.">Glazing unit</span></span><span class="pv"><span id="f-igu"></span></span><span class="pu">mm</span><span class="pd"></span>
+            <div class="pnote" data-for="tip-igu"><div class="src" id="glz-check"></div><div class="shown"></div></div>
+            <span class="pl"><span class="tip" title="Daylight opening × unit area. The frame area is what is left.">Glass area · unit area</span></span><span class="pv"><span id="f-area"></span></span><span class="pu">m²</span><span class="pd"></span>
+            <span class="pl"><span class="tip" id="tip-ug">U — glazing (Ug)</span></span><span class="pv"><span id="f-ug"></span></span><span class="pu">W/m²K</span><span class="pd"></span>
+            <span class="pl"><span class="tip" id="tip-uf">U — frame (Uf)</span></span><span class="pv"><span id="f-uf"></span></span><span class="pu">W/m²K</span><span class="pd"></span>
+            <span class="pl head"><span class="tip" id="tip-uw">U — whole window (Uw)</span></span><span class="pv"><span id="f-uw"></span></span><span class="pu">W/m²K</span><span class="pd"></span>
+            <div class="pnote" data-for="tip-uw"><div class="src" id="f-u-note"></div><div class="shown"></div></div>
+          </div>
+          <div class="ptab d4 cert-row">
+            <div class="pwide" id="cert-head"></div>
+            <span class="pl"><span class="tip" id="tip-cert-ug">Certified — glazing (Ug)</span></span><span class="pv"><span id="f-cert-ug"></span></span><span class="pu">W/m²K</span><span class="pd"><span id="d-ug"></span></span>
+            <span class="pl"><span class="tip" id="tip-cert-uf">Certified — frame (Uf)</span></span><span class="pv"><span id="f-cert-uf"></span></span><span class="pu">W/m²K</span><span class="pd"><span id="d-uf"></span></span>
+            <span class="pl head"><span class="tip" id="tip-cert-uw">Certified — whole window (Uw)</span></span><span class="pv"><span id="f-cert-uw"></span></span><span class="pu">W/m²K</span><span class="pd"><span id="d-uw"></span></span>
+            <div class="pnote" data-for="tip-cert-uw"><div class="src" id="cert-bf"></div><div class="shown"></div></div>
+            <div class="pnote" data-for="tip-cert-uw"><div class="src" id="cert-note"></div><div class="shown"></div></div>
+          </div>
+          <div class="ptab d4">
+            <span class="pl"><span class="tip" id="tip-air">Air leakage limit — NAFS</span></span><span class="pv"><span id="f-air-val"></span></span><span class="pu">L/(s·m²) @ 75 Pa</span><span class="pd"></span>
+            <span class="pl"><span class="tip" id="tip-water">Water penetration test — NAFS</span></span><span class="pv"><span id="f-water"></span></span><span class="pu">Pa</span><span class="pd"></span>
+            <div class="pnote" data-for="tip-water"><div class="src" id="f-std-note"></div><div class="shown"></div></div>
+            <span class="pl"><span class="tip" title="Fossil A1–A3, folded per UNIT — a window is bought as a thing, not by the square metre.">Embodied Carbon</span></span><span class="pv"><span id="f-eci"></span></span><span class="pu">kgCO₂e</span><span class="pd"></span>
+            <span class="pl"><span class="tip" title="The biogenic line, standalone — never folded into the Σ above unless the material says so.">Biogenic CO₂ stored</span></span><span class="pv"><span class="bio" id="f-bio"></span></span><span class="pu">kgCO₂e</span><span class="pd"></span>
+          </div>
+        </div>
         <div class="sect-head fold-head" data-fold="host">Host wall — context</div>
         <div class="fold-body">
         <!-- §2.4h.3a — EDGE CONTEXT. ⚠ "Set in" one row above is the GLAZING offset inside
@@ -788,48 +832,6 @@ Pick an opening, switch the list to <b>Materials</b> and click a wood, metal or 
         <button class="add-layer" id="btn-pane">＋ Insert Pane</button>
         <button class="add-layer" id="btn-gap">＋ Insert Gap</button>
         <span class="cap-note" id="cap-note"></span>
-        </div>
-        <div class="sect-head fold-head" data-fold="performance" data-open="1">Performance</div>
-        <div class="fold-body">
-          <!-- ⭐ THE HEADLINE AND THE STANDARDS, first, as the app's Performance opens (`headline`, `standards_line`) -->
-          <div class="headline">
-            <div><div class="hl-lab">U — whole window (Uw)</div><div><span class="hl-val" id="hl-uw"></span><span class="hl-unit">W/m²K</span></div></div>
-            <div><div class="hl-lab" id="hl-inst-lab">Uw installed</div><div><span class="hl-val" id="hl-inst"></span><span class="hl-unit" id="hl-inst-unit">W/m²K</span></div></div>
-          </div>
-          <div class="std-chips" id="std-chips" aria-label="Standards"></div>
-          <div class="fgrid">
-          <label class="fld fs2"><span class="fld-lab tip" id="lab-pclass">Performance class</span><select id="f-pclass" aria-label="NAFS performance class"></select></label>
-          <label class="fld fs2"><span class="fld-lab tip" id="lab-pgrade">Performance grade</span><input type="number" id="f-pgrade" step="5" min="0" aria-label="NAFS performance grade, PG"><span class="unit">PG</span></label>
-          <label class="fld fs2"><span class="fld-lab tip" id="lab-air">Air infiltration / exfiltration</span><select id="f-air" aria-label="NAFS air infiltration and exfiltration rating"></select></label>
-        </div>
-          <!-- the headline values (F95, the app's: "just keep the headline values"); what explains a row is its
-               hover (builders.js notesToHovers), and only what is WRONG with it stays on screen -->
-          <div class="ptab d4">
-            <span class="pl head">Construction depth</span><span class="pv"><span id="f-depth"></span></span><span class="pu">mm</span><span class="pd"></span>
-            <span class="pl"><span class="tip" title="Frame face + sash face at the head, and at the sill. The two numbers a profile drawing puts down its right-hand edge.">Build-up — head · sill</span></span><span class="pv"><span id="f-build"></span></span><span class="pu">mm</span><span class="pd"></span>
-            <span class="pl"><span class="tip" id="tip-igu" title="The sealed unit: every pane and every gap.">Glazing unit</span></span><span class="pv"><span id="f-igu"></span></span><span class="pu">mm</span><span class="pd"></span>
-            <div class="pnote" data-for="tip-igu"><div class="src" id="glz-check"></div><div class="shown"></div></div>
-            <span class="pl"><span class="tip" title="Daylight opening × unit area. The frame area is what is left.">Glass area · unit area</span></span><span class="pv"><span id="f-area"></span></span><span class="pu">m²</span><span class="pd"></span>
-            <span class="pl"><span class="tip" id="tip-ug">U — glazing (Ug)</span></span><span class="pv"><span id="f-ug"></span></span><span class="pu">W/m²K</span><span class="pd"></span>
-            <span class="pl"><span class="tip" id="tip-uf">U — frame (Uf)</span></span><span class="pv"><span id="f-uf"></span></span><span class="pu">W/m²K</span><span class="pd"></span>
-            <span class="pl head"><span class="tip" id="tip-uw">U — whole window (Uw)</span></span><span class="pv"><span id="f-uw"></span></span><span class="pu">W/m²K</span><span class="pd"></span>
-            <div class="pnote" data-for="tip-uw"><div class="src" id="f-u-note"></div><div class="shown"></div></div>
-          </div>
-          <div class="ptab d4 cert-row">
-            <div class="pwide" id="cert-head"></div>
-            <span class="pl"><span class="tip" id="tip-cert-ug">Certified — glazing (Ug)</span></span><span class="pv"><span id="f-cert-ug"></span></span><span class="pu">W/m²K</span><span class="pd"><span id="d-ug"></span></span>
-            <span class="pl"><span class="tip" id="tip-cert-uf">Certified — frame (Uf)</span></span><span class="pv"><span id="f-cert-uf"></span></span><span class="pu">W/m²K</span><span class="pd"><span id="d-uf"></span></span>
-            <span class="pl head"><span class="tip" id="tip-cert-uw">Certified — whole window (Uw)</span></span><span class="pv"><span id="f-cert-uw"></span></span><span class="pu">W/m²K</span><span class="pd"><span id="d-uw"></span></span>
-            <div class="pnote" data-for="tip-cert-uw"><div class="src" id="cert-bf"></div><div class="shown"></div></div>
-            <div class="pnote" data-for="tip-cert-uw"><div class="src" id="cert-note"></div><div class="shown"></div></div>
-          </div>
-          <div class="ptab d4">
-            <span class="pl"><span class="tip" id="tip-air">Air leakage limit — NAFS</span></span><span class="pv"><span id="f-air-val"></span></span><span class="pu">L/(s·m²) @ 75 Pa</span><span class="pd"></span>
-            <span class="pl"><span class="tip" id="tip-water">Water penetration test — NAFS</span></span><span class="pv"><span id="f-water"></span></span><span class="pu">Pa</span><span class="pd"></span>
-            <div class="pnote" data-for="tip-water"><div class="src" id="f-std-note"></div><div class="shown"></div></div>
-            <span class="pl"><span class="tip" title="Fossil A1–A3, folded per UNIT — a window is bought as a thing, not by the square metre.">Embodied Carbon</span></span><span class="pv"><span id="f-eci"></span></span><span class="pu">kgCO₂e</span><span class="pd"></span>
-            <span class="pl"><span class="tip" title="The biogenic line, standalone — never folded into the Σ above unless the material says so.">Biogenic CO₂ stored</span></span><span class="pv"><span class="bio" id="f-bio"></span></span><span class="pu">kgCO₂e</span><span class="pd"></span>
-          </div>
         </div>
         <!-- COST — a fold (Andy 2026-10-06: *"put cost data into a foldable panel like we do for Materials … fold open"*);
              the app adds an "In this scene" schedule beneath; the page has no scene, so the unit's fold only. -->
