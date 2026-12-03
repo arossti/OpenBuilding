@@ -20,8 +20,8 @@
 
 ### ▶ START HERE (handoff 2026-12-02, afternoon, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is the merge of this PR (#76, 2026-12-02, late: the Opening page's headline and standards
-line, ABCD #1093; before it #75, cancel reverts, ABCD #1091, and the Opening page's baked isotherms and LOD High, ABCD
+**Where things stand.** `main` is the merge of this PR (#77, 2026-12-02, late: the Opening page opens on Performance, as
+the app's, ABCD #1094; before it #76, the Opening page's headline and standards line, ABCD #1093; #75, cancel reverts, ABCD #1091, and the Opening page's baked isotherms and LOD High, ABCD
 #1092; #74, the Builders drift list, ABCD #1090; #73, a baked section view solves every curated junction it shows, ABCD #1089; #72, the Section page's baked
 junctions and picker, ABCD #1087 + #1088);
 deployed to https://arossti.github.io/OpenBuilding/. The live arc is in ABCD.EARTH: **the HTML Builders brought to
@@ -122,6 +122,13 @@ EVERY curated junction it shows: the five slab-at-level views draw grade + eave 
   <wall>** at the headline size (Uw,installed = Uw + Σ edge·Ψ-install / Aw from the baked solve, PROVISIONAL without
   the glazing edge), then the app's standards chips (ISO 10077-2 ✓ where the baked 2-D U_f shows). Four witnesses
   pass, E.3.5 120.42 / 106.51.
+- **#77 / ABCD #1094:** Performance is the first fold on the Opening page and in its OBJECTIVE popup (then Host wall,
+  Product, Profile, Glazing unit, Parts, Cost), as the app moved it. Four witnesses pass.
+- **Handoff (2026-12-02, late, laptop):** Andy smokes the live Builders on 12-03 (cancel, the Opening page's
+  Isothermal at Low and High, LOD High, the headline and chips, Performance first). The desktop session is fixing
+  ABCD BUGLIST #302 (a window's trims and out-sulation pass through the frame's exterior aluminium); when it lands
+  in ABCD, the page mirrors it (`buckKit`) and the Opening bake re-runs (`regenerate_opening_field_fixture`,
+  ~150 s), then republish. Then FEATURES F96 (drag a material onto an opening's part; ABCD first, then the page).
 
 **DONE 2026-12-02, later (laptop): here #64 – #69, the OBC Matrix in O4.** The landing page's three columns of three
 (#64); the OBC Matrix at `obcmatrix.html`, V3's `src/obc/` in O4's shell and dark dress (#65); File > Fill from /
