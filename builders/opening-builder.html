@@ -371,6 +371,18 @@ details.sec>summary::after{content:"";flex:1 1 0;min-width:12px;height:1px;backg
 .iso-note a{color:#8cc4ff}
 .iso-plate{margin:2px 0 6px var(--fold-in,16px);font:var(--t-small)/1.35 var(--mono);color:var(--dim);white-space:pre-wrap}
 .iso-plate b{display:block;color:var(--text);font-weight:400;margin-top:4px}
+/* ⭐ THE STANDARDS LINE (chrome.rs `standards_chips`): each claim ✓ (met, --ok) or ⏳ (pending, --warn), its working
+   in the hover — the app's row under the Opening Builder's headline */
+.std-chips{display:flex;flex-wrap:wrap;gap:2px 10px;margin:4px 0 2px;font-size:var(--t-small)}
+.std-chips span{cursor:help;white-space:nowrap}
+.std-chips .ok{color:var(--ok)} .std-chips .wait{color:var(--warn)}
+/* ⭐ THE HEADLINE (opening_builder.rs `headline`): the Performance fold's first row — Uw, and beside it the window
+   installed in its wall, each at the app's headline size (mono 20) with its unit small and dim, the working in the hover */
+.headline{display:flex;gap:40px;margin:2px 0 2px}
+.headline .hl-lab{color:var(--strong);font-weight:600}
+.headline .hl-val{font:600 20px/1.2 var(--mono);color:var(--strong);cursor:help}
+.headline .hl-val.dim{color:var(--faint)}
+.headline .hl-unit{font-size:var(--t-small);color:var(--dim);margin-left:6px}
 /*CSS-END*/
   body { background: var(--ground); color: var(--text);
     margin: 0; padding: 28px 16px 48px; display: flex; flex-direction: column; align-items: center; gap: 22px; }
@@ -779,6 +791,12 @@ Pick an opening, switch the list to <b>Materials</b> and click a wood, metal or 
         </div>
         <div class="sect-head fold-head" data-fold="performance" data-open="1">Performance</div>
         <div class="fold-body">
+          <!-- ⭐ THE HEADLINE AND THE STANDARDS, first, as the app's Performance opens (`headline`, `standards_line`) -->
+          <div class="headline">
+            <div><div class="hl-lab">U — whole window (Uw)</div><div><span class="hl-val" id="hl-uw"></span><span class="hl-unit">W/m²K</span></div></div>
+            <div><div class="hl-lab" id="hl-inst-lab">Uw installed</div><div><span class="hl-val" id="hl-inst"></span><span class="hl-unit" id="hl-inst-unit">W/m²K</span></div></div>
+          </div>
+          <div class="std-chips" id="std-chips" aria-label="Standards"></div>
           <div class="fgrid">
           <label class="fld fs2"><span class="fld-lab tip" id="lab-pclass">Performance class</span><select id="f-pclass" aria-label="NAFS performance class"></select></label>
           <label class="fld fs2"><span class="fld-lab tip" id="lab-pgrade">Performance grade</span><input type="number" id="f-pgrade" step="5" min="0" aria-label="NAFS performance grade, PG"><span class="unit">PG</span></label>
@@ -3255,9 +3273,55 @@ const BUILDERS = (() => {
     }
     if (!OISO_RAF) OISO_RAF = requestAnimationFrame(oisoWave);
   }
+  /* ⭐ THE STANDARDS LINE (Andy 2026-12-02: "Since we know ABCD holds the correct values and meet the noted ISO
+     standards, if the web page shows the same values, why can we not show the ISO standards and compliance in the
+     web fixture also?"): opening_builder.rs `standards_line`, its claims and words. ISO 10077-2 is met where the
+     page shows the app's 2-D U_f (a baked scenario with Isothermal on), else pending as the app's is while its
+     solve runs; ISO 10077-1 names the glazing edge once every side's Ψg is in (a High bake). */
+  /* ⭐ THE HEADLINE (opening_builder.rs `headline`, `uw_installed`; Andy 2026-12-02: "the Uw installed … is so
+     important we make a headline of it in the performance section … in the web fixture I have to hunt for it").
+     Uw as Performance reads it; beside it Uw,installed = Uw + (W·Ψ_head + W·Ψ_sill + 2·H·Ψ_jamb) / Aw, each side's
+     Ψ-install from the app's baked installed solve — PROVISIONAL without the glazing edge (a Low bake), as the app
+     says. No baked scenario: "—", and the hover names the desktop app. */
+  function headline(o, mx, solved) {
+    const host = HOST_BY_ID[hostId] || null, name = host ? (host.name.split(" | ")[1] || host.name) : "no host wall";
+    const uw = solved ? solved.uw : mx.Uw, edge = !!solved && ["Head", "Jamb", "Sill"].every(k => solved.sides[k].psi_g != null);
+    $("hl-uw").textContent = fmt3(uw);
+    $("hl-uw").title = solved
+      ? "ISO 10077-1 Equation (1) with the app's 2-D U_f " + fmt3(solved.uf) + (edge ? " and the glazing edge Σlg·Ψg (each side's Ψg by ISO 10077-2 Formula F.2, the HIGH trace's unit)." : ". ⚠ Without the glazing edge: Ψg is solved only on a HIGH trace — switch the LOD to High to add it; it raises Uw.")
+      : "ISO 10077-1 area weighting, U_f read 1-D. The app's 2-D U_f shows with Isothermal on, for a seed opening as shipped.";
+    $("hl-inst-lab").textContent = "Uw installed · in " + name;
+    const w = o.w / 1000, h = o.h / 1000, aw = w * h, ps = k => solved && solved.sides[k].psi;
+    const inst = solved && host && aw > 0 ? (() => { const edges = w * ps("Head") + w * ps("Sill") + 2 * h * ps("Jamb"); return [uw + edges / aw, edges]; })() : null;
+    $("hl-inst").textContent = inst ? fmt3(inst[0]) : "—";
+    $("hl-inst").classList.toggle("dim", !inst);
+    $("hl-inst-unit").textContent = inst ? (edge ? "W/m²K" : "W/m²K · PROVISIONAL") : "";
+    $("hl-inst").title = inst
+      ? "The window's U WITH its installation bridge — the installed U-value of the BC reference procedure §2.1 (PHPP's): each side's Ψ-install carried along its edge of the rough opening.\nUw,installed = Uw + (W·Ψ_head + W·Ψ_sill + 2·H·Ψ_jamb) / Aw = "
+        + fmt3(uw) + " + " + (inst[1] >= 0 ? "+" : "") + inst[1].toFixed(4) + " / " + aw.toFixed(3) + " = " + fmt3(inst[0]) + " W/m²K at W × H " + o.w + " × " + o.h + " mm.\n"
+        + "NOT a wall + window average — the wall's U stays the wall's; this is the window as its wall receives it. Ψ-install is read (ISO 10211 §12.3); Uw carries its glazing edge (ISO 10077-1 Equation (1)) on a HIGH trace — PROVISIONAL without it."
+      : !host ? "Choose a host wall (Host wall — context): the window is solved in it, and its installation bridge Ψ-install folds into Uw here."
+      : "The app solves the window in its wall and folds its installation bridge Ψ-install into Uw here. This page carries that solve for a seed opening as shipped, with Isothermal on. " + BUILDERS.DESKTOP_ONLY + ".";
+  }
+  function standardsLine(uf2d, edge) {
+    const claims = [
+      ["ISO 10077-2:2017", uf2d, "Uf by the 2-D numerical method (Annex E's films, Annex F's panel), the solver VALIDATED by the standard's own Annex I: all ten cases inside its ±3 % on L2D — run in the app (the Annex I suite) and gated in CI. The frame's hygiene check by its §6.3.4. (⏳ until the app's 2-D solve is shown: Isothermal on, a seed opening as shipped.)"],
+      ["EN 673", true, "Ug at the centre of glass by EN 673:2011's own equations and gas table."],
+      ["ISO 10077-1", false, edge
+        ? "Uw by ISO 10077-1 Equation (1), WITH the glazing edge: Σlg·Ψg, each side's Ψg along the visible glazing's perimeter (§6.3.1.3). ⏳ PENDING the PUBLISHED text: §6.3.1's definitions are read from the 2017 edition (its iTeh preview), Equation (1) from the 2014 working draft it grew from (CEN/TC 89/WG 7 N 177) — the 2017 Foreword's one change to it, the glazing bars, is in the draft."
+        : "Uw by ISO 10077-1's area weighting — ⏳ PENDING: the glazing edge Σlg·Ψg, solved on a HIGH trace (switch the LOD to High), and the PUBLISHED text (§6.3.1 read from the 2017 edition's preview; Equation (1) from the 2014 working draft)."],
+      ["ISO 10211", true, "ISO 10211:2017, READ: Ψ-install by its §12.3 Formula (18), as the BC reference procedure §3.6 applies it — the wall to the cut-off of §7.2.2 (the greater of 1 m and 3 × its thickness, adiabatic), the heat-flow films by ISO 6946 (§8.3), the dimension basis stated (to the frame)."],
+      ["ISO 13788", true, "ISO 13788:2012, READ: f_Rsi by §3.1.2; Rsi 0.25 on OPAQUE room faces (§4.4.1 — the installed wall), the frame on 10077-2's own check (13788 Table 2 / §5.4: windows and doors take 0.10 / 0.13 / 0.17, frames condense at 100 %); the mould risk at 80 % monthly-mean surface RH (§5.3); p_sat by Annex E, over ICE below 0 °C (E.2). The frame-behind-a-curtain row at 0.25 is the BC procedure's (§2.3.6), shown beside."],
+      ["NAFS / CSA A440S1", false, "The ratings are the product's; the air-leakage levels are from SECONDARY sources — ⏳ PENDING the standard's own tables."],
+    ];
+    const el = $("std-chips"); el.textContent = "";
+    for (const [name, done, why] of claims)
+      el.appendChild(Object.assign(document.createElement("span"), { className: done ? "ok" : "wait", title: why, textContent: (done ? "✓ " : "⏳ ") + name }));
+  }
   window.__openingField = () => { const rec = ofieldLive();
     return { fixture: !!OFIELD, on: ISO_ON, live: rec ? rec.id : null, drawn: document.querySelectorAll("#stage g.ofield").length,
-             note: !!document.querySelector(".sheet .iso-note"), plate: $("iso-plate").innerText, uf: $("f-uf").textContent, uw: $("f-uw").textContent }; };
+             note: !!document.querySelector(".sheet .iso-note"), plate: $("iso-plate").innerText, uf: $("f-uf").textContent, uw: $("f-uw").textContent,
+             standards: $("std-chips").innerText.replace(/\n/g, " | "), headline: $("hl-uw").textContent + " | " + $("hl-inst").textContent + " " + $("hl-inst-unit").textContent }; };
 
   function render() {
     if (!openings[selIdx]) return;
@@ -5592,6 +5656,8 @@ const BUILDERS = (() => {
     $("f-area").textContent = fmt2(mx.Ag) + " · " + fmt2(mx.Aw);
     $("f-ug").textContent = fmt3(mx.Ug);
     const solved = ofieldLive();                    // ⭐ §7.0b ⑤ — the app's 2-D U_f replaces the 1-D once solved
+    standardsLine(!!solved, !!solved && ["Head", "Jamb", "Sill"].every(k => solved.sides[k].psi_g != null));
+    headline(o, mx, solved);
     $("f-uf").textContent = fmt3(solved ? solved.uf : mx.Uf);
     $("f-uw").textContent = fmt3(solved ? solved.uw : mx.Uw);
     $("tip-ug").title = "EN 673:2011 — 1/Ug = Rse + Σ 1/(h_r + h_g) + Σ d/λ + Rsi, declared at a 283 K mean, ΔT 15 K across the gas spaces.\n\n"

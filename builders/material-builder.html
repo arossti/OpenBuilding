@@ -374,6 +374,18 @@ details.sec>summary::after{content:"";flex:1 1 0;min-width:12px;height:1px;backg
 .iso-note a{color:#8cc4ff}
 .iso-plate{margin:2px 0 6px var(--fold-in,16px);font:var(--t-small)/1.35 var(--mono);color:var(--dim);white-space:pre-wrap}
 .iso-plate b{display:block;color:var(--text);font-weight:400;margin-top:4px}
+/* ⭐ THE STANDARDS LINE (chrome.rs `standards_chips`): each claim ✓ (met, --ok) or ⏳ (pending, --warn), its working
+   in the hover — the app's row under the Opening Builder's headline */
+.std-chips{display:flex;flex-wrap:wrap;gap:2px 10px;margin:4px 0 2px;font-size:var(--t-small)}
+.std-chips span{cursor:help;white-space:nowrap}
+.std-chips .ok{color:var(--ok)} .std-chips .wait{color:var(--warn)}
+/* ⭐ THE HEADLINE (opening_builder.rs `headline`): the Performance fold's first row — Uw, and beside it the window
+   installed in its wall, each at the app's headline size (mono 20) with its unit small and dim, the working in the hover */
+.headline{display:flex;gap:40px;margin:2px 0 2px}
+.headline .hl-lab{color:var(--strong);font-weight:600}
+.headline .hl-val{font:600 20px/1.2 var(--mono);color:var(--strong);cursor:help}
+.headline .hl-val.dim{color:var(--faint)}
+.headline .hl-unit{font-size:var(--t-small);color:var(--dim);margin-left:6px}
 /*CSS-END*/
   body {
     background: var(--ground);
