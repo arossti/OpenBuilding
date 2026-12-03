@@ -20,8 +20,9 @@
 
 ### ▶ START HERE (handoff 2026-12-02, afternoon, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is the merge of this PR (#75, 2026-12-02, late: cancel reverts, ABCD #1091; the Opening
-page's baked isotherms and LOD High, ABCD #1092; before it #74, the Builders drift list, ABCD #1090; #73, a baked section view solves every curated junction it shows, ABCD #1089; #72, the Section page's baked
+**Where things stand.** `main` is the merge of this PR (#76, 2026-12-02, late: the Opening page's headline and standards
+line, ABCD #1093; before it #75, cancel reverts, ABCD #1091, and the Opening page's baked isotherms and LOD High, ABCD
+#1092; #74, the Builders drift list, ABCD #1090; #73, a baked section view solves every curated junction it shows, ABCD #1089; #72, the Section page's baked
 junctions and picker, ABCD #1087 + #1088);
 deployed to https://arossti.github.io/OpenBuilding/. The live arc is in ABCD.EARTH: **the HTML Builders brought to
 ABCD's numbers and dress** (BUGLIST #266, then §7.0b step ⑤). **Tranches 1–4 are DONE** (ABCD #1076 – #1079).
@@ -117,6 +118,10 @@ EVERY curated junction it shows: the five slab-at-level views draw grade + eave 
   U_w) and **LOD Low · High**: the page draws the traced profiles itself (`detailed_profile` ported;
   `window.__highCheck()` 8 drawings, 0 bad against the app), and the traced seed windows carry a High bake (the
   Vetta E92 tilt-turn: U_f 0.930, U_w 0.719 with Ψg). Four witnesses pass, E.3.5 120.42 / 106.51.
+- **#76 / ABCD #1093:** the Opening page's Performance opens, as the app's does, on **Uw** and **Uw installed · in
+  <wall>** at the headline size (Uw,installed = Uw + Σ edge·Ψ-install / Aw from the baked solve, PROVISIONAL without
+  the glazing edge), then the app's standards chips (ISO 10077-2 ✓ where the baked 2-D U_f shows). Four witnesses
+  pass, E.3.5 120.42 / 106.51.
 
 **DONE 2026-12-02, later (laptop): here #64 – #69, the OBC Matrix in O4.** The landing page's three columns of three
 (#64); the OBC Matrix at `obcmatrix.html`, V3's `src/obc/` in O4's shell and dark dress (#65); File > Fill from /
