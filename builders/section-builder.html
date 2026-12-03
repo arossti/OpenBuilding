@@ -597,7 +597,7 @@ svg{display:block}
       <button type="button" id="lib-record" title="Save the junctions you changed or made here as one record for ABCD (a .art): ABCD's File ▸ Open, Import or Merge adds the pairs it lacks to the open file and replaces nothing">export to ABCD</button>
       <button type="button" id="lib-record-lib" title="Save the junctions you changed or made here as one record for your ABCD Office Library (a .artlib): ABCD's Builder Manager ▸ Import .artlib into Office Library adds each pair your shelf lacks; a shipped pair you changed becomes your version of it, and a pair already yours is kept">export to Office Library</button>
       <button type="button" id="lib-import" title="Load a junctions.json — the app's, or one exported here">import</button><input type="file" id="lib-import-file" accept="application/json,.json" hidden>
-      <button type="button" id="lib-cancel" title="Revert to the last export (this session)">cancel</button>
+      <button type="button" id="lib-cancel" title="Put everything back as it was when this page opened (or at the last export, if there was one since)">cancel</button>
       <button type="button" id="reset" title="Forget the saved state and start from the seed defaults">reset</button></div>
     <div class="close">✕</div>
   </div>
@@ -1396,6 +1396,45 @@ const BUILDERS = (() => {
     const bin = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
     return new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
   }
+  /* ⭐ A BAKED FIELD'S PICTURE (the junction and opening bakes share the code: a u16 per cell, a field share ×1000,
+     an air 2000 + its share ×1000, row 0 first): `fieldCells` unpacks it; `fieldPicture` paints it F× finer —
+     bilinear between the construction's cells, the airs flat (an air keeps its own temperature) — in the 2 °C
+     bands, and traces the isotherms (`isoSegments`, in cell units). Returns {url, segs}. */
+  async function fieldCells(b64, n) {
+    const bytes = await gunzipB64(b64), cells = new Uint16Array(n);
+    for (let i = 0; i < n; i++) cells[i] = bytes[2 * i] | (bytes[2 * i + 1] << 8);
+    return cells;
+  }
+  function fieldPicture(w, h, cells, out, F = 4) {
+    const W = w * F, H = h * F;
+    const air = (i, j) => cells[j * w + i] >= 2000;
+    const share = (i, j) => { const v = cells[j * w + i]; return (v >= 2000 ? v - 2000 : v) / 1000; };
+    const lut = Array.from({ length: bandCount(out) }, (_, b) => colourOf(spanOf(out)[0] + (b + 0.5) * BAND_C, out));
+    const rgb = s => lut[bandOf(celsius(s, out), out)];
+    const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    const g = cv.getContext("2d"), img = g.createImageData(W, H), d = img.data;
+    const cl = (v, n) => v < 0 ? 0 : v > n - 1 ? n - 1 : v;
+    for (let py = 0; py < H; py++) {
+      // ratlat-justified: SHOWS — the page's picture of the app's field: which baked cell a screen pixel reads
+      const fy = (py + 0.5) / F - 0.5, j0 = Math.floor(fy), ty = fy - j0, jn = cl(Math.round(fy), h), ja = cl(j0, h), jb = cl(j0 + 1, h);
+      for (let px = 0; px < W; px++) {
+        // ratlat-justified: SHOWS — the page's picture of the app's field: which baked cell a screen pixel reads
+        const fx = (px + 0.5) / F - 0.5, i0 = Math.floor(fx), tx = fx - i0, inr = cl(Math.round(fx), w), ia = cl(i0, w), ib = cl(i0 + 1, w);
+        let s;
+        if (air(inr, jn)) s = share(inr, jn);
+        else {
+          let sw = 0, ss = 0;
+          const add = (i, j, wt) => { if (wt > 0 && !air(i, j)) { sw += wt; ss += wt * share(i, j); } };
+          add(ia, ja, (1 - tx) * (1 - ty)); add(ib, ja, tx * (1 - ty)); add(ia, jb, (1 - tx) * ty); add(ib, jb, tx * ty);
+          s = sw > 0 ? ss / sw : share(inr, jn);
+        }
+        const c = rgb(s), k = 4 * (py * W + px);
+        d[k] = c[0]; d[k + 1] = c[1]; d[k + 2] = c[2]; d[k + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+    return { url: cv.toDataURL("image/png"), segs: isoSegments(share, w, h, out, air) };
+  }
   /* ⭐ THE DESKTOP-APP MESSAGE (Andy 2026-12-01): ANYTHING BUT THE DEFAULT SCENARIO — a baked solve the page no
      longer describes — shows these words where the field would be, the same on every Builder page. */
   const SHOP_URL = "https://openbuilding.ca/shop/";
@@ -1414,7 +1453,7 @@ const BUILDERS = (() => {
   return { SVGNS, svgEl, tip, REF_RED, CELL_BLUE, cellLine, folds, notesToHovers, drawingSvg, panelSvg, saveDrawing, MIN_STRUCTURAL_MM, MIN_SOLID_MASS_MM, massFamily, isAirId, structureRun, ARROW_HIT, HANDLE_R, HANDLE_HIT, arrowPath, arrow, handle, snapNearest, snapTo, drag, edgeSquare,
            recordArt, recordArtlib, zipStored, crc32, slugId, freeId, canonical, downloadText, downloadRecord,
            ROOM_C, BAND_C, celsius, spanOf, bandCount, bandOf, turbo, colourOf, isothermShare, waveColour, isoSegments, isoLegend,
-           gunzipB64, SHOP_URL, DESKTOP_ONLY, desktopOnly };
+           gunzipB64, fieldCells, fieldPicture, SHOP_URL, DESKTOP_ONLY, desktopOnly };
 })();
 /*JS-END*/</script>
 <script>
@@ -4023,7 +4062,7 @@ function saveSidecar(){
 }
 /* §14.18: export and cancel live in the titlebar button row with undo/redo/import/reset.
    `export` prompts for a name and writes junctions.<name>.json, never the primary (§14.17
-   Rule 1); `cancel` reverts to the last export. */
+   Rule 1); `cancel` puts the page back as it opened, or as at the last export since. */
 $("lib-export").onclick = saveSidecar;
 $("lib-record").onclick = ()=>exportRecord();
 $("lib-record-lib").onclick = ()=>exportRecord(undefined, "artlib");
@@ -4099,44 +4138,8 @@ const JPIC = new Map();
 function jpic(p){
   if (JPIC.has(p)) return JPIC.get(p);
   JPIC.set(p, null);                                 // pending
-  BUILDERS.gunzipB64(p.grid).then(bytes => {
-    const cells = new Uint16Array(p.w * p.h);
-    for (let i = 0; i < cells.length; i++) cells[i] = bytes[2*i] | (bytes[2*i+1] << 8);
-    JPIC.set(p, jpicture(p, cells));
-    render();
-  });
+  BUILDERS.fieldCells(p.grid, p.w * p.h).then(cells => { JPIC.set(p, BUILDERS.fieldPicture(p.w, p.h, cells, JFIX.outside_c)); render(); });
   return null;
-}
-function jpicture(p, cells){
-  const {w, h} = p, out = JFIX.outside_c, F = 4, W = w*F, H = h*F;
-  const air = (i, j) => cells[j*w + i] >= 2000;
-  const share = (i, j) => { const v = cells[j*w + i]; return (v >= 2000 ? v - 2000 : v) / 1000; };
-  const lut = Array.from({length: BUILDERS.bandCount(out)}, (_, b) => BUILDERS.colourOf(BUILDERS.spanOf(out)[0] + (b + 0.5) * BUILDERS.BAND_C, out));
-  const rgb = s => lut[BUILDERS.bandOf(BUILDERS.celsius(s, out), out)];
-  const cv = document.createElement("canvas"); cv.width = W; cv.height = H;
-  const g = cv.getContext("2d"), img = g.createImageData(W, H), d = img.data;
-  // ratlat-justified: SHOWS — the page's picture of the app's field: which baked cell a screen pixel reads
-  const cl = (v, n) => v < 0 ? 0 : v > n - 1 ? n - 1 : v;
-  for (let py = 0; py < H; py++){
-    // ratlat-justified: SHOWS — the page's picture of the app's field: which baked cell a screen pixel reads
-    const fy = (py + 0.5) / F - 0.5, j0 = Math.floor(fy), ty = fy - j0, jn = cl(Math.round(fy), h), ja = cl(j0, h), jb = cl(j0 + 1, h);
-    for (let px = 0; px < W; px++){
-      // ratlat-justified: SHOWS — the page's picture of the app's field: which baked cell a screen pixel reads
-      const fx = (px + 0.5) / F - 0.5, i0 = Math.floor(fx), tx = fx - i0, inr = cl(Math.round(fx), w), ia = cl(i0, w), ib = cl(i0 + 1, w);
-      let s;
-      if (air(inr, jn)) s = share(inr, jn);
-      else {
-        let sw = 0, ss = 0;
-        const add = (i, j, wt) => { if (wt > 0 && !air(i, j)){ sw += wt; ss += wt * share(i, j); } };
-        add(ia, ja, (1-tx)*(1-ty)); add(ib, ja, tx*(1-ty)); add(ia, jb, (1-tx)*ty); add(ib, jb, tx*ty);
-        s = sw > 0 ? ss / sw : share(inr, jn);
-      }
-      const c = rgb(s), k = 4 * (py*W + px);
-      d[k] = c[0]; d[k+1] = c[1]; d[k+2] = c[2]; d[k+3] = 255;
-    }
-  }
-  g.putImageData(img, 0, 0);
-  return {url: cv.toDataURL("image/png"), segs: BUILDERS.isoSegments(share, w, h, out, air)};
 }
 /* one picture into a sheet's <svg>, in its world mm (the sheet's group is scale(1,-1); this one turns back, so
    y is −mm): the bands and isotherms clipped to the picture's extent, the construction in white over them, as
@@ -4243,7 +4246,7 @@ window.__junctionField = () => { const sc = $("t-iso").checked && JFIX ? liveSce
           solved: JSOLVED.length, sel: JSEL, selLabel: JSEL < 0 ? null : JSOLVED[JSEL].label, face: target,
           drawn: document.querySelectorAll("g.jfield").length, note: !!document.querySelector(".iso-note"), plate: $("iso-plate").innerText,
           key: target==="dormer" ? null : jfixKey(target)}; };
-$("lib-cancel").onclick = ()=>{ if (LAST_SAVED){ applySnapshot(LAST_SAVED); commitState(); } else undo(); };
+$("lib-cancel").onclick = ()=>{ if (LAST_SAVED){ applySnapshot(LAST_SAVED); commitState(); } };   // back to the page as it opened, or the last export: one undoable step
 $("lib-import").onclick=()=>$("lib-import-file").click();
 $("lib-import-file").onchange=e=>{
   const f = e.target.files && e.target.files[0]; if (!f) return;
@@ -4405,6 +4408,7 @@ if(!matList.length || !asmList.length){
   }
   if (saved && saved.pairs) { try { applySnapshot(saved); } catch(e){ console.warn("saved state not applied", e); } }   // the working state beats the seed, as the user's file beats the seed in the app
   commitState();
+  LAST_SAVED = stateSnapshot();                                  // cancel returns here: noodling is never a commitment (Andy 2026-12-02)
   checkSectionsAgainstFixture();                                 // ⭐ tranche 4: the page checks itself against the app
 }
 })();

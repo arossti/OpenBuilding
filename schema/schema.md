@@ -20,8 +20,8 @@
 
 ### ▶ START HERE (handoff 2026-12-02, afternoon, the laptop `M2max`) — written for a cold start after a /clear
 
-**Where things stand.** `main` is the merge of this PR (#74, 2026-12-02, evening: the Builders drift list, ABCD #1090;
-before it #73, a baked section view solves every curated junction it shows, ABCD #1089; #72, the Section page's baked
+**Where things stand.** `main` is the merge of this PR (#75, 2026-12-02, late: cancel reverts, ABCD #1091; the Opening
+page's baked isotherms and LOD High, ABCD #1092; before it #74, the Builders drift list, ABCD #1090; #73, a baked section view solves every curated junction it shows, ABCD #1089; #72, the Section page's baked
 junctions and picker, ABCD #1087 + #1088);
 deployed to https://arossti.github.io/OpenBuilding/. The live arc is in ABCD.EARTH: **the HTML Builders brought to
 ABCD's numbers and dress** (BUGLIST #266, then §7.0b step ⑤). **Tranches 1–4 are DONE** (ABCD #1076 – #1079).
@@ -111,7 +111,12 @@ EVERY curated junction it shows: the five slab-at-level views draw grade + eave 
   Opening pages gain a doctype, their table row heights pinned so every page keeps its pixel height; "Export to ABCD"
   compares each junction record's intent (rule, preset, correspondence, third stud, or a hand-edited knife), so a
   pair healed or born by being shown no longer counts as changed. Four witnesses pass, E.3.5 120.42 / 106.51.
-  NEXT: the Opening Builder bake (2-D Uf + isotherms for the 13 seed windows; measure one solve first).
+- **#75 / ABCD #1091 + #1092:** cancel on the Opening, Assembly and Section pages puts the page back as it opened
+  (or as at the last export), one undoable step, saved. The Opening page gains **Isothermal** (the app's installed
+  fields for each seed window as shipped in its default host, baked at Low; Performance reads the solved U_f and
+  U_w) and **LOD Low · High**: the page draws the traced profiles itself (`detailed_profile` ported;
+  `window.__highCheck()` 8 drawings, 0 bad against the app), and the traced seed windows carry a High bake (the
+  Vetta E92 tilt-turn: U_f 0.930, U_w 0.719 with Ψg). Four witnesses pass, E.3.5 120.42 / 106.51.
 
 **DONE 2026-12-02, later (laptop): here #64 – #69, the OBC Matrix in O4.** The landing page's three columns of three
 (#64); the OBC Matrix at `obcmatrix.html`, V3's `src/obc/` in O4's shell and dark dress (#65); File > Fill from /
