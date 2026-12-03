@@ -53,6 +53,10 @@ shared with the Builders (cyan on the web). No per-app `.css` files.
 ### JS — ES modules, no build
 
 - `js/*.mjs` — Take Off, Eh! core + per-page entries (`app.mjs`, `objective4.mjs` = OBJECTIVE's router, `database.mjs`, …)
+- `js/dxf-export.mjs` — Take Off, Eh!'s Export DXF (toolbar): the page on screen at its scale (inches for a sheet
+  measured in feet, else mm), sorted onto layers (WALLS, LINES-\*, DASHES, TEXT, HATCH, SOLID, POCHE-/FILL- per fill
+  colour, MASK-WHITE, SHEET) for ABCD's DXF-IN. Reads outlined-stroke plots (no strokes, only fills) back into
+  centrelines. Pure; `npm run pdf-to-dxf -- <pdf> --page N --scale 48 --imperial` runs it in node.
 - `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S22 router, the dashboard, and V3's start-up.
   OBJECTIVE itself is V3's code, verbatim, in `src/` (engine, sections S01–S21, case studies) + `climate/`.
 - `js/obcmatrix.mjs` + `js/obc-boot.js` — the OBC Matrix's page, after OBJECTIVE's: the sidebar of sections 01–10,
