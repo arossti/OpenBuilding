@@ -257,9 +257,23 @@ html.theme-dark body {
   line-height: 1;
 }
 
-/* an inline-SVG glyph where Bootstrap Icons has none (Export DXF): sat as the font's glyphs sit */
-.export-btn .bi-svg {
-  vertical-align: -0.125em;
+/* An icon from the site's sprite (graphics/icons.svg, built by schema/scripts/build-icons.mjs): Lucide's, or
+   ABCD.EARTH's own Architecture glyph, drawn in two inks as the app draws it: the house in the light ink, the tool's
+   lit line in the action ink (Andy 2026-12-04: "where ABCD has its own glyph, use ABCD's"). --lw scales ABCD's pens
+   (1.00 and 0.94 of a grid unit) to Lucide's 2. */
+.ob-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  vertical-align: -3px;
+  overflow: visible;
+  --lw: 2;
+  --glyph-ink: var(--text-dim);
+  --glyph-action: var(--accent-lit);
+}
+.tool-btn.active .ob-icon {
+  --glyph-ink: rgba(255, 255, 255, 0.7);
+  --glyph-action: #fff;
 }
 
 /* ── Toolbar Tooltips (data-tip attribute) ────────────── */
@@ -372,8 +386,15 @@ html.theme-dark body {
   cursor: pointer;
   font-family: var(--font);
 }
-#toolbar .op-menu .dropdown-item .bi-svg {
-  vertical-align: -0.125em;
+#toolbar .op-menu .dropdown-item > .ob-icon {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+  color: var(--text-dim);
+}
+#toolbar .op-menu .dropdown-item:hover > .ob-icon,
+#toolbar .op-menu .dropdown-item:focus > .ob-icon {
+  color: inherit;
 }
 #toolbar .op-menu .dropdown-divider {
   height: 0;

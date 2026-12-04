@@ -18,7 +18,8 @@
     "pdf-to-dxf": "node schema/scripts/pdf-to-dxf.mjs",
     "trace-to-description": "node schema/scripts/trace-to-description.mjs",
     "builders:check": "python3 ../../ABCD.EARTH/artex-osx/docs/mockups/publish_builders.py --to builders --check",
-    "builders:publish": "python3 ../../ABCD.EARTH/artex-osx/docs/mockups/publish_builders.py --to builders"
+    "builders:publish": "python3 ../../ABCD.EARTH/artex-osx/docs/mockups/publish_builders.py --to builders",
+    "icons": "node schema/scripts/build-icons.mjs"
   },
   "devDependencies": {
     "eslint": "^10.1.0",

@@ -7,7 +7,6 @@
     <link rel="icon" type="image/svg+xml" href="graphics/ob-favicon.svg" />
     <link rel="icon" type="image/png" href="graphics/ob-logo-sm.png" />
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="obstyles.css" />
   </head>
 
@@ -27,7 +26,8 @@
             <ul class="op-menu" aria-labelledby="to-menu-file">
               <li>
                 <button class="dropdown-item" type="button" onclick="PP.openPdf()" title="Open a construction PDF">
-                  <i class="bi bi-file-earmark-pdf"></i> Open PDF…
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-file-text" /></svg> Open
+                  PDF…
                 </button>
               </li>
               <li>
@@ -37,19 +37,24 @@
                   onclick="PP.openProject()"
                   title="Open a project saved as JSON"
                 >
-                  <i class="bi bi-folder2-open"></i> Open Project…
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-folder-open" /></svg>
+                  Open Project…
                 </button>
               </li>
               <li>
                 <button class="dropdown-item" type="button" onclick="PP.exportJSON()" title="Save the project as JSON">
-                  <i class="bi bi-filetype-json"></i> Save Project
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-save" /></svg> Save
+                  Project
                 </button>
               </li>
               <li><hr class="dropdown-divider" /></li>
               <li><h6 class="dropdown-header">Export</h6></li>
               <li>
                 <button class="dropdown-item" type="button" onclick="PP.exportCSV()" title="Every measurement, as CSV">
-                  <i class="bi bi-filetype-csv"></i> Measurements (CSV)
+                  <svg class="ob-icon" aria-hidden="true">
+                    <use href="graphics/icons.svg#lucide-file-spreadsheet" />
+                  </svg>
+                  Measurements (CSV)
                 </button>
               </li>
               <li>
@@ -59,33 +64,9 @@
                   onclick="PP.exportDXF()"
                   title="This page as DXF, at its scale, on layers: ABCD's File ▸ Import…"
                 >
-                  <!-- the DXF glyph the toolbar button had: Bootstrap Icons has no filetype-dxf -->
-                  <i class="bi"
-                    ><svg
-                      class="bi-svg"
-                      width="1em"
-                      height="1em"
-                      viewBox="0 0 16 16"
-                      fill="currentColor"
-                      aria-hidden="true"
-                    >
-                      <path
-                        fill-rule="evenodd"
-                        d="M14 4.5V14a2 2 0 0 1-2 2h-1v-1h1a1 1 0 0 0 1-1V4.5h-2A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v9H2V2a2 2 0 0 1 2-2h5.5z"
-                      />
-                      <text
-                        x="0.2"
-                        y="15.85"
-                        font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"
-                        font-size="5.4"
-                        font-weight="700"
-                        textLength="10.6"
-                        lengthAdjust="spacingAndGlyphs"
-                      >
-                        DXF
-                      </text>
-                    </svg></i
-                  >
+                  <svg class="ob-icon" aria-hidden="true">
+                    <use href="graphics/icons.svg#lucide-drafting-compass" />
+                  </svg>
                   This Page (DXF)
                 </button>
               </li>
@@ -96,7 +77,8 @@
                   onclick="PP.exportGridToml()"
                   title="This page's grid, for the building description (TOML)"
                 >
-                  <i class="bi bi-grid-3x3"></i> This Page's Grid (TOML)
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-frame" /></svg> This
+                  Page's Grid (TOML)
                 </button>
               </li>
               <li>
@@ -106,7 +88,8 @@
                   onclick="PP.exportDescription()"
                   title="The building description for ABCD (TOML): grid, storeys, rings, openings, roof, foundation walls"
                 >
-                  <i class="bi bi-buildings"></i> Building Description for ABCD (TOML)
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-building-2" /></svg>
+                  Building Description for ABCD (TOML)
                 </button>
               </li>
             </ul>
@@ -118,12 +101,14 @@
             <ul class="op-menu" aria-labelledby="to-menu-edit">
               <li>
                 <button class="dropdown-item" type="button" onclick="PP.undo()" title="Undo the last polygon or ruler">
-                  <i class="bi bi-arrow-counterclockwise"></i> Undo <span class="op-menu-key">⌘Z</span>
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-undo-2" /></svg> Undo
+                  <span class="op-menu-key">⌘Z</span>
                 </button>
               </li>
               <li>
                 <button class="dropdown-item" type="button" onclick="PP.redo()" title="Redo what was undone">
-                  <i class="bi bi-arrow-clockwise"></i> Redo <span class="op-menu-key">⇧⌘Z</span>
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-redo-2" /></svg> Redo
+                  <span class="op-menu-key">⇧⌘Z</span>
                 </button>
               </li>
             </ul>
@@ -135,28 +120,33 @@
             <ul class="op-menu" aria-labelledby="to-menu-view">
               <li>
                 <button class="dropdown-item" type="button" onclick="PP.zoomIn()">
-                  <i class="bi bi-zoom-in"></i> Zoom In <span class="op-menu-key">+</span>
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-zoom-in" /></svg> Zoom In
+                  <span class="op-menu-key">+</span>
                 </button>
               </li>
               <li>
                 <button class="dropdown-item" type="button" onclick="PP.zoomOut()">
-                  <i class="bi bi-zoom-out"></i> Zoom Out <span class="op-menu-key">−</span>
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-zoom-out" /></svg> Zoom
+                  Out <span class="op-menu-key">−</span>
                 </button>
               </li>
               <li>
                 <button class="dropdown-item" type="button" onclick="PP.zoomFit()">
-                  <i class="bi bi-fullscreen"></i> Fit to View <span class="op-menu-key">F</span>
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-maximize" /></svg> Fit to
+                  View <span class="op-menu-key">F</span>
                 </button>
               </li>
               <li><hr class="dropdown-divider" /></li>
               <li>
                 <button class="dropdown-item" type="button" onclick="PP.prevPage()">
-                  <i class="bi bi-chevron-left"></i> Previous Page <span class="op-menu-key">←</span>
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-chevron-left" /></svg>
+                  Previous Page <span class="op-menu-key">←</span>
                 </button>
               </li>
               <li>
                 <button class="dropdown-item" type="button" onclick="PP.nextPage()">
-                  <i class="bi bi-chevron-right"></i> Next Page <span class="op-menu-key">→</span>
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-chevron-right" /></svg>
+                  Next Page <span class="op-menu-key">→</span>
                 </button>
               </li>
               <li><hr class="dropdown-divider" /></li>
@@ -167,7 +157,8 @@
                   onclick="PP.openSummaryTable()"
                   title="Every measurement in one table, with its CSV"
                 >
-                  <i class="bi bi-table"></i> Measurement Summary
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-clipboard-list" /></svg>
+                  Measurement Summary
                 </button>
               </li>
             </ul>
@@ -178,24 +169,24 @@
 
         <!-- Tools -->
         <button class="tool-btn active" data-tool="navigate" data-tip="Navigate / Pan [V]">
-          <i class="bi bi-hand-index"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-hand-grab" /></svg>
         </button>
         <button class="tool-btn" data-tool="measure" data-tip="Measure Area [M] — draw rectangle or polygon">
-          <i class="bi bi-building-add"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#abcd-polygons" /></svg>
         </button>
         <select id="measure-method" title="Measurement method" onchange="PP.setMeasureMethod(this.value)">
           <option value="rectangle">Rectangle</option>
           <option value="polygon">Polygon</option>
         </select>
         <button class="tool-btn" data-tool="window" data-tip="Measure Window [W] — subtract from wall area">
-          <i class="bi bi-border-all"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#abcd-openings-windows" /></svg>
         </button>
         <button
           class="tool-btn"
           data-tool="door"
           data-tip="Door [E] — on an interior run: click the hinge, then the quarter it swings into (pull a node to stretch it); elsewhere an opening, subtracted from its wall"
         >
-          <i class="bi bi-door-closed"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#abcd-openings-doors" /></svg>
         </button>
         <select
           id="door-product"
@@ -211,10 +202,10 @@
           data-tool="stamp"
           data-tip="Same size as… [K] — click a window or door, then click to place copies of it (top-left corner)"
         >
-          <i class="bi bi-copy"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-stamp" /></svg>
         </button>
         <button class="tool-btn" data-tool="polyline" data-tip="Polyline [P] — linear feature (interior wall, footing)">
-          <i class="bi bi-bezier2"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#abcd-polylines" /></svg>
         </button>
         <button
           class="tool-btn active"
@@ -222,7 +213,7 @@
           onclick="PP.toggleOrtho()"
           data-tip="Ortho lock: polylines run square to the sheet (on by default; hold Shift to release one click)"
         >
-          <i class="bi bi-plus-lg"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-angle" /></svg>
         </button>
         <select
           id="component-tag"
@@ -240,46 +231,50 @@
           <option value="">(no assembly)</option>
         </select>
         <button class="tool-btn" data-tool="ruler" data-tip="Ruler [L] — measure a linear distance">
-          <i class="bi bi-rulers"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-ruler" /></svg>
         </button>
         <button class="tool-btn" data-tool="checkscale" data-tip="Check Scale [S] — set or verify page scale">
-          <i class="bi bi-aspect-ratio"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-ruler-dimension-line" /></svg>
         </button>
         <button class="tool-btn" data-tool="calibrate" data-tip="Calibrate [C] — two-point scale verification">
-          <i class="bi bi-crosshair2"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-crosshair" /></svg>
         </button>
         <button
           class="tool-btn"
           onclick="PP.autoCalibrate()"
           data-tip="Auto-Calibrate [A] — detect scale from dimension strings"
         >
-          <i class="bi bi-stars"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-sparkles" /></svg>
         </button>
         <button class="tool-btn" onclick="PP.autoDetect()" data-tip="Auto-Detect [D] — detect building outline">
-          <i class="bi bi-magic"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-wand-sparkles" /></svg>
         </button>
         <button
           class="tool-btn"
           onclick="PP.tightenOculus()"
           data-tip="Oculus [O] — tighten detected polygon one detent inward"
         >
-          <i class="bi bi-arrows-angle-contract"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-shrink" /></svg>
         </button>
         <button
           class="tool-btn"
           onclick="PP.loosenOculus()"
           data-tip="Expand — loosen detected polygon one detent outward"
         >
-          <i class="bi bi-arrows-angle-expand"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-expand" /></svg>
         </button>
 
         <div class="toolbar-sep"></div>
 
         <!-- Zoom -->
-        <button class="tool-btn" onclick="PP.zoomIn()" data-tip="Zoom In [+]"><i class="bi bi-zoom-in"></i></button>
-        <button class="tool-btn" onclick="PP.zoomOut()" data-tip="Zoom Out [-]"><i class="bi bi-zoom-out"></i></button>
+        <button class="tool-btn" onclick="PP.zoomIn()" data-tip="Zoom In [+]">
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>
+        </button>
+        <button class="tool-btn" onclick="PP.zoomOut()" data-tip="Zoom Out [-]">
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-zoom-out" /></svg>
+        </button>
         <button class="tool-btn" onclick="PP.zoomFit()" data-tip="Fit to View [F]">
-          <i class="bi bi-fullscreen"></i>
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-maximize" /></svg>
         </button>
 
         <div class="toolbar-sep"></div>
