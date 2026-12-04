@@ -89,7 +89,9 @@ export function savePolygons(pageNum, polygons) {
         // a wall's facing (summary table): OBJECTIVE's import groups walls, windows and doors by it
         facing: p.facing || null,
         // the floor whose inside area is OBJECTIVE's ceiling (S11 Roof d_85): js/shared/top-floor.mjs
-        top_floor: p.top_floor === true
+        top_floor: p.top_floor === true,
+        // "same size as…": a stamped copy's source (polygon-tool startPolygon)
+        same_as: p.same_as || null
       };
     });
     _touch();

@@ -55,6 +55,7 @@
 - **B:** the top-floor flag in Take Off's summary table (saved like `facing`), and d_85 written from it.
   - **BUILT 12-04** (`js/shared/top-floor.mjs`, shared by both pages). Each floor row (slab foundation / above grade, building scope) has a "top floor" radio in the Facing column. One is set across the project. Until the user picks one, the default is the floor on the last floor sheet, marked "default". It is saved as `top_floor`. d_85 = that floor's inside area: Greystone A2.04 = 372.41. The traced roof no longer feeds d_85.
 - **C:** "same size as…", the window stamp in Take Off.
+  - **BUILT 12-04.** The toolbar's copy button, or K: click a window or door, then click to place copies by their top-left corner (snapped; Esc ends). A copy keeps the source's size in metres, so it is right on a sheet at another scale. It is linked as `same_as` = the first of its family, shown "= Window 1 S1" in the summary table, and the import never asks about a family's size. Reshaping a copy by hand unlinks it. Polygon ids now carry a counter (`_newId`), so two made in one millisecond no longer collide.
 - **The test for each:** import the saved Greystone JSON. Expect 61 windows = 101.40 m² in 22 rows, 5 doors = 10.37 m², d_85 = 372.41 (A2.04), and nothing dropped.
 
 **Then:** the trace-to-description tool (`[plans.*]`, `[[storeys]]`, ABCD `GREYSTONE.toml` + `building_gen.py` on ABCD main), then the `obstyles.css` audit.

@@ -25,6 +25,12 @@ var _colorIdx = 0,
   _nextWinId = 1,
   _nextDoorId = 1,
   _nextLineId = 1;
+// Ids are the time plus a counter: two polygons made in one millisecond (a
+// script, or a stamp of copies) must not share one.
+var _idSeq = 0;
+function _newId(prefix) {
+  return prefix + Date.now() + "_" + _idSeq++;
+}
 var _undoStack = []; // snapshots for undo
 var _redoStack = [];
 var _onUndoPushCallback = null;
@@ -92,16 +98,16 @@ export function startPolygon(pageNum, label, opts) {
   var defaultLabel, id;
   if (type === "window") {
     defaultLabel = "Window " + _nextWinId++;
-    id = "win_" + Date.now();
+    id = _newId("win_");
   } else if (type === "door") {
     defaultLabel = "Door " + _nextDoorId++;
-    id = "door_" + Date.now();
+    id = _newId("door_");
   } else if (type === "polyline") {
     defaultLabel = "Line " + _nextLineId++;
-    id = "line_" + Date.now();
+    id = _newId("line_");
   } else {
     defaultLabel = "Area " + _nextId++;
-    id = "poly_" + Date.now();
+    id = _newId("poly_");
   }
   _polygons[pageNum].push({
     id: id,
@@ -122,6 +128,9 @@ export function startPolygon(pageNum, label, opts) {
     // select. Aggregator routes garage-scoped polygons to the garage_*
     // dim counterparts, reusing the same component taxonomy.
     scope: opts.scope === "garage" ? "garage" : "building",
+    // "Same size as…" (V4-7): a stamped copy's link to the opening it copies
+    // (the first of the family); OBJECTIVE's import groups a family unasked.
+    same_as: opts.same_as || null,
     // C7 — wall-candidate positions from shrink-wrap, for edge-scrub
     // snap detents. `{vert: [...x-coords...], horiz: [...y-coords...]}`
     // when the polygon came from Auto-Detect; null for hand-drawn.
@@ -710,7 +719,8 @@ export function insertVertex(pageNum, polyIdx, edgeIdx, pt) {
  */
 export function startDrag(pageNum, polyIdx, vertIdx) {
   _pushUndo(pageNum);
-  _dragState = { pageNum: pageNum, polyIdx: polyIdx, vertIdx: vertIdx };
+  var v = ((_polygons[pageNum] || [])[polyIdx] || { vertices: [] }).vertices[vertIdx];
+  _dragState = { pageNum: pageNum, polyIdx: polyIdx, vertIdx: vertIdx, from: v ? { x: v.x, y: v.y } : null };
 }
 
 /**
@@ -736,6 +746,11 @@ export function endDrag(mergeRadiusPdf) {
   var polys = _polygons[_dragState.pageNum];
   var poly = polys && polys[_dragState.polyIdx];
   var merged = false;
+
+  // A stamped copy reshaped by hand is no longer the same size as its source.
+  var moved = poly && _dragState.from && poly.vertices[_dragState.vertIdx];
+  if (poly && poly.same_as && moved && (moved.x !== _dragState.from.x || moved.y !== _dragState.from.y))
+    poly.same_as = null;
 
   if (poly && poly.vertices.length > 3) {
     var dragVert = poly.vertices[_dragState.vertIdx];
@@ -1085,6 +1100,7 @@ export function loadPolygons(pageNum, polygons) {
       scope: p.scope === "garage" ? "garage" : "building",
       facing: p.facing || null,
       top_floor: p.top_floor === true,
+      same_as: p.same_as || null,
       _shrinkCandidates: p._shrinkCandidates || null,
       _pageNum: pageNum
     };
