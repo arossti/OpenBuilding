@@ -620,6 +620,75 @@ html.theme-dark body {
   pointer-events: none;
 }
 
+/* ── Grid tool: four pull triangles at the margins' centres, the 1/A chip ── */
+.grid-pull {
+  position: absolute;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  border: 9px solid transparent;
+  cursor: grab;
+  opacity: 0.75;
+}
+.grid-pull:hover {
+  opacity: 1;
+}
+.grid-pull-left {
+  left: 2px;
+  top: 50%;
+  margin-top: -9px;
+  border-left: 12px solid var(--accent-lit);
+  border-right-width: 0;
+}
+.grid-pull-right {
+  right: 2px;
+  top: 50%;
+  margin-top: -9px;
+  border-right: 12px solid var(--accent-lit);
+  border-left-width: 0;
+}
+.grid-pull-top {
+  top: 2px;
+  left: 50%;
+  margin-left: -9px;
+  border-top: 12px solid var(--accent-lit);
+  border-bottom-width: 0;
+}
+.grid-pull-bottom {
+  bottom: 2px;
+  left: 50%;
+  margin-left: -9px;
+  border-bottom: 12px solid var(--accent-lit);
+  border-top-width: 0;
+}
+.grid-corner {
+  position: absolute;
+  z-index: 5;
+  padding: 1px 6px;
+  font-size: 10px;
+  color: var(--text);
+  background: rgba(10, 14, 20, 0.8);
+  border: 1px solid var(--accent-lit);
+  border-radius: 3px;
+  cursor: pointer;
+}
+.grid-corner-bl {
+  left: 6px;
+  bottom: 6px;
+}
+.grid-corner-tl {
+  left: 6px;
+  top: 6px;
+}
+.grid-corner-tr {
+  right: 6px;
+  top: 6px;
+}
+.grid-corner-br {
+  right: 6px;
+  bottom: 6px;
+}
+
 /* ── Loading Overlay ──────────────────────────────────── */
 #loading-overlay {
   flex: 1;
