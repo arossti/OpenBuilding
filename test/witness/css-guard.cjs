@@ -10,9 +10,17 @@
 //   python3 schema/scripts/nocache-serve.py 8831
 //   node test/witness/css-guard.cjs snap <dir> [--browser chrome|webkit|both] [--base http://localhost:8831]
 //   node test/witness/css-guard.cjs diff <dirA> <dirB>
+//   node test/witness/css-guard.cjs legibility <dir>
+//   node test/witness/css-guard.cjs wraps <macDir> <pcDir>
 //
 // snap writes <dir>/<browser>/<state>@<width>.json and a full-page .png beside each; diff reports, per file, how
-// many elements changed and the first of them, property by property.
+// many elements changed and the first of them, property by property. Options: --only state,… --width 1512,…
+//
+// A PC, as near as a Mac can come (§6.4): snap --pc [--dpr 1.25] swaps the Mac's faces for their Windows stand-ins'
+// metrics (Arial for Segoe UI, Courier New for Consolas) and renders at device scale 1 (or --dpr); then wraps <mac>
+// <pc> lists text that clips, or takes more lines, on the PC than on the Mac.
+// legibility <dir> lists text under 10 px, under WCAG AA contrast (4.5:1; 3:1 at 18 px and over) against the
+// ground it sits on, and text its box cuts off.
 
 const fs = require("fs");
 const path = require("path");
@@ -123,7 +131,14 @@ const STATES = [
   { name: "database", url: "/database.html", wait: 3000 }
 ];
 
-async function snap(dir, browsers, base, only, widths) {
+// The PC pass: every family the pages name, as Windows would draw it (its faces' metrics, as near as a Mac has them)
+const PC_FONTS = `:root, html.theme-dark {
+  --font-head: Arial, sans-serif !important; --font-body: Arial, sans-serif !important; --font: Arial, sans-serif !important;
+  --font-mono: "Courier New", monospace !important;
+  --bs-font-sans-serif: Arial, sans-serif !important; --bs-font-monospace: "Courier New", monospace !important;
+}`;
+
+async function snap(dir, browsers, base, only, widths, pc, dpr) {
   const pw = require("playwright");
   for (const which of browsers) {
     const b = which === "webkit" ? await pw.webkit.launch() : await pw.chromium.launch({ channel: "chrome" });
@@ -131,10 +146,11 @@ async function snap(dir, browsers, base, only, widths) {
     fs.mkdirSync(out, { recursive: true });
     for (const width of widths || WIDTHS) {
       for (const st of STATES.filter((s) => !only || only.includes(s.name))) {
-        const ctx = await b.newContext({ viewport: { width, height: 900 } }); // fresh: no cache, no storage
+        const ctx = await b.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: pc ? dpr : 2 }); // fresh: no cache, no storage
         await ctx.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
         const p = await ctx.newPage();
         await p.goto(base + st.url, { waitUntil: "load" });
+        if (pc) await p.addStyleTag({ content: PC_FONTS });
         await p.waitForTimeout(st.wait || 1500);
         await p.evaluate(() => document.querySelectorAll(".modal.show, .modal-backdrop").forEach((m) => m.remove()));
         if (st.run) await st.run(p);
@@ -147,6 +163,30 @@ async function snap(dir, browsers, base, only, widths) {
             const r = el.getBoundingClientRect();
             const row = { k: key, box: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)] };
             for (const pr of props) row[pr] = cs.getPropertyValue(pr);
+            // text of its own, on screen: what it says, whether its box cuts it off, how many lines it takes, its ground
+            const own = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+            if (own && r.width > 0 && r.height > 0 && cs.visibility !== "hidden") {
+              row.text = own.textContent.trim().slice(0, 32);
+              const block = cs.display !== "inline";
+              row.clip =
+                block &&
+                ((el.scrollWidth > el.clientWidth + 1 && cs.overflowX !== "visible") ||
+                  (el.scrollHeight > el.clientHeight + 1 && cs.overflowY !== "visible"));
+              const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+              const inner = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+              row.lines = block ? Math.max(1, Math.round(inner / lh)) : 1;
+              let g = el;
+              let bg = "rgb(0, 0, 0)";
+              while (g) {
+                const c = getComputedStyle(g).backgroundColor;
+                if (c && c !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(c)) {
+                  bg = c;
+                  break;
+                }
+                g = g.parentElement;
+              }
+              row.ground = bg;
+            }
             out.push(row);
             [...el.children].forEach((c, i) => walk(c, `${key}>${c.tagName.toLowerCase()}${i}`));
           };
@@ -162,6 +202,91 @@ async function snap(dir, browsers, base, only, widths) {
     }
     await b.close();
   }
+}
+
+const rgba = (s) => {
+  const m = /rgba?\(([^)]+)\)/.exec(s || "");
+  if (!m) return null;
+  const [r, g, b, a] = m[1]
+    .split(/[ ,/]+/)
+    .filter(Boolean)
+    .map(Number);
+  return [r, g, b, a === undefined || isNaN(a) ? 1 : a];
+};
+const lum = ([r, g, b]) => {
+  const f = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+};
+function contrast(fg, bg) {
+  const F = rgba(fg);
+  const B = rgba(bg);
+  if (!F || !B) return null;
+  const mix = F.slice(0, 3).map((v, i) => v * F[3] + B[i] * (1 - F[3])); // the ink over its ground
+  const [l1, l2] = [lum(mix), lum(B)].sort((x, y) => y - x);
+  return (l1 + 0.05) / (l2 + 0.05);
+}
+const files = (dir) =>
+  fs
+    .readdirSync(dir)
+    .filter((w) => fs.statSync(path.join(dir, w)).isDirectory())
+    .flatMap((w) =>
+      fs
+        .readdirSync(path.join(dir, w))
+        .filter((f) => f.endsWith(".json"))
+        .map((f) => [w, f])
+    );
+const where = (r, n) => `${r.k.split(">").slice(-n).join(">")} “${r.text}”`;
+
+function legibility(dir) {
+  let total = 0;
+  for (const [which, f] of files(dir)) {
+    const rows = JSON.parse(fs.readFileSync(path.join(dir, which, f), "utf8")).filter((r) => r.text !== undefined);
+    const found = new Map(); // one line per kind of finding and look, with its count and first example
+    for (const r of rows) {
+      if (r.display === "none" || r.opacity === "0" || (rgba(r.color) || [0, 0, 0, 1])[3] === 0) continue;
+      const px = parseFloat(r["font-size"]);
+      const c = contrast(r.color, r.ground);
+      const need = px >= 18 ? 3 : 4.5;
+      const add = (kind) => {
+        const key = `${kind} | ${r["font-size"]} ${r.color} on ${r.ground}`;
+        const e = found.get(key) || { n: 0, ex: where(r, 2) };
+        e.n++;
+        found.set(key, e);
+      };
+      if (px < 10) add("under 10 px");
+      if (c !== null && c < need) add(`contrast ${c.toFixed(2)} < ${need}`);
+      if (r.clip) add("cut off");
+    }
+    total += found.size;
+    console.log(`${which}/${f}: ${found.size ? found.size + " findings" : "clean"}`);
+    for (const [k, e] of [...found.entries()].sort((x, y) => y[1].n - x[1].n))
+      console.log(`   ${k}  ×${e.n}  e.g. ${e.ex}`);
+  }
+  console.log(total ? `${total} findings` : "0 findings");
+}
+
+function wraps(mac, pc) {
+  let total = 0;
+  for (const [which, f] of files(mac)) {
+    const fb = path.join(pc, which, f);
+    if (!fs.existsSync(fb)) continue;
+    const B = new Map(JSON.parse(fs.readFileSync(fb, "utf8")).map((r) => [r.k, r]));
+    const out = [];
+    let longer = 0;
+    for (const a of JSON.parse(fs.readFileSync(path.join(mac, which, f), "utf8"))) {
+      const b = B.get(a.k);
+      if (!b || a.text === undefined || b.text === undefined) continue;
+      // a failure: text the PC cuts off, or a one-line label that breaks; a paragraph a line longer is only counted
+      if (b.clip && !a.clip) out.push(`cut off on the PC: ${where(a, 3)}`);
+      else if (b.lines > a.lines && a.lines === 1) out.push(`a label breaks, 1 → ${b.lines} lines: ${where(a, 3)}`);
+      else if (b.lines > a.lines) longer++;
+    }
+    total += out.length;
+    const note = longer ? ` (${longer} paragraph${longer > 1 ? "s" : ""} a line longer)` : "";
+    console.log(`${which}/${f}: ${out.length ? out.length + " on the PC only" : "same"}${note}`);
+    for (const o of out.slice(0, 12)) console.log(`   ${o}`);
+  }
+  console.log(total ? `${total} differences` : "0 differences");
 }
 
 function diff(a, b) {
@@ -209,16 +334,22 @@ if (cmd === "snap") {
   const br = opt("--browser", "both");
   const only = opt("--only", null)?.split(",");
   const widths = opt("--width", null)?.split(",").map(Number);
-  snap(d1, br === "both" ? ["chrome", "webkit"] : [br], opt("--base", "http://localhost:8831"), only, widths).catch(
-    (e) => {
-      console.error(e);
-      process.exit(2);
-    }
-  );
+  const pc = rest.includes("--pc");
+  const dpr = Number(opt("--dpr", 1));
+  const browsers = br === "both" ? ["chrome", "webkit"] : [br];
+  snap(d1, browsers, opt("--base", "http://localhost:8831"), only, widths, pc, dpr).catch((e) => {
+    console.error(e);
+    process.exit(2);
+  });
 } else if (cmd === "diff") {
   diff(d1, rest[0]);
+} else if (cmd === "legibility") {
+  legibility(d1);
+} else if (cmd === "wraps") {
+  wraps(d1, rest[0]);
 } else {
   console.log(
-    "usage: css-guard.cjs snap <dir> [--browser chrome|webkit|both] [--base URL] [--only state,…] [--width 1512,…] | diff <dirA> <dirB>"
+    "usage: css-guard.cjs snap <dir> [--browser chrome|webkit|both] [--base URL] [--only state,…] [--width 1512,…] " +
+      "[--pc [--dpr 1.25]] | diff <dirA> <dirB> | legibility <dir> | wraps <macDir> <pcDir>"
   );
 }

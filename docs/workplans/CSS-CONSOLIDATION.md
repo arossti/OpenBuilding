@@ -46,7 +46,15 @@ PR 1 of §5 (no pixel changes), in two parts:
     `obstyles.css` went from 6,821 lines to 5,025;
   - `js/shared/file-handler.mjs` (imported by nothing) deleted.
 
-Next: PR 2, type.
+- **2, type**, on `CSS-2-Type` (rulings 1–3): the families are the system sans and SF Mono (`obstyles.css` §2's
+  tokens; the mono stack names Consolas); 72 sizes folded onto 10 / 12 / 13 / 18 (11 → 10 for captions, IDs, chips
+  and hints, else 12; 9 → 10; 11.5 → 12; 14 → 13; 15–17 → 18). Print's points, the F280 paper sheet and icon glyphs
+  are unchanged. The guard gained `--pc [--dpr]`, `legibility` and `wraps` (§6.4–5).
+  - Named, not fixed here (the palette, PR 3): white on `--accent` (#0891b2) is 3.68:1, the primary buttons and the
+    cross-app links; `--text-dim` on the panels is 4.22:1. `legibility` treats a translucent ground as opaque, so
+    its lowest readings (1.09, 1.43) are not to be trusted yet.
+
+Next: PR 3, buttons.
 
 ---
 
