@@ -67,22 +67,22 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
         const c = getComputedStyle(e);
         return [c.fontFamily, c.fontSize, c.fontWeight, c.color, c.letterSpacing].join(" | ");
       };
-      const all = [...document.querySelectorAll("#beam-main .data-table td.id-cell, #beam-main .data-table .cell-id")].filter(
+      const all = [...document.querySelectorAll("#op-main .data-table td.id-cell, #op-main .data-table .cell-id")].filter(
         (e) => e.textContent.trim() && e.closest("tr").getClientRects().length > 0
       );
       const shown = all.filter((e) => e.getClientRects().length > 0 && parseFloat(getComputedStyle(e).fontSize) > 0);
       const RX = /^[A-Z]{1,3}\.\d+[A-Za-z]?(\.(\d+[A-Za-z]?|[A-Z]))*$/;
-      const unmarked = [...document.querySelectorAll("#beam-main .data-table td:not(.id-cell):not(.cell-id)")]
+      const unmarked = [...document.querySelectorAll("#op-main .data-table td:not(.id-cell):not(.cell-id)")]
         .filter((c) => !c.children.length && RX.test(c.textContent.trim()))
         .map((c) => c.textContent.trim());
       return {
         all: all.length,
-        beside: document.querySelectorAll("#beam-main .data-table td.cell-id").length,
-        leading: document.querySelectorAll("#beam-main .data-table span.cell-id").length,
+        beside: document.querySelectorAll("#op-main .data-table td.cell-id").length,
+        leading: document.querySelectorAll("#op-main .data-table span.cell-id").length,
         shown: shown.length,
         shownNotBuilder: shown.filter((e) => !e.classList.contains("op-asm-btn")).map((e) => e.textContent.trim()),
         // a row that draws its own ID a second time, beside a value or leading a caption
-        repeats: [...document.querySelectorAll("#beam-main .data-table tr")]
+        repeats: [...document.querySelectorAll("#op-main .data-table tr")]
           .map((tr) => {
             const own = tr.querySelector("td.id-cell")?.textContent.trim();
             return own && [...tr.querySelectorAll("td:not(.id-cell)")].some((c) => !c.children.length && (c.textContent.trim() === own || c.textContent.trim().startsWith(own + " "))) ? own : null;
@@ -98,13 +98,13 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
   const snap = () =>
     p.evaluate(() => {
       const values = {};
-      document.querySelectorAll("#beam-main [data-field-id]").forEach((el) => {
+      document.querySelectorAll("#op-main [data-field-id]").forEach((el) => {
         const id = el.getAttribute("data-field-id") + (el.tagName === "TD" ? "" : ":" + el.tagName);
         values[id] = el.tagName === "SELECT" || el.tagName === "INPUT" ? el.value : el.textContent.trim();
       });
       // (a row Easy takes away whole is left out of the count: S03's winter average, S04's derived totals)
       const gone = '#climateCalculations tr[data-id="L.3.3"], #actualTargetEnergy tr:is([data-id="T.3.7"], [data-id="T.3.8"], [data-id="T.3.9"]), #waterUse tr[data-id="W.6.1"], #indoorAirQuality tr[data-id="A.6"], #occupantInternalGains tr[data-id="G.2"]';
-      const cells = [...document.querySelectorAll("#beam-main .data-table td")].filter((c) => !c.closest(gone));
+      const cells = [...document.querySelectorAll("#op-main .data-table td")].filter((c) => !c.closest(gone));
       return { values, cells: cells.length, shown: cells.filter((c) => c.getClientRects().length > 0).length };
     });
   const save = async () => {
@@ -124,7 +124,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
       labels: [...t.querySelectorAll("button")].map((x) => x.textContent.trim()).join(" · ")
     };
   });
-  ok("the pill follows Target / Reference in the row of controls", place.afterModel && place.inRow === "beam-action-bar", JSON.stringify(place));
+  ok("the pill follows Target / Reference in the row of controls", place.afterModel && place.inRow === "op-action-bar", JSON.stringify(place));
 
   // open every section, so "shown" counts each section's cells
   await openAll();
@@ -135,14 +135,14 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
     p.evaluate(() => {
       const found = [];
       const text = (sel) => [...document.querySelectorAll(sel)].map((c) => c.textContent.trim());
-      document.querySelectorAll("#beam-main .data-table td").forEach((td) => {
+      document.querySelectorAll("#op-main .data-table td").forEach((td) => {
         const col = (td.className.match(/\bcol-([a-z])\b/) || [])[1];
         const t = td.textContent.trim();
         if (col && col !== "b" && t.length === 1 && t.toLowerCase() === col && t === t.toUpperCase()) {
           found.push(td.closest(".section")?.id + " " + t);
         }
       });
-      const ids = text("#beam-main .data-table td.id-cell");
+      const ids = text("#op-main .data-table td.id-cell");
       return {
         found,
         ids: ids.length,
@@ -150,7 +150,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
         wattsS15: text('#teuiSummary tr[data-id="T.6.10"] td').filter((t) => t === "W").length,
         wattsS21: text("#f280Compliance td").filter((t) => t === "W").length,
         metres: text('#climateCalculations tr[data-id="L.2.4"] td').filter((t) => t === "m").length,
-        captions: text("#beam-main .data-table td.section-subheader").filter(Boolean),
+        captions: text("#op-main .data-table td.section-subheader").filter(Boolean),
         // S09's two percentage columns: heating, then cooling (the second read "Htg Gain (%)" until 2026-11-27)
         s09: ["j", "l"].map((c) => document.querySelector(`#occupantInternalGains tr[data-id="09-ID"] td.col-${c}`).textContent.replace(/\s+/g, " ").trim()).join(" | ")
       };
@@ -183,7 +183,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
     };
     const numbers = { right: 0, left: 0, center: 0 };
     const off = [];
-    document.querySelectorAll("#beam-main .data-table tr").forEach((tr) => {
+    document.querySelectorAll("#op-main .data-table tr").forEach((tr) => {
       if (!tr.getClientRects().length || tr.querySelector("td.section-subheader")) return;
       tr.querySelectorAll("td").forEach((td) => {
         if (td.matches(".id-cell, .cell-id, .col-a, .col-c") || td.querySelector("select, input, button")) return;
@@ -230,9 +230,9 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
         s12ground: col('#volumeSurfaceMetrics td[data-field-id="d_102"]'),
         lossHigh: col("#envelopeTransmissionLosses td.loss-high", "::before"),
         lossLow: col("#envelopeTransmissionLosses td.loss-low", "::before"),
-        gainHigh: col("#beam-main td.gain-high", "::before"),
-        gainLow: col("#beam-main td.gain-low", "::before"),
-        medium: col("#beam-main td.gain-medium, #beam-main td.loss-medium", "::before"),
+        gainHigh: col("#op-main td.gain-high", "::before"),
+        gainLow: col("#op-main td.gain-low", "::before"),
+        medium: col("#op-main td.gain-medium, #op-main td.loss-medium", "::before"),
         // every cell of a row draws its piece of the line, and the columns touch
         ruled: rows.every((t) => [...t.children].every((c) => /1px 0px 0px/.test(getComputedStyle(c).boxShadow))),
         spacing: getComputedStyle(document.querySelector("#envelopeTransmissionLosses .data-table")).borderSpacing
@@ -367,7 +367,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
   // 2e. the renumbering of 2026-11-27: one ID, one thing
   const numbered = await p.evaluate(() => {
     const where = {};
-    document.querySelectorAll("#beam-main .data-table td.id-cell, #beam-main .data-table .cell-id").forEach((e) => {
+    document.querySelectorAll("#op-main .data-table td.id-cell, #op-main .data-table .cell-id").forEach((e) => {
       const t = e.textContent.trim().replace(/\.$/, "");
       if (t) (where[t] ||= []).push(e.closest(".section").id + (e.classList.contains("id-cell") ? " row" : ""));
     });
@@ -378,7 +378,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
     return {
       twice,
       placed: { "G.2": at("G.2"), "G.3": at("G.3"), "T.3": at("T.3"), "T.3.1": at("T.3.1"), "C.1": at("C.1"), "C.2": at("C.2"), "L.2.6": at("L.2.6"), "L.3.4": at("L.3.4"), "M.2.6": at("M.2.6"), "V.1.5": at("V.1.5"), "T.4.8": at("T.4.8"), "T.5.5": at("T.5.5"), "T.6.13": at("T.6.13"), "B.18.5.2": at("B.18.5.2"), "W.6.2": at("W.6.2"), "W.2.W": at("W.2.W"), "W.5.3": at("W.5.3"), "G.7.0": at("G.7.0"), "G.7.1": at("G.7.1"), "B.7.0": at("B.7.0") },
-      gone: ["W.X", "L", "A.1", "TEUI-imp", "Heat Load Imp"].filter((t) => [...document.querySelectorAll("#beam-main .data-table td")].some((c) => c.textContent.trim().replace(/\.$/, "") === t)),
+      gone: ["W.X", "L", "A.1", "TEUI-imp", "Heat Load Imp"].filter((t) => [...document.querySelectorAll("#op-main .data-table td")].some((c) => c.textContent.trim().replace(/\.$/, "") === t)),
       captions: [...document.querySelectorAll("#teuiSummary td")].filter((c) => c.textContent.trim() === "Peak Heating Imp").length
     };
   });
@@ -441,14 +441,14 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
   // 3. Expert shows the same page: the view changes no value and moves no cell
   const easy = await snap();
   const easyCsv = await save();
-  if (out) await (await p.$("#beam-action-bar")).screenshot({ path: `${out}/easy-expert-row-easy.png` });
+  if (out) await (await p.$("#op-action-bar")).screenshot({ path: `${out}/easy-expert-row-easy.png` });
   await p.click("#op-view-switch");
   await p.waitForTimeout(600);
   v = await view();
   ok("the pill switches to Expert", !v.easy && v.pill && v.active === "expert" && v.stored === "expert", JSON.stringify(v));
   const expert = await snap();
   const expertCsv = await save();
-  if (out) await (await p.$("#beam-action-bar")).screenshot({ path: `${out}/easy-expert-row-expert.png` });
+  if (out) await (await p.$("#op-action-bar")).screenshot({ path: `${out}/easy-expert-row-expert.png` });
   const dv = same(easy.values, expert.values);
   ok("every value the same in both views", dv.length === 0, `${Object.keys(easy.values).length} values; differ: ${dv.slice(0, 5).join(" ")}`);
   ok("every cell keeps its place", easy.shown === expert.shown && easy.cells === expert.cells, `${easy.shown} of ${easy.cells} cells laid out in Easy, ${expert.shown} of ${expert.cells} in Expert`);
@@ -491,7 +491,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
   h = await help();
   ok("each view's help setting is remembered", helpIs(h, true), JSON.stringify(h));
   await p.click("#op-menu-file");
-  await p.click("#beam-new-project"); // File > New: confirms, clears the project, reloads
+  await p.click("#op-new-project"); // File > New: confirms, clears the project, reloads
   await p.waitForTimeout(6500);
   v = await view();
   ok("a new project keeps the view", !v.easy && v.stored === "expert", JSON.stringify(v));
@@ -503,7 +503,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
   await p.waitForTimeout(400);
   v = await view();
   ok("Easy in the Reference model: the model stays", v.easy && v.active === "easy" && v.model === "reference", JSON.stringify(v));
-  if (out) await (await p.$("#beam-action-bar")).screenshot({ path: `${out}/easy-expert-row-reference.png` });
+  if (out) await (await p.$("#op-action-bar")).screenshot({ path: `${out}/easy-expert-row-reference.png` });
   await p.click("#op-model-target");
   await p.waitForTimeout(1500);
   v = await view();
@@ -515,7 +515,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
     const size = (sel) => parseFloat(getComputedStyle(document.querySelector(sel)).fontSize);
     const vis = (id) => (/, 0\)$/.test(getComputedStyle(document.querySelector(`#climateCalculations td[data-field-id="${id}"]`)).color) ? "blank" : "visible");
     const row = getComputedStyle(document.querySelector('#climateCalculations tr[data-id="L.3.3"]')).display;
-    return [size('#teuiSummary tr[data-id="T.6.0"] td.id-cell'), size("#teuiSummary td.cell-id"), getComputedStyle(document.querySelector("#beam-main span.cell-id")).display, vis("e_23"), vis("d_22"), vis("d_25"), row];
+    return [size('#teuiSummary tr[data-id="T.6.0"] td.id-cell'), size("#teuiSummary td.cell-id"), getComputedStyle(document.querySelector("#op-main span.cell-id")).display, vis("e_23"), vis("d_22"), vis("d_25"), row];
   });
   await p.emulateMedia({ media: "screen" });
   ok("print shows the IDs in Easy", v.easy && printed[0] > 0 && printed[1] > 0 && printed[2] !== "none", JSON.stringify(printed));

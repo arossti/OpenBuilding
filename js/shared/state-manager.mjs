@@ -21,8 +21,8 @@ const VALUE_STATES = Object.freeze({
   DERIVED: "derived"
 });
 
-const STORAGE_KEY = "BEAM_Calculator_State";
-const IMPORTED_KEY = "BEAM_Last_Imported_State";
+const STORAGE_KEY = "O4_State";
+const IMPORTED_KEY = "O4_Last_Imported_State";
 
 const fields = new Map();
 const dependencies = new Map();
@@ -505,8 +505,8 @@ export const StateManager = {
 };
 
 if (typeof window !== "undefined") {
-  window.BEAM = window.BEAM || {};
-  window.BEAM.StateManager = StateManager;
-  window.BEAM.parseNumeric = parseNumeric;
-  window.BEAM.formatNumber = formatNumber;
+  window.O4 = window.O4 || {};
+  window.O4.StateManager = StateManager;
+  window.O4.parseNumeric = parseNumeric;
+  window.O4.formatNumber = formatNumber;
 }

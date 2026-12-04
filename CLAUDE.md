@@ -46,8 +46,8 @@ The workflow stages a clean `_site/` (HTML, CSS, `js/`, `graphics/`, `lib/`, `bu
 
 ### Styling — one file plus the shared tokens
 
-`obstyles.css` holds every page's styles, scoped by html class (`app-takeoffeh`, `app-database`, `app-beamweb` for
-OBJECTIVE, `app-deps`, `app-landing`, `app-f280sheet`; the OBC Matrix is `app-beamweb app-obc`) under `§N  APP: name` banners. `builders/tokens.css` (published from ABCD.EARTH) is the one set of design tokens
+`obstyles.css` holds every page's styles, scoped by html class (`app-takeoffeh`, `app-database`, `app-objective` for
+OBJECTIVE, `app-deps`, `app-landing`, `app-f280sheet`; the OBC Matrix is `app-objective app-obc`) under `§N  APP: name` banners. `builders/tokens.css` (published from ABCD.EARTH) is the one set of design tokens
 shared with the Builders (cyan on the web). No per-app `.css` files.
 
 ### Icons — one sprite
@@ -101,7 +101,7 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   Opening a file with those rows replaces the matrix's values (an open matrix reloads); a 3-row file leaves it alone.
 - `js/obc-stamp.mjs` — Section 01's Seal & Signature: V3's uploader, plus the image kept in this browser
   (`OBC_Stamp_Image`, a PNG of at most 400 px a side), carried in the CSV as `obc.stamp`, and a question before removal.
-- `js/beam/*.mjs` — `pdf-bridge-import.mjs` (Trust / Trust + Verify) and `reference-data.mjs` (S22 Glossary).
+- `js/objective/*.mjs` — `pdf-bridge-import.mjs` (Trust / Trust + Verify) and `reference-data.mjs` (S22 Glossary).
 - `js/objective-builders.mjs` — the Builders inside OBJECTIVE: S11's row IDs open the Assembly Builder in a popup;
   Apply Selected writes the row's RSI (roadmap §10).
 - `src/core/F280Summary.js` + `js/f280-summary.mjs` — the F280 calculation summary sheet (CSA F280-12 Annex D,
@@ -120,7 +120,7 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   Hide Help switches V3's field popovers, one setting per view (`objective4Help`). Easy hides a value by
   blanking its ink (`color: transparent`), never `visibility`, so the row's hairline (§8g) runs on under it.
 - `js/shared/*.mjs` — cross-page utilities (`state-manager.mjs`, `file-handler.mjs`, `indexed-db-store.mjs`, …)
-- Global namespace: `window.BEAM.*` (to become OBJECTIVE's `window.TEUI.*` in the port).
+- Global namespace: `window.O4.*` (to become OBJECTIVE's `window.TEUI.*` in the port).
 
 ### Data — the material catalogue
 

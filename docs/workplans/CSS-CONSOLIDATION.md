@@ -1,8 +1,7 @@
 # CSS consolidation — one set of controls and type for every OpenBuilding.ca page
 
 > **Workplan + audit + cold-start handoff for the `obstyles.css` consolidation.** Read section 0 first if you are
-> joining fresh. The proposed standard (§3) waits for Andy's rulings (§4); nothing in `obstyles.css` has been edited
-> for it yet.
+> joining fresh. The standard (§3) is ruled (§4); the self-smokes every PR runs are §6.
 
 ---
 
@@ -32,7 +31,11 @@
 
 ### Where to pick up next
 
-Andy's rulings on §4, then PR 1 of §5 (no pixel changes).
+PR 1 of §5 (no pixel changes), in two parts:
+
+- **1a, the rename**, on `CSS-1-Rename`;
+- **1b**: the sections put in order, §7 out to `database.html`'s own stylesheet and culled, and the rules proven
+  dead removed.
 
 ---
 
@@ -100,7 +103,7 @@ The Builders, published from ABCD and the reference dress, use:
 3. Smaller: dead rules out, `!important` only where it overrides something we do not own, each with its reason.
 4. No calculation change, nothing under `src/` beyond renamed IDs, and no pixel change a PR does not name.
 
-## 3. The proposed standard (TBD — Andy's rulings, §4)
+## 3. The standard (ruled 2026-12-04, §4)
 
 - **Type.**
   - Families: `--ob-sans` = the Builders' system stack (`-apple-system`, BlinkMacSystemFont, "Helvetica Neue",
@@ -129,15 +132,25 @@ The Builders, published from ABCD and the reference dress, use:
 - **Menus:** one item, 28 px; Take Off's 25 px items take it.
 - **Sliders and editable cells:** unchanged; each already has one look.
 
-## 4. Rulings asked of Andy
+## 4. Rulings (Andy, 2026-12-04: "yes to all five")
 
-1. The sans: the Builders' system stack in place of Helvetica Neue? Every page's text shifts slightly, and the print
-   scale is re-measured with `test/witness/print/matrix.sh`.
-2. The mono: SF Mono (`--ob-mono`) in place of Courier New?
-3. The five sizes 10 / 12 / 13 / 18 / 22?
-4. Buttons: two sizes, four kinds, as §3?
-5. §7 (Database, 1,080 lines for a page that is never deployed) moves to `database.html`'s own stylesheet, against
-   CLAUDE.md's "no per-app .css files"?
+1. **The sans:** the Builders' system stack replaces Helvetica Neue. The print scale is re-measured with
+   `test/witness/print/matrix.sh`.
+2. **The mono:** SF Mono (`--ob-mono`) replaces Courier New.
+3. **The type scale:** five sizes, 10 / 12 / 13 / 18 / 22.
+4. **Buttons:** two sizes and four kinds, as §3.
+5. **Database:** §7 leaves `obstyles.css` for `database.html`'s own stylesheet, and what that page does not use is
+   culled. Andy: _"Database stuff was probably leftovers from BfCA work so if not called it can be culled."_
+   `database.html` itself and the BfCA data stay until BfCA answers (CLAUDE.md).
+
+The stacks name Windows' and Linux's fonts as well as the Mac's, so a PC never falls through to Arial or Courier New
+(§6):
+
+- sans: `-apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif`;
+- mono: `"SF Mono", ui-monospace, Menlo, Consolas, "Cascadia Mono", "Liberation Mono", monospace`.
+
+`builders/tokens.css`'s `--ob-mono` lacks Consolas. It is ABCD's file, so that line goes to the desktop as a change
+there; until then, `obstyles.css` states the full stack itself.
 
 ## 5. The PRs, in order
 
@@ -151,12 +164,49 @@ The Builders, published from ABCD and the reference dress, use:
 
 Then the O4 self-sufficiency PR (Playwright installed here, V3's answers frozen into a fixture, the v3.046 Excel guard).
 
-**The guard, every PR.**
+**The guard, every PR** (`test/witness/css-guard.cjs`):
 
-- Before and after, compare the computed styles of every element:
-  - on every page, at 1280, 1512 and 1728 px;
-  - in the states measured here, plus Easy, a modal open and print;
+- `snap` before and after the change, then `diff` the two runs. It records every element's computed look and box:
+  - on every page, in each state: Take Off with the sample, O4 in Target Expert, Target Easy and Reference with
+    every section open, menus open, the OBC Matrix, the F280 sheet, Deps and Database;
+  - at 1280, 1512 and 1728 px;
   - in Chrome and in WebKit.
-- Plus screenshots of each section, `test/witness/easy-expert.cjs`, and `test/witness/print/matrix.sh` when §8d
-  moves.
+- Elements are keyed by their place in the page, so a rename is 0 differences.
 - A difference the PR does not name blocks it.
+
+## 6. Self-smokes: the same look after a hard refresh, on a Mac and on a PC
+
+Andy, 2026-12-04: _"make sure the workplan includes some agentic self-smokes to confirm the new consolidated CSS looks
+the same as what we have after a hard proper refresh. We need to be sure text reads well on several browsers,
+chrome, safari, for PC users and for Mac users."_
+
+Claude runs these before asking for a merge, and reports them in the PR:
+
+1. **A hard refresh, every time.**
+   - Each guard state opens in a fresh browser context: no cache and no storage, as a hard refresh leaves it.
+   - The local server sends no-cache headers (`nocache-serve.py`).
+   - Every page's `obstyles.css` link and the O4 and OBC entry scripts carry `?v=<date>`. Each CSS PR bumps it, so a
+     visitor's browser cannot pair new HTML with a stylesheet Pages let it keep (Pages allows 10 minutes).
+2. **After the merge, the live site.**
+   - Once Pages has deployed, a fresh browser loads every page from openbuilding.ca.
+   - It checks that the served `obstyles.css` is the merged one (its `?v=`, and a rule the PR added) and
+     screenshots each page against the local "after" run.
+3. **Chrome and Safari on a Mac.**
+   - The guard runs in the installed Chrome (`channel: "chrome"`) and in Playwright's WebKit, Safari's engine.
+   - Print runs through the real Safari path (`wkprint.swift`) in `test/witness/print/matrix.sh` whenever type or
+     §8d changes.
+4. **A PC, as near as a Mac can come.**
+   - Windows fonts are not on this Mac, so the guard's `pc` pass (added with PR 2) does three things:
+     - drops the Mac-only families, so the stack falls to Segoe UI's metric stand-in (Arial) and to Courier New;
+     - renders at device scale 1.0 and 1.25 (Windows' common settings; a Mac renders at 2);
+     - fails on any text that clips or wraps where the Mac run did not.
+   - Andy, or anyone on a Windows machine, smokes Chrome and Edge before the type PR merges.
+     - That is the one check an agent cannot do here.
+5. **Text that reads well, in every browser.**
+   - A `legibility` pass (added with PR 2) reads every run of text on every page and lists:
+     - any text under 10 px;
+     - any contrast under 4.5:1 against its background (3:1 at 18 px and over), as WCAG AA;
+     - any text cut off by its box.
+   - The type PR must list none it does not name.
+6. **The witnesses as before**: `easy-expert.cjs` (69 checks), and `onepage.cjs` and `print/matrix.sh` when print is
+   touched.

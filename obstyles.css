@@ -6,7 +6,7 @@
    Set html classes to opt in to theme + app scope:
      <html class="theme-dark app-takeoffeh">   TakeOffEh
      <html class="theme-dark app-database">    Database viewer
-     <html class="theme-dark app-beamweb">     BEAMweb
+     <html class="theme-dark app-objective">     OBJECTIVE 4.0 (and the OBC Matrix: + app-obc)
      <html class="theme-dark app-deps">        Dependencies manifest
      <html class="theme-dark app-landing">     Landing / app directory
      <html class="theme-dark app-f280sheet">   OBJECTIVE's F280 calculation summary (its own tab, printed by the browser)
@@ -18,7 +18,7 @@
      §4  Theme: dark — dark-theme variables + body baseline
      §5  APP: TakeOffEh (area takeoff)
      §7  APP: Database (material catalogue viewer)
-     §8  APP: BEAMweb (embodied carbon calculator)
+     §8  APP: OBJECTIVE 4.0 (and the OBC Matrix, §8i)
      §9  APP: Landing (app directory)
      §10 APP: Deps (dev dependency manifest)
      §11 APP: F280 sheet (OBJECTIVE's heat loss and gain calculation summary)
@@ -143,7 +143,7 @@
 }
 
 /* ═════════════════════════════════════════════════════════════
-   §4  THEME: dark  +  baseline (used by TakeOffEh / Database / BEAMweb / Deps / Landing)
+   §4  THEME: dark  +  baseline (used by TakeOffEh / Database / OBJECTIVE / Deps / Landing)
    ═════════════════════════════════════════════════════════════ */
 
 /* ── Dark Theme Tokens ────────────────────────────────── */
@@ -2394,14 +2394,14 @@ html.theme-dark body {
 }
 
 /* ═════════════════════════════════════════════════════════════
-   §8  APP: BEAMweb — embodied carbon calculator
+   §8  APP: OBJECTIVE 4.0 — the targeted energy use intensity tool
    ═════════════════════════════════════════════════════════════ */
 
-/* BEAMweb owns its layout shell; Bootstrap is loaded for modals/dropdowns only.
+/* OBJECTIVE owns its layout shell; Bootstrap is loaded for modals/dropdowns only.
    Avoid Bootstrap container / row / col in the app body — they conflict with
-   our flex-column shell. Bootstrap is scoped to .beam-bs-scope where needed. */
+   our flex-column shell. Bootstrap is scoped to .op-bs-scope where needed. */
 
-#beam-app {
+#op-app {
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -2414,7 +2414,7 @@ html.theme-dark body {
    own (Andy: "they are the most important aspect of the whole app"). */
 /* The header wraps: the logo on the first line, the dashboard as a full-width second line (Andy 2026-11-25:
    "We can use the browser's full width"). */
-.beam-header {
+.op-header {
   padding: 8px 16px;
   flex-shrink: 0;
   flex-wrap: wrap;
@@ -2429,7 +2429,7 @@ html.theme-dark body {
   margin: 0;
   flex-shrink: 0;
 }
-.beam-header .header-logo {
+.op-header .header-logo {
   height: 30px;
   width: auto;
   margin-right: 0;
@@ -2446,7 +2446,7 @@ html.theme-dark body {
   color: var(--text-dim);
   opacity: 1;
 }
-.beam-spacer {
+.op-spacer {
   flex: 1;
 }
 
@@ -3204,7 +3204,7 @@ body {
 }
 
 /* ── Action bar: the row of controls over the sections, in the pane beside the sidebar ─
-   (#op-pane: the row, then #beam-content, which scrolls under it.) The File / Edit / View menus at the left,
+   (#op-pane: the row, then #op-content, which scrolls under it.) The File / Edit / View menus at the left,
    the two switches, then the project's name and + / − at the right, over the cards' own edges. It is part of
    the pane's ground: no band, no rule under it. */
 #op-pane {
@@ -3216,7 +3216,7 @@ body {
 }
 /* A caption stays on one line. When the row is tight the project's name gives way first (240 px down to 90,
    with an ellipsis); narrower than that, what does not fit goes to a second line instead of off the page. */
-#beam-action-bar {
+#op-action-bar {
   flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
@@ -3226,10 +3226,10 @@ body {
   background: var(--bg);
 }
 /* In the Reference model the band that names it sits right under the row */
-body.reference-mode #beam-action-bar {
+body.reference-mode #op-action-bar {
   padding-bottom: 8px;
 }
-.beam-action-btn {
+.op-action-btn {
   background: var(--bg-panel);
   border: 1px solid var(--border);
   color: var(--text);
@@ -3242,10 +3242,10 @@ body.reference-mode #beam-action-bar {
   align-items: center;
   gap: 5px;
 }
-#beam-action-bar .beam-action-btn,
-#beam-action-bar .op-menu-btn,
-#beam-action-bar .op-model-toggle,
-#beam-action-bar .op-view-toggle {
+#op-action-bar .op-action-btn,
+#op-action-bar .op-menu-btn,
+#op-action-bar .op-model-toggle,
+#op-action-bar .op-view-toggle {
   white-space: nowrap;
   flex-shrink: 0;
 }
@@ -3399,29 +3399,29 @@ body.reference-mode #beam-action-bar {
     white-space: normal;
   }
 }
-.beam-action-btn:hover {
+.op-action-btn:hover {
   border-color: var(--accent-lit);
 }
-.beam-action-btn.primary {
+.op-action-btn.primary {
   background: var(--accent);
   border-color: var(--accent-lit);
   color: #fff;
 }
-.beam-action-btn.primary:hover {
+.op-action-btn.primary:hover {
   background: var(--accent-lit);
 }
-.beam-action-btn.disabled {
+.op-action-btn.disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
-.beam-action-sep {
+.op-action-sep {
   width: 1px;
   height: 18px;
   background: var(--border);
   margin: 0 4px;
 }
 /* The project's name, at the right of the row: an input, S02's B.2 (js/objective4.mjs wireProjectName) */
-.beam-project-name {
+.op-project-name {
   flex: 1 1 90px;
   width: 240px;
   min-width: 90px;
@@ -3436,22 +3436,22 @@ body.reference-mode #beam-action-bar {
   font-size: 11px;
   text-overflow: ellipsis;
 }
-.beam-project-name::placeholder {
+.op-project-name::placeholder {
   color: var(--text-dim);
 }
-.beam-project-name:focus {
+.op-project-name:focus {
   outline: none;
   border-color: var(--accent-lit);
 }
 
 /* ── Main layout: sidebar tabs + content panel ─────────── */
-#beam-main {
+#op-main {
   display: flex;
   flex: 1;
   overflow: hidden;
 }
 
-#beam-sidebar {
+#op-sidebar {
   width: 200px;
   background: var(--bg-panel);
   border-right: 1px solid var(--border);
@@ -3459,7 +3459,7 @@ body.reference-mode #beam-action-bar {
   overflow-y: auto;
   padding: 4px 0;
 }
-.beam-tab-button {
+.op-tab-button {
   display: block;
   width: 100%;
   padding: 3px 8px; /* half of what it was: S01–S22 on one screen (Andy 2026-11-26) */
@@ -3474,17 +3474,17 @@ body.reference-mode #beam-action-bar {
   cursor: pointer;
   transition: all 0.1s;
 }
-.beam-tab-button:hover {
+.op-tab-button:hover {
   background: rgba(34, 211, 238, 0.1);
   color: var(--text);
 }
-.beam-tab-button.active {
+.op-tab-button.active {
   background: rgba(34, 211, 238, 0.18);
   border-left-color: var(--accent-lit);
   color: var(--accent-lit);
   font-weight: 600;
 }
-.beam-tab-button .beam-tab-num {
+.op-tab-button .op-tab-num {
   display: inline-block;
   width: 20px;
   font-family: var(--font-mono);
@@ -3493,11 +3493,11 @@ body.reference-mode #beam-action-bar {
   text-align: right;
   margin-right: 5px;
 }
-.beam-tab-button.active .beam-tab-num {
+.op-tab-button.active .op-tab-num {
   color: var(--accent-lit);
 }
 
-.beam-tab-group-header {
+.op-tab-group-header {
   padding: 6px 8px 2px;
   font-size: 9px;
   text-transform: uppercase;
@@ -3505,12 +3505,12 @@ body.reference-mode #beam-action-bar {
   color: var(--text-dim);
   font-weight: 600;
 }
-.beam-tab-group-header:first-child {
+.op-tab-group-header:first-child {
   padding-top: 2px;
 }
 
 /* Sidebar footer — results snapshot */
-#beam-sidebar-footer {
+#op-sidebar-footer {
   padding: 10px 14px;
   border-top: 1px solid var(--border);
   background: var(--bg-surface);
@@ -3518,18 +3518,18 @@ body.reference-mode #beam-action-bar {
   color: var(--text-dim);
   font-family: var(--font-mono);
 }
-#beam-sidebar-footer .beam-kpi {
+#op-sidebar-footer .op-kpi {
   display: flex;
   justify-content: space-between;
   padding: 2px 0;
 }
-#beam-sidebar-footer .beam-kpi-value {
+#op-sidebar-footer .op-kpi-value {
   color: var(--accent-lit);
   font-weight: 700;
 }
 
 /* ── Content panel ─────────────────────────────────────── */
-#beam-content {
+#op-content {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -3562,7 +3562,7 @@ body.reference-mode .op-v3-card {
   justify-content: center;
   font-weight: 700;
 }
-.beam-panel-phase {
+.op-panel-phase {
   display: inline-block;
   margin-left: 10px;
   padding: 1px 8px;
@@ -3573,18 +3573,18 @@ body.reference-mode .op-v3-card {
   border: 1px solid var(--border);
   color: var(--text-dim);
 }
-.beam-panel-phase.ready {
+.op-panel-phase.ready {
   background: var(--accent);
   border-color: var(--accent-lit);
   color: #fff;
 }
-.beam-panel-phase.next {
+.op-panel-phase.next {
   background: var(--gold);
   color: #1a1a1e;
   border-color: var(--gold);
 }
 
-.beam-tbd {
+.op-tbd {
   padding: 40px 20px;
   text-align: center;
   color: var(--text-dim);
@@ -3593,19 +3593,19 @@ body.reference-mode .op-v3-card {
   border-radius: 6px;
   background: var(--bg-surface);
 }
-.beam-tbd .beam-tbd-icon {
+.op-tbd .op-tbd-icon {
   font-size: 32px;
   opacity: 0.4;
   margin-bottom: 10px;
 }
-.beam-tbd h3 {
+.op-tbd h3 {
   font-family: var(--font-head);
   font-size: 14px;
   font-weight: 700;
   color: var(--text);
   margin: 0 0 6px 0;
 }
-.beam-tbd ul {
+.op-tbd ul {
   text-align: left;
   max-width: 600px;
   margin: 12px auto 0;
@@ -3613,10 +3613,10 @@ body.reference-mode .op-v3-card {
   line-height: 1.6;
   font-size: 12px;
 }
-.beam-tbd li {
+.op-tbd li {
   margin-bottom: 4px;
 }
-.beam-tbd code {
+.op-tbd code {
   font-family: var(--font-mono);
   font-size: 11px;
   background: var(--bg-panel);
@@ -3627,7 +3627,7 @@ body.reference-mode .op-v3-card {
 }
 
 /* ── Status bar ────────────────────────────────────────── */
-#beam-status-bar {
+#op-status-bar {
   height: var(--statusbar-h);
   background: var(--bg-surface);
   border-top: 1px solid var(--border);
@@ -3639,7 +3639,7 @@ body.reference-mode .op-v3-card {
   color: var(--text-dim);
   flex-shrink: 0;
 }
-.beam-build-tag {
+.op-build-tag {
   font-family: var(--font-mono);
   font-size: 10px;
   color: var(--text-dim);
@@ -3647,39 +3647,39 @@ body.reference-mode .op-v3-card {
 }
 
 /* ── Reference tabs (Glossary, Energy GHG) ─────────────── */
-.beam-ref-pane {
+.op-ref-pane {
   display: flex;
   flex-direction: column;
   gap: 14px;
 }
-.beam-ref-intro p {
+.op-ref-intro p {
   font-size: 12px;
   color: var(--text);
   line-height: 1.55;
   margin: 0 0 6px 0;
 }
-.beam-ref-intro p.beam-ref-dim,
-.beam-ref-pane .beam-ref-dim {
+.op-ref-intro p.op-ref-dim,
+.op-ref-pane .op-ref-dim {
   color: var(--text-dim);
 }
-.beam-ref-pane .beam-ref-footer {
+.op-ref-pane .op-ref-footer {
   font-size: 10px;
   color: var(--text-dim);
   font-family: var(--font-mono);
   margin: 4px 0 0 0;
 }
 
-.beam-ref-controls {
+.op-ref-controls {
   display: flex;
   align-items: center;
   gap: 12px;
 }
-.beam-ref-search-wrap {
+.op-ref-search-wrap {
   position: relative;
   flex: 1;
   max-width: 420px;
 }
-.beam-ref-search-icon {
+.op-ref-search-icon {
   position: absolute;
   left: 10px;
   top: 50%;
@@ -3688,7 +3688,7 @@ body.reference-mode .op-v3-card {
   font-size: 13px;
   pointer-events: none;
 }
-#beam-glossary-search {
+#op-glossary-search {
   width: 100%;
   padding: 6px 10px 6px 32px;
   background: var(--bg-panel);
@@ -3698,17 +3698,17 @@ body.reference-mode .op-v3-card {
   font-size: 12px;
   font-family: var(--font);
 }
-#beam-glossary-search:focus {
+#op-glossary-search:focus {
   outline: none;
   border-color: var(--accent-lit);
 }
-.beam-ref-count {
+.op-ref-count {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--accent-lit);
 }
 
-table.beam-ref-table {
+table.op-ref-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 12px;
@@ -3717,7 +3717,7 @@ table.beam-ref-table {
   border-radius: 4px;
   overflow: hidden;
 }
-table.beam-ref-table thead th {
+table.op-ref-table thead th {
   position: sticky;
   top: 0;
   background: var(--bg-panel);
@@ -3732,7 +3732,7 @@ table.beam-ref-table thead th {
   z-index: 2;
   white-space: nowrap;
 }
-table.beam-ref-table thead tr.beam-ref-subhead th {
+table.op-ref-table thead tr.op-ref-subhead th {
   top: 27px;
   font-family: var(--font-mono);
   font-size: 9px;
@@ -3744,37 +3744,37 @@ table.beam-ref-table thead tr.beam-ref-subhead th {
   padding: 3px 10px 5px;
   background: var(--bg-surface);
 }
-table.beam-ref-table thead th.num,
-table.beam-ref-table td.num {
+table.op-ref-table thead th.num,
+table.op-ref-table td.num {
   text-align: right;
   font-family: var(--font-mono);
 }
-table.beam-ref-table tbody tr {
+table.op-ref-table tbody tr {
   border-bottom: 1px solid rgba(80, 80, 90, 0.18);
 }
-table.beam-ref-table tbody tr:hover {
+table.op-ref-table tbody tr:hover {
   background: rgba(34, 211, 238, 0.06);
 }
-table.beam-ref-table td {
+table.op-ref-table td {
   padding: 6px 10px;
   color: var(--text);
   vertical-align: top;
 }
-table.beam-ref-table td.beam-ref-term {
+table.op-ref-table td.op-ref-term {
   color: var(--text);
 }
-table.beam-ref-table td.beam-ref-desc {
+table.op-ref-table td.op-ref-desc {
   line-height: 1.5;
   font-size: 11px;
   color: var(--text);
 }
-table.beam-glossary-table tbody {
+table.op-glossary-table tbody {
   display: block;
   max-height: calc(100vh - 320px);
   overflow-y: auto;
 }
-table.beam-glossary-table thead,
-table.beam-glossary-table tbody tr {
+table.op-glossary-table thead,
+table.op-glossary-table tbody tr {
   display: table;
   width: 100%;
   table-layout: fixed;
@@ -3974,7 +3974,7 @@ table.beam-glossary-table tbody tr {
 }
 .bw-asm-header {
   position: sticky;
-  /* #beam-content has padding: 20px 28px. Bleed the sticky header out to
+  /* #op-content has padding: 20px 28px. Bleed the sticky header out to
      the scroll-container edges so picker rows can't show through the gap
      above the totals when scrolling. top: -20px aligns the sticky anchor
      with the scroll container's top edge (not its padding-inset content
@@ -5537,7 +5537,7 @@ input.op-pill:checked::before {
    steps and subtotal. */
 /* A field's help popover is Bootstrap's light card; its title took the page's light heading colour and read
    washed out on the card's pale band (Andy 2026-11-27). */
-.app-beamweb .popover-header {
+.app-objective .popover-header {
   color: #1f2328;
   font-weight: 600;
 }
@@ -5853,25 +5853,25 @@ input.op-view-pill:checked::before {
     0 0 6px rgba(34, 211, 238, 0.5);
 }
 
-body.reference-mode #beam-main {
+body.reference-mode #op-main {
   --accent: #dc2626;
   --accent-lit: #ff8a8a;
   --accent-lt: rgba(255, 138, 138, 0.25);
   --target-value-color: #ff8a8a;
 }
-body.reference-mode #beam-sidebar {
+body.reference-mode #op-sidebar {
   border-right-color: rgba(255, 107, 107, 0.45);
 }
-body.reference-mode .beam-tab-button:hover {
+body.reference-mode .op-tab-button:hover {
   background: rgba(255, 107, 107, 0.1);
 }
-body.reference-mode .beam-tab-button.active {
+body.reference-mode .op-tab-button.active {
   background: rgba(255, 107, 107, 0.18);
 }
-body.reference-mode #beam-content .bw-asm-group {
+body.reference-mode #op-content .bw-asm-group {
   border-color: rgba(255, 107, 107, 0.45);
 }
-body.reference-mode #beam-content .bw-asm-group-header {
+body.reference-mode #op-content .bw-asm-group-header {
   background: rgba(220, 38, 38, 0.16);
   border-bottom-color: rgba(255, 107, 107, 0.45);
 }
@@ -5881,7 +5881,7 @@ body.reference-mode .op-v3 input[type="range"]::-webkit-slider-thumb {
     inset 0 0 6px rgba(255, 107, 107, 0.35);
 }
 /* the band that says so, pinned to the top of the section pane */
-body.reference-mode #beam-content::before {
+body.reference-mode #op-content::before {
   content: "REFERENCE MODEL  ·  the same building at the reference standard";
   display: block;
   position: sticky;
@@ -6186,24 +6186,24 @@ html.app-obc .stamp-preview {
     size: landscape;
     margin: 0.25in;
   }
-  html.app-beamweb {
+  html.app-objective {
     --op-print-w: 1260px;
   }
-  .app-beamweb .beam-header,
-  .app-beamweb .op-onepage,
-  .app-beamweb #print-disclaimer-page,
-  .app-beamweb .op-print-footer {
+  .app-objective .op-header,
+  .app-objective .op-onepage,
+  .app-objective #print-disclaimer-page,
+  .app-objective .op-print-footer {
     box-sizing: border-box;
     width: var(--op-print-w);
     zoom: 0.8;
     zoom: calc(100vw / var(--op-print-w));
   }
-  .app-beamweb .op-onepage {
+  .app-objective .op-onepage {
     display: block; /* a flex column does not break between its items in every engine */
   }
   /* A section is one piece on paper. break-inside alone is not enough in Safari, which still parted S16's
      heading from its diagram; a full-width inline-block is a box neither engine will cut. */
-  .app-beamweb .op-v3-card {
+  .app-objective .op-v3-card {
     display: inline-block;
     width: 100%;
     vertical-align: top;
@@ -6211,7 +6211,7 @@ html.app-obc .stamp-preview {
     page-break-inside: avoid;
   }
   /* S21 with F280 Mode On is two sheets long: it starts a sheet of its own and breaks between its rows */
-  .app-beamweb #beam-panel-f280 {
+  .app-objective #op-panel-f280 {
     display: block;
     break-before: page;
     page-break-before: always;
@@ -6221,40 +6221,40 @@ html.app-obc .stamp-preview {
   /* Nothing scrolls on paper. V3's section wrapper scrolls sideways on screen, and a scrolling box is cut
      from its heading by a page break in Safari (S16's diagram went to the next page alone) and clips what is
      wider than it. */
-  .app-beamweb .op-v3 > .section-content {
+  .app-objective .op-v3 > .section-content {
     overflow: visible;
   }
   /* S18: on screen its chart and table share a box 650 px tall that scrolls; on paper the box is as tall as
      what it holds, or the table's last rows run on under the next section. Its table of sixteen columns is a
      little wider than the column: on paper it takes the column's width, shared evenly. */
-  .app-beamweb .op-v3 .parallel-coordinates-container.activated {
+  .app-objective .op-v3 .parallel-coordinates-container.activated {
     height: auto;
   }
-  .app-beamweb .pc-data-table table {
+  .app-objective .pc-data-table table {
     width: 100%;
     table-layout: fixed;
     font-size: 11px;
   }
-  .app-beamweb .pc-data-table th,
-  .app-beamweb .pc-data-table td {
+  .app-objective .pc-data-table th,
+  .app-objective .pc-data-table td {
     padding: 2px 3px;
   }
-  .app-beamweb #beam-content * {
+  .app-objective #op-content * {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
   /* Left out of the report (WHAT PRINTS, above): buttons; Notes & Debug and the Glossary, always; a section
      closed on screen; and S21 while F280 Mode is Off, which is when V3's applyF280Mode hides its rows
      (.f280-hidden-row), so the test is V3's own, on the model on screen. */
-  .app-beamweb #beam-content button,
-  .app-beamweb #beam-content .beam-ref-controls,
-  .app-beamweb #beam-panel-notes,
-  .app-beamweb #beam-panel-glossary,
-  .app-beamweb .op-v3-card:has(> .bw-asm-group-body[hidden]),
-  .app-beamweb #beam-panel-f280:has(#f280Compliance tr.f280-hidden-row) {
+  .app-objective #op-content button,
+  .app-objective #op-content .op-ref-controls,
+  .app-objective #op-panel-notes,
+  .app-objective #op-panel-glossary,
+  .app-objective .op-v3-card:has(> .bw-asm-group-body[hidden]),
+  .app-objective #op-panel-f280:has(#f280Compliance tr.f280-hidden-row) {
     display: none !important;
   }
-  html.app-beamweb {
+  html.app-objective {
     --ob-ground: #fff;
     --ob-win: #fff;
     --ob-panel: #fff;
@@ -6268,37 +6268,37 @@ html.app-obc .stamp-preview {
     --ob-accent: #0e7490;
     color-scheme: light; /* or the sheet's margins print dark with backgrounds on */
   }
-  html.app-beamweb,
-  html.app-beamweb body {
+  html.app-objective,
+  html.app-objective body {
     height: auto;
     overflow: visible;
     background: #fff !important; /* the sheet's margins too, when backgrounds print */
   }
-  .app-beamweb #beam-app,
-  .app-beamweb #op-pane,
-  .app-beamweb #beam-main {
+  .app-objective #op-app,
+  .app-objective #op-pane,
+  .app-objective #op-main {
     display: block;
     height: auto;
     overflow: visible;
   }
-  .app-beamweb #beam-action-bar,
-  .app-beamweb #beam-sidebar,
-  .app-beamweb #beam-status-bar,
-  .app-beamweb #bw-pdf-import-backdrop,
-  .app-beamweb #bw-pdf-import-modal,
-  .app-beamweb .modal,
-  .app-beamweb .modal-backdrop,
-  .app-beamweb #op-builder-modal {
+  .app-objective #op-action-bar,
+  .app-objective #op-sidebar,
+  .app-objective #op-status-bar,
+  .app-objective #bw-pdf-import-backdrop,
+  .app-objective #bw-pdf-import-modal,
+  .app-objective .modal,
+  .app-objective .modal-backdrop,
+  .app-objective #op-builder-modal {
     display: none !important;
   }
-  .app-beamweb #beam-content {
+  .app-objective #op-content {
     overflow: visible;
     padding: 0;
     background: #fff;
   }
   /* The report opens with the masthead's logo and S01's key values (the dashboard): the menus and switches are
      left out, the logo prints black, and the key values keep V3's frame, at the sections' scale. */
-  .app-beamweb .beam-header {
+  .app-objective .op-header {
     display: block;
     margin: 0 0 20px;
     padding: 0;
@@ -6306,36 +6306,36 @@ html.app-obc .stamp-preview {
     color: var(--text);
     border: 0;
   }
-  .app-beamweb .beam-header * {
+  .app-objective .op-header * {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
-  .app-beamweb .beam-header .op-brand {
+  .app-objective .op-header .op-brand {
     margin: 0 0 10px;
   }
-  .app-beamweb .beam-header .header-logo {
+  .app-objective .op-header .header-logo {
     filter: none;
     opacity: 1;
   }
-  .app-beamweb #beam-content .bw-asm-group {
+  .app-objective #op-content .bw-asm-group {
     overflow: visible;
   }
-  .app-beamweb .bw-asm-group-header {
+  .app-objective .bw-asm-group-header {
     break-after: avoid;
   }
-  .app-beamweb .op-v3 tr {
+  .app-objective .op-v3 tr {
     break-inside: avoid;
   }
   /* S19's drawing is 900 px wide beside its controls: let its viewBox scale it to the sheet */
-  .app-beamweb .wombat-svg-wrapper {
+  .app-objective .wombat-svg-wrapper {
     flex: 1 1 0;
     min-width: 0;
   }
-  .app-beamweb .wombat-svg-wrapper svg {
+  .app-objective .wombat-svg-wrapper svg {
     max-width: 100%;
     height: auto;
   }
-  body.reference-mode #beam-content::before {
+  body.reference-mode #op-content::before {
     position: static;
     margin: 0 0 12px;
   }
@@ -6344,7 +6344,7 @@ html.app-obc .stamp-preview {
      10 pt with wide margins, which ran to a page and a half on Letter. Here it is in the sheet's scale, sized
      in em from one font size, to fill no more than about three quarters of a landscape page: Safari gives up
      part of the sheet to its own header and footer lines. */
-  .app-beamweb #print-disclaimer-page {
+  .app-objective #print-disclaimer-page {
     display: block !important;
     break-before: page;
     page-break-before: always;
@@ -6389,7 +6389,7 @@ html.app-obc .stamp-preview {
     color: #0066cc;
     text-decoration: underline;
   }
-  .app-beamweb .op-print-footer {
+  .app-objective .op-print-footer {
     display: flex !important;
     align-items: center;
     justify-content: center;
@@ -6415,17 +6415,17 @@ html.app-obc .stamp-preview {
   /* Portrait: the sheet is narrower, so the scale is smaller and the page taller: the disclaimer takes larger
      type to stay readable, and still fits. */
   @media (orientation: portrait) {
-    .app-beamweb .beam-header,
-    .app-beamweb .op-onepage,
-    .app-beamweb #print-disclaimer-page,
-    .app-beamweb .op-print-footer {
+    .app-objective .op-header,
+    .app-objective .op-onepage,
+    .app-objective #print-disclaimer-page,
+    .app-objective .op-print-footer {
       zoom: 0.57;
       zoom: calc(100vw / var(--op-print-w));
     }
-    .app-beamweb #print-disclaimer-page {
+    .app-objective #print-disclaimer-page {
       font-size: 17px;
     }
-    .app-beamweb .op-print-footer {
+    .app-objective .op-print-footer {
       font-size: 15px;
     }
     .op-print-footer img {
@@ -6434,10 +6434,10 @@ html.app-obc .stamp-preview {
   }
   /* Safari's scale (see THE SCALE above): after the rules it replaces, in both orientations */
   @supports (font: -apple-system-body) {
-    .app-beamweb .beam-header,
-    .app-beamweb .op-onepage,
-    .app-beamweb #print-disclaimer-page,
-    .app-beamweb .op-print-footer {
+    .app-objective .op-header,
+    .app-objective .op-onepage,
+    .app-objective #print-disclaimer-page,
+    .app-objective .op-print-footer {
       zoom: 0.84;
     }
   }
