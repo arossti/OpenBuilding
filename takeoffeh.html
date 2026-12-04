@@ -31,9 +31,22 @@
         <button class="tool-btn" data-tool="window" data-tip="Measure Window [W] — subtract from wall area">
           <i class="bi bi-border-all"></i>
         </button>
-        <button class="tool-btn" data-tool="door" data-tip="Measure Door [E] — an opening, subtracted from its wall">
+        <button
+          class="tool-btn"
+          data-tool="door"
+          data-tip="Door [E] — on an interior run: click the hinge, then the quarter it swings into (pull a node to stretch it); elsewhere an opening, subtracted from its wall"
+        >
           <i class="bi bi-door-closed"></i>
         </button>
+        <select
+          id="door-product"
+          title="The door placed in a run: ABCD's standard product, its height with it"
+          onchange="PP.setDoorProduct(this.value)"
+          style="display: none"
+        >
+          <option value="generic_interior_door_wood">Interior 36" × 6'-8" (wood)</option>
+          <option value="generic_interior_door_hollow_metal">Exterior 36" × 7' (hollow metal)</option>
+        </select>
         <button
           class="tool-btn"
           data-tool="stamp"

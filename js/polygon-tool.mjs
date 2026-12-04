@@ -16,6 +16,7 @@ import {
   WIN_FILL,
   POLYLINE_EDGE
 } from "./config.mjs";
+import { leafEnd } from "./door-plan.mjs";
 
 var _polygons = {};
 var _activePolyId = null,
@@ -243,7 +244,7 @@ export function buildAssociationMap(pageNum) {
   // wall/window association.
   for (var i = 0; i < polys.length; i++) {
     if (!polys[i].closed) continue;
-    if (polys[i].type === "polyline") continue;
+    if (polys[i].type === "polyline" || polys[i].type === "plan_door") continue;
     var m = getMeasurement(pageNum, i);
     if (!m) continue;
     var entry = { measurement: m, polyIdx: i, vertices: polys[i].vertices };
@@ -300,6 +301,23 @@ export function getMeasurement(pageNum, polyIdx) {
     scope: poly.scope === "garage" ? "garage" : "building",
     facing: poly.facing || null
   };
+
+  if (poly.type === "plan_door") {
+    // A door in a run (js/door-plan.mjs): its width, hinge to strike.
+    var wPdf = computePerimeterPdf(poly.vertices, false);
+    var wM = ScaleManager.pdfToMetres(pageNum, wPdf);
+    return {
+      id: poly.id,
+      label: poly.label,
+      type: "plan_door",
+      mode: "net",
+      widthM: wM,
+      calibrated: calibrated,
+      door: poly.door || null,
+      component: null,
+      scope: bridge.scope
+    };
+  }
 
   if (poly.type === "polyline") {
     // Polylines are linear — length only, no area.
@@ -395,6 +413,10 @@ export function draw(ctx, pageNum) {
 function _drawPoly(ctx, poly) {
   var verts = poly.vertices;
   if (verts.length === 0) return;
+  if (poly.type === "plan_door") {
+    drawPlanDoor(ctx, verts[0], verts[1], (poly.door && poly.door.toward) || null, { label: poly.label, nodes: true });
+    return;
+  }
 
   ctx.save();
 
@@ -511,6 +533,118 @@ function _drawPoly(ctx, poly) {
   }
 
   ctx.restore();
+}
+
+/**
+ * A door as a North American plan draws it: the leaf square to the wall from
+ * the hinge, the quarter arc its strike edge sweeps, the opening on the run.
+ * Page points in; `o` = { label, nodes (draw the stretch handles), preview }.
+ */
+export function drawPlanDoor(ctx, hinge, strike, toward, o) {
+  o = o || {};
+  if (!hinge || !strike || !toward) return;
+  var h = Viewer.pdfToCanvas(hinge);
+  var s = Viewer.pdfToCanvas(strike);
+  var l = Viewer.pdfToCanvas(leafEnd(hinge, strike, toward));
+  var r = Math.hypot(s.x - h.x, s.y - h.y);
+  if (r < 1) return;
+  ctx.save();
+  ctx.globalAlpha = o.preview ? 0.75 : 1;
+  ctx.strokeStyle = DOOR_EDGE;
+  // the opening, on the run
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 3]);
+  ctx.beginPath();
+  ctx.moveTo(h.x, h.y);
+  ctx.lineTo(s.x, s.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // the arc, strike to leaf, the quarter turn
+  var a1 = Math.atan2(s.y - h.y, s.x - h.x);
+  var a2 = Math.atan2(l.y - h.y, l.x - h.x);
+  var d = a2 - a1;
+  while (d > Math.PI) d -= 2 * Math.PI;
+  while (d < -Math.PI) d += 2 * Math.PI;
+  ctx.lineWidth = 1.25;
+  ctx.beginPath();
+  ctx.arc(h.x, h.y, r, a1, a2, d < 0);
+  ctx.stroke();
+  // the leaf, square to the wall
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(h.x, h.y);
+  ctx.lineTo(l.x, l.y);
+  ctx.stroke();
+  if (o.nodes) {
+    [h, s].forEach(function (p, i) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = i === 0 ? DOOR_EDGE : "#fff";
+      ctx.fill();
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+    });
+  }
+  if (o.label) {
+    var mx = h.x + (s.x - h.x) * 0.55 + (l.x - h.x) * 0.55;
+    var my = h.y + (s.y - h.y) * 0.55 + (l.y - h.y) * 0.55;
+    ctx.font = "bold 12px Helvetica Neue, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    var tw = ctx.measureText(o.label).width;
+    ctx.fillStyle = "rgba(0,0,0,0.7)";
+    ctx.fillRect(mx - tw / 2 - 4, my - 9, tw + 8, 18);
+    ctx.fillStyle = DOOR_EDGE;
+    ctx.fillText(o.label, mx, my);
+  }
+  ctx.restore();
+}
+
+/**
+ * Add a door in a run, whole (js/door-plan.mjs): [hinge, strike] and
+ * door = { host, toward, product, height_m }. Returns its index.
+ */
+export function addPlanDoor(pageNum, hinge, strike, door) {
+  if (!_polygons[pageNum]) _polygons[pageNum] = [];
+  _pushUndo(pageNum);
+  _polygons[pageNum].push({
+    id: _newId("pdoor_"),
+    label: "Door " + _nextDoorId++,
+    vertices: [
+      { x: hinge.x, y: hinge.y },
+      { x: strike.x, y: strike.y }
+    ],
+    closed: true,
+    type: "plan_door",
+    mode: "net",
+    color: DOOR_EDGE,
+    component: null,
+    depth_m: null,
+    sheet_id: null,
+    sheet_class: null,
+    assembly_preset: null,
+    scope: "building",
+    same_as: null,
+    door: {
+      host: door.host,
+      toward: { x: door.toward.x, y: door.toward.y },
+      product: door.product || null,
+      height_m: door.height_m != null ? door.height_m : null
+    },
+    _shrinkCandidates: null,
+    _pageNum: pageNum
+  });
+  return _polygons[pageNum].length - 1;
+}
+
+/** A door's product (its height with it), set from the sidebar. */
+export function setDoorProduct(pageNum, polyIdx, product, height_m) {
+  var p = (_polygons[pageNum] || [])[polyIdx];
+  if (!p || !p.door) return;
+  _pushUndo(pageNum);
+  p.door.product = product;
+  p.door.height_m = height_m;
 }
 
 export function deletePolygon(pageNum, polyIdx) {
@@ -659,10 +793,20 @@ var _dragState = null; // { pageNum, polyIdx, vertIdx }
  * @param {number} radiusPdf — search radius in PDF points
  * @returns {Object|null} — { polyIdx, vertIdx, poly } or null
  */
-export function hitTestVertex(pageNum, pt, radiusPdf) {
+export function hitTestVertex(pageNum, pt, radiusPdf, opts) {
   var polys = _polygons[pageNum] || [];
-  for (var i = 0; i < polys.length; i++) {
+  // a door's nodes first: they sit on runs, whose vertices are often near
+  var order = polys
+    .map(function (p, i) {
+      return i;
+    })
+    .sort(function (a, b) {
+      return (polys[a].type === "plan_door" ? 0 : 1) - (polys[b].type === "plan_door" ? 0 : 1) || a - b;
+    });
+  for (var oi = 0; oi < order.length; oi++) {
+    var i = order[oi];
     if (!polys[i].closed) continue;
+    if (opts && opts.skipPolylines && polys[i].type === "polyline") continue;
     var verts = polys[i].vertices;
     for (var j = 0; j < verts.length; j++) {
       var dx = verts[j].x - pt.x;
@@ -684,13 +828,14 @@ export function hitTestVertex(pageNum, pt, radiusPdf) {
  * @param {number} radiusPdf — search radius in PDF points
  * @returns {Object|null} — { polyIdx, edgeIdx, point: {x,y} } or null
  */
-export function hitTestEdge(pageNum, pt, radiusPdf) {
+export function hitTestEdge(pageNum, pt, radiusPdf, opts) {
   var polys = _polygons[pageNum] || [];
   var best = null;
   var bestDist = radiusPdf;
 
   for (var i = 0; i < polys.length; i++) {
-    if (!polys[i].closed) continue;
+    if (!polys[i].closed || polys[i].type === "plan_door") continue;
+    if (opts && opts.skipPolylines && polys[i].type === "polyline") continue;
     var verts = polys[i].vertices;
     var n = verts.length;
     for (var j = 0; j < n; j++) {
@@ -798,6 +943,13 @@ export function endDrag(mergeRadiusPdf) {
 
 export function isDragging() {
   return _dragState !== null;
+}
+
+/** What is being dragged: { pageNum, polyIdx, vertIdx, poly } or null. */
+export function dragTarget() {
+  if (!_dragState) return null;
+  var poly = (_polygons[_dragState.pageNum] || [])[_dragState.polyIdx] || null;
+  return { pageNum: _dragState.pageNum, polyIdx: _dragState.polyIdx, vertIdx: _dragState.vertIdx, poly: poly };
 }
 
 /* ── C7 edge drag (shrink-wrap candidate snap) ────────── */
@@ -1124,6 +1276,7 @@ export function loadPolygons(pageNum, polygons) {
       top_floor: p.top_floor === true,
       same_as: p.same_as || null,
       foundation_preset: p.foundation_preset || null,
+      door: p.door || null,
       _shrinkCandidates: p._shrinkCandidates || null,
       _pageNum: pageNum
     };
@@ -1136,7 +1289,7 @@ export function loadPolygons(pageNum, polygons) {
   for (var i = 0; i < _polygons[pageNum].length; i++) {
     var t = _polygons[pageNum][i].type;
     if (t === "window") winCount++;
-    else if (t === "door") doorCount++;
+    else if (t === "door" || t === "plan_door") doorCount++;
     else if (t === "polyline") lineCount++;
     else areaCount++;
   }

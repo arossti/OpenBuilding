@@ -81,7 +81,37 @@ saved trace):**
 - Test: GREYSTONE.toml's 66 interior walls, redrawn as polylines on their centrelines (each `face X` end drawn on X),
   give base lines identical to the toml's in `building_gen.py`: 32/32 ground, 34/34 typical. A run drawn by mouse in
   the browser came out square, on line 2 and B.
-- Next: doors in interior runs (Andy: the `.art` has them, Take Off cannot place them yet).
+- MERGED as #91 (main `b5c68d1`).
+
+**PR 3, BUILT 12-04 on `TakeOff-Plan-Doors`: doors in interior runs.** Andy's spec, with the desktop's names:
+- `js/door-plan.mjs` (pure): a door is a `plan_door` polygon, vertices [hinge, strike] on its run's centreline,
+  `door = { host, toward, product, height_m }`. The door tool on an interior run takes two clicks:
+  - click 1, the hinge: on the run under the pointer, at a drawing point (a jamb line) when one is near, its
+    position along the run on the quantum from line 1/A;
+  - click 2, a point in the quarter the door swings into: its part along the run sets the strike side, its part
+    across sets the swing side. The width is the product's (914 mm, so 3'-0" at 1/8").
+  - Drawn the North American way: the leaf square to the wall, the quarter arc, the opening dashed on the run.
+  - Pulling a node stretches the door; the node stays on the run, on the quantum. Esc cancels a pending hinge.
+  - Off any run, the door tool is the elevation opening it was.
+- The toolbar's door select and the sidebar's "Doors in runs" rows choose the product: Interior
+  `generic_interior_door_wood` (36" × 6'-8") or Exterior `generic_interior_door_hollow_metal` (36" × 7'); the
+  height comes with it.
+- The description writes `doors = [{ wall, at, width, height, product, swing, hinge, note }]`. `at` is the centre on
+  the wall's axis. `swing` is 0 for the run's right in travel order and 1 for its left. `hinge` is "start" or "end",
+  in travel order. Width and height are written as traced. The product names are `wood_door` and `metal_door`.
+  - A door on a bent run is written as a comment with `face` = its segment, until building_gen takes one there.
+  - A centre between two quanta (odd width) is written half a quantum short, with a ⚠.
+- Take Off's lattice now takes its units from the description's rule: the sheet's calibration unit, else the sheets'
+  detected scales, else the toggle. Before, a sheet with a scale accepted but no calibration unit drew on the 1 mm
+  lattice while the description wrote 1/8". The DXF export keeps its own rule.
+- Test: GREYSTONE.toml's 36 interior doors (17 ground, 19 typical) placed on #91's wall fixture, with hinge and swing
+  alternated. The rows equal the toml's (wall, at, width, height, product id), and swing/hinge come out as placed,
+  36/36. `building_gen.py` takes the description, and its 74 interior `opening_add` lines equal GREYSTONE's once the
+  fixture's demising kind is given GREYSTONE's 190.5 mm. With the fixture's 215.9 mm demising row, plbed's start
+  moves ½". In the browser, a door placed by two clicks on cb and stretched by its node was written as
+  `swing = 0, hinge = "start"`, on the 1/8" lattice.
+- Not yet: ABCD's `opening_add` takes no swing/hinge, and ABCD draws no plan leaf or arc. Exterior doors on the ring's
+  plan still come from the wall sections.
 
 **PR 2 as asked (Andy 2026-12-04): interior walls from the EXISTING Polyline tool [P].**
 - Its Preset list for "Wall — interior" asks for `exposure "inside"`; the library files interior walls as
