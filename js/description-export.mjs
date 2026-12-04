@@ -1,0 +1,1070 @@
+/**
+ * TakeOffEh — the trace as a BUILDING DESCRIPTION (ABCD G1 TOML)
+ *
+ * ABCD's `artex-osx/tools/building_gen.py` turns a description into a Becky
+ * script; its header is the schema and `artex-osx/docs/becky/GREYSTONE.toml`
+ * the worked example. This writes one from a Take Off project, the
+ * project JSON's shape (ProjectStore.getProject(), or a saved JSON), with no DOM, so
+ * the page's button and `npm run trace-to-description` share it.
+ *
+ * What the trace gives (PR 1, 2026-12-04; interior walls come with the
+ * polyline tool in PR 2):
+ * - [grid]: the grid pulled on a floor sheet (js/grid-tool.mjs), its line
+ *   positions on the quantum.
+ * - [[storeys]]: the floor polygons, the ground slab first, then the floors
+ *   in page order up to the top floor (js/shared/top-floor.mjs). Each one's
+ *   Preset is its slab.
+ * - [plans.*].ring: each floor polygon (the slab, the ring's inside face),
+ *   its edges read onto the grid lines just outside them, corner by corner
+ *   ("1/A"), counter-clockwise from the lowest-left.
+ * - ring_openings: every window and door inside a faced exterior wall,
+ *   on the face of that facing (north is up on the plan). A wall SECTION is
+ *   seen from inside (mirrored against its elevation), an ELEVATION from
+ *   outside. Its storey is read from its height above the wall's foot.
+ *   Storeys whose ring and openings are the same share one plan.
+ * - [roof]: the roof plan's assembly, Roof Pitch as rise:12, and its overhang
+ *   past the outside faces.
+ * - [foundation].frost_walls: Frost Wall Depth under a slab on grade, with
+ *   the ground slab's foundation assembly (Andy 2026-12-04: ABCD models the
+ *   soil). ⚠ building_gen.py has no word for it yet: the desktop adds one.
+ *
+ * Every length is snapped ONCE onto the quantum (1/8" or 1 mm), where it is
+ * written, and the largest snap is reported. Nothing is guessed silently:
+ * what the trace lacks is written as a ❓ comment and listed in `warnings`.
+ */
+
+var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+var INCH = 0.0254;
+var FLOORS = ["slab_foundation", "slab_above_grade"];
+
+// Products Take Off does not trace yet: the ids GREYSTONE.toml uses
+// (ABCD has no generic window row yet).
+var DEFAULT_PRODUCTS = {
+  window: { id: "epal_dual_action_upvc", note: "❓ default: Take Off traces no window product yet" },
+  door: { id: "generic_entry_door_barrier_free", note: "❓ default: Take Off traces no door product yet" }
+};
+
+/* ── small helpers ────────────────────────────────────── */
+
+function bbox(v) {
+  var xs = v.map(function (p) {
+    return p.x;
+  });
+  var ys = v.map(function (p) {
+    return p.y;
+  });
+  return {
+    minx: Math.min.apply(null, xs),
+    maxx: Math.max.apply(null, xs),
+    miny: Math.min.apply(null, ys),
+    maxy: Math.max.apply(null, ys)
+  };
+}
+
+function centroid(v) {
+  var x = 0;
+  var y = 0;
+  v.forEach(function (p) {
+    x += p.x;
+    y += p.y;
+  });
+  return { x: x / v.length, y: y / v.length };
+}
+
+function inside(pt, v) {
+  var c = false;
+  for (var i = 0, j = v.length - 1; i < v.length; j = i++) {
+    if (v[i].y > pt.y !== v[j].y > pt.y && pt.x < ((v[j].x - v[i].x) * (pt.y - v[i].y)) / (v[j].y - v[i].y) + v[i].x)
+      c = !c;
+  }
+  return c;
+}
+
+function median(a) {
+  var s = a.slice().sort(function (p, q) {
+    return p - q;
+  });
+  var m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+}
+
+function esc(s) {
+  return String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+}
+
+function q(s) {
+  return '"' + esc(s) + '"';
+}
+
+/* ── lengths, on the quantum ──────────────────────────── */
+
+function quantumOf(imperial) {
+  return imperial ? { m: INCH / 8, label: '1/8"', imperial: true } : { m: 0.001, label: "1 mm", imperial: false };
+}
+
+/** n quanta, said: 16'-5", 29'-5 1/2", 4250mm, 0 (grid-tool.mjs's words). */
+function sayQ(n, qu) {
+  if (n === 0) return "0";
+  var neg = n < 0;
+  n = Math.abs(n);
+  var s;
+  if (!qu.imperial) {
+    s = n + "mm";
+  } else {
+    var ft = Math.floor(n / 96);
+    var rem = n - ft * 96;
+    var inch = Math.floor(rem / 8);
+    var frac = rem - inch * 8;
+    var f = "";
+    if (frac) {
+      var num = frac;
+      var den = 8;
+      while (num % 2 === 0) {
+        num /= 2;
+        den /= 2;
+      }
+      f = " " + num + "/" + den;
+    }
+    s = ft + "'-" + inch + f + '"';
+  }
+  return neg ? "-" + s : s;
+}
+
+/** Exact millimetres (a library thickness), written as building_gen reads them. */
+function sayMm(m) {
+  return String(Number((m * 1000).toFixed(4))) + "mm";
+}
+
+/** A small length, finer than the quantum: 3/64", 1 21/32", or tenths of a mm. */
+export function sayFine(m, qu) {
+  if (!qu.imperial) return (m * 1000).toFixed(2) + " mm";
+  var n = Math.round((Math.abs(m) / INCH) * 64);
+  if (!n) return m ? 'under 1/64"' : '0"';
+  var whole = Math.floor(n / 64);
+  var num = n - whole * 64;
+  var den = 64;
+  while (num && num % 2 === 0) {
+    num /= 2;
+    den /= 2;
+  }
+  var frac = num ? num + "/" + den : "";
+  return (whole ? whole + (frac ? " " + frac : "") : frac || "0") + '"';
+}
+
+/* ── the assembly library ─────────────────────────────── */
+
+/** Total thickness and the inside face → core centre depth, from layers listed outside first. */
+function layerDepths(a) {
+  if (!a || !a.layers || !a.layers.length) return null;
+  var t = 0;
+  a.layers.forEach(function (l) {
+    t += l.thickness_mm || 0;
+  });
+  var first = -1;
+  var last = -1;
+  a.layers.forEach(function (l, i) {
+    if (l.role === "core") {
+      if (first < 0) first = i;
+      last = i;
+    }
+  });
+  var drawn = null;
+  if (first >= 0) {
+    var after = 0;
+    var core = 0;
+    a.layers.forEach(function (l, i) {
+      if (i > last) after += l.thickness_mm || 0;
+      else if (i >= first) core += l.thickness_mm || 0;
+    });
+    drawn = (after + core / 2) / 1000;
+  }
+  return { t: t / 1000, drawn: drawn };
+}
+
+/* ── the description ──────────────────────────────────── */
+
+/**
+ * @param project  the project JSON (pages, polygons, grid, calibration, params)
+ * @param opts     { library: [assembly], imperial?: boolean, fallbackImperial?: boolean, fileName?: string }
+ * @returns        { text, warnings, largest, quantum, refused }
+ */
+export function toDescription(project, opts) {
+  opts = opts || {};
+  var lib = {};
+  (opts.library || []).forEach(function (a) {
+    lib[a.id] = a;
+  });
+  var pages = (project && project.pages) || [];
+  var params = (project && project.params) || {};
+  var warnings = [];
+  function warn(s) {
+    warnings.push(s);
+  }
+
+  // units: the caller's word, else the sheets' (a calibration's unit, a
+  // detected scale label), else the caller's fallback (the app's toggle)
+  var imperial = opts.imperial;
+  if (imperial === undefined) {
+    var said = pages
+      .map(function (p) {
+        var c = p.calibration || {};
+        if (c.refUnit) return c.refUnit === "ft" || c.refUnit === "in";
+        if (p.scale && p.scale.type) return p.scale.type === "imperial";
+        return null;
+      })
+      .filter(function (v) {
+        return v !== null;
+      });
+    imperial = said.length ? said.indexOf(true) >= 0 : !!opts.fallbackImperial;
+  }
+  var qu = quantumOf(imperial);
+  var largest = { snap: 0, what: "" };
+  function snapN(m, what) {
+    var n = Math.round(m / qu.m);
+    var s = Math.abs(m - n * qu.m);
+    if (s > largest.snap) largest = { snap: s, what: what };
+    return n;
+  }
+  function say(m, what) {
+    return sayQ(snapN(m, what), qu);
+  }
+
+  /* ── the floors: the storeys, bottom up ── */
+  var floors = [];
+  pages.forEach(function (page) {
+    (page.polygons || []).forEach(function (p) {
+      if (p.closed === false || FLOORS.indexOf(p.component) < 0 || p.scope === "garage") return;
+      if (!p.vertices || p.vertices.length < 3) return;
+      floors.push({ page: page, poly: p });
+    });
+  });
+  if (!floors.length) return { refused: "Trace the floors first: a slab polygon on each floor sheet" };
+  floors.sort(function (a, b) {
+    var ga = a.poly.component === "slab_foundation" ? 0 : 1;
+    var gb = b.poly.component === "slab_foundation" ? 0 : 1;
+    return ga - gb || a.page.pageNum - b.page.pageNum;
+  });
+  var topIdx = -1;
+  floors.forEach(function (f, i) {
+    if (f.poly.top_floor === true) topIdx = i;
+  });
+  if (topIdx >= 0 && topIdx < floors.length - 1) {
+    warn(
+      floors.length -
+        1 -
+        topIdx +
+        " floor polygon(s) above the floor marked top floor are left out (" +
+        floors
+          .slice(topIdx + 1)
+          .map(function (f) {
+            return f.poly.label || "floor";
+          })
+          .join(", ") +
+        ")"
+    );
+    floors = floors.slice(0, topIdx + 1);
+  }
+  var perPage = {};
+  floors.forEach(function (f) {
+    perPage[f.page.pageNum] = (perPage[f.page.pageNum] || 0) + 1;
+  });
+  Object.keys(perPage).forEach(function (k) {
+    if (perPage[k] > 1) warn("page " + k + " has " + perPage[k] + " floor polygons: each is read as its own storey");
+  });
+
+  /* ── the grid ── */
+  var gridPage = null;
+  floors.forEach(function (f) {
+    if (!gridPage && f.page.grid && f.page.grid.lines && f.page.grid.lines.length) gridPage = f.page;
+  });
+  if (!gridPage) {
+    pages.forEach(function (p) {
+      if (!gridPage && p.grid && p.grid.lines && p.grid.lines.length) gridPage = p;
+    });
+  }
+  if (!gridPage) return { refused: "Pull the grid on a floor plan first: the ring is written by grid corners" };
+
+  function frameOf(page) {
+    var g = page.grid;
+    var upm = page.calibration && page.calibration.pdfUnitsPerMetre;
+    if (!upm) return null;
+    var sq = g.lines.filter(function (l) {
+      return !l.dir;
+    });
+    var nums = sq.filter(function (l) {
+      return l.fam === "num";
+    });
+    var lets = sq.filter(function (l) {
+      return l.fam === "let";
+    });
+    if (!nums.length || !lets.length) return null;
+    var corner = g.corner || "bl";
+    var fromRight = corner === "br" || corner === "tr";
+    var fromTop = corner === "tl" || corner === "tr";
+    nums.sort(function (a, b) {
+      return fromRight ? b.pos - a.pos : a.pos - b.pos;
+    });
+    lets.sort(function (a, b) {
+      return fromTop ? a.pos - b.pos : b.pos - a.pos;
+    });
+    var sx = fromRight ? -1 : 1;
+    var sy = fromTop ? 1 : -1; // page y grows down
+    var ox = nums[0].pos;
+    var oy = lets[0].pos;
+    return {
+      page: page,
+      upm: upm,
+      sx: sx,
+      sy: sy,
+      ox: ox,
+      oy: oy,
+      along: nums.map(function (l) {
+        return ((l.pos - ox) * sx) / upm;
+      }),
+      across: lets.map(function (l) {
+        return ((l.pos - oy) * sy) / upm;
+      }),
+      angled: g.lines.filter(function (l) {
+        return l.dir;
+      }),
+      toFrame: function (p) {
+        return { x: ((p.x - ox) * sx) / upm, y: ((p.y - oy) * sy) / upm };
+      }
+    };
+  }
+  var F = frameOf(gridPage);
+  if (!F) return { refused: "The grid's page needs a scale, and the grid a square line 1 and line A" };
+  // the grid, on the quantum: these positions ARE the description's
+  var alongN = F.along.map(function (m, i) {
+    return snapN(m, "grid line " + (i + 1));
+  });
+  var acrossN = F.across.map(function (m, i) {
+    return snapN(m, "grid line " + rowDesignation(i));
+  });
+  var alongM = alongN.map(function (n) {
+    return n * qu.m;
+  });
+  var acrossM = acrossN.map(function (n) {
+    return n * qu.m;
+  });
+
+  /* ── the assemblies, named ── */
+  var asmNames = {}; // id → name
+  var asmRows = []; // [name, id, note]
+  function asm(base, id, note) {
+    if (!id) return null;
+    if (asmNames[id]) return asmNames[id];
+    var name = base;
+    var k = 2;
+    var taken = function (n) {
+      return asmRows.some(function (r) {
+        return r[0] === n;
+      });
+    };
+    while (taken(name)) name = base + "_" + k++;
+    asmNames[id] = name;
+    var a = lib[id];
+    asmRows.push([name, id, note || (a ? a.name : "not in this page's assembly library")]);
+    return name;
+  }
+  function missing(base, what) {
+    var name = base;
+    asmRows.push([name, "", "❓ " + what + ": no assembly picked in Take Off's Preset column"]);
+    warn(what + ": no assembly picked");
+    return name;
+  }
+
+  /* ── the exterior: its assembly, thickness and drawn line ── */
+  var walls = [];
+  pages.forEach(function (page) {
+    var upm = page.calibration && page.calibration.pdfUnitsPerMetre;
+    (page.polygons || []).forEach(function (p) {
+      if (p.closed === false || p.scope === "garage" || (p.type || "area") !== "area") return;
+      var ext = p.component === "wall_exterior" || (!p.component && page.classification === "elevation");
+      if (!ext || !p.vertices || p.vertices.length < 3) return;
+      if (!p.facing) {
+        warn((p.label || "a wall") + " on page " + page.pageNum + " has no facing: its openings are not written");
+        return;
+      }
+      if (!upm) {
+        warn((p.label || "a wall") + " on page " + page.pageNum + ": the page has no scale");
+        return;
+      }
+      walls.push({ page: page, poly: p, upm: upm });
+    });
+  });
+  var extIds = {};
+  walls.forEach(function (w) {
+    if (w.poly.assembly_preset) extIds[w.poly.assembly_preset] = true;
+  });
+  var extList = Object.keys(extIds);
+  if (extList.length > 1)
+    warn("the exterior walls carry " + extList.length + " assemblies: the ring takes the first (" + extList[0] + ")");
+  var extId = extList[0] || null;
+  var extDepth = extId ? layerDepths(lib[extId]) : null;
+  if (extId && !lib[extId])
+    warn("exterior assembly " + extId + " is not in the assembly library: its thickness is measured");
+
+  /* ── the rings ── */
+  // read each floor polygon onto the grid lines just outside its edges
+  var storeys = [];
+  var offsets = []; // every edge's measured inside face → grid line, metres
+  floors.forEach(function (f, k) {
+    var fr =
+      f.page === gridPage ? F : f.page.grid && f.page.grid.lines && f.page.grid.lines.length ? frameOf(f.page) : null;
+    if (!fr) {
+      fr = F;
+      if (f.page !== gridPage)
+        warn(
+          (f.poly.label || "floor " + (k + 1)) +
+            " (page " +
+            f.page.pageNum +
+            ") has no grid of its own: read in page " +
+            gridPage.pageNum +
+            "'s grid"
+        );
+    }
+    var upm = f.page.calibration && f.page.calibration.pdfUnitsPerMetre;
+    if (!upm) {
+      storeys.push({ floor: f, error: "its page has no scale" });
+      return;
+    }
+    var frame = fr;
+    var pts = f.poly.vertices.map(function (p) {
+      var g = frame.toFrame(p);
+      // a borrowed frame is in the grid page's units: rescale for this page's
+      return frame.upm === upm ? g : { x: (g.x * frame.upm) / upm, y: (g.y * frame.upm) / upm };
+    });
+    var r = ringOf(pts, alongM, acrossM, qu);
+    if (r.error) {
+      storeys.push({ floor: f, error: r.error });
+      return;
+    }
+    r.offsets.forEach(function (o) {
+      offsets.push(o);
+    });
+    storeys.push({ floor: f, ring: r });
+  });
+  var bad = storeys.filter(function (s) {
+    return s.error;
+  });
+  if (bad.length)
+    return {
+      refused: (bad[0].floor.poly.label || "a floor") + " (page " + bad[0].floor.page.pageNum + "): " + bad[0].error
+    };
+
+  // the drawn line: the inside face to the core centre (the grid line)
+  var drawn;
+  var drawnSaid;
+  var drawnSource;
+  var measuredDrawn = median(offsets);
+  if (extDepth && extDepth.drawn) {
+    drawn = extDepth.drawn;
+    drawnSaid = sayMm(drawn);
+    drawnSource = "the exterior assembly's: its inside face to its core's centre";
+  } else {
+    drawn = snapN(measuredDrawn, "the drawn line") * qu.m;
+    drawnSaid = sayQ(Math.round(drawn / qu.m), qu);
+    drawnSource = "❓ MEASURED on the floor plans (median of the ring's edges): pick the exterior assembly";
+    warn("the exterior's drawn line is measured (" + drawnSaid + "): pick the exterior walls' assembly");
+  }
+  var spread = Math.max.apply(
+    null,
+    offsets.map(function (o) {
+      return Math.abs(o - drawn);
+    })
+  );
+  if (spread > INCH)
+    warn(
+      "a floor edge lies " +
+        sayFine(spread, qu) +
+        " off the drawn line from its grid line: the slab is written on the grid, the trace is not"
+    );
+
+  // the slab (the ring's inside face) per storey: building_gen's own rule
+  storeys.forEach(function (s) {
+    s.slab = slabOf(s.ring.corners, alongM, acrossM, drawn);
+    s.faces = s.slab.map(function (p0, i) {
+      var p1 = s.slab[(i + 1) % s.slab.length];
+      var ax = p0.y === p1.y ? 0 : 1; // 0: the face runs along x
+      var dx = p1.x - p0.x;
+      var dy = p1.y - p0.y;
+      // outward of a counter-clockwise travel: (dy, -dx); to the page (y down)
+      var px = dy * F.sx;
+      var py = -dx * F.sy;
+      var facing = Math.abs(py) > Math.abs(px) ? (py < 0 ? "North" : "South") : px > 0 ? "East" : "West";
+      return {
+        i: i,
+        p0: p0,
+        p1: p1,
+        ax: ax,
+        len: Math.abs(ax === 0 ? dx : dy),
+        u: (ax === 0 ? dx : dy) > 0 ? 1 : -1,
+        facing: facing
+      };
+    });
+  });
+
+  /* ── storey height ── */
+  var nStoreys = storeys.length;
+  var tallest = 0;
+  walls.forEach(function (w) {
+    var b = bbox(w.poly.vertices);
+    tallest = Math.max(tallest, (b.maxy - b.miny) / w.upm);
+  });
+  var storeyH;
+  var storeyHow;
+  if (params.param_wall_height_m > 0) {
+    storeyH = snapN(params.param_wall_height_m, "the storey height") * qu.m;
+    storeyHow = "Take Off's Wall Height";
+  } else if (tallest > 0) {
+    storeyH = snapN(tallest / nStoreys, "the storey height") * qu.m;
+    storeyHow = "the tallest faced wall / " + nStoreys + " storeys";
+  } else {
+    return { refused: "Set Wall Height (the storey height), or trace a faced exterior wall" };
+  }
+
+  /* ── the openings, per storey ── */
+  var extT = extDepth ? extDepth.t : null;
+  var measuredT = [];
+  var perStorey = storeys.map(function () {
+    return [];
+  });
+  var hosted = {};
+  var offLength = {}; // walls already warned off their face's length
+  walls.forEach(function (w) {
+    var b = bbox(w.poly.vertices);
+    var len = (b.maxx - b.minx) / w.upm;
+    var fromInside = w.page.classification === "section";
+    // the face of this facing on the lowest storey (rings that differ are matched per storey below)
+    var openings = (w.page.polygons || []).filter(function (o) {
+      return (o.type === "window" || o.type === "door") && o.vertices && o.vertices.length >= 3;
+    });
+    openings.forEach(function (o) {
+      if (hosted[o.id + "@" + w.page.pageNum]) return;
+      if (!inside(centroid(o.vertices), w.poly.vertices)) return;
+      hosted[o.id + "@" + w.page.pageNum] = true;
+      var ob = bbox(o.vertices);
+      var z0 = (b.maxy - ob.maxy) / w.upm;
+      var h = (ob.maxy - ob.miny) / w.upm;
+      var k = Math.floor((z0 + qu.m) / storeyH);
+      if (k >= nStoreys) {
+        warn((o.label || o.type) + " on page " + w.page.pageNum + " is above the top storey: not written");
+        return;
+      }
+      var st = storeys[k];
+      var cands = st.faces.filter(function (f) {
+        return f.facing === w.poly.facing;
+      });
+      if (!cands.length) {
+        warn((o.label || o.type) + ": the ring has no " + w.poly.facing + " face on storey " + (k + 1));
+        return;
+      }
+      // more than one face of a facing: the one whose length the wall matches
+      var face = cands.sort(function (a, c) {
+        return Math.abs(a.len - len) - Math.abs(c.len - len);
+      })[0];
+      var s0;
+      var s1;
+      if (fromInside) {
+        // seen from inside: the face's first corner is on the sheet's right
+        s0 = (b.maxx - ob.maxx) / w.upm;
+        s1 = (b.maxx - ob.minx) / w.upm;
+        if (Math.abs(len - face.len) > INCH && !offLength[w.page.pageNum + "/" + w.poly.id]) {
+          offLength[w.page.pageNum + "/" + w.poly.id] = true;
+          warn(
+            w.poly.label +
+              " (page " +
+              w.page.pageNum +
+              ") is " +
+              sayFine(Math.abs(len - face.len), qu) +
+              " off its face's inside length"
+          );
+        }
+      } else {
+        // seen from outside: the first corner on the left, past it the corner's
+        // own thickness (the perpendicular wall's)
+        var over = (len - face.len) / 2;
+        measuredT.push(over);
+        var t = extT !== null ? extT : over;
+        s0 = (ob.minx - b.minx) / w.upm - t;
+        s1 = (ob.maxx - b.minx) / w.upm - t;
+      }
+      var a0 = face.p0[face.ax === 0 ? "x" : "y"];
+      var lo = Math.min(a0 + face.u * s0, a0 + face.u * s1);
+      var what = (o.label || o.type) + " (page " + w.page.pageNum + ")";
+      perStorey[k].push({
+        kind: o.type,
+        face: face.i,
+        from: snapN(lo, what),
+        width: snapN(s1 - s0, what),
+        height: snapN(h, what),
+        sill: snapN(z0 - k * storeyH, what),
+        note: o.label || o.type
+      });
+    });
+  });
+  if (!walls.length) warn("no faced exterior wall: no ring openings are written");
+
+  /* ── plans: storeys whose ring and openings are the same share one ── */
+  storeys.forEach(function (s, k) {
+    perStorey[k].sort(function (a, b) {
+      return a.face - b.face || a.from - b.from || a.sill - b.sill;
+    });
+    s.openings = perStorey[k];
+    s.key = JSON.stringify([
+      s.ring.names,
+      s.openings.map(function (o) {
+        return [o.kind, o.face, o.from, o.width, o.height, o.sill];
+      })
+    ]);
+  });
+  var plans = [];
+  storeys.forEach(function (s, k) {
+    var p = plans.filter(function (x) {
+      return x.key === s.key;
+    })[0];
+    if (!p) {
+      p = { key: s.key, storeys: [], first: s };
+      plans.push(p);
+    }
+    p.storeys.push(k);
+    s.plan = p;
+  });
+  var shared = 0;
+  plans.forEach(function (p) {
+    var k = p.storeys[0];
+    if (p.storeys.length > 1) p.name = shared++ ? "typical_" + shared : "typical";
+    else if (k === 0) p.name = "ground";
+    else if (k === nStoreys - 1) p.name = "top";
+    else p.name = "level_" + k;
+  });
+
+  /* ── the slabs, the roof, the frost walls ── */
+  storeys.forEach(function (s, k) {
+    var id = s.floor.poly.assembly_preset;
+    var base = s.floor.poly.component === "slab_foundation" ? "slab_ground" : "slab_upper";
+    s.slabName = id
+      ? asm(base, id)
+      : asmNames["?" + base] ||
+        (asmNames["?" + base] = missing(base, "the " + (k === 0 ? "ground" : "upper") + " slab"));
+  });
+  // a storey's walls stop under the next floor: the upper slab's thickness
+  var upper = storeys[1] && storeys[1].floor.poly.assembly_preset;
+  var upperD = upper ? layerDepths(lib[upper]) : null;
+  var wallH = upperD ? storeyH - upperD.t : storeyH;
+
+  var roofPoly = null;
+  var roofPage = null;
+  pages.forEach(function (page) {
+    (page.polygons || []).forEach(function (p) {
+      if (!roofPoly && p.component === "roof_plan" && p.closed !== false && p.vertices && p.vertices.length >= 3) {
+        roofPoly = p;
+        roofPage = page;
+      }
+    });
+  });
+
+  var exteriorName = extId ? asm("exterior", extId) : missing("exterior", "the exterior walls");
+  var thickness = extDepth ? extDepth.t : measuredT.length ? median(measuredT) : null;
+
+  /* ── write ── */
+  var out = [];
+  var w = function (s) {
+    out.push(s);
+  };
+  var name = (opts.fileName || project.fileName || "building").replace(/\.pdf$/i, "");
+  var slug = name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "building";
+  w("# " + name + ": the building's DESCRIPTION (ABCD G1), traced in Take Off, Eh!. Turn it into a Becky script with");
+  w("#     python3 artex-osx/tools/building_gen.py <this file>");
+  w("# Every traced length is on the " + qu.label + " quantum; the largest snap is " + "{LARGEST}" + ".");
+  w("# North is up on the plan sheets. Wall sections are read from inside, elevations from outside.");
+  w("{WARNINGS}");
+  w("");
+  w("[building]");
+  w("name = " + q(name));
+  w("script = " + q(slug + ".becky"));
+  w("quantum = " + q(qu.label));
+  w("storey_height = " + q(sayQ(Math.round(storeyH / qu.m), qu)) + "   # " + storeyHow);
+  if (upperD) {
+    w(
+      "wall_height = " +
+        q(
+          Math.abs(wallH / qu.m - Math.round(wallH / qu.m)) < 1e-6 ? sayQ(Math.round(wallH / qu.m), qu) : sayMm(wallH)
+        ) +
+        "   # a storey's walls stop under the next floor: the storey less the upper slab (" +
+        sayMm(upperD.t) +
+        ")"
+    );
+  } else {
+    w(
+      "wall_height = " +
+        q(sayQ(Math.round(storeyH / qu.m), qu)) +
+        "   # ❓ the upper slab has no assembly: the storey height"
+    );
+  }
+  w("top_wall_height = " + q(sayQ(Math.round(storeyH / qu.m), qu)) + "   # the top storey's walls carry the roof");
+  w('grid_extension = "10\'"');
+  w("save_to = " + q("~/Documents/" + slug + ".art"));
+  w("notes = '''");
+  w(name + ", generated by Take Off, Eh! from its trace (" + (project.fileName || "the drawing") + ").");
+  w("'''");
+  w("");
+  w("[grid]");
+  w(
+    "along  = [" +
+      alongN
+        .map(function (n) {
+          return q(sayQ(n, qu));
+        })
+        .join(", ") +
+      "]   # lines 1.." +
+      alongN.length +
+      ", from page " +
+      gridPage.pageNum
+  );
+  w(
+    "across = [" +
+      acrossN
+        .map(function (n) {
+          return q(sayQ(n, qu));
+        })
+        .join(", ") +
+      "]   # lines A.." +
+      rowDesignation(acrossN.length - 1)
+  );
+  F.angled.forEach(function (l, i) {
+    if (!l.pick || l.pick.length < 2) {
+      warn("angled grid line S" + (i + 1) + " has no traced points: not written");
+      return;
+    }
+    var a = F.toFrame(l.pick[0]);
+    var b = F.toFrame(l.pick[1]);
+    w("");
+    w("[[grid.angled]]");
+    w('name = "S' + (i + 1) + '"');
+    w("through = [" + q(say(a.x, "angled S" + (i + 1))) + ", " + q(say(a.y, "angled S" + (i + 1))) + "]");
+    w("direction = [" + q(say(b.x - a.x, "angled direction")) + ", " + q(say(b.y - a.y, "angled direction")) + "]");
+  });
+  w("");
+
+  // assemblies: written after every name is known
+  var asmAt = out.length;
+  w("");
+  w("[kinds.exterior]");
+  w("assembly = " + q(exteriorName));
+  if (thickness !== null) {
+    w(
+      "thickness = " +
+        q(sayMm(thickness)) +
+        (extDepth
+          ? "   # the library row's, exactly"
+          : "   # ❓ MEASURED on the elevations: pick the exterior assembly")
+    );
+  } else {
+    w(
+      "thickness = " +
+        q(sayMm(drawn * 2)) +
+        "   # ❓ unknown: no exterior assembly and no elevation; twice the drawn line"
+    );
+    warn("the exterior's thickness is unknown: pick the exterior walls' assembly");
+  }
+  w("drawn_line = " + q(drawnSaid) + "   # " + drawnSource);
+  w("");
+
+  w("# ── the storeys, bottom up ──");
+  storeys.forEach(function (s) {
+    w("[[storeys]]");
+    w("plan = " + q(s.plan.name));
+    w("slab = " + q(s.slabName));
+    w("sheet = " + q(s.floor.page.sheetId || "page " + s.floor.page.pageNum));
+  });
+  w("");
+
+  if (roofPoly) {
+    var roofId = roofPoly.assembly_preset;
+    var roofName = roofId ? asm("roof_asm", roofId) : missing("roof_asm", "the roof");
+    var deg = params.param_roof_pitch_deg;
+    w("[roof]");
+    w('shape = "gable"   # ❓ Take Off does not trace the roof\'s shape');
+    if (deg > 0) {
+      var rise = Math.tan((deg * Math.PI) / 180) * 12;
+      var r2 = Math.round(rise * 2) / 2;
+      if (Math.abs(rise - r2) < 0.02) w("pitch = " + q(r2 + ":12") + "   # Roof Pitch " + deg + "°");
+      else {
+        w("pitch = " + q(Number(rise.toFixed(3)) + ":12") + "   # ❓ Roof Pitch " + deg + "° is no half-inch rise");
+        warn("Roof Pitch " + deg + "° is no half-inch rise in 12");
+      }
+    } else {
+      w('pitch = "4:12"   # ❓ Roof Pitch is not set');
+      warn("Roof Pitch is not set");
+    }
+    w("assembly = " + q(roofName));
+    var rupm = roofPage.calibration && roofPage.calibration.pdfUnitsPerMetre;
+    var top = storeys[storeys.length - 1];
+    if (rupm && thickness !== null) {
+      var rb = bbox(roofPoly.vertices);
+      var sb = { minx: Infinity, maxx: -Infinity, miny: Infinity, maxy: -Infinity };
+      top.slab.forEach(function (p) {
+        sb.minx = Math.min(sb.minx, p.x);
+        sb.maxx = Math.max(sb.maxx, p.x);
+        sb.miny = Math.min(sb.miny, p.y);
+        sb.maxy = Math.max(sb.maxy, p.y);
+      });
+      var ox = ((rb.maxx - rb.minx) / rupm - (sb.maxx - sb.minx) - 2 * thickness) / 2;
+      var oy = ((rb.maxy - rb.miny) / rupm - (sb.maxy - sb.miny) - 2 * thickness) / 2;
+      if (Math.abs(ox - oy) > INCH)
+        warn("the roof overhangs " + sayFine(ox, qu) + " and " + sayFine(oy, qu) + ": written as their mean");
+      w("overhang = " + q(say((ox + oy) / 2, "the roof's overhang")) + "   # the roof plan past the outside faces");
+      w("overhang_on = false");
+    } else {
+      w("# ❓ overhang: needs the roof page's scale and the exterior's thickness");
+    }
+    w("");
+  }
+
+  var slabGround = storeys[0].floor.poly.component === "slab_foundation" ? storeys[0].floor.poly : null;
+  var frost = params.param_frost_wall_depth_m;
+  var basement = params.param_basement_height_m;
+  if (slabGround && frost > 0 && !(basement > 0)) {
+    var fid = slabGround.foundation_preset;
+    var fname = fid ? asm("frost", fid) : missing("frost", "the frost walls");
+    var per = 0;
+    storeys[0].slab.forEach(function (p, i, a) {
+      var n = a[(i + 1) % a.length];
+      per += Math.abs(n.x - p.x) + Math.abs(n.y - p.y);
+    });
+    w("# ── below grade (Andy 2026-12-04: ABCD's HFT solver models the soil). ⚠ building_gen.py has no word for");
+    w("#    this yet: the frost walls stand under the ground storey's ring, slab to footing. ──");
+    w("[foundation]");
+    w(
+      "frost_walls = { depth = " +
+        q(say(frost, "Frost Wall Depth")) +
+        ", assembly = " +
+        q(fname) +
+        " }   # under the ring: " +
+        (per / (imperial ? 0.3048 : 1)).toFixed(2) +
+        (imperial ? " ft" : " m") +
+        " of slab edge"
+    );
+    w("");
+  } else if (slabGround && !(basement > 0)) {
+    w("# ❓ no Frost Wall Depth: a slab on grade's frost walls are not written");
+    w("");
+  }
+
+  plans.forEach(function (p) {
+    var s = p.first;
+    var used = p.storeys
+      .map(function (k) {
+        return storeys[k].floor.page.sheetId || "page " + storeys[k].floor.page.pageNum;
+      })
+      .join(", ");
+    w(
+      "# ═══ " +
+        p.name +
+        ": storey " +
+        p.storeys
+          .map(function (k) {
+            return k + 1;
+          })
+          .join(", ") +
+        " (" +
+        used +
+        ") ═══"
+    );
+    w("[plans." + p.name + "]");
+    w(
+      "ring = [" +
+        s.ring.names
+          .map(function (n) {
+            return q(n);
+          })
+          .join(", ") +
+        "]"
+    );
+    // the plan's window: the commonest height and sill
+    var wins = s.openings.filter(function (o) {
+      return o.kind === "window";
+    });
+    var common = null;
+    if (wins.length) {
+      var count = {};
+      wins.forEach(function (o) {
+        var k = o.height + "/" + o.sill;
+        count[k] = (count[k] || 0) + 1;
+      });
+      var best = Object.keys(count).sort(function (a, b) {
+        return count[b] - count[a];
+      })[0];
+      common = { height: +best.split("/")[0], sill: +best.split("/")[1] };
+      asm("window", "?window");
+      w(
+        "window = { height = " +
+          q(sayQ(common.height, qu)) +
+          ", sill = " +
+          q(sayQ(common.sill, qu)) +
+          ', product = "window" }'
+      );
+    }
+    if (
+      s.openings.some(function (o) {
+        return o.kind === "door";
+      })
+    )
+      asm("door", "?door");
+    w("ring_openings = [");
+    s.openings.forEach(function (o) {
+      var parts = [];
+      if (o.kind === "door") parts.push('kind = "door"');
+      parts.push("face = " + o.face);
+      parts.push("from = " + q(sayQ(o.from, qu)));
+      parts.push("width = " + q(sayQ(o.width, qu)));
+      var own = o.kind === "door" || !common || o.height !== common.height || o.sill !== common.sill;
+      if (own) {
+        parts.push("height = " + q(sayQ(o.height, qu)));
+        if (o.sill) parts.push("sill = " + q(sayQ(o.sill, qu)));
+      }
+      if (o.kind === "door") parts.push('product = "door"');
+      parts.push("note = " + q(o.note + " (" + s.faces[o.face].facing + ")"));
+      w("  { " + parts.join(", ") + " },");
+    });
+    w("]");
+    w("");
+  });
+
+  // the assemblies table, now every name is known
+  var asmLines = ["[assemblies]"];
+  asmRows.forEach(function (r) {
+    var id = r[1];
+    var note = r[2];
+    if (id === "?window" || id === "?door") {
+      var d = DEFAULT_PRODUCTS[r[0]];
+      id = d.id;
+      note = d.note;
+    }
+    asmLines.push(r[0] + " = { id = " + q(id) + ", note = " + q(note) + " }");
+  });
+  out.splice.apply(out, [asmAt, 0].concat(asmLines));
+
+  var text = out.join("\n") + "\n";
+  text = text.replace("{LARGEST}", sayFine(largest.snap, qu) + (largest.what ? " (" + largest.what + ")" : ""));
+  text = text.replace(
+    "{WARNINGS}\n",
+    warnings.length
+      ? warnings
+          .map(function (s) {
+            return "# ⚠ " + s;
+          })
+          .join("\n") + "\n"
+      : ""
+  );
+  return { text: text, warnings: warnings, largest: largest, quantum: qu, refused: null, plans: plans.length };
+}
+
+export function rowDesignation(j) {
+  var letter = LETTERS[j % 26];
+  return new Array(Math.floor(j / 26) + 2).join(letter);
+}
+
+/**
+ * A floor polygon (frame metres) read onto the grid: each edge lies just
+ * inside a grid line of its axis; the corners are those lines' crossings,
+ * counter-clockwise from the lowest-left.
+ */
+function ringOf(pts, along, across, qu) {
+  // drop repeated and collinear vertices
+  var v = [];
+  pts.forEach(function (p) {
+    var l = v[v.length - 1];
+    if (!l || Math.hypot(p.x - l.x, p.y - l.y) > qu.m) v.push(p);
+  });
+  if (v.length > 1 && Math.hypot(v[0].x - v[v.length - 1].x, v[0].y - v[v.length - 1].y) <= qu.m) v.pop();
+  var area2 = 0;
+  for (var i = 0; i < v.length; i++) {
+    var j = (i + 1) % v.length;
+    area2 += v[i].x * v[j].y - v[j].x * v[i].y;
+  }
+  if (area2 < 0) v.reverse();
+  // each edge: its axis (0 = along x, the fixed coordinate y) and position
+  var edges = [];
+  for (i = 0; i < v.length; i++) {
+    var a = v[i];
+    var b = v[(i + 1) % v.length];
+    var dx = b.x - a.x;
+    var dy = b.y - a.y;
+    var ang = Math.atan2(Math.min(Math.abs(dx), Math.abs(dy)), Math.max(Math.abs(dx), Math.abs(dy)));
+    if (ang > (2 * Math.PI) / 180)
+      return { error: "an edge is not square to the grid (angled rings are not taken yet)" };
+    var fixedY = Math.abs(dx) > Math.abs(dy);
+    var pos = fixedY ? (a.y + b.y) / 2 : (a.x + b.x) / 2;
+    var dir = fixedY ? (dx > 0 ? 1 : -1) : dy > 0 ? 1 : -1;
+    var last = edges[edges.length - 1];
+    if (last && last.fixedY === fixedY) {
+      last.pos = (last.pos + pos) / 2; // a jog under a quantum: one edge
+      continue;
+    }
+    edges.push({ fixedY: fixedY, pos: pos, dir: dir });
+  }
+  if (edges.length > 2 && edges[0].fixedY === edges[edges.length - 1].fixedY) {
+    edges[0].pos = (edges[0].pos + edges.pop().pos) / 2;
+  }
+  if (edges.length < 4 || edges.length % 2) return { error: "the floor is not a closed ring of square edges" };
+  // outward of a counter-clockwise travel: along +x it is -y; along +y it is +x
+  var offsets = [];
+  var lines = [];
+  for (i = 0; i < edges.length; i++) {
+    var e = edges[i];
+    var fam = e.fixedY ? across : along;
+    var out = e.fixedY ? -e.dir : e.dir; // the outward sign on the fixed axis
+    var best = null;
+    fam.forEach(function (L, k) {
+      var d = (L - e.pos) * out; // > 0: the line is outside the edge
+      if (d > -0.05 && (!best || Math.abs(d) < Math.abs(best.d))) best = { k: k, d: d, L: L };
+    });
+    if (!best) return { error: "an edge has no grid line outside it" };
+    offsets.push(best.d);
+    lines.push({ fixedY: e.fixedY, k: best.k, L: best.L });
+  }
+  var corners = [];
+  for (i = 0; i < lines.length; i++) {
+    var p = lines[(i + lines.length - 1) % lines.length];
+    var c = lines[i];
+    var xk = p.fixedY ? c.k : p.k;
+    var yk = p.fixedY ? p.k : c.k;
+    corners.push({ xk: xk, yk: yk, x: along[xk], y: across[yk] });
+  }
+  // start at the lowest-left corner
+  var start = 0;
+  corners.forEach(function (c, k) {
+    var s = corners[start];
+    if (c.y < s.y || (c.y === s.y && c.x < s.x)) start = k;
+  });
+  corners = corners.slice(start).concat(corners.slice(0, start));
+  return {
+    corners: corners,
+    offsets: offsets,
+    names: corners.map(function (c) {
+      return c.xk + 1 + "/" + rowDesignation(c.yk);
+    })
+  };
+}
+
+/** building_gen.py's Plan: each ring edge moved in (left of travel) by the drawn line. */
+function slabOf(corners, along, across, drawn) {
+  var n = corners.length;
+  var edges = [];
+  for (var i = 0; i < n; i++) {
+    var a = corners[i];
+    var b = corners[(i + 1) % n];
+    if (a.x === b.x) edges.push({ ax: 0, v: b.y > a.y ? a.x - drawn : a.x + drawn });
+    else edges.push({ ax: 1, v: b.x > a.x ? a.y + drawn : a.y - drawn });
+  }
+  var slab = [];
+  for (i = 0; i < n; i++) {
+    var e0 = edges[(i + n - 1) % n];
+    var e1 = edges[i];
+    slab.push(e0.ax === 0 ? { x: e0.v, y: e1.v } : { x: e1.v, y: e0.v });
+  }
+  return slab;
+}

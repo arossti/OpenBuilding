@@ -18,6 +18,46 @@
 
 ## 0. Cold-start handoff (read this first)
 
+### ▶ START HERE (2026-12-04, the laptop `M2max`): the trace-to-description tool, PR 1 of 2
+
+**Built on branch `TakeOff-Description`.**
+- `js/description-export.mjs`, pure: a Take Off project → ABCD's G1 building description (TOML), the input of
+  `artex-osx/tools/building_gen.py`.
+- The toolbar's buildings button writes it; `npm run trace-to-description -- <project.json> [--library <file>]` runs
+  it in node.
+- What it writes:
+  - `[grid]`: from the lowest floor sheet with one.
+  - `[[storeys]]`: the floors, ground slab first, up to the top floor; each one's Preset is its slab.
+  - `[plans.*].ring`: each floor polygon read onto the grid lines just outside it.
+  - `ring_openings`: every window and door in a faced exterior wall, by face. A wall SECTION is seen from inside,
+    an ELEVATION from outside; the storey comes from the opening's height. Storeys that are the same share a plan.
+  - `[roof]`: its assembly, Roof Pitch as rise:12, and the overhang.
+  - `[foundation] frost_walls`: depth and assembly (Andy's #87 ruling).
+  - `[kinds.exterior]`: thickness and `drawn_line` from the wall assembly's layers, or measured, flagged ❓.
+- Lengths are snapped once onto the quantum. What the trace lacks is written as ❓ and listed as ⚠ at the top.
+
+**The test (Greystone, with Andy's grid, the presets and a 4' Frost Wall Depth added to a scratch copy of the
+saved trace):**
+- `building_gen.py` takes it: 2 plans (ground; typical ×3) and 66 openings.
+- Windows 61 / 101.40 m², doors 5 / 10.37 m², by facing exactly the answer key's.
+- Browser and node outputs are identical. The saved trace itself has no grid, so it is refused ("Pull the grid…").
+
+**Found:**
+- The test set's generator (`make-set.mjs`, in the iCloud folder) reads a ring opening's `from` as the distance
+  along the face from its first inside corner. `building_gen.py` reads it as the low jamb's coordinate from line 1/A.
+  So the test set's South windows stand 6 3/4" east of where GREYSTONE.toml builds them, and the North ones run
+  reversed. The tool writes what the sheets draw. Areas are unaffected.
+- The published `builders/assembly-builder.html` has no `wa_r22_8_icf`: it was published from an ABCD checkout 27
+  commits behind. Until `npm run builders:publish` runs from ABCD main, the page measures the ICF's drawn line
+  (7 1/4" on Greystone's short plot, against 6 3/4").
+- `building_gen.py` has no word for frost walls: `[foundation] frost_walls` is proposed to the desktop.
+
+**PR 2 (Andy 2026-12-04): interior walls from the EXISTING Polyline tool [P].**
+- Its Preset list for "Wall — interior" asks for `exposure "inside"`; the library files interior walls as
+  `adiabatic`, so the list is empty. Offer the full Wi list.
+- Ortho lock ON by default.
+- Snap to a discrete grid (the quantum), or let ABCD arbitrate, so zones close.
+
 ### ▶ START HERE (handoff 2026-12-03, late, the laptop `M2max`, for 12-04): build the V4-7 window and ceiling ruling
 
 **Where things stand.**

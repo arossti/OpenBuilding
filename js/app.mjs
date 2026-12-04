@@ -28,6 +28,7 @@ import * as ProjectStore from "./project-store.mjs";
 import * as IDBStore from "./shared/indexed-db-store.mjs";
 import { exportDxf } from "./dxf-export.mjs";
 import * as GridTool from "./grid-tool.mjs";
+import { toDescription } from "./description-export.mjs";
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
 
 /* ── DOM refs ─────────────────────────────────────────── */
@@ -3023,11 +3024,13 @@ function _renderDepthInput(component, polyIdx, pageNum, currentDepth, small) {
 // Presets are the Assembly Builder's assemblies (Andy 2026-11-25), read from
 // the published snapshot builders/assembly-builder.html (between its
 // /*ASM-START*/ … /*ASM-END*/ markers) once, when the summary first opens.
+// The building description (js/description-export.mjs) reads its layers.
 var _assemblyLib = null;
+var _assemblyLibLoad = null;
 function _loadAssemblyLib() {
-  if (_assemblyLib) return;
+  if (_assemblyLibLoad) return _assemblyLibLoad;
   _assemblyLib = [];
-  fetch("builders/assembly-builder.html")
+  _assemblyLibLoad = fetch("builders/assembly-builder.html")
     .then(function (r) {
       return r.ok ? r.text() : "";
     })
@@ -3036,7 +3039,7 @@ function _loadAssemblyLib() {
       if (!m) return;
       var lib = JSON.parse(m[1].trim().replace(/;$/, ""));
       _assemblyLib = (lib.assemblies || []).map(function (a) {
-        return { id: a.id, name: a.name, cls: a["class"], exposure: a.exposure };
+        return { id: a.id, name: a.name, cls: a["class"], exposure: a.exposure, layers: a.layers };
       });
       var panel = document.getElementById("summary-panel");
       if (panel && panel.classList.contains("visible")) _renderSummaryTable();
@@ -3044,6 +3047,7 @@ function _loadAssemblyLib() {
     .catch(function (e) {
       console.warn("[TakeOffEh] assembly library unavailable:", e);
     });
+  return _assemblyLibLoad;
 }
 function _escAttr(v) {
   return String(v).replace(/&/g, "&amp;").replace(/'/g, "&#39;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
@@ -3769,6 +3773,43 @@ function exportGridToml() {
   );
 }
 
+// The whole trace as the building description (ABCD G1 TOML, building_gen.py's
+// input): the grid, the storeys, each plan's ring and ring openings, the roof
+// and the frost walls (js/description-export.mjs).
+function exportDescription() {
+  if (!Loader.isLoaded()) {
+    setStatus("Open a drawing first", "error");
+    return;
+  }
+  var project = ProjectStore.getProject();
+  var gridPage = (project.pages || []).filter(function (p) {
+    return p.grid && p.grid.lines && p.grid.lines.length;
+  })[0];
+  // the grid page's calibrated unit, else the sheets' scale labels, else the toggle
+  var cal = gridPage ? ScaleManager.getCalibration(gridPage.pageNum) : null;
+  var imperial = cal && cal.refUnit ? cal.refUnit === "ft" || cal.refUnit === "in" : undefined;
+  _loadAssemblyLib().then(function () {
+    var r = toDescription(project, {
+      library: _assemblyLib || [],
+      imperial: imperial,
+      fallbackImperial: _scaleSystem === "imperial"
+    });
+    if (r.refused) {
+      setStatus(r.refused, "error");
+      return;
+    }
+    var base = (project.fileName || "drawing.pdf").replace(/\.pdf$/i, "");
+    ProjectStore.download(r.text, base + "-description.toml", "application/toml");
+    setStatus(
+      "Description written: " +
+        r.plans +
+        " plan(s)" +
+        (r.warnings.length ? "; " + r.warnings.length + " \u26a0 at the top of the file (" + r.warnings[0] + ")" : ""),
+      r.warnings.length ? "error" : "ready"
+    );
+  });
+}
+
 /* ── JSON Import ──────────────────────────────────────── */
 
 function _bindJsonImport() {
@@ -3897,6 +3938,7 @@ window.PP = {
   exportJSON: exportJSON,
   exportDXF: exportDXF,
   exportGridToml: exportGridToml,
+  exportDescription: exportDescription,
   // Scale panel
   openScalePanel: openScalePanel,
   closeScalePanel: closeScalePanel,
