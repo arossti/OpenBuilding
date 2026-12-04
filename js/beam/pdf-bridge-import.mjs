@@ -115,7 +115,9 @@ export function envelopeByFacing(projectJson) {
           label: o.label,
           w: Number(((Math.max(...xs) - Math.min(...xs)) / upm).toFixed(4)),
           h: Number(((Math.max(...ys) - Math.min(...ys)) / upm).toFixed(4)),
-          head: Number(((Math.min(...ys) - wallTop) / upm).toFixed(4))
+          head: Number(((Math.min(...ys) - wallTop) / upm).toFixed(4)),
+          // a "same size as…" copy's family: the opening it was stamped from
+          family: o.same_as || o.id
         });
       }
       byFacing.set(w.facing, f);
@@ -130,7 +132,8 @@ export function envelopeByFacing(projectJson) {
 // common size form a size group, every one compared to that size (never to a
 // neighbour, so 3/4" steps cannot chain). A group of more than one traced size
 // is the user's question: merge[id] true writes it at the common size, false
-// keeps a row per traced size. Exact traces pass without a question.
+// keeps a row per traced size. Exact traces, and a family of "same size as…"
+// copies (Take Off's stamp: they share `family`), pass without a question.
 // coarse drops the height key (fewer rows). Nothing is dropped silently: what
 // S11 has no row for comes back in `overflow`.
 export const S11_ROWS = { wall: 10, window: 39, door: 12 };
@@ -191,7 +194,9 @@ export function planOpenings(env, { merge = {}, coarse = false } = {}) {
         const sizes = new Set(g.items.map((o) => `${o.w}x${o.h}`));
         const id = `${f.facing}|${kind}|${w}x${h}`;
         let units; // [{ w, h, items }]
-        if (sizes.size > 1) {
+        // a family of stamped copies is one size by the user's own act: no question
+        const families = new Set(g.items.map((o) => o.family));
+        if (sizes.size > 1 && families.size > 1) {
           const ws = g.items.map((o) => o.w);
           const hs = g.items.map((o) => o.h);
           groups.push({
@@ -209,7 +214,7 @@ export function planOpenings(env, { merge = {}, coarse = false } = {}) {
             merged: merge[id] !== false
           });
         }
-        if (sizes.size > 1 && merge[id] === false) {
+        if (sizes.size > 1 && families.size > 1 && merge[id] === false) {
           const exact = new Map();
           for (const o of g.items) {
             const k = `${o.w}x${o.h}`;

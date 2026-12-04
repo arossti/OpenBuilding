@@ -44,6 +44,10 @@ var _assemblyPreset = null;
 var _calibPoint1 = null;
 var _rectStart = null; // first corner for bounding rectangle
 var _rectCurrent = null; // live cursor position for rubber-band preview
+// "Same size as…" (stamp tool, V4-7): the opening being copied, its outline
+// relative to its top-left corner in metres, and the cursor for the preview.
+var _stamp = null; // { type, mode, component, assembly_preset, scope, rel, rootId, label, count }
+var _stampCursor = null;
 var _snapTarget = null; // current snap indicator {x, y, type}
 var _rulerStart = null; // first point for ruler/calibrate rubber-band
 var _rulerCurrent = null; // live cursor position for ruler preview
@@ -131,6 +135,7 @@ function init() {
     _drawRulers(ctx, pageNum);
     _drawRulerPreview(ctx);
     _drawRectPreview(ctx);
+    _drawStampPreview(ctx);
     _drawSnapIndicator(ctx);
   });
   Viewer.onOverlayClick(_handleOverlayClick);
@@ -713,7 +718,8 @@ function _handleOverlayClick(e) {
   // polygon edge's hit zone plants the endpoint instead of mutating the
   // polygon. Calibrate for the same reason — a user who calibrates after
   // areas have been drawn (rare but real) shouldn't modify geometry.
-  var skipsPolygonEdit = _currentTool === "polyline" || _currentTool === "ruler" || _currentTool === "calibrate";
+  var skipsPolygonEdit =
+    _currentTool === "polyline" || _currentTool === "ruler" || _currentTool === "calibrate" || _currentTool === "stamp";
 
   // Priority 1: Click near an existing vertex — start drag
   var hit = PolygonTool.hitTestVertex(_currentPage, pt, hitRadius);
@@ -766,11 +772,13 @@ function _handleOverlayClick(e) {
   }
 
   // Snap to drawing geometry (endpoints and lines)
+  var rawPt = pt;
   var snapRadius = 12 / (Viewer.getZoom() * (150 / 72));
   var snap = VectorSnap.findSnap(_currentPage, pt, snapRadius);
   if (snap) pt = { x: snap.x, y: snap.y };
 
-  if (_currentTool === "measure") _handleMeasureClick(pt);
+  if (_currentTool === "stamp") _handleStampClick(pt, rawPt);
+  else if (_currentTool === "measure") _handleMeasureClick(pt);
   else if (_currentTool === "window") _handleWindowClick(pt);
   else if (_currentTool === "door") _handleDoorClick(pt);
   else if (_currentTool === "polyline") _handlePolylineClick(pt);
@@ -808,6 +816,7 @@ function _bindDragEnd() {
       window: "crosshair",
       calibrate: "crosshair",
       ruler: "crosshair",
+      stamp: "copy",
       navigate: "default"
     };
 
@@ -1092,6 +1101,115 @@ function _handlePolylineClick(pt) {
   Viewer.requestRedraw();
 }
 
+// "Same size as…" (V4-7): the first click picks the window or door to copy;
+// each click after places a copy with its top-left corner there (snapped to
+// the drawing). A copy is linked to the first of its family (same_as), so
+// OBJECTIVE's import groups them without asking. It keeps the source's size
+// in metres, so a copy on a sheet at another scale is drawn at that scale.
+function _upm(pageNum) {
+  var cal = ProjectStore.getCalibration(pageNum);
+  return (cal && cal.pdfUnitsPerMetre) || null;
+}
+
+function _handleStampClick(pt, rawPt) {
+  if (!_stamp) {
+    var polys = PolygonTool.getPolygons(_currentPage);
+    var best = null;
+    for (var i = 0; i < polys.length; i++) {
+      var p = polys[i];
+      if (!p.closed || (p.type !== "window" && p.type !== "door")) continue;
+      if (!PolygonTool.pointInPolygon(rawPt, p.vertices)) continue;
+      var a = PolygonTool.computeAreaPdf(p.vertices);
+      if (!best || a < best.a) best = { p: p, a: a };
+    }
+    if (!best) {
+      setStatus("Same size as…: click inside a window or door to copy it", "error");
+      return;
+    }
+    var upm = _upm(_currentPage);
+    if (!upm) {
+      setStatus("Same size as…: this sheet has no scale. Press S to set it first.", "error");
+      return;
+    }
+    var src = best.p;
+    var xs = src.vertices.map(function (v) {
+      return v.x;
+    });
+    var ys = src.vertices.map(function (v) {
+      return v.y;
+    });
+    var minX = Math.min.apply(null, xs);
+    var minY = Math.min.apply(null, ys);
+    _stamp = {
+      type: src.type,
+      mode: src.mode || "net",
+      component: src.component || (src.type === "door" ? "door_opening" : "window_opening"),
+      assembly_preset: src.assembly_preset || null,
+      scope: src.scope,
+      rel: src.vertices.map(function (v) {
+        return { x: (v.x - minX) / upm, y: (v.y - minY) / upm };
+      }),
+      rootId: src.same_as || src.id,
+      label: src.label,
+      count: 0
+    };
+    setStatus(
+      "Same size as " + src.label + ": click to place each copy by its top-left corner · Esc to finish",
+      "busy"
+    );
+    return;
+  }
+  var upmHere = _upm(_currentPage);
+  if (!upmHere) {
+    setStatus("Same size as…: this sheet has no scale. Press S to set it first.", "error");
+    return;
+  }
+  PolygonTool.startPolygon(_currentPage, null, {
+    type: _stamp.type,
+    mode: _stamp.mode,
+    component: _stamp.component,
+    assembly_preset: _stamp.assembly_preset,
+    scope: _stamp.scope,
+    same_as: _stamp.rootId
+  });
+  for (var k = 0; k < _stamp.rel.length; k++)
+    PolygonTool.addVertex({ x: pt.x + _stamp.rel[k].x * upmHere, y: pt.y + _stamp.rel[k].y * upmHere });
+  PolygonTool.closePolygon();
+  _stamp.count++;
+  _refreshMeasurements();
+  ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
+  setStatus(
+    _stamp.count + " cop" + (_stamp.count === 1 ? "y" : "ies") + " of " + _stamp.label + " placed · Esc to finish",
+    "ready"
+  );
+  Viewer.requestRedraw();
+}
+
+function _drawStampPreview(ctx) {
+  if (_currentTool !== "stamp" || !_stamp || !_stampCursor) return;
+  var upm = _upm(_currentPage);
+  if (!upm) return;
+  var door = _stamp.type === "door";
+  ctx.save();
+  ctx.strokeStyle = door ? DOOR_EDGE : WIN_EDGE;
+  ctx.fillStyle = door ? DOOR_FILL : WIN_FILL;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  for (var i = 0; i < _stamp.rel.length; i++) {
+    var c = Viewer.pdfToCanvas({
+      x: _stampCursor.x + _stamp.rel[i].x * upm,
+      y: _stampCursor.y + _stamp.rel[i].y * upm
+    });
+    if (i === 0) ctx.moveTo(c.x, c.y);
+    else ctx.lineTo(c.x, c.y);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+}
+
 function _onPolygonComplete(opts) {
   var type = opts && opts.type;
   var label = type === "window" ? "Window" : type === "door" ? "Door" : type === "polyline" ? "Polyline" : "Area";
@@ -1266,9 +1384,17 @@ function _handleOverlayMouseMove(e) {
     _currentTool === "window" ||
     _currentTool === "door" ||
     _currentTool === "calibrate" ||
-    _currentTool === "ruler"
+    _currentTool === "ruler" ||
+    _currentTool === "stamp"
   ) {
     _snapTarget = VectorSnap.findSnap(_currentPage, pt, snapRadius);
+  }
+
+  // "Same size as…": the copy follows the cursor (its top-left corner)
+  if (_currentTool === "stamp" && _stamp) {
+    _stampCursor = _snapTarget ? { x: _snapTarget.x, y: _snapTarget.y } : pt;
+    Viewer.requestRedraw();
+    return;
   }
 
   // Rubber-band for ruler / calibrate
@@ -1331,6 +1457,7 @@ function _handleOverlayMouseMove(e) {
     polyline: "crosshair",
     calibrate: "crosshair",
     ruler: "crosshair",
+    stamp: "copy",
     navigate: "default"
   };
   if (wrap) wrap.style.cursor = cursorMap[_currentTool] || "default";
@@ -1552,7 +1679,12 @@ function _bindToolbar() {
 }
 
 function setTool(tool) {
+  if (tool !== "stamp" || _currentTool !== "stamp") {
+    _stamp = null;
+    _stampCursor = null;
+  }
   _currentTool = tool;
+  if (tool === "stamp") setStatus("Same size as\u2026: click the window or door to copy", "busy");
   for (var i = 0; i < els.toolBtns.length; i++) {
     els.toolBtns[i].classList.toggle("active", els.toolBtns[i].dataset.tool === tool);
   }
@@ -1563,6 +1695,7 @@ function setTool(tool) {
     polyline: "crosshair",
     calibrate: "crosshair",
     ruler: "crosshair",
+    stamp: "copy",
     navigate: "default"
   };
   var wrap = document.getElementById("viewer-wrap");
@@ -1743,6 +1876,9 @@ function _bindKeyboard() {
         break;
       case "p":
         setTool("polyline");
+        break;
+      case "k":
+        setTool("stamp");
         break;
       case "r":
         setMeasureMethod(_measureMethod === "polygon" ? "rectangle" : "polygon");
@@ -2974,6 +3110,28 @@ function _renderTopFloorCell(polyIdx, pageNum, top) {
   );
 }
 
+// A stamped copy's mark in the summary table: "=" and its source's name.
+function _sameAsMark(poly) {
+  if (!poly || !poly.same_as) return "";
+  var pages = ProjectStore.getProject().pages;
+  var label = null;
+  for (var i = 0; i < pages.length && !label; i++) {
+    var polys = PolygonTool.getPolygons(pages[i].pageNum);
+    for (var j = 0; j < polys.length; j++)
+      if (polys[j].id === poly.same_as) {
+        label = polys[j].label;
+        break;
+      }
+  }
+  return (
+    " <span class='net-label' title='Same size as " +
+    _escAttr(label || "its source") +
+    ": OBJECTIVE counts them as one size'>= " +
+    _escAttr(label || "copy") +
+    "</span>"
+  );
+}
+
 function _renderSummaryTable() {
   var project = ProjectStore.getProject();
   var top = topFloor(project);
@@ -3119,7 +3277,11 @@ function _renderSummaryTable() {
             " " +
             cm.label +
             "</td>";
-          html += "<td class='type-cell' style='font-size:10px;'>" + (cm.type || "window") + "</td>";
+          html +=
+            "<td class='type-cell' style='font-size:10px;'>" +
+            (cm.type || "window") +
+            _sameAsMark(allPolys[child.polyIdx]) +
+            "</td>";
           html += _renderTagSelect(cm.type || "window", child.polyIdx, pageNum, cm.component, true);
           html += _renderScopeSelect(child.polyIdx, pageNum, cm.scope, true);
           html +=
@@ -3164,7 +3326,11 @@ function _renderSummaryTable() {
         "' title='Click to rename'>" +
         om.label +
         " (unassociated)</td>";
-      html += "<td class='type-cell'>" + (om.type || "window") + "</td>";
+      html +=
+        "<td class='type-cell'>" +
+        (om.type || "window") +
+        _sameAsMark(allPolys[assoc.orphanWindows[o].polyIdx]) +
+        "</td>";
       html += _renderTagSelect(om.type || "window", assoc.orphanWindows[o].polyIdx, pageNum, om.component, false);
       html += _renderScopeSelect(assoc.orphanWindows[o].polyIdx, pageNum, om.scope, false);
       html += "<td class='facing-cell'></td>";
