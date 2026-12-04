@@ -18,7 +18,59 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### ▶ START HERE (handoff 2026-12-02, afternoon, the laptop `M2max`) — written for a cold start after a /clear
+### ▶ START HERE (handoff 2026-12-03, night, the laptop `M2max`): Take Off, Eh! → OBJECTIVE, the whole-building test
+
+**Where things stand.** `main` = `8f8c063` (#79 Export DXF, #80 the grid tool), deployed. Branch
+`TakeOff-Facing-Persist` holds one fix, still waiting to merge. **A wall's facing was never saved.**
+`ProjectStore.savePolygons` and `PolygonTool.loadPolygons` both dropped `facing`. So the facing set in the summary
+table was gone from the project in the browser's storage, and OBJECTIVE's import (`envelopeByFacing`,
+`js/beam/pdf-bridge-import.mjs`) found every wall "not imported (no facing set)". Until this fix, no window, door or
+wall could have reached S11 by facing.
+
+**The test, FIRST next session (Andy: "test the OBJECTIVE path first").** Andy 2026-12-03: "we have not yet tested a
+complete building workflow."
+- The case is Greystone, a real building that TookeTree wants priced. Its set has no elevations and one typical plan.
+- So a **TEST SET** was built. It is private (a client drawing) and is never committed. It lives in iCloud,
+  `TEUI 4.0/O4 Case Studies/Greystone Construction Huntsville/Test set (OpenBuilding)/`.
+- The PDF has 9 sheets at 1/4"=1'-0":
+  - the developer's A-1 and A-2;
+  - A-2 again as A2.03 and A2.04 (floors 3 and 4, each stamped as a copy);
+  - A2.05 a roof plan;
+  - A4.01–A4.04, the S, N, E and W elevations.
+- The sheets after A-2 are drawn by `generator/make-set.mjs` (pdf-lib, installed in that folder only) from ABCD's
+  `GREYSTONE.toml` and Andy's traced grid. Their title blocks say so.
+- Take Off classifies the added sheets and reads their scale. The developer's sheets have no text: their scale is set
+  by hand.
+- The answer key is `Greystone - TEST SET expected values.md`, beside the PDF. It lists floors, roof, walls, windows
+  and doors by facing, with every opening on its own row: 61 windows, 101.40 m²; 5 doors.
+
+**Andy's rulings (2026-12-03): different areas for different requirements.**
+- For thermal topology and OBJECTIVE: floors are INSIDE areas; gables are NOT wall; the ceiling is the top floor's
+  area, because insulation and trusses sit above it.
+- For TookeTree pricing: gables ARE counted, for framing and cladding.
+- North is assumed up on the sheet, since the set names none: line A is the South wall.
+- "The question is really which wall we call North and whether we 'host' windows in walls, probably a good test for
+  both sides."
+
+**The trace to make (planned, not yet done), in the app, then Save JSON for Andy to open with the PDF:**
+- Pages 1–4: pull the grid, then draw one floor polygon each, inside the ICF (core line ± 6 3/4"). Page 1 is
+  `slab_foundation`; pages 2–4 are `slab_above_grade`.
+- Page 4: a `roof_plan` polygon equal to the floor (the ceiling), with Roof Pitch set to 0°.
+- Pages 6–9: a `wall_exterior` polygon from grade to 40', with its facing set (S/N/E/W). Draw every window (the W
+  tool, `window_opening`) and every door at its rough opening, inside its wall, so it is hosted there.
+- Parameters: wall height 3.048 m, basement 0.
+- Then run OBJECTIVE's Import / Trust, or `computeAllDimensions` + `envelopeByFacing` on the JSON in node, and
+  compare with the answer key.
+- The elevation geometry in page space comes from `make-set.mjs <src> <out> <expected> <trace.json>`. Its fifth
+  argument writes each wall and opening as Take Off's page points.
+- Known gaps to watch:
+  - the slab-to-wall cross-feed is superseded once elevation walls exist;
+  - `slab_above_grade` also feeds `dim_finished_ceiling_area`, which is BEAM's convention, not Andy's ruling.
+
+**Later:** Becky verbs to drive the trace may reach outside ABCD's sandbox. Andy asked whether ABCD could host a web
+view the way ArchiCad does. That is open.
+
+### (handoff 2026-12-02, afternoon, the laptop `M2max`) — written for a cold start after a /clear
 
 **Where things stand.** `main` is the merge of this PR (#77, 2026-12-02, late: the Opening page opens on Performance, as
 the app's, ABCD #1094; before it #76, the Opening page's headline and standards line, ABCD #1093; #75, cancel reverts, ABCD #1091, and the Opening page's baked isotherms and LOD High, ABCD

@@ -1077,6 +1077,7 @@ export function loadPolygons(pageNum, polygons) {
       sheet_class: p.sheet_class || null,
       assembly_preset: p.assembly_preset || null,
       scope: p.scope === "garage" ? "garage" : "building",
+      facing: p.facing || null,
       _shrinkCandidates: p._shrinkCandidates || null,
       _pageNum: pageNum
     };
