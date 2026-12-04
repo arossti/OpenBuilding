@@ -338,6 +338,61 @@ html.theme-dark body {
   border-color: var(--accent);
 }
 
+/* The File / Edit / View menus (Andy 2026-12-04): O4's .op-menubar, .op-menu-btn and .op-menu (§8), without
+   Bootstrap, so what Bootstrap's CSS gives O4 is here: a menu hidden until shown, placed under its title, and items
+   that are plain full-width buttons. js/menubar.mjs opens and closes them. */
+#toolbar .op-menubar .dropdown {
+  position: relative;
+}
+#toolbar .op-menu {
+  display: none;
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 300;
+  margin: 0;
+  list-style: none;
+  min-width: 210px;
+  padding: 4px 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  font-size: 12px;
+  font-family: var(--font);
+}
+#toolbar .op-menu.show {
+  display: block;
+}
+#toolbar .op-menu .dropdown-item {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font);
+}
+#toolbar .op-menu .dropdown-item .bi-svg {
+  vertical-align: -0.125em;
+}
+#toolbar .op-menu .dropdown-divider {
+  height: 0;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+#toolbar .op-menu .dropdown-header {
+  margin: 0;
+}
+/* A shortcut, at the item's right edge */
+.op-menu-key {
+  margin-left: auto;
+  padding-left: 18px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-dim);
+}
+
 /* ── Sidebar ──────────────────────────────────────────── */
 #sidebar-header {
   padding: 10px 12px;

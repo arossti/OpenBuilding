@@ -17,6 +17,165 @@
       <div id="toolbar">
         <img src="graphics/ob-mark-small.svg" alt="OpenBuilding.ca" class="header-logo" />
 
+        <!-- File / Edit / View, as OBJECTIVE 4.0's row has them (Andy 2026-12-04): what was a row of buttons on the
+             right — open, save, the exports, the summary — and the page arrows. js/menubar.mjs gives them a menu
+             bar's behaviour; zoom, fit and the drawing tools stay on the bar as well. -->
+        <div class="op-menubar" role="group" aria-label="Menus">
+          <!-- File -->
+          <div class="dropdown">
+            <button class="op-menu-btn" id="to-menu-file" type="button">File</button>
+            <ul class="op-menu" aria-labelledby="to-menu-file">
+              <li>
+                <button class="dropdown-item" type="button" onclick="PP.openPdf()" title="Open a construction PDF">
+                  <i class="bi bi-file-earmark-pdf"></i> Open PDF…
+                </button>
+              </li>
+              <li>
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  onclick="PP.openProject()"
+                  title="Open a project saved as JSON"
+                >
+                  <i class="bi bi-folder2-open"></i> Open Project…
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item" type="button" onclick="PP.exportJSON()" title="Save the project as JSON">
+                  <i class="bi bi-filetype-json"></i> Save Project
+                </button>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li><h6 class="dropdown-header">Export</h6></li>
+              <li>
+                <button class="dropdown-item" type="button" onclick="PP.exportCSV()" title="Every measurement, as CSV">
+                  <i class="bi bi-filetype-csv"></i> Measurements (CSV)
+                </button>
+              </li>
+              <li>
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  onclick="PP.exportDXF()"
+                  title="This page as DXF, at its scale, on layers: ABCD's File ▸ Import…"
+                >
+                  <!-- the DXF glyph the toolbar button had: Bootstrap Icons has no filetype-dxf -->
+                  <i class="bi"
+                    ><svg
+                      class="bi-svg"
+                      width="1em"
+                      height="1em"
+                      viewBox="0 0 16 16"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill-rule="evenodd"
+                        d="M14 4.5V14a2 2 0 0 1-2 2h-1v-1h1a1 1 0 0 0 1-1V4.5h-2A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v9H2V2a2 2 0 0 1 2-2h5.5z"
+                      />
+                      <text
+                        x="0.2"
+                        y="15.85"
+                        font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"
+                        font-size="5.4"
+                        font-weight="700"
+                        textLength="10.6"
+                        lengthAdjust="spacingAndGlyphs"
+                      >
+                        DXF
+                      </text>
+                    </svg></i
+                  >
+                  This Page (DXF)
+                </button>
+              </li>
+              <li>
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  onclick="PP.exportGridToml()"
+                  title="This page's grid, for the building description (TOML)"
+                >
+                  <i class="bi bi-grid-3x3"></i> This Page's Grid (TOML)
+                </button>
+              </li>
+              <li>
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  onclick="PP.exportDescription()"
+                  title="The building description for ABCD (TOML): grid, storeys, rings, openings, roof, foundation walls"
+                >
+                  <i class="bi bi-buildings"></i> Building Description for ABCD (TOML)
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Edit -->
+          <div class="dropdown">
+            <button class="op-menu-btn" id="to-menu-edit" type="button">Edit</button>
+            <ul class="op-menu" aria-labelledby="to-menu-edit">
+              <li>
+                <button class="dropdown-item" type="button" onclick="PP.undo()" title="Undo the last polygon or ruler">
+                  <i class="bi bi-arrow-counterclockwise"></i> Undo <span class="op-menu-key">⌘Z</span>
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item" type="button" onclick="PP.redo()" title="Redo what was undone">
+                  <i class="bi bi-arrow-clockwise"></i> Redo <span class="op-menu-key">⇧⌘Z</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+
+          <!-- View -->
+          <div class="dropdown">
+            <button class="op-menu-btn" id="to-menu-view" type="button">View</button>
+            <ul class="op-menu" aria-labelledby="to-menu-view">
+              <li>
+                <button class="dropdown-item" type="button" onclick="PP.zoomIn()">
+                  <i class="bi bi-zoom-in"></i> Zoom In <span class="op-menu-key">+</span>
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item" type="button" onclick="PP.zoomOut()">
+                  <i class="bi bi-zoom-out"></i> Zoom Out <span class="op-menu-key">−</span>
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item" type="button" onclick="PP.zoomFit()">
+                  <i class="bi bi-fullscreen"></i> Fit to View <span class="op-menu-key">F</span>
+                </button>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <button class="dropdown-item" type="button" onclick="PP.prevPage()">
+                  <i class="bi bi-chevron-left"></i> Previous Page <span class="op-menu-key">←</span>
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item" type="button" onclick="PP.nextPage()">
+                  <i class="bi bi-chevron-right"></i> Next Page <span class="op-menu-key">→</span>
+                </button>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  onclick="PP.openSummaryTable()"
+                  title="Every measurement in one table, with its CSV"
+                >
+                  <i class="bi bi-table"></i> Measurement Summary
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="toolbar-sep"></div>
+
         <!-- Tools -->
         <button class="tool-btn active" data-tool="navigate" data-tip="Navigate / Pan [V]">
           <i class="bi bi-hand-index"></i>
@@ -125,73 +284,12 @@
 
         <div class="toolbar-sep"></div>
 
-        <!-- Page nav -->
-        <button class="tool-btn" onclick="PP.prevPage()" data-tip="Previous Page [&larr;]">
-          <i class="bi bi-chevron-left"></i>
-        </button>
-        <button class="tool-btn" onclick="PP.nextPage()" data-tip="Next Page [&rarr;]">
-          <i class="bi bi-chevron-right"></i>
-        </button>
+        <!-- The page arrows are in View (and ← →); the page number stays -->
         <span class="toolbar-label" id="page-label"></span>
 
         <div class="toolbar-spacer"></div>
 
-        <!-- Export / Import -->
-        <button class="export-btn" onclick="PP.openSummaryTable()" data-tip="View measurement summary table">
-          <i class="bi bi-table"></i>
-        </button>
-        <button class="export-btn" onclick="PP.exportCSV()" data-tip="Export measurements as CSV">
-          <i class="bi bi-filetype-csv"></i>
-        </button>
-        <button class="export-btn" onclick="PP.exportDXF()" data-tip="Export this page as DXF, at its scale, on layers">
-          <!-- Bootstrap Icons has no filetype-dxf: its filetype page, lettered DXF as CSV and JSON are -->
-          <i class="bi"
-            ><svg class="bi-svg" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-              <path
-                fill-rule="evenodd"
-                d="M14 4.5V14a2 2 0 0 1-2 2h-1v-1h1a1 1 0 0 0 1-1V4.5h-2A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v9H2V2a2 2 0 0 1 2-2h5.5z"
-              />
-              <text
-                x="0.2"
-                y="15.85"
-                font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"
-                font-size="5.4"
-                font-weight="700"
-                font-style="normal"
-                textLength="10.6"
-                lengthAdjust="spacingAndGlyphs"
-              >
-                DXF
-              </text>
-            </svg></i
-          >
-        </button>
-        <button
-          class="export-btn"
-          onclick="PP.exportGridToml()"
-          data-tip="Export this page's grid for the building description (TOML)"
-        >
-          <i class="bi bi-grid-3x3"></i>
-        </button>
-        <button
-          class="export-btn"
-          onclick="PP.exportDescription()"
-          data-tip="Export the building description for ABCD (TOML): grid, storeys, rings, openings, roof, frost walls"
-        >
-          <i class="bi bi-buildings"></i>
-        </button>
-        <button class="export-btn" onclick="PP.exportJSON()" data-tip="Save project as JSON">
-          <i class="bi bi-filetype-json"></i>
-        </button>
-        <button
-          class="export-btn"
-          onclick="document.getElementById('json-input').click()"
-          data-tip="Import saved project JSON"
-        >
-          <i class="bi bi-upload"></i>
-        </button>
         <input type="file" id="json-input" accept=".json" style="display: none" />
-        <div class="toolbar-sep"></div>
         <a href="index.html" class="nav-btn" target="_blank" rel="noopener" title="App directory / home">Home</a>
         <a
           href="builders/material-builder.html"

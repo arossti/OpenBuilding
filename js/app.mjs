@@ -28,6 +28,7 @@ import * as ProjectStore from "./project-store.mjs";
 import * as IDBStore from "./shared/indexed-db-store.mjs";
 import { exportDxf } from "./dxf-export.mjs";
 import * as GridTool from "./grid-tool.mjs";
+import { wireMenubar } from "./menubar.mjs";
 import { toDescription } from "./description-export.mjs";
 import { snapWallPoint, latticeOf } from "./wall-snap.mjs";
 import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDoor, dragNode } from "./door-plan.mjs";
@@ -103,6 +104,7 @@ var _redoOrder = [];
 
 function init() {
   console.log("[TakeOffEh] Booting v" + VERSION);
+  wireMenubar(document.querySelector("#toolbar .op-menubar"));
 
   els.fileInput = document.getElementById("file-input");
   els.dropZone = document.getElementById("drop-zone");
@@ -1962,49 +1964,52 @@ function setTool(tool) {
   _rebuildComponentTagSelect();
 }
 
+/* ── Undo / Redo — one order across polygons and rulers (⌘Z / ⇧⌘Z, Edit menu) ── */
+
+function undo() {
+  if (_undoOrder.length === 0) return;
+  var lastType = _undoOrder.pop();
+  _redoOrder.push(lastType);
+  if (lastType === "ruler") {
+    var rulerPg = _undoRuler();
+    if (rulerPg !== false) ProjectStore.saveRulers(rulerPg, _rulers[rulerPg] || []);
+    Viewer.requestRedraw();
+    setStatus("Undo ruler", "ready");
+  } else {
+    PolygonTool.undo();
+    _refreshMeasurements();
+    Viewer.requestRedraw();
+    setStatus("Undo", "ready");
+  }
+}
+
+function redo() {
+  if (_redoOrder.length === 0) return;
+  var lastType = _redoOrder.pop();
+  _undoOrder.push(lastType);
+  if (lastType === "ruler") {
+    var redoPg = _redoRuler();
+    if (redoPg !== false) ProjectStore.saveRulers(redoPg, _rulers[redoPg] || []);
+    Viewer.requestRedraw();
+    setStatus("Redo ruler", "ready");
+  } else {
+    PolygonTool.redo();
+    _refreshMeasurements();
+    Viewer.requestRedraw();
+    setStatus("Redo", "ready");
+  }
+}
+
 /* ── Keyboard ─────────────────────────────────────────── */
 
 function _bindKeyboard() {
   document.addEventListener("keydown", function (e) {
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
-    // Undo: Cmd+Z / Ctrl+Z — unified polygon + ruler undo
-    if ((e.metaKey || e.ctrlKey) && e.key === "z" && !e.shiftKey) {
+    // Undo: Cmd+Z / Ctrl+Z; Redo: Cmd+Shift+Z / Ctrl+Shift+Z (also Edit ▸ Undo / Redo)
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
       e.preventDefault();
-      if (_undoOrder.length > 0) {
-        var lastType = _undoOrder.pop();
-        _redoOrder.push(lastType);
-        if (lastType === "ruler") {
-          var rulerPg = _undoRuler();
-          if (rulerPg !== false) ProjectStore.saveRulers(rulerPg, _rulers[rulerPg] || []);
-          Viewer.requestRedraw();
-          setStatus("Undo ruler", "ready");
-        } else {
-          PolygonTool.undo();
-          _refreshMeasurements();
-          Viewer.requestRedraw();
-          setStatus("Undo", "ready");
-        }
-      }
-      return;
-    }
-    // Redo: Cmd+Shift+Z / Ctrl+Shift+Z — unified
-    if ((e.metaKey || e.ctrlKey) && e.key === "z" && e.shiftKey) {
-      e.preventDefault();
-      if (_redoOrder.length > 0) {
-        var lastType2 = _redoOrder.pop();
-        _undoOrder.push(lastType2);
-        if (lastType2 === "ruler") {
-          var redoPg = _redoRuler();
-          if (redoPg !== false) ProjectStore.saveRulers(redoPg, _rulers[redoPg] || []);
-          Viewer.requestRedraw();
-          setStatus("Redo ruler", "ready");
-        } else {
-          PolygonTool.redo();
-          _refreshMeasurements();
-          Viewer.requestRedraw();
-          setStatus("Redo", "ready");
-        }
-      }
+      if (e.shiftKey) redo();
+      else undo();
       return;
     }
 
@@ -4253,6 +4258,14 @@ window.PP = {
   exportDXF: exportDXF,
   exportGridToml: exportGridToml,
   exportDescription: exportDescription,
+  undo: undo,
+  redo: redo,
+  openPdf: function () {
+    els.fileInput.click();
+  },
+  openProject: function () {
+    document.getElementById("json-input").click();
+  },
   toggleOrtho: toggleOrtho,
   setDoorProduct: setDoorProduct,
   // Scale panel
