@@ -705,7 +705,11 @@ const READY_MSG = "Ready · OBJECTIVE 4.0";
 const importModalState = {
   projects: [],
   activeUuid: null,
-  preview: null
+  preview: null,
+  // the user's rulings on S11's opening rows (PdfBridge.planEnvelope):
+  // merge[groupId] = false keeps a size group's traced sizes; coarse = true
+  // drops the height key
+  choices: { merge: {} }
 };
 
 async function handleImportTakeOffEh() {
@@ -766,9 +770,10 @@ async function handleTrustTakeOffEh() {
   }
   try {
     const result = await PdfBridge.applyImport(project.uuid, dimIds);
+    const left = overflowNote(result.overflow);
     setStatus(
-      `Trust: ${result.applied} value${result.applied === 1 ? "" : "s"} into the Target's S02 / S11 / S12 from ${escapeHtml(project.pdfFileName)} · Trust + Verify to review`,
-      "ready"
+      `Trust: ${result.applied} value${result.applied === 1 ? "" : "s"} into the Target's S02 / S11 / S12 from ${escapeHtml(project.pdfFileName)}${left} · Trust + Verify to review`,
+      left ? "error" : "ready"
     );
   } catch (err) {
     console.error("[OBJECTIVE] Trust apply failed:", err);
@@ -791,6 +796,22 @@ function closeImportModal() {
   importModalState.projects = [];
   importModalState.activeUuid = null;
   importModalState.preview = null;
+  importModalState.choices = { merge: {} };
+}
+
+// What S11 had no row for, for a status line ("" when everything fit).
+function overflowNote(overflow) {
+  if (!overflow || !overflow.length) return "";
+  return (
+    " · NOT WRITTEN (S11 has no more rows): " +
+    overflow
+      .map((o) =>
+        o.kind === "wall"
+          ? `${o.rows} wall(s), ${o.area.toFixed(2)} m²`
+          : `${o.openings} ${o.kind}(s), ${o.area.toFixed(2)} m²`
+      )
+      .join(", ")
+  );
 }
 
 function renderImportEmpty(msg) {
@@ -801,10 +822,63 @@ function renderImportEmpty(msg) {
 async function refreshImportPreview() {
   const body = document.getElementById("bw-pdf-import-body");
   body.innerHTML = '<p class="bw-pdf-import-empty">Computing dimensions\u2026</p>';
-  const preview = await PdfBridge.buildPreview(importModalState.activeUuid);
+  const preview = await PdfBridge.buildPreview(importModalState.activeUuid, importModalState.choices);
   importModalState.preview = preview;
   body.innerHTML = renderImportBody(preview);
   wireImportBody();
+}
+
+// S11's opening rows, under the table: one question per size group (traced
+// sizes within 1" of a common one), and, when the rows outrun S11's, the
+// coarser grouping. Re-planned in place on each answer; nothing re-read.
+function renderEnvelopePlan(row) {
+  if (!row || !row.plan) return "";
+  const { plan } = row;
+  const m = (v) => `${v.toFixed(3)} m`;
+  const rng = ([a, b]) => (a === b ? m(a) : `${m(a)} – ${m(b)}`);
+  const qs = plan.groups
+    .map((g) => {
+      const diff = g.asOne - g.traced;
+      const name = `bw-env-g-${g.id.replace(/[^A-Za-z0-9]/g, "_")}`;
+      return `
+      <div class="bw-pdf-import-group" data-group-id="${escapeHtml(g.id)}">
+        <div><strong>${escapeHtml(g.facing)}: ${g.count} ${g.kind}s, ${g.sizes} traced sizes within 1″ — same size?</strong></div>
+        <div class="bw-pdf-import-summary">W ${rng(g.wRange)} · H ${rng(g.hRange)} · as traced ${g.traced.toFixed(2)} m² · as one size (${g.w.toFixed(3)} × ${g.h.toFixed(3)} m) ${g.asOne.toFixed(2)} m² · difference ${diff >= 0 ? "+" : ""}${diff.toFixed(2)} m²</div>
+        <label><input type="radio" name="${name}" value="yes" ${g.merged ? "checked" : ""} /> Same size</label>
+        <label><input type="radio" name="${name}" value="no" ${g.merged ? "" : "checked"} /> Keep separate</label>
+      </div>`;
+    })
+    .join("");
+  const coarse = plan.coarseOffered
+    ? `<label class="bw-pdf-import-group"><input type="checkbox" id="bw-env-coarse" ${plan.coarse ? "checked" : ""} /> Group by size only: one row per facing and size, the height below the top of the wall dropped (S11 has ${PdfBridge.S11_ROWS.window} window and ${PdfBridge.S11_ROWS.door} door rows)</label>`
+    : "";
+  if (!qs && !coarse) return "";
+  return `<div class="bw-pdf-import-envplan">${qs}${coarse}</div>`;
+}
+
+function replanEnvelope() {
+  const row = importModalState.preview?.rows.find((r) => r.dimId === "s11_envelope");
+  if (!row) return;
+  row.plan = PdfBridge.planEnvelope(row.envelope, importModalState.choices);
+  row.summary = PdfBridge.envelopeSummary(row.envelope, row.plan);
+  const tr = document.querySelector('tr[data-dim-id="s11_envelope"] .bw-pdf-import-summary');
+  if (tr) tr.textContent = row.summary;
+  const box = document.querySelector(".bw-pdf-import-envplan");
+  if (box) box.outerHTML = renderEnvelopePlan(row) || "<div class='bw-pdf-import-envplan'></div>";
+  wireEnvelopePlan();
+}
+
+function wireEnvelopePlan() {
+  for (const g of document.querySelectorAll(".bw-pdf-import-group[data-group-id]"))
+    for (const r of g.querySelectorAll("input[type=radio]"))
+      r.addEventListener("change", () => {
+        importModalState.choices.merge[g.dataset.groupId] = r.value === "yes";
+        replanEnvelope();
+      });
+  document.getElementById("bw-env-coarse")?.addEventListener("change", (e) => {
+    importModalState.choices.coarse = e.target.checked;
+    replanEnvelope();
+  });
 }
 
 function renderImportBody(preview) {
@@ -839,6 +913,7 @@ function renderImportBody(preview) {
       </thead>
       <tbody>${tableRows}</tbody>
     </table>
+    ${renderEnvelopePlan(rows.find((r) => r.dimId === "s11_envelope"))}
   `;
 }
 
@@ -934,6 +1009,7 @@ function wireImportBody() {
 
   const rowCbs = document.querySelectorAll(".bw-pdf-import-row-cb");
   for (const cb of rowCbs) cb.addEventListener("change", updateApplyButton);
+  wireEnvelopePlan();
   updateApplyButton();
 }
 
@@ -950,10 +1026,11 @@ async function applyImportSelection() {
   const dimIds = Array.from(checked).map((cb) => cb.dataset.dimId);
   if (dimIds.length === 0) return;
   try {
-    const result = await PdfBridge.applyImport(importModalState.activeUuid, dimIds);
+    const result = await PdfBridge.applyImport(importModalState.activeUuid, dimIds, importModalState.choices);
+    const left = overflowNote(result.overflow);
     setStatus(
-      `Imported ${result.applied} value${result.applied === 1 ? "" : "s"} into S02 / S11 / S12 from Take Off, Eh! · ${escapeHtml(result.project.pdfFileName)}`,
-      "ready"
+      `Imported ${result.applied} value${result.applied === 1 ? "" : "s"} into S02 / S11 / S12 from Take Off, Eh! · ${escapeHtml(result.project.pdfFileName)}${left}`,
+      left ? "error" : "ready"
     );
     closeImportModal();
   } catch (err) {
