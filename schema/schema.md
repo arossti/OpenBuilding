@@ -58,6 +58,12 @@
   - **BUILT 12-04.** The toolbar's copy button, or K: click a window or door, then click to place copies by their top-left corner (snapped; Esc ends). A copy keeps the source's size in metres, so it is right on a sheet at another scale. It is linked as `same_as` = the first of its family, shown "= Window 1 S1" in the summary table, and the import never asks about a family's size. Reshaping a copy by hand unlinks it. Polygon ids now carry a counter (`_newId`), so two made in one millisecond no longer collide.
 - **The test for each:** import the saved Greystone JSON. Expect 61 windows = 101.40 m² in 22 rows, 5 doors = 10.37 m², d_85 = 372.41 (A2.04), and nothing dropped.
 
+- **D (12-04, Andy's ask on #85):** the summary table's Preset column, which already took wall assemblies, now also takes:
+  - a ground slab's Ag floor (Floor / ground), plus a second select for its foundation or frost walls (Foundation / ground, saved as `foundation_preset`). Greystone has full-depth frost walls, a slab on grade and no basement;
+  - floors: Floor / adiabatic and Floor / outside;
+  - the roof plan: Roof / outside.
+  Retagging a polygon clears its assembly. The walls' area reaches OBJECTIVE (d_94) only with a Basement Height; whether a frost wall belongs in d_94 is OPEN (Andy's call).
+
 **Then:** the trace-to-description tool (`[plans.*]`, `[[storeys]]`, ABCD `GREYSTONE.toml` + `building_gen.py` on ABCD main), then the `obstyles.css` audit.
 
 ### (handoff 2026-12-03, night) DONE 12-03 late: the facing fix merged (#81), and the trace below ran (results above). The plan below was replaced: walls are on the wall sections, and the roof is the drawn roof, not a 0° ceiling.

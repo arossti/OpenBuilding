@@ -3056,10 +3056,37 @@ function _presetOptionsFor(component) {
   if (component === "wall_interior") return pick("Wall", "inside");
   if (component === "wall_party") return pick("Wall");
   if (component === "exterior_perimeter") return pick("Foundation");
+  // Andy 2026-12-04: slabs, floors (interior floors are adiabatic in OBJECTIVE,
+  // but still built) and the roof
+  if (component === "slab_foundation") return pick("Floor", "ground");
+  if (component === "slab_above_grade") return pick("Floor", "adiabatic").concat(pick("Floor", "outside"));
+  if (component === "roof_plan") return pick("Roof", "outside");
   return [];
 }
 
-function _renderPresetSelect(component, polyIdx, pageNum, currentPreset, small) {
+// A ground slab's second select: its foundation or frost walls' assembly.
+function _renderFoundationSelect(polyIdx, pageNum, current) {
+  var opts = (_assemblyLib || []).filter(function (a) {
+    return a.cls === "Foundation";
+  });
+  var cur = current || "";
+  var html =
+    "<select class='summary-foundation-select bw-inline-select' title='Its foundation or frost walls (their area: perimeter \u00d7 Basement Height)' data-poly-idx='" +
+    polyIdx +
+    "' data-page-num='" +
+    pageNum +
+    "'><option value=''>(fdn / frost walls)</option>";
+  var found = false;
+  for (var i = 0; i < opts.length; i++) {
+    var sel = opts[i].id === cur ? " selected" : "";
+    if (sel) found = true;
+    html += "<option value='" + _escAttr(opts[i].id) + "'" + sel + ">walls: " + _escAttr(opts[i].name) + "</option>";
+  }
+  if (cur && !found) html += "<option value='" + _escAttr(cur) + "' selected>(legacy: " + _escAttr(cur) + ")</option>";
+  return html + "</select>";
+}
+
+function _renderPresetSelect(component, polyIdx, pageNum, currentPreset, small, poly) {
   var sizeAttr = small ? " style='font-size:10px;'" : "";
   if (!PolygonTool.componentCarriesPreset(component)) {
     return "<td class='preset-cell'" + sizeAttr + ">\u2014</td>";
@@ -3080,7 +3107,14 @@ function _renderPresetSelect(component, polyIdx, pageNum, currentPreset, small) 
     html += "<option value='" + _escAttr(opts[i].id) + "'" + sel + ">" + _escAttr(opts[i].name) + "</option>";
   }
   if (cur && !found) html += "<option value='" + _escAttr(cur) + "' selected>(legacy: " + _escAttr(cur) + ")</option>";
-  html += "</select></td>";
+  html += "</select>";
+  // A ground slab's foundation walls: a basement's, or the frost walls around
+  // a slab on grade (Andy 2026-12-04, Greystone: "full depth frost walls, slab
+  // on grade, no basement"). Their area reaches OBJECTIVE only with a
+  // Basement Height (perimeter x height); the assembly is kept either way.
+  if (component === "slab_foundation")
+    html += _renderFoundationSelect(polyIdx, pageNum, poly && poly.foundation_preset);
+  html += "</td>";
   return html;
 }
 
@@ -3240,7 +3274,14 @@ function _renderSummaryTable() {
       var takesFacing = !wm.component || wm.component === "wall_exterior";
       if (isFloor(allPolys[wall.polyIdx])) html += _renderTopFloorCell(wall.polyIdx, pageNum, top);
       else html += _renderFacingSelect(wall.polyIdx, pageNum, wm.facing, takesFacing);
-      html += _renderPresetSelect(wm.component, wall.polyIdx, pageNum, wm.assembly_preset, false);
+      html += _renderPresetSelect(
+        wm.component,
+        wall.polyIdx,
+        pageNum,
+        wm.assembly_preset,
+        false,
+        allPolys[wall.polyIdx]
+      );
       if (wm.areaM2 !== null) {
         html += "<td class='num'>" + wm.areaM2.toFixed(2) + "</td>";
         html += "<td class='num'>" + wallNetM2.toFixed(2) + "</td>";
@@ -3479,6 +3520,17 @@ function _renderSummaryTable() {
       _renderSummaryTable();
       if (pg === _currentPage) _refreshMeasurements();
       setStatus("Tag updated", "ready");
+    });
+  }
+
+  var foundationSelects = panel.querySelectorAll(".summary-foundation-select");
+  for (var fd = 0; fd < foundationSelects.length; fd++) {
+    foundationSelects[fd].addEventListener("change", function () {
+      var idx = parseInt(this.dataset.polyIdx, 10);
+      var pg = parseInt(this.dataset.pageNum, 10);
+      PolygonTool.setFoundationPreset(pg, idx, this.value);
+      ProjectStore.savePolygons(pg, PolygonTool.getPolygons(pg));
+      setStatus("Foundation walls' assembly updated", "ready");
     });
   }
 

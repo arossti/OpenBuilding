@@ -45,7 +45,9 @@ export const COMPONENT_TO_DIMENSION = {
         aggregate: "sumPerimeter",
         multiplyByParam: "param_basement_height_m",
         supersededBy: ["exterior_perimeter"],
-        summaryVerb: "basement-slab perimeter"
+        summaryVerb: "basement-slab perimeter",
+        // the walls carry their own assembly, not the slab's
+        presetField: "foundation_preset"
       },
       {
         dim: "dim_continuous_footings",
@@ -243,6 +245,7 @@ export function flattenProjectPolygons(projectJson) {
         sheet_title: page.sheetTitle || null,
         pageNum: page.pageNum,
         assembly_preset: p.assembly_preset || null,
+        foundation_preset: p.foundation_preset || null,
         depth_m: p.depth_m || null,
         scope: p.scope === "garage" ? "garage" : "building",
         mode: p.mode || "net",
@@ -664,10 +667,12 @@ function runCrossFeeds({ flat, params, result, presentComponents }) {
             sheet_id: p.sheet_id,
             sheet_title: p.sheet_title,
             pageNum: p.pageNum,
-            assembly_preset: p.assembly_preset
+            assembly_preset: p[feed.presetField || "assembly_preset"]
           })),
           sheets: Array.from(new Set(matches.map((p) => p.sheet_id).filter(Boolean))),
-          assembly_presets: Array.from(new Set(matches.map((p) => p.assembly_preset).filter(Boolean))),
+          assembly_presets: Array.from(
+            new Set(matches.map((p) => p[feed.presetField || "assembly_preset"]).filter(Boolean))
+          ),
           isCrossFeed: true
         });
       }
