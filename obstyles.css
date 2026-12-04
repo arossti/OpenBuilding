@@ -257,6 +257,11 @@ html.theme-dark body {
   line-height: 1;
 }
 
+/* an inline-SVG glyph where Bootstrap Icons has none (Export DXF): sat as the font's glyphs sit */
+.export-btn .bi-svg {
+  vertical-align: -0.125em;
+}
+
 /* ── Toolbar Tooltips (data-tip attribute) ────────────── */
 [data-tip] {
   position: relative;
