@@ -44,6 +44,14 @@
         <button class="tool-btn" data-tool="polyline" data-tip="Polyline [P] — linear feature (interior wall, footing)">
           <i class="bi bi-bezier2"></i>
         </button>
+        <button
+          class="tool-btn active"
+          id="ortho-toggle"
+          onclick="PP.toggleOrtho()"
+          data-tip="Ortho lock: polylines run square to the sheet (on by default; hold Shift to release one click)"
+        >
+          <i class="bi bi-plus-lg"></i>
+        </button>
         <select
           id="component-tag"
           title="Component tag — classifies polygons for OBJECTIVE"
@@ -53,19 +61,11 @@
         </select>
         <select
           id="assembly-preset"
-          title="Assembly preset — carried with the polygon into OBJECTIVE"
+          title="Assembly (the Assembly Builder's rows) — carried with the polygon into OBJECTIVE and the building description"
           onchange="PP.setAssemblyPreset(this.value)"
           style="display: none"
         >
-          <option value="">(no preset)</option>
-          <option value="wood_2x4">Wood 2x4</option>
-          <option value="wood_2x6">Wood 2x6</option>
-          <option value="wood_2x8">Wood 2x8</option>
-          <option value="wood_2x10">Wood 2x10</option>
-          <option value="steel_stud">Steel stud</option>
-          <option value="icf">ICF</option>
-          <option value="concrete_block">Concrete block</option>
-          <option value="other">Other</option>
+          <option value="">(no assembly)</option>
         </select>
         <button class="tool-btn" data-tool="ruler" data-tip="Ruler [L] — measure a linear distance">
           <i class="bi bi-rulers"></i>

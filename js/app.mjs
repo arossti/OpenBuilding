@@ -29,6 +29,7 @@ import * as IDBStore from "./shared/indexed-db-store.mjs";
 import { exportDxf } from "./dxf-export.mjs";
 import * as GridTool from "./grid-tool.mjs";
 import { toDescription } from "./description-export.mjs";
+import { snapWallPoint } from "./wall-snap.mjs";
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
 
 /* ── DOM refs ─────────────────────────────────────────── */
@@ -50,6 +51,10 @@ var _rectCurrent = null; // live cursor position for rubber-band preview
 var _stamp = null; // { type, mode, component, assembly_preset, scope, rel, rootId, label, count }
 var _stampCursor = null;
 var _snapTarget = null; // current snap indicator {x, y, type}
+// Polylines (interior walls, footings) run square by default (Andy 2026-12-04):
+// Shift releases the lock for one click. _wallCursor is where the next vertex lands.
+var _orthoLock = true;
+var _wallCursor = null;
 var _rulerStart = null; // first point for ruler/calibrate rubber-band
 var _rulerCurrent = null; // live cursor position for ruler preview
 
@@ -104,7 +109,7 @@ function init() {
   els.zoomLabel = document.getElementById("zoom-label");
   els.scaleLabel = document.getElementById("scale-label");
   els.pageLabel = document.getElementById("page-label");
-  els.toolBtns = document.querySelectorAll(".tool-btn");
+  els.toolBtns = document.querySelectorAll(".tool-btn[data-tool]");
 
   Viewer.init("viewer-container", "pdf-canvas", "overlay-canvas");
 
@@ -138,6 +143,7 @@ function init() {
     _drawRectPreview(ctx);
     _drawStampPreview(ctx);
     _drawSnapIndicator(ctx);
+    _drawWallPreview(ctx);
   });
   Viewer.onOverlayClick(_handleOverlayClick);
   Viewer.onOverlayMouseMove(_handleOverlayMouseMove);
@@ -772,11 +778,17 @@ function _handleOverlayClick(e) {
     }
   }
 
-  // Snap to drawing geometry (endpoints and lines)
+  // Snap to drawing geometry (endpoints and lines); a polyline's vertex is
+  // placed on the walls' own rules (js/wall-snap.mjs)
   var rawPt = pt;
   var snapRadius = 12 / (Viewer.getZoom() * (150 / 72));
-  var snap = VectorSnap.findSnap(_currentPage, pt, snapRadius);
-  if (snap) pt = { x: snap.x, y: snap.y };
+  if (_currentTool === "polyline") {
+    var ws = _wallSnap(pt, e.shiftKey);
+    pt = { x: ws.x, y: ws.y };
+  } else {
+    var snap = VectorSnap.findSnap(_currentPage, pt, snapRadius);
+    if (snap) pt = { x: snap.x, y: snap.y };
+  }
 
   if (_currentTool === "stamp") _handleStampClick(pt, rawPt);
   else if (_currentTool === "measure") _handleMeasureClick(pt);
@@ -988,6 +1000,8 @@ function _rebuildComponentTagSelect() {
     }
   }
   if (!keep) _componentTag = null;
+  // a polyline is an interior wall unless the user says otherwise
+  if (!_componentTag && _currentTool === "polyline") _componentTag = "wall_interior";
   sel.value = _componentTag || "";
   _updateAssemblyPresetVisibility();
 }
@@ -995,7 +1009,36 @@ function _rebuildComponentTagSelect() {
 function _updateAssemblyPresetVisibility() {
   var presetSel = document.getElementById("assembly-preset");
   if (!presetSel) return;
-  presetSel.style.display = _componentTag && ASSEMBLY_COMPONENTS[_componentTag] ? "" : "none";
+  var on = !!(_componentTag && ASSEMBLY_COMPONENTS[_componentTag]);
+  presetSel.style.display = on ? "" : "none";
+  if (on) _loadAssemblyLib().then(_rebuildToolbarPresets);
+}
+
+// The toolbar's assembly select: the Assembly Builder's rows for the tag
+// (Andy 2026-12-04: the polyline's walls take the full Wi list).
+function _rebuildToolbarPresets() {
+  var sel = document.getElementById("assembly-preset");
+  if (!sel || !_componentTag) return;
+  var opts = _presetOptionsFor(_componentTag);
+  if (
+    _assemblyPreset &&
+    !opts.some(function (a) {
+      return a.id === _assemblyPreset;
+    })
+  )
+    _assemblyPreset = null;
+  sel.innerHTML = "";
+  var none = document.createElement("option");
+  none.value = "";
+  none.textContent = "(no assembly)";
+  sel.appendChild(none);
+  opts.forEach(function (a) {
+    var o = document.createElement("option");
+    o.value = a.id;
+    o.textContent = a.name;
+    sel.appendChild(o);
+  });
+  sel.value = _assemblyPreset || "";
 }
 
 function setComponentTag(value) {
@@ -1380,6 +1423,14 @@ function _handleOverlayMouseMove(e) {
   var hitRadius = 10 / (Viewer.getZoom() * (150 / 72));
   var snapRadius = 12 / (Viewer.getZoom() * (150 / 72));
 
+  if (_currentTool === "polyline") {
+    _wallCursor = _wallSnap(pt, e.shiftKey);
+    Viewer.requestRedraw();
+  } else if (_wallCursor) {
+    _wallCursor = null;
+    Viewer.requestRedraw();
+  }
+
   // Track snap target for visual indicator
   var prevSnap = _snapTarget;
   _snapTarget = null;
@@ -1583,6 +1634,73 @@ function _drawRulerPreview(ctx) {
   var lengthM = ScaleManager.pdfToMetres(_currentPage, pdfLen);
   var color = _currentTool === "ruler" ? "#ffd700" : "#ff8c00"; // gold for ruler, orange for calibrate
   _drawRulerLine(ctx, _rulerStart, _rulerCurrent, lengthM, color, true);
+}
+
+// Where a polyline's next vertex lands: ortho, the sheet's grid, another
+// run's centreline, the sheet's wall centres, else the quantum from 1/A.
+function _wallSnap(pt, shift) {
+  var units = _pageUnits(_currentPage);
+  var active = PolygonTool.activeVertices();
+  var runs = PolygonTool.getPolygons(_currentPage)
+    .filter(function (p) {
+      return p.type === "polyline" && p.closed && p.vertices.length > 1;
+    })
+    .map(function (p) {
+      return p.vertices;
+    });
+  return snapWallPoint(pt, {
+    prev: active && active.length ? active[active.length - 1] : null,
+    ortho: _orthoLock && !shift,
+    reach: 12 / (Viewer.getZoom() * (150 / 72)),
+    grid: GridTool.getGrid(_currentPage),
+    runs: runs,
+    sheet: GridTool.sheetTargets(_currentPage),
+    quantumPt: units ? (units.imperial ? 0.0254 / 8 : 0.001) * units.pdfUnitsPerMetre : null
+  });
+}
+
+// The polyline's next segment, and what its end snapped to.
+function _drawWallPreview(ctx) {
+  if (_currentTool !== "polyline" || !_wallCursor) return;
+  var c = Viewer.pdfToCanvas(_wallCursor);
+  var active = PolygonTool.activeVertices();
+  ctx.save();
+  if (active && active.length) {
+    var a = Viewer.pdfToCanvas(active[active.length - 1]);
+    ctx.strokeStyle = "#ff5a5a";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([8, 5]);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(c.x, c.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  var held = _wallCursor.how.x !== "free" || _wallCursor.how.y !== "free";
+  ctx.strokeStyle = held ? "#0f0" : "#ff5a5a";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(c.x - 7, c.y);
+  ctx.lineTo(c.x + 7, c.y);
+  ctx.moveTo(c.x, c.y - 7);
+  ctx.lineTo(c.x, c.y + 7);
+  ctx.stroke();
+  var label = [];
+  if (_wallCursor.how.x !== "free" && _wallCursor.how.x !== "quantum") label.push("x " + _wallCursor.how.x);
+  if (_wallCursor.how.y !== "free" && _wallCursor.how.y !== "quantum") label.push("y " + _wallCursor.how.y);
+  if (label.length) {
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.fillStyle = "#0f0";
+    ctx.fillText(label.join(" \u00b7 "), c.x + 10, c.y - 10);
+  }
+  ctx.restore();
+}
+
+function toggleOrtho() {
+  _orthoLock = !_orthoLock;
+  var b = document.getElementById("ortho-toggle");
+  if (b) b.classList.toggle("active", _orthoLock);
+  setStatus(_orthoLock ? "Ortho on: polylines run square (Shift releases)" : "Ortho off", "ready");
 }
 
 function _drawSnapIndicator(ctx) {
@@ -2939,21 +3057,6 @@ function _capitalize(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-// Assembly-preset option set. Mirrors the toolbar select in takeoffeh.html —
-// kept inline here so re-classifying from the Summary Table doesn't require
-// fishing the option list out of the DOM.
-var ASSEMBLY_PRESET_OPTIONS = [
-  { value: "", label: "(no preset)" },
-  { value: "wood_2x4", label: "Wood 2x4" },
-  { value: "wood_2x6", label: "Wood 2x6" },
-  { value: "wood_2x8", label: "Wood 2x8" },
-  { value: "wood_2x10", label: "Wood 2x10" },
-  { value: "steel_stud", label: "Steel stud" },
-  { value: "icf", label: "ICF" },
-  { value: "concrete_block", label: "Concrete block" },
-  { value: "other", label: "Other" }
-];
-
 function _renderTagSelect(polyType, polyIdx, pageNum, currentValue, small) {
   if (polyType === "window" || polyType === "door") {
     // Openings are auto-tagged; keep static.
@@ -3060,7 +3163,8 @@ function _presetOptionsFor(component) {
     });
   };
   if (component === "wall_exterior") return pick("Wall", "outside");
-  if (component === "wall_interior") return pick("Wall", "inside");
+  // interior walls are filed "adiabatic" (Wi) in the library: there is no "inside"
+  if (component === "wall_interior") return pick("Wall", "adiabatic");
   if (component === "wall_party") return pick("Wall");
   if (component === "exterior_perimeter") return pick("Foundation");
   // Andy 2026-12-04: slabs, floors (interior floors are adiabatic in OBJECTIVE,
@@ -3939,6 +4043,7 @@ window.PP = {
   exportDXF: exportDXF,
   exportGridToml: exportGridToml,
   exportDescription: exportDescription,
+  toggleOrtho: toggleOrtho,
   // Scale panel
   openScalePanel: openScalePanel,
   closeScalePanel: closeScalePanel,

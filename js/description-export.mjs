@@ -7,8 +7,7 @@
  * project JSON's shape (ProjectStore.getProject(), or a saved JSON), with no DOM, so
  * the page's button and `npm run trace-to-description` share it.
  *
- * What the trace gives (PR 1, 2026-12-04; interior walls come with the
- * polyline tool in PR 2):
+ * What the trace gives (2026-12-04):
  * - [grid]: the grid pulled on a floor sheet (js/grid-tool.mjs), its line
  *   positions on the quantum.
  * - [[storeys]]: the floor polygons, the ground slab first, then the floors
@@ -17,6 +16,9 @@
  * - [plans.*].ring: each floor polygon (the slab, the ring's inside face),
  *   its edges read onto the grid lines just outside them, corner by corner
  *   ("1/A"), counter-clockwise from the lowest-left.
+ * - walls: each floor sheet's polylines tagged Wall — interior, drawn on
+ *   centrelines (js/wall-snap.mjs), as runs of a kind per Wi assembly; an end
+ *   on another run's centreline or a ring's grid line meets it (T or L).
  * - ring_openings: every window and door inside a faced exterior wall,
  *   on the face of that facing (north is up on the plan). Where the wall's
  *   sheet has its own grid, each opening is read on it, line k being the
@@ -39,6 +41,8 @@
 var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var INCH = 0.0254;
 var FLOORS = ["slab_foundation", "slab_above_grade"];
+// an interior run without an assembly: the 2x4 partition, GWB both sides
+var DEFAULT_PARTITION = "wi_2xgypsum_13_89_w_stud";
 
 // Products Take Off does not trace yet: the ids GREYSTONE.toml uses
 // (ABCD has no generic window row yet).
@@ -351,6 +355,14 @@ export function toDescription(project, opts) {
     return n * qu.m;
   });
 
+  // a coordinate in quanta, said as its grid line when it lies on one
+  function coordSaid(n, ax) {
+    var fam = ax === 0 ? alongN : acrossN;
+    var k = fam.indexOf(n);
+    if (k >= 0) return ax === 0 ? String(k + 1) : rowDesignation(k);
+    return sayQ(n, qu);
+  }
+
   /* ── the assemblies, named ── */
   var asmNames = {}; // id → name
   var asmRows = []; // [name, id, note]
@@ -433,11 +445,12 @@ export function toDescription(project, opts) {
       return;
     }
     var frame = fr;
-    var pts = f.poly.vertices.map(function (p) {
+    var toF = function (p) {
       var g = frame.toFrame(p);
       // a borrowed frame is in the grid page's units: rescale for this page's
       return frame.upm === upm ? g : { x: (g.x * frame.upm) / upm, y: (g.y * frame.upm) / upm };
-    });
+    };
+    var pts = f.poly.vertices.map(toF);
     var r = ringOf(pts, alongM, acrossM, qu);
     if (r.error) {
       storeys.push({ floor: f, error: r.error });
@@ -446,7 +459,7 @@ export function toDescription(project, opts) {
     r.offsets.forEach(function (o) {
       offsets.push(o);
     });
-    storeys.push({ floor: f, ring: r });
+    storeys.push({ floor: f, ring: r, toF: toF });
   });
   var bad = storeys.filter(function (s) {
     return s.error;
@@ -506,6 +519,73 @@ export function toDescription(project, opts) {
         facing: facing
       };
     });
+  });
+
+  /* ── the interior runs: each floor sheet's polylines tagged Wall — interior ── */
+  // Drawn on centrelines (js/wall-snap.mjs); each kind is an assembly (Wi), its
+  // thickness the library row's. An end drawn on another run's centreline or a
+  // ring's grid line is a T or an L (building_gen.py's junction rule).
+  var kinds = []; // { name, id, t, use, missing }
+  function kindFor(id) {
+    var k = kinds.filter(function (x) {
+      return x.id === (id || null);
+    })[0];
+    if (k) return k;
+    var a = id ? lib[id] : null;
+    var dflt = !id ? lib[DEFAULT_PARTITION] : null;
+    var row = a || dflt;
+    var use = row && /demising|party/i.test(row.name) ? "demising" : "partition";
+    var base = use;
+    var n = 2;
+    while (
+      kinds.some(function (x) {
+        return x.name === base;
+      })
+    )
+      base = use + "_" + n++;
+    var d = row ? layerDepths(row) : null;
+    k = { name: base, id: id || null, t: d ? d.t : null, use: use, row: row, dflt: !id };
+    kinds.push(k);
+    if (!id) warn("interior runs without an assembly take " + (dflt ? dflt.name : "a 2x4 partition") + ": pick theirs");
+    else if (!a) warn("interior assembly " + id + " is not in the assembly library: its thickness is unknown");
+    return k;
+  }
+  storeys.forEach(function (s, k) {
+    s.walls = [];
+    var n = 0;
+    (s.floor.page.polygons || []).forEach(function (p) {
+      if (p.type !== "polyline" || p.component !== "wall_interior" || p.closed === false) return;
+      if (!p.vertices || p.vertices.length < 2) return;
+      var what = (p.label || "a run") + " (page " + s.floor.page.pageNum + ")";
+      var pts = [];
+      p.vertices.forEach(function (v) {
+        var g = s.toF(v);
+        var q = [snapN(g.x, what), snapN(g.y, what)];
+        var l = pts[pts.length - 1];
+        if (!l || l[0] !== q[0] || l[1] !== q[1]) pts.push(q);
+      });
+      // a corner on a straight line is no corner
+      for (var i = pts.length - 2; i > 0; i--) {
+        var a = pts[i - 1];
+        var b = pts[i];
+        var c = pts[i + 1];
+        if ((a[0] === b[0] && b[0] === c[0]) || (a[1] === b[1] && b[1] === c[1])) pts.splice(i, 1);
+      }
+      if (pts.length < 2) {
+        warn(what + " has no length: not written");
+        return;
+      }
+      for (i = 0; i + 1 < pts.length; i++) {
+        if (pts[i][0] !== pts[i + 1][0] && pts[i][1] !== pts[i + 1][1]) {
+          warn(what + " runs at an angle: not written (draw it with Ortho on)");
+          return;
+        }
+      }
+      n++;
+      s.walls.push({ name: "w" + n, kind: kindFor(p.assembly_preset), pts: pts, note: p.label || "run " + n });
+    });
+    if (k > 0 && !s.walls.length && storeys[0].walls && storeys[0].walls.length)
+      warn((s.floor.page.sheetId || "page " + s.floor.page.pageNum) + " has no interior runs");
   });
 
   /* ── storey height ── */
@@ -656,6 +736,9 @@ export function toDescription(project, opts) {
     s.openings = perStorey[k];
     s.key = JSON.stringify([
       s.ring.names,
+      s.walls.map(function (x) {
+        return [x.kind.name, x.pts];
+      }),
       s.openings.map(function (o) {
         return [o.kind, o.face, o.from, o.width, o.height, o.sill];
       })
@@ -818,6 +901,19 @@ export function toDescription(project, opts) {
     warn("the exterior's thickness is unknown: pick the exterior walls' assembly");
   }
   w("drawn_line = " + q(drawnSaid) + "   # " + drawnSource);
+  kinds.forEach(function (k) {
+    var an = k.row
+      ? asm(k.name, k.row.id, k.dflt ? "❓ default: no assembly picked in Take Off" : null)
+      : missing(k.name, "the " + k.name + " runs");
+    w("[kinds." + k.name + "]");
+    w("assembly = " + q(an));
+    w(
+      "thickness = " +
+        q(k.t !== null ? sayMm(k.t) : "122.65mm") +
+        (k.t !== null ? "   # the library row's, exactly" : "   # ❓ unknown: a 2x4 partition's")
+    );
+    w("use = " + q(k.use) + (k.use === "demising" ? "   # mints a zone" : ""));
+  });
   w("");
 
   w("# ── the storeys, bottom up ──");
@@ -877,8 +973,10 @@ export function toDescription(project, opts) {
   if (slabGround && frost > 0 && !(basement > 0)) {
     var fid = slabGround.foundation_preset;
     var fname = fid ? asm("foundation", fid) : missing("foundation", "the foundation walls");
-    if (fid && lib[fid] && lib[fid]["class"] !== "Foundation")
-      warn("the foundation walls' assembly " + fid + " is a " + lib[fid]["class"] + ", not a Foundation (Wg) row");
+    // the page's library rows say `cls`, a builder file's `class`
+    var fcls = fid && lib[fid] ? lib[fid]["class"] || lib[fid].cls : null;
+    if (fcls && fcls !== "Foundation")
+      warn("the foundation walls' assembly " + fid + " is a " + fcls + " row, not a Foundation (Wg) row");
     var per = 0;
     storeys[0].slab.forEach(function (p, i, a) {
       var n = a[(i + 1) % a.length];
@@ -964,6 +1062,29 @@ export function toDescription(project, opts) {
       })
     )
       asm("door", "?door");
+    if (s.walls.length) {
+      w("walls = [");
+      s.walls.forEach(function (x) {
+        var c = x.pts.map(function (p) {
+          return [coordSaid(p[0], 0), coordSaid(p[1], 1)];
+        });
+        var geo;
+        if (c.length === 2 && x.pts[0][0] === x.pts[1][0])
+          geo = "x = " + q(c[0][0]) + ", y = [" + q(c[0][1]) + ", " + q(c[1][1]) + "]";
+        else if (c.length === 2) geo = "y = " + q(c[0][1]) + ", x = [" + q(c[0][0]) + ", " + q(c[1][0]) + "]";
+        else
+          geo =
+            "points = [" +
+            c
+              .map(function (p) {
+                return "[" + q(p[0]) + ", " + q(p[1]) + "]";
+              })
+              .join(", ") +
+            "]";
+        w("  { name = " + q(x.name) + ", kind = " + q(x.kind.name) + ", " + geo + ", note = " + q(x.note) + " },");
+      });
+      w("]");
+    }
     w("ring_openings = [");
     s.openings.forEach(function (o) {
       var parts = [];

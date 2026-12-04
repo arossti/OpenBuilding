@@ -638,6 +638,12 @@ function _componentCarriesPreset(component) {
 export function getPolygons(pageNum) {
   return _polygons[pageNum] || [];
 }
+/** The vertices of the polygon being drawn, or null. */
+export function activeVertices() {
+  var poly = _getActivePoly();
+  return poly ? poly.vertices : null;
+}
+
 export function isDrawing() {
   return _activePolyId !== null;
 }
