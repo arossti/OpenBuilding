@@ -50,6 +50,15 @@ The workflow stages a clean `_site/` (HTML, CSS, `js/`, `graphics/`, `lib/`, `bu
 OBJECTIVE, `app-deps`, `app-landing`, `app-f280sheet`; the OBC Matrix is `app-beamweb app-obc`) under `§N  APP: name` banners. `builders/tokens.css` (published from ABCD.EARTH) is the one set of design tokens
 shared with the Builders (cyan on the web). No per-app `.css` files.
 
+### Icons — one sprite
+
+`graphics/icons.svg` (Take Off, Eh! so far; the other pages still use Bootstrap Icons): Lucide icons, vendored in
+`graphics/icons/lucide/` with their ISC licence, and ABCD.EARTH's own Architecture glyphs in `graphics/icons/abcd/`,
+where ABCD has one (Andy 2026-12-04). `graphics/icons/icons.json` lists them; `npm run icons` builds the sprite
+(`--lucide <lucide-static icons dir>`, `--abcd-sheet <ABCD's target/rose_sheet.html>` refresh the sources). Draw one
+as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`; an ABCD glyph's two inks are
+`--glyph-ink` and `--glyph-action` (`obstyles.css` `.ob-icon`).
+
 ### JS — ES modules, no build
 
 - `js/*.mjs` — Take Off, Eh! core + per-page entries (`app.mjs`, `objective4.mjs` = OBJECTIVE's router, `database.mjs`, …)
