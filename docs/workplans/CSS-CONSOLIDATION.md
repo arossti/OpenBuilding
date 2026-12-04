@@ -7,54 +7,87 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-04 (laptop `M2max`, the audit)
+### Status as of 2026-12-04, end of day (laptop `M2max`)
 
-- **Branch / PR**: `CSS-Consolidation-Audit` (this file only).
-- **What landed before it, the same day**: the tool map (#94), Take Off, Eh!'s File / Edit / View (#95), and the icon
-  sprite with ABCD's own glyphs (#96, `graphics/icons.svg`, `npm run icons`).
+PRs 1a, 1b and 2 are merged and live. Next is PR 3, buttons. Andy smoked the live site in Safari ("looks fine") and
+will try Chrome; Chrome and Edge on a real Windows machine are still owed for PR 2 (§6.4).
+
+### What shipped
+
+| PR   | What                                                                                                                                                                                                                       | Pixels                                                   |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| #97  | This workplan: the audit, the standard, Andy's five rulings                                                                                                                                                                | none (docs)                                              |
+| #98  | 1a: BEAM's code names become OBJECTIVE's (`app-objective`, `op-*`, `js/objective/`, `window.O4`, `O4_State`); `?v=` cache-busting on the stylesheet and entry scripts; `test/witness/css-guard.cjs`                        | none (guard: 0, every difference explained)              |
+| #99  | 1b: sections in the file map's order, one banner each; §6 shared controls (`.ob-link`); §7 out to `database.css` (never deployed); 125 rules nothing names culled; `js/shared/file-handler.mjs` deleted                    | none (guard: 0 CSS differences)                          |
+| #100 | 2: type. The system sans and SF Mono (with Segoe UI and Consolas named for Windows); 72 sizes onto 10 / 12 / 13 / 18; print, the F280 sheet and icons unchanged. The guard gained `--pc [--dpr]`, `legibility` and `wraps` | the type, named; PC pass, legibility, print matrix clean |
+
+**Lines:** `obstyles.css` 6,821 → 5,026 (−1,795, −26%), of which 1,068 moved to `database.css` and 727 were
+deleted; with `file-handler.mjs` (235), 962 lines are gone outright. PRs 3 and 4 should shrink it most: each page's
+own buttons, selects and menus give way to one set in §6.
+
+**Detail, by PR:**
+
+- **1a**: no `op-X` existed for any `beam-X`; the localStorage keys were renamed without migration (Andy: no visitor
+  has saved anything under BEAM's names). Left alone: `js/database.mjs`, the BfCA scripts, V3's code under `src/`.
+- **1b**: Take Off, Eh! got its own banner (§5); §9 Landing and §10 Deps moved out from between §8b and §8c; the
+  second §8e (the Builders inside O4) is §8h. A rule was culled only when no page, script, V3 file or loaded library
+  (Bootstrap's bundle, Chart.js, d3-sankey) names its class or ID; a name built from a prefix (`op-panel-${id}`,
+  `"grid-pull-" + side`) counts as named. The three `@media print` blocks are byte-identical.
+- **2**: 11 → 10 for captions, IDs, chips and hints, else 12; 9 → 10; 11.5 → 12; 14 → 13; 15–17 → 18. No text under
+  10 px is left; nothing clips on the Mac or in the PC pass (device scale 1.0 and 1.25); the print matrix shows all
+  8 lines clean; the Easy / Expert witness is ALL OK.
+
+### What remains, in order
+
+1. **PR 3, buttons** (ruling 4): two sizes (26 px at 13, 20 px at 12) × four kinds (default, primary, danger,
+   quiet), defined once in §6; Bootstrap's `.btn-sm` takes them in one place. With it, the palette's two contrast
+   shortfalls the legibility pass names:
+   - white on `--accent` (#0891b2) is 3.68:1: the primary buttons and the cross-app links (`.nav-btn`);
+     `--ob-sel` (#0e7490) gives 5.36:1;
+   - `--text-dim` (#8b8b92) on the panels (#2a2a2e) is 4.22:1.
+2. **PR 4**: selects, inputs, the switch and menus (§3); Take Off's 25 px menu items take O4's 28.
+3. **PR 5**: icons. O4, the OBC Matrix, the landing page and Deps move to the sprite (`graphics/icons.svg`); the fold
+   arrows become its chevrons; Bootstrap Icons leaves the manifest when no page loads it.
+4. **Then the O4 self-sufficiency PR** (Andy 2026-12-01): Playwright installed in this repo, V3's answers frozen into
+   a fixture, the v3.046 Excel guard.
+
+**Loose ends:**
+
+- `legibility` treats a translucent ground as opaque, so its lowest readings (1.09, 1.43, on 8 % and 16 % washes)
+  are wrong: composite the ground over its parent's before PR 3 relies on it.
+- `builders/tokens.css`'s `--ob-mono` lacks Consolas: a one-line change for ABCD (the desktop), since the file is
+  published from there. `obstyles.css` states the full stack until then.
+- The Deps page logs one 404 on the live site: it checks for `database.html`, which is not deployed, and notes it
+  as local only. By design, but it reads as an error in the console.
+
+### How to run the guard
+
+Serve two trees: main in a detached worktree and the branch in the repo (`nocache-serve.py`), then:
+
+    export NODE_PATH=../andy-rnd/node_modules
+    node test/witness/css-guard.cjs snap <before> --base http://localhost:<main port>
+    node test/witness/css-guard.cjs snap <after> --base http://localhost:<branch port>
+    node test/witness/css-guard.cjs diff <before> <after>
+    node test/witness/css-guard.cjs snap <pc> --browser chrome --base … --pc --dpr 1   # then: wraps <after> <pc>
+    node test/witness/css-guard.cjs legibility <after>
+
+Both browsers at three widths take about 40 minutes; `--only <state,…>` and `--width 1512` re-check one case. Run
+nothing else heavy alongside it: O4's states wait on fixed timeouts. Bump `?v=` on every page's `obstyles.css` link
+in each CSS PR (now `2026-12-04c`). After a merge, wait for the Pages deploy and smoke the live site in a fresh
+browser.
+
+### The audit (2026-12-04 morning)
+
 - **Ruled for this arc**:
   - Andy, 2026-11-27: _"refactoring the CSS which may have a lot of duplicated or separate style rules by now, it
     would be nice to standardize button sizes, toggles, sliders, fonts and other style formats"_.
   - schema.md: audit first, bring the list and a proposed standard, then one family at a time.
-  - The code-name rename goes with it (`js/beam/` → `js/objective/`, `app-beamweb` → `app-objective`, the `beam-*`
-    IDs).
   - Andy, 2026-12-04: OBJECTIVE, the OBC Matrix and the landing page move to the icon sprite too.
   - The O4 self-sufficiency PR comes after this arc (Andy 2026-12-01).
-- **How the audit was measured**: every visible control on each deployed page, in Chromium at 1512 px, grouped by
-  its computed look (font, size, weight, height, padding, border, radius, background, text colour).
-  - The pages: landing, Take Off with the sample PDF, OBJECTIVE in Expert view with every section open (Target and
-    Reference), the OBC Matrix with every section open, the F280 sheet and Deps.
-  - The menus were measured open; the Builders were measured as the reference.
-  - Then every `obstyles.css` selector was tried on every page.
-  - The collector and the specimen sheet (one crop per look) are on the laptop: `.playwright-mcp/css-audit/`, and
-    `css-audit-specimens.png` beside it. They are not in the repo.
-
-### Where to pick up next
-
-PR 1 of §5 (no pixel changes), in two parts:
-
-- **1a, the rename**, on `CSS-1-Rename`;
-- **1b**, on `CSS-1b-Reorder`:
-  - the sections in the order the file map lists, one banner each: Take Off, Eh! got its own (§5); §9 Landing and
-    §10 Deps moved out from between §8b and §8c; the second §8e (the Builders inside O4) is §8h;
-  - §6 is the new shared controls section: so far the shared header's title and `.ob-link`, the running-text link
-    (was `.db-kv-link`, which O4, the OBC Matrix and Deps borrowed from the Database);
-  - §7 left for `database.css`, beside `database.html` (never deployed); one rule the page never draws went with it;
-  - 125 rules and 5 selectors removed whose class or ID no page, script, V3 file or loaded library names (a name a
-    script builds from a prefix, as `op-panel-${id}` or `"grid-pull-" + side`, counts as named): mostly BEAMweb's
-    assembly picker, PROJECT tab and dependency-graph stub, and O4's first sidebar footer and TBD panel;
-    `obstyles.css` went from 6,821 lines to 5,025;
-  - `js/shared/file-handler.mjs` (imported by nothing) deleted.
-
-- **2, type**, on `CSS-2-Type` (rulings 1–3): the families are the system sans and SF Mono (`obstyles.css` §2's
-  tokens; the mono stack names Consolas); 72 sizes folded onto 10 / 12 / 13 / 18 (11 → 10 for captions, IDs, chips
-  and hints, else 12; 9 → 10; 11.5 → 12; 14 → 13; 15–17 → 18). Print's points, the F280 paper sheet and icon glyphs
-  are unchanged. The guard gained `--pc [--dpr]`, `legibility` and `wraps` (§6.4–5).
-  - Named, not fixed here (the palette, PR 3): white on `--accent` (#0891b2) is 3.68:1, the primary buttons and the
-    cross-app links; `--text-dim` on the panels is 4.22:1. `legibility` treats a translucent ground as opaque, so
-    its lowest readings (1.09, 1.43) are not to be trusted yet.
-
-Next: PR 3, buttons.
+- **How it was measured**: every visible control on each deployed page, in Chromium at 1512 px, grouped by its
+  computed look (font, size, weight, height, padding, border, radius, background, text colour); the menus open; the
+  Builders as the reference; then every `obstyles.css` selector tried on every page. The collector and the specimen
+  sheet are on the laptop (`.playwright-mcp/css-audit/`, `css-audit-specimens.png`), not in the repo.
 
 ---
 
