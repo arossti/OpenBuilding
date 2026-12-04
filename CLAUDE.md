@@ -46,9 +46,12 @@ The workflow stages a clean `_site/` (HTML, CSS, `js/`, `graphics/`, `lib/`, `bu
 
 ### Styling — one file plus the shared tokens
 
-`obstyles.css` holds every page's styles, scoped by html class (`app-takeoffeh`, `app-database`, `app-objective` for
-OBJECTIVE, `app-deps`, `app-landing`, `app-f280sheet`; the OBC Matrix is `app-objective app-obc`) under `§N  APP: name` banners. `builders/tokens.css` (published from ABCD.EARTH) is the one set of design tokens
-shared with the Builders (cyan on the web). No per-app `.css` files.
+`obstyles.css` holds every deployed page's styles, scoped by html class (`app-takeoffeh`, `app-objective` for
+OBJECTIVE, `app-deps`, `app-landing`, `app-f280sheet`; the OBC Matrix is `app-objective app-obc`) under `§N  APP: name`
+banners, in the order its file map lists; §6 holds the controls more than one page draws. `builders/tokens.css`
+(published from ABCD.EARTH) is the one set of design tokens shared with the Builders (cyan on the web). No per-app
+`.css` files, but one: `database.css`, the never-deployed Database's (`app-database`). The consolidation run is
+`docs/workplans/CSS-CONSOLIDATION.md`; `test/witness/css-guard.cjs` proves a change looks the same.
 
 ### Icons — one sprite
 
@@ -119,7 +122,7 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   far the Cell IDs: the ID column and the cells `FieldManager.js` `markCellId` marks `cell-id`). View > Show Help /
   Hide Help switches V3's field popovers, one setting per view (`objective4Help`). Easy hides a value by
   blanking its ink (`color: transparent`), never `visibility`, so the row's hairline (§8g) runs on under it.
-- `js/shared/*.mjs` — cross-page utilities (`state-manager.mjs`, `file-handler.mjs`, `indexed-db-store.mjs`, …)
+- `js/shared/*.mjs` — cross-page utilities (`state-manager.mjs`, `indexed-db-store.mjs`, …)
 - Global namespace: `window.O4.*` (to become OBJECTIVE's `window.TEUI.*` in the port).
 
 ### Data — the material catalogue

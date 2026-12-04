@@ -34,8 +34,19 @@
 PR 1 of §5 (no pixel changes), in two parts:
 
 - **1a, the rename**, on `CSS-1-Rename`;
-- **1b**: the sections put in order, §7 out to `database.html`'s own stylesheet and culled, and the rules proven
-  dead removed.
+- **1b**, on `CSS-1b-Reorder`:
+  - the sections in the order the file map lists, one banner each: Take Off, Eh! got its own (§5); §9 Landing and
+    §10 Deps moved out from between §8b and §8c; the second §8e (the Builders inside O4) is §8h;
+  - §6 is the new shared controls section: so far the shared header's title and `.ob-link`, the running-text link
+    (was `.db-kv-link`, which O4, the OBC Matrix and Deps borrowed from the Database);
+  - §7 left for `database.css`, beside `database.html` (never deployed); one rule the page never draws went with it;
+  - 125 rules and 5 selectors removed whose class or ID no page, script, V3 file or loaded library names (a name a
+    script builds from a prefix, as `op-panel-${id}` or `"grid-pull-" + side`, counts as named): mostly BEAMweb's
+    assembly picker, PROJECT tab and dependency-graph stub, and O4's first sidebar footer and TBD panel;
+    `obstyles.css` went from 6,821 lines to 5,025;
+  - `js/shared/file-handler.mjs` (imported by nothing) deleted.
+
+Next: PR 2, type.
 
 ---
 
