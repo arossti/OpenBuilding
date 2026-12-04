@@ -30,6 +30,7 @@
 import { walkStyled, classify } from "./dxf-export.mjs";
 
 var CANVAS_PER_PT = 150 / 72; // canvas-viewer's render DPI / 72
+var ANGLED_PREFIX = "S"; // the angled line's bubble: S1 (G1 refuses a family line's name)
 var BUBBLE_R = 18; // bubble radius, page points: a 1/2" plotted bubble
 var BUBBLE_INSET = 30; // bubble centre from the page edge, page points
 var SNAP_PX = 10; // snap reach, screen pixels
@@ -152,13 +153,27 @@ function named(pageNum, extra) {
   lets.sort(function (a, b) {
     return fromTop ? a.pos - b.pos : b.pos - a.pos;
   });
+  // The angled line takes no slot in its family's numbering or lettering
+  // (ABCD letters `across` by position): A, B (angled), C reads A, S1, B.
+  function square(l) {
+    return !l.dir;
+  }
+  var sqNums = nums.filter(square);
+  var sqLets = lets.filter(square);
   var out = [];
-  nums.forEach(function (l, i) {
-    out.push({ line: l, name: String(i + 1), index: i, first: nums[0] });
+  sqNums.forEach(function (l, i) {
+    out.push({ line: l, name: String(i + 1), index: i, first: sqNums[0] });
   });
-  lets.forEach(function (l, i) {
-    out.push({ line: l, name: rowDesignation(i), index: i, first: lets[0] });
+  sqLets.forEach(function (l, i) {
+    out.push({ line: l, name: rowDesignation(i), index: i, first: sqLets[0] });
   });
+  lines
+    .filter(function (l) {
+      return l.dir;
+    })
+    .forEach(function (l, i) {
+      out.push({ line: l, name: ANGLED_PREFIX + (i + 1), index: -1, first: null });
+    });
   return out;
 }
 
@@ -338,9 +353,13 @@ function describe(pageNum, line) {
   })[0];
   if (!me) return null;
   var fam = list.filter(function (n) {
-    return n.line.fam === line.fam;
+    return n.line.fam === line.fam && !n.line.dir;
   });
   var out = ["Grid " + me.name];
+  if (line.dir) {
+    out.push("angled, outside the " + (line.fam === "num" ? "numbering" : "lettering"));
+    return out;
+  }
   if (!cal) {
     out.push("set the page's scale for distances");
     return out;
@@ -355,7 +374,6 @@ function describe(pageNum, line) {
     var next = fam[me.index + 1];
     out.push(me.name + "→" + next.name + "  " + said(spacing(line, next.line), cal));
   }
-  if (line.dir) out.push("angled");
   return out;
 }
 
@@ -717,7 +735,7 @@ function toggleAngle(line) {
   if (line.dir) {
     line.dir = null;
     line.pick = null;
-    _hooks.status("Grid " + name + " squared", "ready");
+    _hooks.status("Grid " + name + " squared: it is " + nameOf(_page, line) + " now", "ready");
     _hooks.changed(_page);
     _hooks.redraw();
     return;
@@ -777,7 +795,13 @@ function _pickAngle(p) {
   line.pick = [ap.p1, p]; // the two snapped points the description writes
   var deg = (Math.atan2(line.fam === "num" ? d.x : d.y, line.fam === "num" ? d.y : d.x) * 180) / Math.PI;
   _hooks.status(
-    "Grid " + nameOf(_page, line) + " angled " + Math.abs(deg).toFixed(2) + "° off square (ABCD sets its exact spread)",
+    "Grid " +
+      nameOf(_page, line) +
+      " angled " +
+      Math.abs(deg).toFixed(2) +
+      "° off square, outside the " +
+      (line.fam === "num" ? "numbering" : "lettering") +
+      " (ABCD sets its exact spread)",
     "ready"
   );
   _hooks.changed(_page);
@@ -810,16 +834,14 @@ export function toToml(pageNum, meta) {
   var cal = _hooks.calibration(pageNum);
   var list = named(pageNum);
   if (!cal) return { refused: "Set this page's scale first: the grid's lengths need it" };
+  // the square lines, in order: the angled line is outside both families
   var nums = list.filter(function (n) {
-    return n.line.fam === "num";
+    return n.line.fam === "num" && !n.line.dir;
   });
   var lets = list.filter(function (n) {
-    return n.line.fam === "let";
+    return n.line.fam === "let" && !n.line.dir;
   });
-  if (!nums.length || !lets.length) return { refused: "The grid needs at least line 1 and line A" };
-  if (nums[0].line.dir || lets[0].line.dir) {
-    return { refused: "Line 1 and line A set the origin and must be square: angle another line" };
-  }
+  if (!nums.length || !lets.length) return { refused: "The grid needs at least a square line 1 and line A" };
   var g = grid(pageNum);
   var sx = g.corner === "br" || g.corner === "tr" ? -1 : 1; // +x on the page
   var sy = g.corner === "tl" || g.corner === "tr" ? 1 : -1; // +y on the page (y grows down)
@@ -856,8 +878,8 @@ export function toToml(pageNum, meta) {
     .map(function (n) {
       return '"' + esc(len((n.line.pos - oy) * sy, "line " + n.name)) + '"';
     });
-  // which bubbles the lists hold: an angled line keeps its place in the
-  // lettering on the sheet but is written apart, in [[grid.angled]]
+  // which bubbles the lists hold: the angled line takes no slot in them
+  // (ABCD letters by position) and is written apart, in [[grid.angled]]
   function names(arr, square) {
     return arr
       .filter(function (n) {
