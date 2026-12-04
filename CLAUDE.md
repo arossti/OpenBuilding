@@ -67,6 +67,9 @@ shared with the Builders (cyan on the web). No per-app `.css` files.
   grid, storeys, each plan's ring and ring openings (from faced wall sections or elevations, on the sheet's own grid
   when it has one), roof, foundation walls.
   Pure; the toolbar's buildings button, or `npm run trace-to-description -- <project.json>` in node.
+- `js/wall-snap.mjs` — Take Off, Eh!'s polyline vertices for interior walls: drawn on centrelines, ortho by default
+  (Shift releases), snapped to the sheet's grid, other runs' centrelines, the sheet's wall centres, else the quantum
+  from line 1/A, so the description's walls meet as T and L joints in ABCD.
 - `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S22 router, the dashboard, and V3's start-up.
   OBJECTIVE itself is V3's code, verbatim, in `src/` (engine, sections S01–S21, case studies) + `climate/`.
 - `js/obcmatrix.mjs` + `js/obc-boot.js` — the OBC Matrix's page, after OBJECTIVE's: the sidebar of sections 01–10,

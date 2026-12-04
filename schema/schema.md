@@ -64,7 +64,26 @@ saved trace):**
   positions. Traced four ways (sections by edges; sections by grid with walls 3" short at each end; elevations by
   grid; elevations by edges), every opening equals GREYSTONE.toml's: ground 18/18, typical 16/16.
 
-**PR 2 (Andy 2026-12-04): interior walls from the EXISTING Polyline tool [P].**
+**PR 2, BUILT 12-04 on `TakeOff-Polyline-Walls` (#90 merged first, main `66b65cd`):**
+- `js/wall-snap.mjs` places each polyline vertex on a wall's CENTRELINE, axis by axis:
+  - ortho, on by default (the toolbar toggle; Shift releases one click);
+  - else the sheet's grid lines, another run's centreline (so a T or L end lands on it), or the sheet's drawn grid,
+    a core or a wall centre rounded onto the quantum;
+  - else the quantum lattice from line 1/A. Without a grid on the sheet there is no lattice.
+  - A dashed preview shows where the next vertex lands and what it snapped to.
+- Polylines default to "Wall — interior". The toolbar and the Preset column list the library's Wi rows (the old
+  Wood 2x4 … ICF list is gone).
+- The description writes each floor sheet's runs as `walls`:
+  - x/y for a straight run, `points` for a bent one; grid lines by name, other values as lengths on the quantum;
+  - one `[kinds.*]` per assembly: its thickness is the row's, and `use` is "demising" when the row's name says
+    Demising or Party;
+  - a run without an assembly takes the 2x4 partition, flagged ❓.
+- Test: GREYSTONE.toml's 66 interior walls, redrawn as polylines on their centrelines (each `face X` end drawn on X),
+  give base lines identical to the toml's in `building_gen.py`: 32/32 ground, 34/34 typical. A run drawn by mouse in
+  the browser came out square, on line 2 and B.
+- Next: doors in interior runs (Andy: the `.art` has them, Take Off cannot place them yet).
+
+**PR 2 as asked (Andy 2026-12-04): interior walls from the EXISTING Polyline tool [P].**
 - Its Preset list for "Wall — interior" asks for `exposure "inside"`; the library files interior walls as
   `adiabatic`, so the list is empty. Offer the full Wi list.
 - Ortho lock ON by default.

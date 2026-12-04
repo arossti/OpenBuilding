@@ -512,6 +512,12 @@ function box(pts) {
   return b;
 }
 
+/** The page's snap targets ({ v, h }), or null while they are prepared. */
+export function sheetTargets(pageNum) {
+  var t = _targets[pageNum];
+  return t && t !== "pending" ? t : null;
+}
+
 /** The best target within reach of a position, or null. */
 function snapPos(fam, pos) {
   var t = _targets[_page];
