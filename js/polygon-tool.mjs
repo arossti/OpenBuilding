@@ -541,11 +541,22 @@ export function renamePolygon(pageNum, polyIdx, newLabel) {
 export function setComponent(pageNum, polyIdx, component) {
   var polys = _polygons[pageNum];
   if (!polys || !polys[polyIdx]) return;
+  var was = polys[polyIdx].component || null;
   polys[polyIdx].component = component || null;
-  // Preset only makes sense for wall-ish components; clear it if the new tag
-  // doesn't carry an assembly concept, so stale presets don't silently ride
-  // along after a re-classification.
-  if (!_componentCarriesPreset(component)) polys[polyIdx].assembly_preset = null;
+  // An assembly belongs to its element type: a re-tag clears it, so a wall's
+  // assembly never rides along onto a slab (or onto a tag that takes none).
+  if (was !== (component || null) || !_componentCarriesPreset(component)) {
+    polys[polyIdx].assembly_preset = null;
+    polys[polyIdx].foundation_preset = null;
+  }
+}
+
+// A basement slab's foundation walls (its perimeter x the basement height):
+// their own assembly, beside the slab's.
+export function setFoundationPreset(pageNum, polyIdx, preset) {
+  var polys = _polygons[pageNum];
+  if (!polys || !polys[polyIdx]) return;
+  polys[polyIdx].foundation_preset = preset || null;
 }
 
 export function setAssemblyPreset(pageNum, polyIdx, preset) {
@@ -608,7 +619,12 @@ var _ASSEMBLY_BEARING_COMPONENTS = {
   wall_exterior: true,
   wall_party: true,
   wall_interior: true,
-  exterior_perimeter: true
+  exterior_perimeter: true,
+  // Andy 2026-12-04: slabs, floors (interior / adiabatic too) and the roof take
+  // an assembly; a basement slab also its foundation walls (foundation_preset)
+  slab_foundation: true,
+  slab_above_grade: true,
+  roof_plan: true
 };
 
 export function componentCarriesPreset(component) {
@@ -1101,6 +1117,7 @@ export function loadPolygons(pageNum, polygons) {
       facing: p.facing || null,
       top_floor: p.top_floor === true,
       same_as: p.same_as || null,
+      foundation_preset: p.foundation_preset || null,
       _shrinkCandidates: p._shrinkCandidates || null,
       _pageNum: pageNum
     };

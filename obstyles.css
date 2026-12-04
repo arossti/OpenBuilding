@@ -1158,6 +1158,11 @@ html.theme-dark body {
   max-width: 160px;
   cursor: pointer;
 }
+/* a ground slab's second select (its foundation or frost walls), under the slab's */
+#summary-content select.summary-foundation-select {
+  display: block;
+  margin-top: 3px;
+}
 #summary-content select.bw-inline-select:hover {
   border-color: var(--accent-lit);
 }
