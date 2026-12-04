@@ -26,6 +26,7 @@ import { classifyLayers, shrinkWrapBuilding } from "./shrink-wrap.mjs";
 import * as ScheduleParser from "./schedule-parser.mjs";
 import * as ProjectStore from "./project-store.mjs";
 import * as IDBStore from "./shared/indexed-db-store.mjs";
+import { exportDxf } from "./dxf-export.mjs";
 
 /* ── DOM refs ─────────────────────────────────────────── */
 
@@ -3351,6 +3352,53 @@ function exportJSON() {
   ProjectStore.download(ProjectStore.toJSON(), "takeoffeh-project.json", "application/json");
 }
 
+// The page on screen as a DXF at true scale, its line work sorted onto layers
+// (js/dxf-export.mjs). Needs the page's scale: accepted or verified.
+function exportDXF() {
+  var pageNum = _currentPage;
+  if (!Loader.isLoaded() || !pageNum) {
+    setStatus("Open a drawing first", "error");
+    return;
+  }
+  var cal = ScaleManager.getCalibration(pageNum);
+  if (!cal || !cal.pdfUnitsPerMetre) {
+    setStatus("Set this page's scale (Check Scale or Calibrate) before exporting a DXF", "error");
+    return;
+  }
+  // Inches for a sheet measured in feet or inches; millimetres otherwise.
+  var imperial = cal.refUnit ? cal.refUnit === "ft" || cal.refUnit === "in" : _scaleSystem === "imperial";
+  setStatus("Writing DXF for page " + pageNum + "…", "busy");
+  Promise.all([Loader.getOperatorList(pageNum), Loader.getViewportTransform(pageNum), Loader.getPageSize(pageNum)])
+    .then(function (r) {
+      var res = exportDxf(r[0], r[1], Loader.getOPS(), {
+        pdfUnitsPerMetre: cal.pdfUnitsPerMetre,
+        imperial: imperial,
+        pageWidth: r[2].width,
+        pageHeight: r[2].height
+      });
+      var base = (ProjectStore.getProject().fileName || "drawing").replace(/\.pdf$/i, "");
+      ProjectStore.download(res.dxf, base + "-p" + pageNum + ".dxf", "application/dxf");
+      console.log("[TakeOffEh] DXF page " + pageNum, res.stats);
+      var walls = res.stats.layers.WALLS ? res.stats.layers.WALLS.entities : 0;
+      setStatus(
+        "DXF written: " +
+          (res.stats.bytes / 1048576).toFixed(1) +
+          " MB, " +
+          Object.keys(res.stats.layers).length +
+          " layers, " +
+          walls +
+          " wall faces (" +
+          (imperial ? "inches" : "mm") +
+          ")",
+        "ready"
+      );
+    })
+    .catch(function (err) {
+      console.error("[TakeOffEh] DXF export failed", err);
+      setStatus("DXF export failed: " + err.message, "error");
+    });
+}
+
 /* ── JSON Import ──────────────────────────────────────── */
 
 function _bindJsonImport() {
@@ -3476,6 +3524,7 @@ window.PP = {
   },
   exportCSV: exportCSV,
   exportJSON: exportJSON,
+  exportDXF: exportDXF,
   // Scale panel
   openScalePanel: openScalePanel,
   closeScalePanel: closeScalePanel,
