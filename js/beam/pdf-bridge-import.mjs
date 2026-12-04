@@ -5,9 +5,9 @@
 // fields — V3's StateManager on window.TEUI — then recalculates once.
 //
 // Andy 2026-11-25: "S11, S12, and 'Conditioned Area' as the sum in S02 of all
-// interior plan spaces." V3_TARGETS below is that mapping. Windows are not
-// written: S11 hosts each window in a wall that faces a direction, and Take
-// Off, Eh! records no facing yet (roadmap V4-7).
+// interior plan spaces." V3_TARGETS below is that mapping. Walls, windows and
+// doors reach S11 by the facing set on each wall in Take Off, Eh!, the openings
+// as multiplier rows (roadmap §4 V4-7, ruled 2026-12-03): planOpenings.
 
 import * as IDB from "../shared/indexed-db-store.mjs";
 import { computeAllDimensions } from "../shared/polygon-map.mjs";
@@ -71,7 +71,8 @@ function inside(pt, v) {
 
 // Walls, windows and doors by facing. A wall's facing is set on the wall in
 // Take Off's summary table; its windows and doors (inside it) share it. Each
-// opening is kept on its own — ASHRAE 140 shades window by window.
+// opening is kept on its own here, with its head's depth below the top of its
+// wall (page y runs down); planOpenings groups them into S11's rows.
 export function envelopeByFacing(projectJson) {
   const byFacing = new Map();
   const unconfirmed = [];
@@ -91,6 +92,7 @@ export function envelopeByFacing(projectJson) {
       }
       const f = byFacing.get(w.facing) || { facing: w.facing, wall: 0, openings: [] };
       f.wall += shoelace(w.vertices) / (upm * upm);
+      const wallTop = Math.min(...w.vertices.map((v) => v.y));
       for (const o of polys.filter((p) => p.type === "window" || p.type === "door")) {
         const c = {
           x: o.vertices.reduce((a, v) => a + v.x, 0) / o.vertices.length,
@@ -102,14 +104,149 @@ export function envelopeByFacing(projectJson) {
         f.openings.push({
           kind: o.type,
           label: o.label,
-          w: Number(((Math.max(...xs) - Math.min(...xs)) / upm).toFixed(3)),
-          h: Number(((Math.max(...ys) - Math.min(...ys)) / upm).toFixed(3))
+          w: Number(((Math.max(...xs) - Math.min(...xs)) / upm).toFixed(4)),
+          h: Number(((Math.max(...ys) - Math.min(...ys)) / upm).toFixed(4)),
+          head: Number(((Math.min(...ys) - wallTop) / upm).toFixed(4))
         });
       }
       byFacing.set(w.facing, f);
     }
   }
   return { facings: [...byFacing.values()].filter((f) => f.wall > 0), unconfirmed };
+}
+
+// ── S11's opening rows: multipliers (roadmap §4 V4-7, ruled 2026-12-03) ──
+// One row per (facing, W, H, head below the top of the wall), its quantity the
+// count. Openings on one facing whose W and H are each within 1" of the most
+// common size form a size group, every one compared to that size (never to a
+// neighbour, so 3/4" steps cannot chain). A group of more than one traced size
+// is the user's question: merge[id] true writes it at the common size, false
+// keeps a row per traced size. Exact traces pass without a question.
+// coarse drops the height key (fewer rows). Nothing is dropped silently: what
+// S11 has no row for comes back in `overflow`.
+export const S11_ROWS = { wall: 10, window: 39, door: 12 };
+const TOL = 0.0254 + 1e-6; // 1"
+
+// Greedy clusters of `items` by `keyOf` (an array of numbers): the most common
+// key among those left seeds a cluster of every item within TOL of it on every
+// axis. Ties go to the larger count, then the first traced.
+function clusterByMode(items, keyOf) {
+  const left = items.slice();
+  const out = [];
+  while (left.length) {
+    const counts = new Map();
+    for (const it of left) {
+      const k = keyOf(it).join("x");
+      counts.set(k, (counts.get(k) || 0) + 1);
+    }
+    let modeKey = null;
+    let best = 0;
+    for (const [k, c] of counts)
+      if (c > best) {
+        best = c;
+        modeKey = k;
+      }
+    const mode = modeKey.split("x").map(Number);
+    const inGroup = (it) => keyOf(it).every((v, i) => Math.abs(v - mode[i]) <= TOL);
+    out.push({ mode, items: left.filter(inGroup) });
+    for (let i = left.length - 1; i >= 0; i--) if (inGroup(left[i])) left.splice(i, 1);
+  }
+  return out;
+}
+
+const area = (items) => items.reduce((a, o) => a + o.w * o.h, 0);
+
+// The plan the preview starts from: the user's choices, and, until they rule on
+// coarse, the height key kept unless keeping it leaves openings out that
+// grouping by size alone would fit (`coarseOffered` says the choice matters).
+export function planEnvelope(env, choices = {}) {
+  const fine = planOpenings(env, { ...choices, coarse: false });
+  const rough = planOpenings(env, { ...choices, coarse: true });
+  const left = (p) => p.overflow.filter((o) => o.kind !== "wall").reduce((n, o) => n + o.openings, 0);
+  const offered = left(fine) > 0;
+  let plan;
+  if (typeof choices.coarse === "boolean") plan = choices.coarse ? rough : fine;
+  else plan = offered && left(rough) < left(fine) ? rough : fine;
+  return { ...plan, coarseOffered: offered || plan === rough };
+}
+
+export function planOpenings(env, { merge = {}, coarse = false } = {}) {
+  const groups = []; // the size questions
+  const rows = []; // { facing, kind, w, h, head, count, traced }
+  const facings = env.facings.slice(0, S11_ROWS.wall);
+  for (const f of facings) {
+    for (const kind of ["window", "door"]) {
+      const ops = f.openings.filter((o) => o.kind === kind);
+      for (const g of clusterByMode(ops, (o) => [o.w, o.h])) {
+        const [w, h] = g.mode;
+        const sizes = new Set(g.items.map((o) => `${o.w}x${o.h}`));
+        const id = `${f.facing}|${kind}|${w}x${h}`;
+        let units; // [{ w, h, items }]
+        if (sizes.size > 1) {
+          const ws = g.items.map((o) => o.w);
+          const hs = g.items.map((o) => o.h);
+          groups.push({
+            id,
+            facing: f.facing,
+            kind,
+            count: g.items.length,
+            w,
+            h,
+            wRange: [Math.min(...ws), Math.max(...ws)],
+            hRange: [Math.min(...hs), Math.max(...hs)],
+            sizes: sizes.size,
+            traced: area(g.items),
+            asOne: g.items.length * w * h,
+            merged: merge[id] !== false
+          });
+        }
+        if (sizes.size > 1 && merge[id] === false) {
+          const exact = new Map();
+          for (const o of g.items) {
+            const k = `${o.w}x${o.h}`;
+            if (!exact.has(k)) exact.set(k, { w: o.w, h: o.h, items: [] });
+            exact.get(k).items.push(o);
+          }
+          units = [...exact.values()];
+        } else units = [{ w, h, items: g.items }];
+        for (const u of units) {
+          const byHead = coarse ? [{ mode: [null], items: u.items }] : clusterByMode(u.items, (o) => [o.head]);
+          for (const b of byHead)
+            rows.push({
+              facing: f.facing,
+              kind,
+              w: u.w,
+              h: u.h,
+              head: b.mode[0],
+              count: b.items.length,
+              traced: area(b.items)
+            });
+        }
+      }
+    }
+  }
+  const need = { window: 0, door: 0 };
+  for (const r of rows) need[r.kind]++;
+  const overflow = [];
+  for (const kind of ["window", "door"]) {
+    const extra = rows.filter((r) => r.kind === kind).slice(S11_ROWS[kind]);
+    if (extra.length)
+      overflow.push({
+        kind,
+        rows: extra.length,
+        openings: extra.reduce((n, r) => n + r.count, 0),
+        area: extra.reduce((a, r) => a + r.w * r.h * r.count, 0)
+      });
+  }
+  const extraWalls = env.facings.slice(S11_ROWS.wall);
+  if (extraWalls.length)
+    overflow.push({
+      kind: "wall",
+      rows: extraWalls.length,
+      openings: extraWalls.reduce((n, f) => n + f.openings.length, 0),
+      area: extraWalls.reduce((a, f) => a + f.wall, 0)
+    });
+  return { rows, groups, need, overflow, coarse };
 }
 
 function v3() {
@@ -134,7 +271,29 @@ export async function listProjects() {
   return IDB.listProjects();
 }
 
-export async function buildPreview(projectUuid) {
+// The S11 envelope row's text, for a plan of its openings.
+export function envelopeSummary(env, plan) {
+  if (!env.facings.length) return "No wall has a facing yet: set each in Take Off, Eh!'s summary table.";
+  const n = (kind) => plan.rows.filter((r) => r.kind === kind).reduce((a, r) => a + r.count, 0);
+  const parts = [
+    env.facings.map((f) => `${f.facing}: wall ${f.wall.toFixed(2)} m², ${f.openings.length} opening(s)`).join(" · "),
+    ` — ${n("window")} window(s) in ${plan.need.window} row(s) of S11's ${S11_ROWS.window}, ` +
+      `${n("door")} door(s) in ${plan.need.door} row(s) of its ${S11_ROWS.door}: one row per facing, size` +
+      (plan.coarse ? "" : " and height below the top of the wall") +
+      ", its quantity the count."
+  ];
+  for (const o of plan.overflow)
+    parts.push(
+      ` NOT WRITTEN: ${o.rows} ${o.kind} row(s) more than S11 has` +
+        (o.kind === "wall"
+          ? ` (${o.area.toFixed(2)} m² of wall and its ${o.openings} opening(s)).`
+          : `, ${o.openings} ${o.kind}(s), ${o.area.toFixed(2)} m².`)
+    );
+  if (env.unconfirmed.length) parts.push(` Not imported (no facing set): ${env.unconfirmed.join(", ")}.`);
+  return parts.join("");
+}
+
+export async function buildPreview(projectUuid, choices = {}) {
   const project = await IDB.getProject(projectUuid);
   if (!project) throw new Error("project not found: " + projectUuid);
   const params = readParams(project);
@@ -175,28 +334,21 @@ export async function buildPreview(projectUuid) {
     const i86 = rows.findIndex((r) => r.dimId === "d_86");
     if (i86 >= 0) rows.splice(i86, 1);
   }
-  const nWin = env.facings.reduce((n, f) => n + f.openings.filter((o) => o.kind === "window").length, 0);
-  const nDoor = env.facings.reduce((n, f) => n + f.openings.filter((o) => o.kind === "door").length, 0);
+  const plan = planEnvelope(env, choices);
   const wallTotal = env.facings.reduce((a, f) => a + f.wall, 0);
   rows.push({
     dimId: "s11_envelope",
     label: "S11 walls, windows, doors by facing",
     current: null,
     computed: env.facings.length ? Number(wallTotal.toFixed(2)) : null,
-    summary:
-      (env.facings.length
-        ? env.facings
-            .map((f) => `${f.facing}: wall ${f.wall.toFixed(2)} m\u00b2, ${f.openings.length} opening(s)`)
-            .join(" \u00b7 ") +
-          ` \u2014 ${nWin} window(s) and ${nDoor} door(s), each in its own row, hosted in its wall.`
-        : "No wall has a facing yet: set each in Take Off, Eh!'s summary table.") +
-      (env.unconfirmed.length ? ` Not imported (no facing set): ${env.unconfirmed.join(", ")}.` : ""),
+    summary: envelopeSummary(env, plan),
     contributors: [],
     warnings: [],
     hasValue: env.facings.length > 0,
     missingParams: [],
     assemblyPresets: [],
-    envelope: env
+    envelope: env,
+    plan
   });
 
   return {
@@ -210,22 +362,33 @@ export async function buildPreview(projectUuid) {
 // Writes each chosen row into OBJECTIVE as a user entry (so Reset, back to the
 // last loaded project, undoes it), then one full recalculation, as V3's
 // importer does after an import.
-export async function applyImport(projectUuid, fieldIdsToApply) {
-  const preview = await buildPreview(projectUuid);
+export async function applyImport(projectUuid, fieldIdsToApply, choices = {}) {
+  const preview = await buildPreview(projectUuid, choices);
   const T = v3();
   if (!T.StateManager) throw new Error("OBJECTIVE's engine is not loaded");
   const chosen = new Set(fieldIdsToApply);
+  const SM = T.StateManager;
   let applied = 0;
-  for (const row of preview.rows) {
-    if (!chosen.has(row.dimId) || !row.hasValue) continue;
-    if (row.dimId === "s11_envelope") applied += writeEnvelope(T.StateManager, row.envelope);
-    else {
-      T.StateManager.setValue(row.dimId, String(row.computed), "user-modified");
-      applied++;
+  let overflow = [];
+  // Muted, as V3's FileHandler imports: each setValue would otherwise
+  // recompute and restamp the page (hundreds of S11 fields, ~40 s).
+  SM.muteListeners?.();
+  try {
+    for (const row of preview.rows) {
+      if (!chosen.has(row.dimId) || !row.hasValue) continue;
+      if (row.dimId === "s11_envelope") {
+        applied += writeEnvelope(SM, row.envelope, row.plan);
+        overflow = row.plan.overflow;
+      } else {
+        SM.setValue(row.dimId, String(row.computed), "user-modified");
+        applied++;
+      }
     }
+  } finally {
+    SM.unmuteListeners?.();
   }
   if (applied && T.Calculator?.calculateAll) T.Calculator.calculateAll();
-  return { applied, project: preview.project };
+  return { applied, overflow, project: preview.project };
 }
 
 function buildSummary(agg) {
@@ -262,13 +425,15 @@ function uniquePresets(contributors) {
 }
 
 // S11 from the walls' facings: one wall row per facing (gross area; S11 nets
-// out what it hosts), then every window and every door in its own row, hosted
-// in its facing's wall — ASHRAE 140 shades window by window (Andy 2026-11-25).
+// out what it hosts), then one row per planned group of windows or doors
+// (planOpenings), hosted in its facing's wall, its quantity the count.
 // Written the way S11 itself does it (Section11.js applyOpeningGeometry): the
-// host, W, H and quantity on the S11 row; the area (W × H) and the facing on
-// its S10 twin, which is where an opening's area lives. Every opening row is
-// cleared first. Returns the count written.
-function writeEnvelope(SM, env) {
+// host, W, H and quantity on the S11 row; the area (W × H × Q) and the facing
+// on its S10 twin, which is where an opening's area lives; a window's head
+// below the top of its wall as its overhang's height (eh_, F280 Annex A; its
+// depth ed_ is the user's). Every opening row is cleared first. Returns the
+// count of rows written.
+function writeEnvelope(SM, env, plan) {
   const set = (id, v) => SM.setValue(id, String(v), "user-modified");
   const OPEN = (window.TEUI && window.TEUI.Openings && window.TEUI.Openings.ALL) || [];
   let n = 0;
@@ -279,25 +444,32 @@ function writeEnvelope(SM, env) {
     set(`dh_${o.s11}`, "");
     set(`dq_${o.s11}`, 1);
     set(`d_${o.s10}`, 0);
+    if (o.kind !== "door") {
+      set(`eh_${o.s10}`, "");
+      set(`ed_${o.s10}`, "");
+    }
   }
   const free = { window: OPEN.filter((o) => o.kind === "window"), door: OPEN.filter((o) => o.kind === "door") };
+  const hostOf = new Map();
   env.facings.slice(0, WALL_ROWS.length).forEach((f, i) => {
     const wallRow = WALL_ROWS[i];
+    hostOf.set(f.facing, wallRow);
     set(`c_${wallRow}`, "walls");
     set(`cf_${wallRow}`, f.facing);
     set(`d_${wallRow}`, f.wall.toFixed(2));
     n++;
-    for (const op of f.openings) {
-      const o = free[op.kind] && free[op.kind].shift();
-      if (!o) continue; // more openings than S11 has rows of that kind
-      set(`ch_${o.s11}`, wallRow);
-      set(`dl_${o.s11}`, op.w);
-      set(`dh_${o.s11}`, op.h);
-      set(`dq_${o.s11}`, 1);
-      set(`d_${o.s10}`, +(op.w * op.h).toFixed(4));
-      set(`e_${o.s10}`, f.facing);
-      n++;
-    }
   });
+  for (const r of plan.rows) {
+    const o = free[r.kind].shift();
+    if (!o) continue; // counted in plan.overflow, which the preview and the status show
+    set(`ch_${o.s11}`, hostOf.get(r.facing));
+    set(`dl_${o.s11}`, r.w);
+    set(`dh_${o.s11}`, r.h);
+    set(`dq_${o.s11}`, r.count);
+    set(`d_${o.s10}`, +(r.w * r.h * r.count).toFixed(4));
+    set(`e_${o.s10}`, r.facing);
+    if (r.kind === "window" && r.head != null) set(`eh_${o.s10}`, r.head);
+    n++;
+  }
   return n;
 }

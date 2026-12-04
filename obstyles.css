@@ -4449,6 +4449,23 @@ table.bw-pdf-import-table .delta.overwrite {
   color: #facc15;
   margin-top: 2px;
 }
+/* S11's opening rows (V4-7): a question per size group, the coarser grouping */
+.bw-pdf-import-envplan {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--text, #fff);
+}
+.bw-pdf-import-group {
+  display: block;
+  padding: 6px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.bw-pdf-import-group label {
+  margin-right: 14px;
+}
+.bw-pdf-import-group input {
+  margin-right: 4px;
+}
 
 /* ── Dependency Graph tab (stub scaffolding) ──────────────────
    Minimal subset of OBJECTIVE 4011 styles.css §Dependency Graph

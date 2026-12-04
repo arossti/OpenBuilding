@@ -18,7 +18,49 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### ▶ START HERE (handoff 2026-12-03, night, the laptop `M2max`): Take Off, Eh! → OBJECTIVE, the whole-building test
+### ▶ START HERE (handoff 2026-12-03, late, the laptop `M2max`, for 12-04): build the V4-7 window and ceiling ruling
+
+**Where things stand.**
+- `main` = `c05acef`, deployed, with no open PRs.
+- #81 saves a wall's facing.
+- #82 offers Facing on ANY sheet. The wall sections A5.01–A5.04 classify as SECTION (their titles say "Wall Section"), and the select used to appear on elevation sheets only. Picking a facing on an untagged area tags it `wall_exterior`.
+- This branch, `Import-Window-Multiplier`, is PR A below. Its first commit is this handoff.
+
+**The Greystone test RAN (12-03 night): Take Off, Eh! → OBJECTIVE, the whole building.**
+- **The trace is SAVED; do not trace again.** Reopen `Greystone - TEST SET take-off (Take Off, Eh! project).json`, beside the set in the iCloud test-set folder (PRIVATE, never committed), with Import JSON.
+- What it holds:
+  - Walls and every opening on the 4 wall SECTIONS: inside faces, Andy's ruling. The elevations are left untraced so walls count once.
+  - Floors at the inside face of the ICF ring: A-1 `slab_foundation`; A-2, A2.03, A2.04 `slab_above_grade`.
+  - The A2.05 roof edge, `roof_plan`, pitch 18.4349°.
+- **Take Off vs the answer key:**
+  - Walls, windows and doors are exact to 0.01 m². Gross 955.59; windows 61 / 101.40; doors 5 / 10.37; net S 224.72, N 228.65, E 195.27, W 195.17.
+  - Floors are 372.69 (A-1) and 372.41 m² against the ideal 373.88. The developer's plot is 1–2" short of the grid; this is not a bug.
+- **The import:**
+  - h_15 = 1489.94.
+  - d_95 = 372.69.
+  - Walls by facing and all 5 doors are right.
+  - d_105 = 4541.33, once S12 g_106 is set to 3.048 (it defaults to 2.7).
+- **Two gaps, now RULED (§4 V4-7):**
+  1. S11 has 39 window rows and `writeEnvelope` dropped the other 22 windows SILENTLY: 15 N, 4 E and 3 W, 33.81 m². S11 held 67.59 of 101.40 m².
+  2. d_85 took roof × pitch (460.81) where the ceiling is the top floor's inside area (373.88).
+- **Take Off notes:**
+  - Auto-Detect refuses a sheet classed "other": the developer's A-1 / A-2 have no text, so set them to plan by hand.
+  - It lands between the wall faces (399 m²), and Oculus steps past the inside face (375.11, then 330).
+  - Polygon ids are `Date.now()`, so polygons drawn in the same millisecond collide. Only scripts can do that.
+
+**NEXT, one branch = one PR each (the ruling is in §4 V4-7):**
+- **A (this branch):** the import's multiplier rows, the size arbitration in its preview, and no silent drop.
+  - Files: `js/beam/pdf-bridge-import.mjs` (`envelopeByFacing`, `writeEnvelope`) and the import modal in `js/objective4.mjs`.
+  - **BUILT 12-04** (`planOpenings` / `planEnvelope`). Greystone imports as 61 windows = 101.40 m² in 22 rows (8 by size only) and 5 doors = 10.37 m², and nothing is dropped. A window's head below the top of its wall goes to `eh_` (its overhang depth `ed_` is the user's). The import now writes with listeners muted and runs ONE `calculateAll`: before, each of ~360 `setValue`s recomputed and restamped the page, about 40 s, which is what stalled Playwright on 12-03.
+- **B:** the top-floor flag in Take Off's summary table (saved like `facing`), and d_85 written from it.
+- **C:** "same size as…", the window stamp in Take Off.
+- **The test for each:** import the saved Greystone JSON. Expect 61 windows = 101.40 m² in 22 rows, 5 doors = 10.37 m², d_85 = 372.41 (A2.04), and nothing dropped.
+
+**Then:** the trace-to-description tool (`[plans.*]`, `[[storeys]]`, ABCD `GREYSTONE.toml` + `building_gen.py` on ABCD main), then the `obstyles.css` audit.
+
+### (handoff 2026-12-03, night) DONE 12-03 late: the facing fix merged (#81), and the trace below ran (results above). The plan below was replaced: walls are on the wall sections, and the roof is the drawn roof, not a 0° ceiling.
+
+#### Take Off, Eh! → OBJECTIVE, the whole-building test (as planned 12-03 night)
 
 **Where things stand.** `main` = `8f8c063` (#79 Export DXF, #80 the grid tool), deployed. Branch
 `TakeOff-Facing-Persist` holds one fix, still waiting to merge. **A wall's facing was never saved.**
@@ -1398,6 +1440,27 @@ under their wall (`sample csv exports/pdf-parser-measurements.csv`). Two additio
   project's drawings re-measured this way is how an old project reaches v4 (V4-3).
 - With the repos combined (§4), the import can read the parser's own data directly; the file stays the contract.
 
+**V4-7 RULED 2026-12-03 late (Andy, after the Greystone test, §0): windows reach S11 as MULTIPLIER rows; the ceiling is the top floor.**
+This replaces "each opening in its own row" (2026-11-25), which ran out of rows: S11 has 39 window and 12 door rows, and Greystone has 61 windows.
+
+1. **Multiplier rows, not one row per window and not one mega window.**
+   - Andy: _"The easiest way to count same windows is with a multiplier, ie. 12x Window A, 10x Window B."_
+   - Andy: _"windows are a U-value per assembly, and 20 assemblies is worse than one huge area, as centre of glass is more efficient than frames often."_
+   - Take Off keeps every window traced on its own: the full tree stays in its project JSON.
+   - The import writes one S11 row per (facing, W, H, height below the top of the wall), with `dq_` = the count. Section11.js `applyOpeningGeometry` already gives area = W × H × Q, and the row keeps the unit's W and H for the F280 overhang (`dh_`, `eh_`).
+   - Greystone needs 22 window rows (8 without the height key) and 5 door rows.
+2. **The user rules on near-equal sizes, in the import preview.**
+   - Andy: _"'are these windows all the same size'? User confirms yes, list is imported"_.
+   - Windows on one facing whose W and H are each within 1" of the group's most common size form a group. Each is compared to that size, never to a neighbour, so steps of 3/4" cannot chain.
+   - One question per group shows the traced range, the area as traced, the area as one size and the difference: _Same size? Yes / Keep separate_.
+   - Yes writes one row at the common size; Keep separate writes a row per traced size. Exact traces pass without a question.
+3. **"Same size as…" in Take Off:** trace one window, then click to place copies. Each copy is linked to its source and groups without being asked.
+4. **Never drop an opening silently.** If the rows still exceed S11's, the preview says so and offers coarser grouping (it drops the height key).
+5. **S11 Roof (d_85) = the top floor's inside area, the ceiling.**
+   - Andy: _"Top floor's inside area is the way to do ceilings and it might confuse a user (it has, I've seen this)"_.
+   - A floor area in Take Off carries a "top floor" flag. It is set by default on the last floor sheet's area and moved with one click, and the import writes that area to d_85.
+   - A traced roof stays in Take Off for the sloped area and the gables (TookeTree pricing). It no longer feeds d_85: today `d_85` ← `dim_roof_surface_area`, roof × pitch.
+
 ## 5. The site around it
 
 ### 5.1 The start page (`index.html`)
@@ -1834,3 +1897,4 @@ Witnesses to write with it:
 | 2026-11-25 | `62cb91a`                     | ruled: Pro = v4, the Rust app and the web app                                         |
 | 2026-11-25 | this commit                   | ruled: no BEAM legacy; S01 dashboard + masthead HUD; P0 rewritten; cold-start handoff |
 | 2026-12-01 | handoff PR after `bd25fdd`    | §0: PRs #51 – #53, ABCD #1073 – #1075, the day's rulings, the Builders parity arc     |
+| 2026-12-03 | `Import-Window-Multiplier`    | §0: the Greystone test results; §4 V4-7 ruled: multiplier rows, ceiling = top floor   |
