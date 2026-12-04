@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" href="graphics/ob-logo-sm.png" />
     <meta name="robots" content="noindex,nofollow" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="obstyles.css" />
+    <link rel="stylesheet" href="obstyles.css?v=2026-12-04" />
   </head>
   <body>
     <div class="dep-app">
@@ -192,7 +192,7 @@
                 <td>
                   Take Off, Eh! uses <code>4.9.155</code> from <code>lib/</code> (not a CDN), so the core feature never
                   waits on one. OBJECTIVE does not load it: its Take Off, Eh! import
-                  (<code>js/beam/pdf-bridge-import.mjs</code>) reads the saved project from IndexedDB.
+                  (<code>js/objective/pdf-bridge-import.mjs</code>) reads the saved project from IndexedDB.
                 </td>
               </tr>
               <tr>
@@ -408,12 +408,12 @@
           usedBy: ["OBJECTIVE"]
         },
         {
-          path: "js/beam/pdf-bridge-import.mjs",
+          path: "js/objective/pdf-bridge-import.mjs",
           purpose: "Take Off, Eh! → OBJECTIVE: reads a saved takeoff from IndexedDB (Trust / Trust + Verify).",
           usedBy: ["OBJECTIVE"]
         },
         {
-          path: "js/beam/reference-data.mjs",
+          path: "js/objective/reference-data.mjs",
           purpose: "S22 Glossary.",
           usedBy: ["OBJECTIVE"]
         },
@@ -461,7 +461,7 @@
         {
           path: "obstyles.css",
           purpose:
-            "Every page's styles in one file, scoped by html class: app-beamweb (OBJECTIVE), app-f280sheet, app-takeoffeh, app-landing, app-deps, app-database, under §N APP: banners.",
+            "Every page's styles in one file, scoped by html class: app-objective (OBJECTIVE), app-f280sheet, app-takeoffeh, app-landing, app-deps, app-database, under §N APP: banners.",
           usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Landing", "Deps", "Database"]
         },
         {
@@ -949,8 +949,11 @@
       }
       function normalise(url) {
         // Collapse relative paths; leave absolute URLs alone.
-        // "./foo" → "foo"; trailing whitespace trimmed.
-        return url.trim().replace(/^\.\//, "");
+        // "./foo" → "foo"; trailing whitespace trimmed; a local file's cache-buster ("?v=…") dropped.
+        return url
+          .trim()
+          .replace(/^\.\//, "")
+          .replace(/^([^:]+)\?v=[^#]*$/, "$1");
       }
       runDriftDetector();
 

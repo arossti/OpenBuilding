@@ -14,7 +14,7 @@ const { webkit } = require("playwright");
   await apply("B.10", null); console.log("B.10 applied", JSON.stringify(await row()), JSON.stringify(await hand()));
   await apply("B.5", "R36 2x6"); await apply("B.4", null); console.log("+B.5 +B.4   ", JSON.stringify(await row()), JSON.stringify(await hand()));
   await apply("B.9", "R22 8"); console.log("+B.9 (0 m²) ", JSON.stringify(await row()));
-  await p.click('.beam-tab-button[data-tab-id="emissions"]'); await p.waitForTimeout(500); await p.screenshot({ path: process.argv[2] + "/b5.png" });
+  await p.click('.op-tab-button[data-tab-id="emissions"]'); await p.waitForTimeout(500); await p.screenshot({ path: process.argv[2] + "/b5.png" });
   // a window hosted in B.5 takes its area off the wall
   await p.evaluate(() => { const SM = window.TEUI.StateManager; SM.setValue("ch_89", "86", "user-modified"); window.TEUI.Calculator.calculateAll(); }); await p.waitForTimeout(1500);
   console.log("window hosted in B.5", JSON.stringify(await row()), JSON.stringify(await hand()));

@@ -8,7 +8,7 @@
   await sleep(600);
   // ?close=emissions,water on the URL closes those sections again (by tab id); ?f280=on turns S21's F280 Mode on
   const q = new URLSearchParams(location.search);
-  for (const id of (q.get("close") || "").split(",").filter(Boolean)) document.querySelector(`#beam-panel-${id} .bw-asm-group-header`)?.click();
+  for (const id of (q.get("close") || "").split(",").filter(Boolean)) document.querySelector(`#op-panel-${id} .bw-asm-group-header`)?.click();
   if (q.get("f280") === "on") { const sel = document.querySelector('#f280Compliance select[data-field-id="f280_mode"]'); if (sel) { sel.value = "On"; sel.dispatchEvent(new Event("change", { bubbles: true })); await sleep(1500); } }
   const done = [];
   for (const id of ["s16ActivateBtn", "s17ActivateBtn", "s18ActivateBtn", "wombat-activate-btn"]) {
@@ -16,7 +16,7 @@
     if (b) { b.scrollIntoView(); b.click(); done.push(id); await sleep(3500); }
   }
   await sleep(1500);
-  document.getElementById("beam-content").scrollTop = 0;
+  document.getElementById("op-content").scrollTop = 0;
   // a ruler for the harness: QL at the column's left edge, QM 1000 px along, QR at its right edge
   if (!document.getElementById("q-ruler")) { const r = document.createElement("div"); r.id = "q-ruler"; r.style.cssText = "position:relative;height:14px;font:10px/14px monospace;color:#000"; r.innerHTML = '<span style="position:absolute;left:0">QL</span><span style="position:absolute;left:1000px">QM</span><span style="position:absolute;right:0">QR</span>'; document.querySelector(".op-onepage").prepend(r); }
   // ?anyorientation on the URL: as if the page did not fix the sheet's orientation, so the dialog's own choice

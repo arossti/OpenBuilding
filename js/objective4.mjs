@@ -7,13 +7,13 @@
  * S12; P3: the others). The S01 heads-up display rides the masthead on every
  * section. The BEAM calculator's tabs are gone (Andy 2026-11-25: no legacy).
  *
- * Code names (objective4.mjs, js/beam/, window.BEAM) stay until the port.
+ * Code names: js/objective/, app-objective, the op-* IDs, window.O4 (renamed from BEAM's, 2026-12-04).
  */
 
-import { GLOSSARY } from "./beam/reference-data.mjs";
+import { GLOSSARY } from "./objective/reference-data.mjs";
 import { StateManager } from "./shared/state-manager.mjs";
 import { esc as escapeHtml } from "./shared/html-utils.mjs";
-import * as PdfBridge from "./beam/pdf-bridge-import.mjs";
+import * as PdfBridge from "./objective/pdf-bridge-import.mjs";
 import { initBuilders } from "./objective-builders.mjs";
 import { initShare, obcCsvRows, obcCsvImport } from "./shared/obc-objective-share.mjs";
 
@@ -27,7 +27,7 @@ window.TEUI.OBCMatrixCSV = { rows: obcCsvRows, importRows: obcCsvImport };
 // S01 Key Values is not in the list: it is the masthead's dashboard, always
 // on screen (renderHud), so the sections and the sidebar start at S02.
 // ──────────────────────────────────────────────────────────────────────
-const BEAM_TABS = [
+const OBJECTIVE_TABS = [
   {
     group: "Project",
     tabs: [{ id: "project", num: 2, label: "PROJECT", v3: "buildingInfo" }]
@@ -87,7 +87,7 @@ const BEAM_TABS = [
   }
 ];
 
-const FLAT_TABS = BEAM_TABS.flatMap((g) => g.tabs);
+const FLAT_TABS = OBJECTIVE_TABS.flatMap((g) => g.tabs);
 const DEFAULT_TAB = "project";
 
 // ──────────────────────────────────────────────────────────────────────
@@ -133,7 +133,7 @@ function boot() {
 // field mirrors V3's own cell, as the HUD mirrors S01; an edit here is written into that cell and handed to
 // V3's own edit handler, so it is stored exactly as an edit made in S02.
 function wireProjectName() {
-  const input = document.getElementById("beam-project-name");
+  const input = document.getElementById("op-project-name");
   const section = document.getElementById("buildingInfo");
   if (!input || !section) return;
   const cell = () => section.querySelector('[data-field-id="h_14"]');
@@ -174,9 +174,9 @@ function showDisclaimerOnFirstLaunch() {
 }
 
 function wireGlossarySearch() {
-  const input = document.getElementById("beam-glossary-search");
-  const body = document.getElementById("beam-glossary-body");
-  const count = document.getElementById("beam-glossary-count");
+  const input = document.getElementById("op-glossary-search");
+  const body = document.getElementById("op-glossary-body");
+  const count = document.getElementById("op-glossary-count");
   if (!input || !body || !count) return;
   input.addEventListener("input", () => {
     const q = input.value.trim().toLowerCase();
@@ -197,18 +197,18 @@ function wireGlossarySearch() {
 // Sidebar
 // ──────────────────────────────────────────────────────────────────────
 function renderSidebar() {
-  const sb = document.getElementById("beam-sidebar");
+  const sb = document.getElementById("op-sidebar");
   const frag = document.createDocumentFragment();
-  for (const group of BEAM_TABS) {
+  for (const group of OBJECTIVE_TABS) {
     const hdr = document.createElement("div");
-    hdr.className = "beam-tab-group-header";
+    hdr.className = "op-tab-group-header";
     hdr.textContent = group.group;
     frag.appendChild(hdr);
     for (const tab of group.tabs) {
       const btn = document.createElement("button");
-      btn.className = "beam-tab-button";
+      btn.className = "op-tab-button";
       btn.dataset.tabId = tab.id;
-      btn.innerHTML = `<span class="beam-tab-num">S${pad2(tab.num)}</span>${escapeHtml(tab.label)}`;
+      btn.innerHTML = `<span class="op-tab-num">S${pad2(tab.num)}</span>${escapeHtml(tab.label)}`;
       btn.title = `S${pad2(tab.num)} · ${tab.label}`;
       btn.addEventListener("click", () => setActiveTab(tab.id));
       frag.appendChild(btn);
@@ -223,7 +223,7 @@ function renderSidebar() {
 // row of controls opens or closes them all, and the browser's Print prints the open ones).
 // ──────────────────────────────────────────────────────────────────────
 function renderContentShell() {
-  const content = document.getElementById("beam-content");
+  const content = document.getElementById("op-content");
   const page = document.createElement("div");
   page.className = "op-onepage";
   for (const tab of FLAT_TABS) page.appendChild(sectionCard(tab));
@@ -238,7 +238,7 @@ function renderContentShell() {
 function sectionCard(tab) {
   const card = document.createElement("section");
   card.className = "bw-asm-group op-v3-card";
-  card.id = `beam-panel-${tab.id}`;
+  card.id = `op-panel-${tab.id}`;
   card.dataset.tabId = tab.id;
   const sub = PANEL_SUBTITLES[tab.id];
   card.innerHTML = `
@@ -321,29 +321,29 @@ function renderGlossaryPanel() {
   // Full-term column only shown when distinct from the abbr. Inline search field
   // filters rows on abbr / full / description.
   const rows = GLOSSARY.map((t, i) => {
-    const showFull = t.full && t.full !== t.abbr ? `<span class="beam-ref-dim">${escapeHtml(t.full)}</span>` : "";
+    const showFull = t.full && t.full !== t.abbr ? `<span class="op-ref-dim">${escapeHtml(t.full)}</span>` : "";
     return `<tr data-glossary-idx="${i}">
-      <td class="beam-ref-term"><strong>${escapeHtml(t.abbr)}</strong>${t.source ? ` <span class="op-gl-src">${escapeHtml(t.source)}</span>` : ""}${showFull ? "<br>" + showFull : ""}</td>
-      <td class="beam-ref-desc">${escapeHtml(t.desc) || '<span class="beam-ref-dim">—</span>'}</td>
+      <td class="op-ref-term"><strong>${escapeHtml(t.abbr)}</strong>${t.source ? ` <span class="op-gl-src">${escapeHtml(t.source)}</span>` : ""}${showFull ? "<br>" + showFull : ""}</td>
+      <td class="op-ref-desc">${escapeHtml(t.desc) || '<span class="op-ref-dim">—</span>'}</td>
     </tr>`;
   }).join("");
   return `
-    <div class="beam-ref-pane">
-      <div class="beam-ref-controls">
-        <div class="beam-ref-search-wrap">
-          <i class="bi bi-search beam-ref-search-icon"></i>
-          <input type="search" id="beam-glossary-search" placeholder="Search terms, abbreviations, descriptions…" autocomplete="off" spellcheck="false" />
+    <div class="op-ref-pane">
+      <div class="op-ref-controls">
+        <div class="op-ref-search-wrap">
+          <i class="bi bi-search op-ref-search-icon"></i>
+          <input type="search" id="op-glossary-search" placeholder="Search terms, abbreviations, descriptions…" autocomplete="off" spellcheck="false" />
         </div>
-        <span id="beam-glossary-count" class="beam-ref-count">${GLOSSARY.length} terms</span>
+        <span id="op-glossary-count" class="op-ref-count">${GLOSSARY.length} terms</span>
       </div>
-      <table class="beam-ref-table beam-glossary-table">
+      <table class="op-ref-table op-glossary-table">
         <thead>
           <tr>
             <th style="width: 240px">Term</th>
             <th>Description</th>
           </tr>
         </thead>
-        <tbody id="beam-glossary-body">${rows}</tbody>
+        <tbody id="op-glossary-body">${rows}</tbody>
       </table>
     </div>
   `;
@@ -372,9 +372,9 @@ let spyQuietUntil = 0; // a jump's own scroll events do not re-mark the sidebar
 let pendingAnchor = null; // the #section the page was opened at, until the page has filled in above it
 
 function markActive(tabId) {
-  if (state.activeTab === tabId && document.querySelector(".beam-tab-button.active")) return;
+  if (state.activeTab === tabId && document.querySelector(".op-tab-button.active")) return;
   state.activeTab = tabId;
-  for (const btn of document.querySelectorAll(".beam-tab-button")) {
+  for (const btn of document.querySelectorAll(".op-tab-button")) {
     const on = btn.dataset.tabId === tabId;
     btn.classList.toggle("active", on);
     if (on) btn.scrollIntoView({ block: "nearest" });
@@ -385,7 +385,7 @@ function markActive(tabId) {
 }
 function setActiveTab(tabId) {
   if (!FLAT_TABS.some((t) => t.id === tabId)) tabId = DEFAULT_TAB;
-  const card = document.getElementById(`beam-panel-${tabId}`);
+  const card = document.getElementById(`op-panel-${tabId}`);
   if (card.querySelector(".bw-asm-group-body").hidden) {
     setCardOpen(card, true);
     syncToggleAll();
@@ -395,13 +395,13 @@ function setActiveTab(tabId) {
 }
 function scrollToCard(tabId) {
   spyQuietUntil = Date.now() + 200;
-  if (tabId === DEFAULT_TAB) document.getElementById("beam-content").scrollTop = 0;
-  else document.getElementById(`beam-panel-${tabId}`).scrollIntoView({ block: "start" });
+  if (tabId === DEFAULT_TAB) document.getElementById("op-content").scrollTop = 0;
+  else document.getElementById(`op-panel-${tabId}`).scrollIntoView({ block: "start" });
 }
 // The active section is the last card whose top has reached the top of the pane.
 function updateActiveFromScroll() {
   if (Date.now() < spyQuietUntil || pendingAnchor) return;
-  const content = document.getElementById("beam-content");
+  const content = document.getElementById("op-content");
   const line = content.getBoundingClientRect().top + 60;
   let current = DEFAULT_TAB;
   for (const card of content.querySelectorAll(".op-v3-card")) {
@@ -416,7 +416,7 @@ function readInitialTabFromHash() {
 }
 function wireKeyboard() {
   window.addEventListener("hashchange", () => setActiveTab(readInitialTabFromHash() || state.activeTab));
-  const content = document.getElementById("beam-content");
+  const content = document.getElementById("op-content");
   let queued = false;
   content.addEventListener(
     "scroll",
@@ -588,10 +588,10 @@ function handleNewProject() {
 
 function wireActionBar() {
   const handlers = {
-    "beam-new-project": handleNewProject,
-    "beam-import-takeoffeh": handleImportTakeOffEh,
-    "beam-trust-takeoffeh": handleTrustTakeOffEh,
-    "beam-reset": handleReset,
+    "op-new-project": handleNewProject,
+    "op-import-takeoffeh": handleImportTakeOffEh,
+    "op-trust-takeoffeh": handleTrustTakeOffEh,
+    "op-reset": handleReset,
     "op-toggle-all": toggleAllCards,
     "op-model-target": () => showModel("target"),
     "op-model-reference": () => showModel("reference"),
@@ -1051,20 +1051,20 @@ function wireImportModal() {
 // Status helpers
 // ──────────────────────────────────────────────────────────────────────
 function setStatus(msg, kind) {
-  const el = document.getElementById("beam-status-msg");
+  const el = document.getElementById("op-status-msg");
   if (!el) return;
   el.textContent = msg;
   el.className = kind === "busy" ? "status-busy" : kind === "error" ? "status-error" : "status-ready";
 }
 
 // ──────────────────────────────────────────────────────────────────────
-// Global for debugging: window.BEAM.*
+// Global for debugging: window.O4.*
 // Mirrors OBJECTIVE's window.TEUI.* namespace so algorithms port cleanly.
 // ──────────────────────────────────────────────────────────────────────
-window.BEAM = {
+window.O4 = {
   state,
   setActiveTab,
-  TABS: BEAM_TABS,
+  TABS: OBJECTIVE_TABS,
   FLAT_TABS,
   version: "0.0.1-alpha"
 };

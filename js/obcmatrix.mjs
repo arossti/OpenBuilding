@@ -53,24 +53,24 @@ function boot() {
 }
 
 function setStatus(msg) {
-  const el = document.getElementById("beam-status-msg");
+  const el = document.getElementById("op-status-msg");
   if (el) el.textContent = msg;
 }
 
 // ── Sidebar: one group, its header the Part the matrix is for (js/obc-boot.js writes it) ──
 function renderSidebar() {
-  const sb = document.getElementById("beam-sidebar");
+  const sb = document.getElementById("op-sidebar");
   const frag = document.createDocumentFragment();
   const hdr = document.createElement("div");
-  hdr.className = "beam-tab-group-header";
+  hdr.className = "op-tab-group-header";
   hdr.id = "obc-part-header";
   hdr.textContent = "Part 3 · Large Buildings";
   frag.appendChild(hdr);
   for (const tab of OBC_TABS) {
     const btn = document.createElement("button");
-    btn.className = "beam-tab-button";
+    btn.className = "op-tab-button";
     btn.dataset.tabId = tab.id;
-    btn.innerHTML = `<span class="beam-tab-num">${pad2(tab.num)}</span>${escapeHtml(tab.label)}`;
+    btn.innerHTML = `<span class="op-tab-num">${pad2(tab.num)}</span>${escapeHtml(tab.label)}`;
     btn.title = `Section ${pad2(tab.num)} · ${tab.label}`;
     btn.addEventListener("click", () => setActiveTab(tab.id));
     frag.appendChild(btn);
@@ -80,7 +80,7 @@ function renderSidebar() {
 
 // ── Content: every section a card on one page, as O4 ──
 function renderContentShell() {
-  const content = document.getElementById("beam-content");
+  const content = document.getElementById("op-content");
   const page = document.createElement("div");
   page.className = "op-onepage";
   for (const tab of OBC_TABS) page.appendChild(sectionCard(tab));
@@ -138,7 +138,7 @@ function toggleAllCards() {
 // ── The sidebar follows the page, and opens a section ──
 function markActive(tabId) {
   state.activeTab = tabId;
-  for (const btn of document.querySelectorAll(".beam-tab-button")) {
+  for (const btn of document.querySelectorAll(".op-tab-button")) {
     const on = btn.dataset.tabId === tabId;
     btn.classList.toggle("active", on);
     if (on) btn.scrollIntoView({ block: "nearest" });
@@ -157,12 +157,12 @@ function setActiveTab(tabId) {
 }
 function scrollToCard(tabId) {
   spyQuietUntil = Date.now() + 200;
-  if (tabId === DEFAULT_TAB) document.getElementById("beam-content").scrollTop = 0;
+  if (tabId === DEFAULT_TAB) document.getElementById("op-content").scrollTop = 0;
   else document.getElementById(`obc-panel-${tabId}`).scrollIntoView({ block: "start" });
 }
 function updateActiveFromScroll() {
   if (Date.now() < spyQuietUntil) return;
-  const content = document.getElementById("beam-content");
+  const content = document.getElementById("op-content");
   const line = content.getBoundingClientRect().top + 60;
   let current = DEFAULT_TAB;
   for (const card of content.querySelectorAll(".op-v3-card")) {
@@ -177,7 +177,7 @@ function readHash() {
 }
 function wireScroll() {
   window.addEventListener("hashchange", () => setActiveTab(readHash() || state.activeTab));
-  const content = document.getElementById("beam-content");
+  const content = document.getElementById("op-content");
   let queued = false;
   content.addEventListener(
     "scroll",

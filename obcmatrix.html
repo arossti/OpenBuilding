@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="theme-dark app-beamweb app-obc">
+<html lang="en" class="theme-dark app-objective app-obc">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -16,19 +16,19 @@
          and the menus. -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="obstyles.css" />
+    <link rel="stylesheet" href="obstyles.css?v=2026-12-04" />
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
   </head>
   <body>
-    <div id="beam-app">
+    <div id="op-app">
       <!-- ── Masthead: the logo and the matrix's name -->
-      <header class="site-header beam-header">
+      <header class="site-header op-header">
         <h1 class="op-brand" title="The OBC Matrix: in development">
           <img src="graphics/objective-lateral.svg" alt="OBJECTIVE" class="header-logo" />
           <span class="op-brand-tag">OBC Matrix · in development</span>
         </h1>
-        <span class="beam-spacer"></span>
+        <span class="op-spacer"></span>
         <span class="obc-masthead-title">2024 Ontario Building Code Data Matrix</span>
       </header>
 
@@ -110,20 +110,20 @@
               </p>
             </div>
             <div class="modal-footer">
-              <button type="button" class="beam-action-btn primary" data-bs-dismiss="modal">Got it</button>
+              <button type="button" class="op-action-btn primary" data-bs-dismiss="modal">Got it</button>
             </div>
           </div>
         </div>
       </div>
 
       <!-- ── Main: the sections' sidebar + the pane (the row of controls, then the sections) -->
-      <div id="beam-main">
-        <nav id="beam-sidebar">
+      <div id="op-main">
+        <nav id="op-sidebar">
           <!-- 01–10, populated by js/obcmatrix.mjs -->
         </nav>
 
         <div id="op-pane">
-          <div id="beam-action-bar">
+          <div id="op-action-bar">
             <div class="op-menubar" role="group" aria-label="Menus">
               <!-- Part: the Code's Part the matrix is filled in for (V3's Part selector) -->
               <div class="dropdown">
@@ -282,11 +282,11 @@
               </div>
             </div>
 
-            <span class="beam-spacer"></span>
+            <span class="op-spacer"></span>
 
             <!-- Every section at once: − collapses them all, + expands them all -->
             <button
-              class="beam-action-btn"
+              class="op-action-btn"
               id="op-toggle-all"
               type="button"
               aria-expanded="true"
@@ -296,17 +296,17 @@
             </button>
           </div>
 
-          <section id="beam-content">
+          <section id="op-content">
             <!-- The one page: every section's card, rendered by js/obcmatrix.mjs -->
           </section>
         </div>
       </div>
 
       <!-- ── Status bar ──────────────────────────────────── -->
-      <div id="beam-status-bar">
-        <span id="beam-status-msg" class="status-ready">Ready · OBC Matrix</span>
-        <span class="beam-spacer"></span>
-        <span class="beam-build-tag"
+      <div id="op-status-bar">
+        <span id="op-status-msg" class="status-ready">Ready · OBC Matrix</span>
+        <span class="op-spacer"></span>
+        <span class="op-build-tag"
           >&copy; Ontario Association of Architects · interactive edition by OpenBuilding.ca</span
         >
       </div>
@@ -336,7 +336,7 @@
     <script src="src/obc/sections/OBC-Section08.js"></script>
     <script src="src/obc/sections/OBC-Section09.js"></script>
     <script src="src/obc/sections/OBC-Section10.js"></script>
-    <script src="js/obc-boot.js"></script>
-    <script type="module" src="js/obcmatrix.mjs"></script>
+    <script src="js/obc-boot.js?v=2026-12-04"></script>
+    <script type="module" src="js/obcmatrix.mjs?v=2026-12-04"></script>
   </body>
 </html>
