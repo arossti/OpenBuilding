@@ -3048,9 +3048,11 @@ function _renderSummaryTable() {
       html += "<td class='type-cell'>area</td>";
       html += _renderTagSelect("area", wall.polyIdx, pageNum, wm.component, false);
       html += _renderScopeSelect(wall.polyIdx, pageNum, wm.scope, false);
-      var wallIsExterior =
-        wm.component === "wall_exterior" || (ProjectStore.getPage(pageNum) || {}).classification === "elevation";
-      html += _renderFacingSelect(wall.polyIdx, pageNum, wm.facing, wallIsExterior);
+      // Facing is offered on any sheet (Andy 2026-12-03: a wall traced on a
+      // wall SECTION must take a facing too). Only a polygon tagged as
+      // something other than an exterior wall (a slab, a roof...) has none.
+      var takesFacing = !wm.component || wm.component === "wall_exterior";
+      html += _renderFacingSelect(wall.polyIdx, pageNum, wm.facing, takesFacing);
       html += _renderPresetSelect(wm.component, wall.polyIdx, pageNum, wm.assembly_preset, false);
       if (wm.areaM2 !== null) {
         html += "<td class='num'>" + wm.areaM2.toFixed(2) + "</td>";
@@ -3306,6 +3308,10 @@ function _renderSummaryTable() {
       var idx = parseInt(this.dataset.polyIdx, 10);
       var pg = parseInt(this.dataset.pageNum, 10);
       PolygonTool.setFacing(pg, idx, this.value);
+      // A facing says the polygon is an exterior wall: tag an untagged one so
+      // OBJECTIVE's import counts it whatever the sheet's classification.
+      var poly = PolygonTool.getPolygons(pg)[idx];
+      if (this.value && poly && !poly.component) PolygonTool.setComponent(pg, idx, "wall_exterior");
       ProjectStore.savePolygons(pg, PolygonTool.getPolygons(pg));
       setStatus(this.value ? "Facing set: " + this.value + " (its windows and doors too)" : "Facing cleared", "ready");
       _renderSummaryTable();
