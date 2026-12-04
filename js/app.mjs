@@ -908,6 +908,9 @@ var ASSEMBLY_COMPONENTS = {
 var GEOMETRY_PARAMS = [
   { id: "param_wall_height_m", label: "Wall Height", unit: "m", step: 0.01 },
   { id: "param_basement_height_m", label: "Basement Height", unit: "m", step: 0.01 },
+  // Andy 2026-12-04: a slab on grade's frost walls, slab to footing. In the
+  // building description (ABCD models the soil), never in OBJECTIVE's d_94.
+  { id: "param_frost_wall_depth_m", label: "Frost Wall Depth", unit: "m", step: 0.01 },
   { id: "param_roof_pitch_deg", label: "Roof Pitch", unit: "\u00b0", step: 0.5 },
   { id: "param_footing_height_m", label: "Footing Height", unit: "m", step: 0.01 },
   { id: "param_footing_width_m", label: "Footing Width", unit: "m", step: 0.01 }

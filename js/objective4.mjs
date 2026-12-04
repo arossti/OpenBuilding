@@ -933,7 +933,8 @@ function renderImportPicker(activeUuid) {
 
 function renderImportRow(row) {
   const currentStr = row.current != null ? Number(row.current).toFixed(2) : "\u2014";
-  const computedStr = row.hasValue ? Number(row.computed).toFixed(2) : "\u2014";
+  // an info-only row (frost walls) shows its value but is never written
+  const computedStr = row.hasValue || row.infoOnly ? Number(row.computed).toFixed(2) : "\u2014";
   const deltaClass =
     row.hasValue && row.current != null && Number(row.current) !== row.computed ? "delta overwrite" : "delta";
   const checked = row.hasValue ? "checked" : "";
