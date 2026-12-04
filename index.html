@@ -30,7 +30,8 @@
       <section class="landing-intro">
         <p>
           Browser tools sharing one design system and one
-          <a href="dependencies.html" class="landing-link">dependency manifest</a>. Pick your starting point:
+          <a href="dependencies.html" class="landing-link">dependency manifest</a>. Pick your starting point, or see
+          <a href="#tool-map" class="landing-link">which tool, when</a>:
         </p>
       </section>
 
@@ -149,6 +150,108 @@
           </p>
           <div class="landing-card-meta">10 sections · Parts 2, 3, 9, 10 and 11</div>
         </a>
+      </section>
+
+      <!-- The tool map (Andy 2026-12-04): what each tool is for, when, and what it hands back to ABCD by which menu.
+           The ruling behind it is schema.md §5.3: ABCD opens these tools in the user's own browser, and their
+           results come back to ABCD as files. Menu names are ABCD main's (b6a41fca9: a Becky script is a type in
+           File ▸ Open…, #1111). -->
+      <section class="landing-map" id="tool-map">
+        <h2 class="landing-map-title">Which tool, when</h2>
+        <p class="landing-map-lede">
+          ABCD is the core app: one model of the building, which will in time hold OBJECTIVE 4.0 within it. ABCD opens
+          these tools in your own browser; what you make in them comes back to ABCD as a file.
+        </p>
+        <table class="landing-map-table">
+          <thead>
+            <tr>
+              <th>Tool</th>
+              <th>Use it for</th>
+              <th>When</th>
+              <th>Back to ABCD</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="landing-map-core">
+              <th scope="row">ABCD</th>
+              <td>The whole building in one model: drawing, energy and embodied carbon.</td>
+              <td>Throughout, from first massing to permit.</td>
+              <td>The destination. Its Builders are native: the Builder pages here are published from them.</td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="takeoffeh.html" target="_blank" rel="noopener">Take Off, Eh!</a></th>
+              <td>
+                Measuring a building from its PDF drawings: walls, windows, doors, roofs, floors and the structural
+                grid.
+              </td>
+              <td>First, when you have drawings and no model.</td>
+              <td>
+                <ul>
+                  <li>A page as DXF: <span class="landing-menu">File ▸ Import…</span></li>
+                  <li>
+                    The building description (TOML): ABCD's <code>building_gen.py</code> turns it into a Becky script,
+                    then <span class="landing-menu">File ▸ Open…</span>
+                  </li>
+                  <li>
+                    Into OBJECTIVE 4.0, in the same browser: OBJECTIVE's
+                    <span class="landing-menu">File ▸ Import Take Off, Eh!</span>
+                  </li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="objectivepro.html" target="_blank" rel="noopener">OBJECTIVE 4.0</a></th>
+              <td>
+                The building's energy use intensity, its Target model beside the code's Reference, and the F280 heat
+                loss and gain.
+              </td>
+              <td>In early design to set the targets, and at permit to show compliance.</td>
+              <td>
+                Its project, saved as CSV: <span class="landing-menu">File ▸ Import…</span>, which asks whether it is
+                the Target or the Reference, and keeps the whole record. The other way,
+                <span class="landing-menu">File ▸ Export OBJECTIVE…</span> writes a CSV that OBJECTIVE's
+                <span class="landing-menu">File ▸ Open…</span> reads.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                The Builders:
+                <a href="builders/material-builder.html" target="_blank" rel="noopener">Materials</a>,
+                <a href="builders/assembly-builder.html" target="_blank" rel="noopener">Assemblies</a>,
+                <a href="builders/section-builder.html" target="_blank" rel="noopener">Sections</a>,
+                <a href="builders/opening-builder.html" target="_blank" rel="noopener">Openings</a>
+              </th>
+              <td>
+                The library: materials with their EPDs and prices; assemblies with RSI, carbon and cost per m²;
+                junctions in section; windows and doors with their frame data.
+              </td>
+              <td>When a project needs an assembly, junction or opening the library lacks, or to check one first.</td>
+              <td>
+                <ul>
+                  <li>
+                    <em>export to ABCD</em> (.art): <span class="landing-menu">File ▸ Open…</span>,
+                    <span class="landing-menu">Import…</span> or <span class="landing-menu">Merge…</span> adds the
+                    record and replaces nothing
+                  </li>
+                  <li>
+                    <em>export to Office Library</em> (.artlib):
+                    <span class="landing-menu">Builders ▸ Builder Manager</span>, Import .artlib into Office Library…
+                  </li>
+                  <li>Materials is read-only.</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row"><a href="obcmatrix.html" target="_blank" rel="noopener">OBC Matrix</a></th>
+              <td>The 2024 Ontario Building Code Data Matrix for a permit application.</td>
+              <td>At permit, in Ontario.</td>
+              <td>
+                Nothing directly. It shares its common fields with OBJECTIVE 4.0 through
+                <span class="landing-menu">File ▸ Save to OBJECTIVE</span>, and OBJECTIVE's CSV carries them.
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </section>
 
       <section class="landing-footnote">

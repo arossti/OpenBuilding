@@ -4824,6 +4824,124 @@ html.app-landing body {
   transform: none;
 }
 
+/* The tool map under the cards: what each tool is for, when, and what it hands back to ABCD (Andy 2026-12-04). */
+.landing-map {
+  margin-bottom: 36px;
+  scroll-margin-top: 20px;
+}
+.landing-map-title {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 6px 0;
+}
+.landing-map-lede {
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 820px;
+  margin: 0 0 16px 0;
+}
+.landing-map-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+.landing-map-table thead th {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: normal;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  text-align: left;
+  padding: 0 14px 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+.landing-map-table tbody th,
+.landing-map-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 12px 14px 12px 0;
+  border-bottom: 1px dashed var(--border);
+}
+.landing-map-table tbody th {
+  font-family: var(--font-head);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  width: 17%;
+}
+.landing-map-table tbody th a {
+  color: var(--accent-lit);
+  text-decoration: none;
+}
+.landing-map-table tbody th a:hover {
+  text-decoration: underline;
+}
+/* The Builders' four names: one link each, at the table's text size. */
+.landing-map-table tbody tr:nth-child(4) th a {
+  font-size: 12px;
+  font-weight: normal;
+}
+.landing-map-table td:nth-child(2) {
+  width: 27%;
+}
+.landing-map-table td:nth-child(3) {
+  width: 20%;
+}
+.landing-map-table ul {
+  margin: 0;
+  padding-left: 16px;
+}
+.landing-map-table li + li {
+  margin-top: 4px;
+}
+.landing-map-table tbody tr:last-child th,
+.landing-map-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.landing-map-core th,
+.landing-map-core td {
+  color: var(--text);
+}
+.landing-menu {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text);
+  white-space: nowrap;
+}
+.landing-map-table code {
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+/* Narrow: each tool becomes a block, its cells one under another. */
+@media (max-width: 760px) {
+  .landing-map-table thead {
+    display: none;
+  }
+  .landing-map-table,
+  .landing-map-table tbody,
+  .landing-map-table tr,
+  .landing-map-table tbody th,
+  .landing-map-table td,
+  .landing-map-table td:nth-child(n) {
+    display: block;
+    width: auto;
+  }
+  .landing-map-table tbody th,
+  .landing-map-table td {
+    border-bottom: none;
+    padding: 4px 0;
+  }
+  .landing-map-table tr {
+    padding: 10px 0;
+    border-bottom: 1px dashed var(--border);
+  }
+}
+
 .landing-footnote {
   display: flex;
   gap: 14px;
