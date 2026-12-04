@@ -16,6 +16,8 @@ import { topFloor } from "../shared/top-floor.mjs";
 // The geometry parameters the aggregator lifts polygons with, as entered in
 // Take Off, Eh!'s sidebar (the project's params).
 const PARAM_FIELDS = ["param_wall_height_m", "param_basement_height_m", "param_roof_pitch_deg"];
+// read too, but never required: most buildings have no frost walls
+const OPTIONAL_PARAMS = ["param_frost_wall_depth_m"];
 
 // OBJECTIVE field ← aggregated dimension. `dim` names a polygon-map
 // dimension; `volume` multiplies one by V3's own typical floor-to-floor
@@ -270,7 +272,7 @@ function v3() {
 function readParams(project) {
   const fromProject = (project && project.projectJson && project.projectJson.params) || {};
   const params = {};
-  for (const key of PARAM_FIELDS) {
+  for (const key of [...PARAM_FIELDS, ...OPTIONAL_PARAMS]) {
     if (fromProject[key] != null && fromProject[key] !== "") params[key] = fromProject[key];
   }
   return params;
@@ -350,6 +352,24 @@ export async function buildPreview(projectUuid, choices = {}) {
     const i86 = rows.findIndex((r) => r.dimId === "d_86");
     if (i86 >= 0) rows.splice(i86, 1);
   }
+  // Frost walls: shown, never written (Andy 2026-12-04: out of d_94, which is
+  // basement walls; the building description carries them to ABCD).
+  const frost = dims.dim_frost_wall_area;
+  if (frost && frost.value != null)
+    rows.push({
+      dimId: "frost_walls",
+      label: "Frost walls (m\u00b2)",
+      current: null,
+      computed: Number(frost.value.toFixed(2)),
+      summary: `Frost walls: ${buildSummary(frost)}. Kept for the building description (ABCD models the soil); not in OBJECTIVE's S11 B.9 (d_94), which is basement walls.`,
+      contributors: frost.contributors || [],
+      warnings: [],
+      hasValue: false,
+      infoOnly: true,
+      missingParams: [],
+      assemblyPresets: uniquePresets(frost.contributors || [])
+    });
+
   const plan = planEnvelope(env, choices);
   const wallTotal = env.facings.reduce((a, f) => a + f.wall, 0);
   rows.push({

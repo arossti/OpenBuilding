@@ -49,6 +49,20 @@ export const COMPONENT_TO_DIMENSION = {
         // the walls carry their own assembly, not the slab's
         presetField: "foundation_preset"
       },
+      // Frost walls (Andy 2026-12-04): a slab on grade's perimeter walls, down
+      // to the footing. Part of the building (its description carries them to
+      // ABCD, whose HFT solver models the soil), never OBJECTIVE's d_94, which
+      // is basement walls only. No depth, or a basement (its walls are
+      // basement walls), and there are none: no warning.
+      {
+        dim: "dim_frost_wall_area",
+        aggregate: "sumPerimeter",
+        multiplyByParam: "param_frost_wall_depth_m",
+        optionalParam: true,
+        unlessParam: "param_basement_height_m",
+        summaryVerb: "ground-slab perimeter (frost walls)",
+        presetField: "foundation_preset"
+      },
       {
         dim: "dim_continuous_footings",
         garageDim: "garage_continuous_footings",
@@ -621,6 +635,11 @@ function runCrossFeeds({ flat, params, result, presentComponents }) {
             : [];
         const superseded = supersededBy.some((c) => presentComponents.has(c));
         if (superseded) continue;
+
+        // a feed that applies only without another param (frost walls: no basement)
+        if (feed.unlessParam && parseParam(params, feed.unlessParam, 0) > 0) continue;
+        // an optional feed is simply absent without its param (or at 0)
+        if (feed.optionalParam && !(parseParam(params, feed.multiplyByParam, 0) > 0)) continue;
 
         const reducer = AGGREGATORS[feed.aggregate];
         if (!reducer) continue;

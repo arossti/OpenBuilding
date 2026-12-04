@@ -62,7 +62,16 @@
   - a ground slab's Ag floor (Floor / ground), plus a second select for its foundation or frost walls (Foundation / ground, saved as `foundation_preset`). Greystone has full-depth frost walls, a slab on grade and no basement;
   - floors: Floor / adiabatic and Floor / outside;
   - the roof plan: Roof / outside.
-  Retagging a polygon clears its assembly. The walls' area reaches OBJECTIVE (d_94) only with a Basement Height; whether a frost wall belongs in d_94 is OPEN (Andy's call).
+  Retagging a polygon clears its assembly. The walls' area reaches OBJECTIVE (d_94) only with a Basement Height.
+- **E, RULED and BUILT 12-04 (Andy): frost walls stay OUT of d_94 but IN the building description.**
+  - The rule: Take Off records the whole building once, and each user of the record takes its own view.
+    - d_94 is basement walls only.
+    - ABCD models the below-grade condition with the HFT hourly isothermal solver, which conditions the soil over a 10-year run, so the building description must carry the frost walls.
+  - Take Off's sidebar has **Frost Wall Depth** (`param_frost_wall_depth_m`, slab to footing).
+    - Frost walls = the ground slab's perimeter × that depth, with the walls' assembly (`foundation_preset`), as `dim_frost_wall_area` in `polygon-map.mjs`.
+    - They are skipped silently without a depth, and skipped when a Basement Height is set (those walls are basement walls).
+  - OBJECTIVE's import preview shows them greyed out ("Frost walls … not in d_94") and never writes them.
+  - **The trace-to-description tool MUST write them:** below-grade walls with perimeter, depth and assembly.
 
 **Then:** the trace-to-description tool (`[plans.*]`, `[[storeys]]`, ABCD `GREYSTONE.toml` + `building_gen.py` on ABCD main), then the `obstyles.css` audit.
 
@@ -1447,6 +1456,8 @@ under their wall (`sample csv exports/pdf-parser-measurements.csv`). Two additio
 - v4 imports that file into S11: one wall row per wall (facing, area), its windows hosted under it (W × H). A v3
   project's drawings re-measured this way is how an old project reaches v4 (V4-3).
 - With the repos combined (§4), the import can read the parser's own data directly; the file stays the contract.
+
+**V4-7 frost walls, RULED 2026-12-04 (Andy):** they stay out of S11 B.9 (d_94), which is basement walls, and stay in the building description, for ABCD's HFT hourly isothermal solver (soil conditioned over a 10-year run). One trace in Take Off; each user takes its own view (see §0, E).
 
 **V4-7 RULED 2026-12-03 late (Andy, after the Greystone test, §0): windows reach S11 as MULTIPLIER rows; the ceiling is the top floor.**
 This replaces "each opening in its own row" (2026-11-25), which ran out of rows: S11 has 39 window and 12 door rows, and Greystone has 61 windows.
