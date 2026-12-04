@@ -11,6 +11,7 @@
 
 import * as IDB from "../shared/indexed-db-store.mjs";
 import { computeAllDimensions } from "../shared/polygon-map.mjs";
+import { topFloor } from "../shared/top-floor.mjs";
 
 // The geometry parameters the aggregator lifts polygons with, as entered in
 // Take Off, Eh!'s sidebar (the project's params).
@@ -18,7 +19,8 @@ const PARAM_FIELDS = ["param_wall_height_m", "param_basement_height_m", "param_r
 
 // OBJECTIVE field ← aggregated dimension. `dim` names a polygon-map
 // dimension; `volume` multiplies one by V3's own typical floor-to-floor
-// height (S12 g_106).
+// height (S12 g_106); `topFloor` is the top floor's inside area
+// (js/shared/top-floor.mjs).
 export const V3_TARGETS = [
   {
     field: "h_15",
@@ -26,7 +28,14 @@ export const V3_TARGETS = [
     dim: "project_total_floor_area",
     note: "every interior plan space: foundation + above-grade floor plates"
   },
-  { field: "d_85", label: "S11 B.4 Roof (m\u00b2)", dim: "dim_roof_surface_area" },
+  // The ceiling is the top floor's inside area (V4-7, Andy 2026-12-03), not the
+  // traced roof x pitch: that stays in Take Off for the sloped area and gables.
+  {
+    field: "d_85",
+    label: "S11 B.4 Roof (m\u00b2)",
+    topFloor: true,
+    note: "the ceiling: the top floor's inside area"
+  },
   {
     field: "d_86",
     label: "S11 B.5 Walls above grade (m\u00b2)",
@@ -302,7 +311,9 @@ export async function buildPreview(projectUuid, choices = {}) {
   const f2f = num(SM?.getValue("g_106"));
 
   const rows = V3_TARGETS.map((t) => {
-    const agg = dims[t.dim || t.volume] || { value: null, contributors: [], warnings: [] };
+    const agg = t.topFloor
+      ? topFloorAgg(project.projectJson)
+      : dims[t.dim || t.volume] || { value: null, contributors: [], warnings: [] };
     let value = agg.value;
     let summary = buildSummary(agg);
     if (t.volume && value != null) {
@@ -389,6 +400,29 @@ export async function applyImport(projectUuid, fieldIdsToApply, choices = {}) {
   }
   if (applied && T.Calculator?.calculateAll) T.Calculator.calculateAll();
   return { applied, overflow, project: preview.project };
+}
+
+// The top floor as an aggregate row: its area, its sheet, how it was chosen.
+function topFloorAgg(projectJson) {
+  const top = topFloor(projectJson);
+  if (!top) return { value: null, contributors: [], warnings: ["no floor area tagged in Take Off, Eh!"] };
+  if (top.areaM2 == null)
+    return { value: null, contributors: [], warnings: [`the top floor's sheet (page ${top.pageNum}) has no scale`] };
+  const where = top.sheetId || `page ${top.pageNum}`;
+  return {
+    value: top.areaM2,
+    warnings: [],
+    contributors: [
+      {
+        summary:
+          `${top.polygon.label || "floor"} on ${where}` +
+          (top.explicit
+            ? ", marked top floor in Take Off, Eh!"
+            : ", the last floor sheet's (the default: move it in Take Off's summary table)"),
+        sheets: top.sheetId ? [top.sheetId] : []
+      }
+    ]
+  };
 }
 
 function buildSummary(agg) {

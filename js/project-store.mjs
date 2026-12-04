@@ -87,7 +87,9 @@ export function savePolygons(pageNum, polygons) {
         assembly_preset: p.assembly_preset || null,
         scope: p.scope === "garage" ? "garage" : "building",
         // a wall's facing (summary table): OBJECTIVE's import groups walls, windows and doors by it
-        facing: p.facing || null
+        facing: p.facing || null,
+        // the floor whose inside area is OBJECTIVE's ceiling (S11 Roof d_85): js/shared/top-floor.mjs
+        top_floor: p.top_floor === true
       };
     });
     _touch();

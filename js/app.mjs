@@ -28,6 +28,7 @@ import * as ProjectStore from "./project-store.mjs";
 import * as IDBStore from "./shared/indexed-db-store.mjs";
 import { exportDxf } from "./dxf-export.mjs";
 import * as GridTool from "./grid-tool.mjs";
+import { topFloor, isFloor } from "./shared/top-floor.mjs";
 
 /* ── DOM refs ─────────────────────────────────────────── */
 
@@ -2947,8 +2948,35 @@ function _renderPresetSelect(component, polyIdx, pageNum, currentPreset, small) 
   return html;
 }
 
+// A floor's cell in the Facing column: the top floor, whose inside area is
+// OBJECTIVE's ceiling (S11 Roof d_85; roadmap V4-7). One radio across the
+// whole project; the default (the last floor sheet's) shows checked until the
+// user moves it.
+function _renderTopFloorCell(polyIdx, pageNum, top) {
+  var on = top && top.pageNum === pageNum && top.polyIdx === polyIdx;
+  var tip = on
+    ? top.explicit
+      ? "The top floor: its inside area is OBJECTIVE's ceiling (S11 Roof)"
+      : "The top floor by default (the last floor sheet): its inside area is OBJECTIVE's ceiling (S11 Roof). Pick another floor to move it."
+    : "Make this the top floor: its inside area becomes OBJECTIVE's ceiling (S11 Roof)";
+  return (
+    "<td class='facing-cell'><label class='summary-top-floor' title=\"" +
+    tip +
+    "\"><input type='radio' name='summary-top-floor' class='summary-top-floor-radio' data-poly-idx='" +
+    polyIdx +
+    "' data-page-num='" +
+    pageNum +
+    "'" +
+    (on ? " checked" : "") +
+    " /> top floor" +
+    (on && !top.explicit ? " <span class='net-label'>default</span>" : "") +
+    "</label></td>"
+  );
+}
+
 function _renderSummaryTable() {
   var project = ProjectStore.getProject();
+  var top = topFloor(project);
   var html = "<table><thead><tr>";
   html += "<th>Sheet</th><th>Label</th>";
   html += "<th>Type</th><th>Tag</th><th>Scope</th><th>Facing</th><th>Preset</th>";
@@ -3052,7 +3080,8 @@ function _renderSummaryTable() {
       // wall SECTION must take a facing too). Only a polygon tagged as
       // something other than an exterior wall (a slab, a roof...) has none.
       var takesFacing = !wm.component || wm.component === "wall_exterior";
-      html += _renderFacingSelect(wall.polyIdx, pageNum, wm.facing, takesFacing);
+      if (isFloor(allPolys[wall.polyIdx])) html += _renderTopFloorCell(wall.polyIdx, pageNum, top);
+      else html += _renderFacingSelect(wall.polyIdx, pageNum, wm.facing, takesFacing);
       html += _renderPresetSelect(wm.component, wall.polyIdx, pageNum, wm.assembly_preset, false);
       if (wm.areaM2 !== null) {
         html += "<td class='num'>" + wm.areaM2.toFixed(2) + "</td>";
@@ -3318,6 +3347,33 @@ function _renderSummaryTable() {
     });
   }
 
+  // The top floor: one across the project. Picking a floor sets it there and
+  // clears it on every other floor, on every sheet.
+  var topRadios = panel.querySelectorAll(".summary-top-floor-radio");
+  for (var tr = 0; tr < topRadios.length; tr++) {
+    topRadios[tr].addEventListener("change", function () {
+      var idx = parseInt(this.dataset.polyIdx, 10);
+      var pg = parseInt(this.dataset.pageNum, 10);
+      var pages = ProjectStore.getProject().pages;
+      for (var pi = 0; pi < pages.length; pi++) {
+        var n = pages[pi].pageNum;
+        var polys = PolygonTool.getPolygons(n);
+        var changed = false;
+        for (var k = 0; k < polys.length; k++) {
+          var want = n === pg && k === idx;
+          if ((polys[k].top_floor === true) !== want) {
+            PolygonTool.setTopFloor(n, k, want);
+            changed = true;
+          }
+        }
+        if (changed) ProjectStore.savePolygons(n, polys);
+      }
+      var poly = PolygonTool.getPolygons(pg)[idx];
+      setStatus("Top floor: " + ((poly && poly.label) || "floor") + " (OBJECTIVE's ceiling, S11 Roof)", "ready");
+      _renderSummaryTable();
+    });
+  }
+
   var scopeSelects = panel.querySelectorAll(".summary-scope-select");
   for (var ss = 0; ss < scopeSelects.length; ss++) {
     scopeSelects[ss].addEventListener("change", function () {
@@ -3326,6 +3382,8 @@ function _renderSummaryTable() {
       PolygonTool.setScope(pg, idx, this.value);
       ProjectStore.savePolygons(pg, PolygonTool.getPolygons(pg));
       setStatus("Scope updated: " + this.value, "ready");
+      // a garage floor is never the top floor: the default may move
+      if (isFloor(Object.assign({}, PolygonTool.getPolygons(pg)[idx], { scope: "building" }))) _renderSummaryTable();
     });
   }
 
