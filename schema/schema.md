@@ -18,6 +18,8 @@
 
 ## 0. Cold-start handoff (read this first)
 
+**Ruled 2026-12-04 (Andy): ABCD opens the web tools in the external browser; their results come back as files (§5.3).**
+
 ### ▶ START HERE (2026-12-04, the laptop `M2max`): the trace-to-description tool, PR 1 of 2
 
 **Built on branch `TakeOff-Description`.**
@@ -1610,6 +1612,27 @@ new data in ABCD.EARTH's seed reaches the site by ONE command, run from either r
 Both call `../../ABCD.EARTH/artex-osx/docs/mockups/publish_builders.py` (the two repos are siblings under the same
 paths on both Macs). It publishes from ABCD's CURRENT checkout, so publish from `main` (the stamp names the commit).
 A publish also re-seeds ABCD's own Section Builder page in place; commit that there.
+
+### 5.3 The web tools and ABCD: the external browser (RULED, Andy 2026-12-04)
+
+ABCD is the core app, and it will internalize OBJECTIVE 4.0. Andy asked whether ABCD could open a browser within
+itself to use this site's tools and their results, or must open them in an external browser, as the Math Demos once
+did from ABCD's Help menu. His ruling: _"Yes, external."_
+
+- ABCD opens the web tools in the user's own browser, as it opens any link today (the `open` crate). It embeds no
+  web view. The tools are OBJECTIVE 4.0, Take Off, Eh!, the Builders and the OBC Matrix.
+- A tool's results come back to ABCD as files ABCD reads:
+  - Take Off's DXF and OBJECTIVE's CSV through File ▸ Import (the CSV asks Target or Reference);
+  - a Becky script through File ▸ Open Becky Script…. Today a Take Off building description reaches one only
+    through `building_gen.py`.
+- The Builders also exist natively in ABCD; the pages here are published from them (§5.2).
+- Open questions for Andy, on ABCD's side (the desktop records them in ABCD-OBJECTIVE-PRO.md):
+  - ABCD opens a building description (`.toml`) directly, so no Python step is left to the user;
+  - an ABCD menu lists the web tools, each with a line on what it is for and what it hands back.
+- Why (ABCD main `efb8827a2`): ABCD is not App-Sandboxed, so nothing forbade a web view. Its cost was a browser engine
+  per platform (WKWebView, WebKitGTK, WebView2) and a native view over the wgpu surface, against ABCD's
+  "Add nothing speculative".
+- Also recorded in andy-rnd `docs/OBJECTIVE-V4.md` (#29) and, by the desktop, in ABCD's `kg/rulings.toml`.
 
 ## 6. Shared methods — one copy each
 
