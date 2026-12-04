@@ -74,6 +74,9 @@ shared with the Builders (cyan on the web). No per-app `.css` files.
   then a point in the quarter it swings into; drawn as a leaf at 90° and a quarter arc; its nodes stretch it along the
   run, on the quantum. ABCD's standard products (interior wood 36" × 6'-8", exterior hollow metal 36" × 7'). The
   description writes them as `doors` with `swing` (0 = the run's right) and `hinge` ("start" | "end").
+- `js/menubar.mjs` — Take Off, Eh!'s File / Edit / View menus (Andy 2026-12-04): O4's markup and classes without
+  Bootstrap (`obstyles.css` "#toolbar .op-menu"); File holds open, save and the four exports, Edit undo / redo, View
+  zoom, fit, the pages and the summary table. Zoom, fit and the drawing tools stay on the bar as well.
 - `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S22 router, the dashboard, and V3's start-up.
   OBJECTIVE itself is V3's code, verbatim, in `src/` (engine, sections S01–S21, case studies) + `climate/`.
 - `js/obcmatrix.mjs` + `js/obc-boot.js` — the OBC Matrix's page, after OBJECTIVE's: the sidebar of sections 01–10,
