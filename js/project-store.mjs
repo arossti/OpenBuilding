@@ -93,7 +93,9 @@ export function savePolygons(pageNum, polygons) {
         // "same size as…": a stamped copy's source (polygon-tool startPolygon)
         same_as: p.same_as || null,
         // a basement slab's foundation walls' assembly (the slab's is assembly_preset)
-        foundation_preset: p.foundation_preset || null
+        foundation_preset: p.foundation_preset || null,
+        // a door in a run (js/door-plan.mjs): { host, toward, product, height_m }
+        door: p.door || null
       };
     });
     _touch();

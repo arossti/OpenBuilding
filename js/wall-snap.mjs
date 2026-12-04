@@ -34,34 +34,7 @@ export function snapWallPoint(raw, o) {
   var lines = ((o.grid && o.grid.lines) || []).filter(function (l) {
     return !l.dir;
   });
-  var lattice = null;
-  if (o.quantumPt) {
-    var nums = lines.filter(function (l) {
-      return l.fam === "num";
-    });
-    var lets = lines.filter(function (l) {
-      return l.fam === "let";
-    });
-    if (nums.length && lets.length) {
-      // the lattice runs from line 1 / A, which ever corner names them
-      var corner = (o.grid && o.grid.corner) || "bl";
-      var fromRight = corner === "br" || corner === "tr";
-      var fromTop = corner === "tl" || corner === "tr";
-      var ox = nums.reduce(
-        function (m, l) {
-          return fromRight ? Math.max(m, l.pos) : Math.min(m, l.pos);
-        },
-        fromRight ? -Infinity : Infinity
-      );
-      var oy = lets.reduce(
-        function (m, l) {
-          return fromTop ? Math.min(m, l.pos) : Math.max(m, l.pos);
-        },
-        fromTop ? Infinity : -Infinity
-      );
-      lattice = { x: ox, y: oy, q: o.quantumPt };
-    }
-  }
+  var lattice = latticeOf(o.grid, o.quantumPt);
   var out = { x: raw.x, y: raw.y, how: { x: "free", y: "free" } };
   var lock = null; // the axis held by ortho
   if (o.prev && o.ortho) {
@@ -117,6 +90,40 @@ export function snapWallPoint(raw, o) {
   return out;
 }
 
-function onLattice(v, origin, q) {
+/**
+ * The quantum lattice from line 1 / A, whichever corner names them:
+ * { x, y, q } in page points, or null without a quantum or a square grid.
+ */
+export function latticeOf(grid, quantumPt) {
+  if (!quantumPt) return null;
+  var lines = ((grid && grid.lines) || []).filter(function (l) {
+    return !l.dir;
+  });
+  var nums = lines.filter(function (l) {
+    return l.fam === "num";
+  });
+  var lets = lines.filter(function (l) {
+    return l.fam === "let";
+  });
+  if (!nums.length || !lets.length) return null;
+  var corner = (grid && grid.corner) || "bl";
+  var fromRight = corner === "br" || corner === "tr";
+  var fromTop = corner === "tl" || corner === "tr";
+  var ox = nums.reduce(
+    function (m, l) {
+      return fromRight ? Math.max(m, l.pos) : Math.min(m, l.pos);
+    },
+    fromRight ? -Infinity : Infinity
+  );
+  var oy = lets.reduce(
+    function (m, l) {
+      return fromTop ? Math.min(m, l.pos) : Math.max(m, l.pos);
+    },
+    fromTop ? Infinity : -Infinity
+  );
+  return { x: ox, y: oy, q: quantumPt };
+}
+
+export function onLattice(v, origin, q) {
   return origin + Math.round((v - origin) / q) * q;
 }

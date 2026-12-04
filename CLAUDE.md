@@ -70,6 +70,10 @@ shared with the Builders (cyan on the web). No per-app `.css` files.
 - `js/wall-snap.mjs` — Take Off, Eh!'s polyline vertices for interior walls: drawn on centrelines, ortho by default
   (Shift releases), snapped to the sheet's grid, other runs' centrelines, the sheet's wall centres, else the quantum
   from line 1/A, so the description's walls meet as T and L joints in ABCD.
+- `js/door-plan.mjs` — Take Off, Eh!'s doors in interior runs (`plan_door`): the door tool on a run takes the hinge,
+  then a point in the quarter it swings into; drawn as a leaf at 90° and a quarter arc; its nodes stretch it along the
+  run, on the quantum. ABCD's standard products (interior wood 36" × 6'-8", exterior hollow metal 36" × 7'). The
+  description writes them as `doors` with `swing` (0 = the run's right) and `hinge` ("start" | "end").
 - `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S22 router, the dashboard, and V3's start-up.
   OBJECTIVE itself is V3's code, verbatim, in `src/` (engine, sections S01–S21, case studies) + `climate/`.
 - `js/obcmatrix.mjs` + `js/obc-boot.js` — the OBC Matrix's page, after OBJECTIVE's: the sidebar of sections 01–10,

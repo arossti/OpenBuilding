@@ -19,6 +19,9 @@
  * - walls: each floor sheet's polylines tagged Wall — interior, drawn on
  *   centrelines (js/wall-snap.mjs), as runs of a kind per Wi assembly; an end
  *   on another run's centreline or a ring's grid line meets it (T or L).
+ * - doors: each run's plan doors (js/door-plan.mjs), centre `at` on the
+ *   run's axis, width and height as traced, the product's id, `swing` and
+ *   `hinge` in the run's travel order.
  * - ring_openings: every window and door inside a faced exterior wall,
  *   on the face of that facing (north is up on the plan). Where the wall's
  *   sheet has its own grid, each opening is read on it, line k being the
@@ -37,6 +40,8 @@
  * written, and the largest snap is reported. Nothing is guessed silently:
  * what the trace lacks is written as a ❓ comment and listed in `warnings`.
  */
+
+import { DOOR_PRODUCTS, productOf } from "./door-plan.mjs";
 
 var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var INCH = 0.0254;
@@ -582,10 +587,106 @@ export function toDescription(project, opts) {
         }
       }
       n++;
-      s.walls.push({ name: "w" + n, kind: kindFor(p.assembly_preset), pts: pts, note: p.label || "run " + n });
+      s.walls.push({
+        name: "w" + n,
+        id: p.id,
+        kind: kindFor(p.assembly_preset),
+        pts: pts,
+        note: p.label || "run " + n
+      });
     });
     if (k > 0 && !s.walls.length && storeys[0].walls && storeys[0].walls.length)
       warn((s.floor.page.sheetId || "page " + s.floor.page.pageNum) + " has no interior runs");
+  });
+
+  /* ── the doors in the interior runs: each floor sheet's plan doors ── */
+  // js/door-plan.mjs: vertices [hinge, strike] on the run's centreline, and
+  // door.toward the side the leaf swings to. A row says swing and hinge in the
+  // run's travel order (the desktop's names, 12-04): swing 0 = the run's right
+  // (the side its thickness does not grow to), 1 = its left; hinge "start" |
+  // "end" = the hinged jamb. `face` would be the segment of a bent run.
+  var reachQ = Math.round(INCH / qu.m); // a door's node within an inch of the line is on it
+  storeys.forEach(function (s) {
+    s.doors = [];
+    var byId = {};
+    s.walls.forEach(function (x, i) {
+      byId[x.id] = { run: x, i: i };
+    });
+    (s.floor.page.polygons || []).forEach(function (p) {
+      if (p.type !== "plan_door" || !p.door || !p.vertices || p.vertices.length !== 2) return;
+      var what = (p.label || "a door") + " (page " + s.floor.page.pageNum + ")";
+      var host = byId[p.door.host];
+      if (!host) {
+        warn(what + ": its run is not an interior wall on this floor: not written");
+        return;
+      }
+      var x = host.run;
+      var H = s.toF(p.vertices[0]);
+      var S = s.toF(p.vertices[1]);
+      var h = [snapN(H.x, what), snapN(H.y, what)];
+      var st = [snapN(S.x, what), snapN(S.y, what)];
+      var seg = -1;
+      var ax = 0;
+      for (var i = 0; i + 1 < x.pts.length && seg < 0; i++) {
+        var a = x.pts[i];
+        var b = x.pts[i + 1];
+        var mv = a[1] === b[1] ? 0 : 1; // the axis the segment runs along
+        var fx = 1 - mv;
+        var mid = (h[mv] + st[mv]) / 2;
+        if (
+          Math.abs(h[fx] - a[fx]) <= reachQ &&
+          Math.abs(st[fx] - a[fx]) <= reachQ &&
+          mid >= Math.min(a[mv], b[mv]) &&
+          mid <= Math.max(a[mv], b[mv])
+        ) {
+          seg = i;
+          ax = mv;
+        }
+      }
+      if (seg < 0) {
+        warn(what + " is not on its run's centreline (" + x.note + "): not written");
+        return;
+      }
+      var a0 = x.pts[seg];
+      var b0 = x.pts[seg + 1];
+      var width = Math.abs(st[ax] - h[ax]);
+      if (!width) {
+        warn(what + " has no width: not written");
+        return;
+      }
+      var twice = h[ax] + st[ax];
+      if (twice % 2) warn(what + ": its centre falls between two quanta (an odd width): `at` is half a quantum short");
+      var at = Math.floor(twice / 2);
+      if (Math.min(h[ax], st[ax]) < Math.min(a0[ax], b0[ax]) || Math.max(h[ax], st[ax]) > Math.max(a0[ax], b0[ax]))
+        warn(what + " runs past the end of its run (" + x.note + ")");
+      var t = b0[ax] > a0[ax] ? 1 : -1; // the run's travel along the axis
+      // the swing side, in the description's frame (y up): toward, through the page's frame
+      var tw = p.door.toward || { x: 0, y: 0 };
+      var P0 = s.toF(p.vertices[0]);
+      var P1 = s.toF({ x: p.vertices[0].x + tw.x, y: p.vertices[0].y + tw.y });
+      var tf = [P1.x - P0.x, P1.y - P0.y];
+      var right = ax === 0 ? [0, -t] : [t, 0]; // the right of +x is -y, of +y is +x
+      var prod = productOf(p.door.product) || DOOR_PRODUCTS[0];
+      if (p.door.product && !productOf(p.door.product))
+        warn(what + ": product " + p.door.product + " is not one of the standard doors: " + prod.id + " written");
+      var hm = p.door.height_m != null ? p.door.height_m : prod.height_m;
+      s.doors.push({
+        wall: x.name,
+        wi: host.i,
+        seg: seg,
+        bent: x.pts.length > 2,
+        at: at,
+        width: width,
+        height: snapN(hm, what + " height"),
+        product: prod,
+        swing: tf[0] * right[0] + tf[1] * right[1] > 0 ? 0 : 1,
+        hinge: (h[ax] - st[ax]) * t < 0 ? "start" : "end",
+        note: p.label || "door"
+      });
+    });
+    s.doors.sort(function (a, b) {
+      return a.wi - b.wi || a.at - b.at;
+    });
   });
 
   /* ── storey height ── */
@@ -738,6 +839,9 @@ export function toDescription(project, opts) {
       s.ring.names,
       s.walls.map(function (x) {
         return [x.kind.name, x.pts];
+      }),
+      s.doors.map(function (d) {
+        return [d.wall, d.seg, d.at, d.width, d.height, d.product.id, d.swing, d.hinge];
       }),
       s.openings.map(function (o) {
         return [o.kind, o.face, o.from, o.width, o.height, o.sill];
@@ -1082,6 +1186,36 @@ export function toDescription(project, opts) {
               .join(", ") +
             "]";
         w("  { name = " + q(x.name) + ", kind = " + q(x.kind.name) + ", " + geo + ", note = " + q(x.note) + " },");
+      });
+      w("]");
+    }
+    if (s.doors.length) {
+      w("doors = [");
+      s.doors.forEach(function (d) {
+        var row =
+          "{ wall = " +
+          q(d.wall) +
+          (d.bent ? ", face = " + d.seg : "") +
+          ", at = " +
+          q(sayQ(d.at, qu)) +
+          ", width = " +
+          q(sayQ(d.width, qu)) +
+          ", height = " +
+          q(sayQ(d.height, qu)) +
+          ", product = " +
+          q(asm(d.product.name, d.product.id, d.product.label)) +
+          ", swing = " +
+          d.swing +
+          ", hinge = " +
+          q(d.hinge) +
+          ", note = " +
+          q(d.note) +
+          " }";
+        if (d.bent) {
+          // building_gen.py places doors on straight runs only (yet)
+          warn(d.note + " is on a bent run (" + d.wall + "): written as a comment until ABCD takes doors there");
+          w("  # " + row + ",");
+        } else w("  " + row + ",");
       });
       w("]");
     }

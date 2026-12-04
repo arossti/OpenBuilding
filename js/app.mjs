@@ -29,7 +29,8 @@ import * as IDBStore from "./shared/indexed-db-store.mjs";
 import { exportDxf } from "./dxf-export.mjs";
 import * as GridTool from "./grid-tool.mjs";
 import { toDescription } from "./description-export.mjs";
-import { snapWallPoint } from "./wall-snap.mjs";
+import { snapWallPoint, latticeOf } from "./wall-snap.mjs";
+import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDoor, dragNode } from "./door-plan.mjs";
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
 
 /* ── DOM refs ─────────────────────────────────────────── */
@@ -55,6 +56,11 @@ var _snapTarget = null; // current snap indicator {x, y, type}
 // Shift releases the lock for one click. _wallCursor is where the next vertex lands.
 var _orthoLock = true;
 var _wallCursor = null;
+// A door in a run (js/door-plan.mjs), placed in two clicks: _doorHinge is the
+// first ({ host, a, b, hinge }), _doorCursor where the pointer is (its preview).
+var _doorHinge = null;
+var _doorCursor = null;
+var _doorProduct = DOOR_PRODUCTS[0].id;
 var _rulerStart = null; // first point for ruler/calibrate rubber-band
 var _rulerCurrent = null; // live cursor position for ruler preview
 
@@ -144,6 +150,7 @@ function init() {
     _drawStampPreview(ctx);
     _drawSnapIndicator(ctx);
     _drawWallPreview(ctx);
+    _drawDoorPreview(ctx);
   });
   Viewer.onOverlayClick(_handleOverlayClick);
   Viewer.onOverlayMouseMove(_handleOverlayMouseMove);
@@ -719,6 +726,9 @@ function _handleOverlayClick(e) {
   var gridSnap = VectorSnap.findSnap(_currentPage, pt, 12 / (Viewer.getZoom() * (150 / 72)));
   if (GridTool.handleMouseDown(e, pt, gridSnap ? { x: gridSnap.x, y: gridSnap.y } : null)) return;
 
+  // The door tool on a run: the door's two clicks (its own nodes stay draggable)
+  if (_currentTool === "door" && _handlePlanDoorClick(e, pt, hitRadius)) return;
+
   // Tools that own their click: don't hijack to edit an adjacent polygon.
   // Polyline so interior walls drawn up to a slab edge don't drag/insert
   // vertices on the slab. Ruler so a ruler endpoint landing inside a
@@ -729,7 +739,9 @@ function _handleOverlayClick(e) {
     _currentTool === "polyline" || _currentTool === "ruler" || _currentTool === "calibrate" || _currentTool === "stamp";
 
   // Priority 1: Click near an existing vertex — start drag
-  var hit = PolygonTool.hitTestVertex(_currentPage, pt, hitRadius);
+  // (the door tool leaves the runs alone: a door sits on them)
+  var runsStill = { skipPolylines: _currentTool === "door" };
+  var hit = PolygonTool.hitTestVertex(_currentPage, pt, hitRadius, runsStill);
   if (hit && !PolygonTool.isDrawing() && !skipsPolygonEdit) {
     PolygonTool.startDrag(_currentPage, hit.polyIdx, hit.vertIdx);
     Viewer.onOverlayMouseMove(_handleDragMove);
@@ -750,7 +762,7 @@ function _handleOverlayClick(e) {
   //    surface this via an ArchiCad-style popup instead of a modifier.
   //  - Non-orthogonal edges and hand-drawn polygons always use the
   //    insert-vertex path.
-  var edgeHit = PolygonTool.hitTestEdge(_currentPage, pt, hitRadius);
+  var edgeHit = PolygonTool.hitTestEdge(_currentPage, pt, hitRadius, runsStill);
   if (edgeHit && !PolygonTool.isDrawing() && !skipsPolygonEdit) {
     var polysForEdge = PolygonTool.getPolygons(_currentPage);
     var edgePoly = polysForEdge[edgeHit.polyIdx];
@@ -814,6 +826,17 @@ function _handleDragMove(e) {
   // Snap during vertex drag
   var snapRadius = 12 / (Viewer.getZoom() * (150 / 72));
   var snap = VectorSnap.findSnap(_currentPage, pt, snapRadius);
+  // a door's node stays on its run, on the quantum: pulling it stretches the door
+  var dt = PolygonTool.dragTarget();
+  if (dt && dt.poly && dt.poly.type === "plan_door") {
+    var hostRun = _doorRuns().filter(function (r) {
+      return dt.poly.door && r.id === dt.poly.door.host;
+    })[0];
+    PolygonTool.moveDrag(dragNode(dt.poly, dt.vertIdx, snap || pt, hostRun ? hostRun.vertices : null, _doorLattice()));
+    _snapTarget = null;
+    Viewer.requestRedraw();
+    return;
+  }
   _snapTarget = snap;
   if (snap) pt = { x: snap.x, y: snap.y };
   PolygonTool.moveDrag(pt);
@@ -1431,6 +1454,16 @@ function _handleOverlayMouseMove(e) {
     Viewer.requestRedraw();
   }
 
+  if (_currentTool === "door") {
+    var hadDoor = !!_doorCursor;
+    _doorCursor = _doorHinge ? { pointer: pt } : _doorHingeAt(pt);
+    if (_doorCursor || hadDoor) Viewer.requestRedraw();
+    if (_doorHinge) return;
+  } else if (_doorCursor) {
+    _doorCursor = null;
+    Viewer.requestRedraw();
+  }
+
   // Track snap target for visual indicator
   var prevSnap = _snapTarget;
   _snapTarget = null;
@@ -1639,7 +1672,6 @@ function _drawRulerPreview(ctx) {
 // Where a polyline's next vertex lands: ortho, the sheet's grid, another
 // run's centreline, the sheet's wall centres, else the quantum from 1/A.
 function _wallSnap(pt, shift) {
-  var units = _pageUnits(_currentPage);
   var active = PolygonTool.activeVertices();
   var runs = PolygonTool.getPolygons(_currentPage)
     .filter(function (p) {
@@ -1655,7 +1687,7 @@ function _wallSnap(pt, shift) {
     grid: GridTool.getGrid(_currentPage),
     runs: runs,
     sheet: GridTool.sheetTargets(_currentPage),
-    quantumPt: units ? (units.imperial ? 0.0254 / 8 : 0.001) * units.pdfUnitsPerMetre : null
+    quantumPt: _quantumPt(_currentPage)
   });
 }
 
@@ -1694,6 +1726,105 @@ function _drawWallPreview(ctx) {
     ctx.fillText(label.join(" \u00b7 "), c.x + 10, c.y - 10);
   }
   ctx.restore();
+}
+
+/* ── Doors in runs (js/door-plan.mjs) ─────────────────── */
+
+function _quantumPt(pageNum) {
+  var units = _pageUnits(pageNum);
+  return units ? (units.imperial ? 0.0254 / 8 : 0.001) * units.pdfUnitsPerMetre : null;
+}
+
+function _doorLattice() {
+  return latticeOf(GridTool.getGrid(_currentPage), _quantumPt(_currentPage));
+}
+
+// the sheet's interior runs, the doors' hosts
+function _doorRuns() {
+  return PolygonTool.getPolygons(_currentPage)
+    .filter(function (p) {
+      return p.type === "polyline" && p.closed && p.component === "wall_interior" && p.vertices.length > 1;
+    })
+    .map(function (p) {
+      return { id: p.id, vertices: p.vertices };
+    });
+}
+
+// A hinge under the pointer: on the nearest run within reach (half a thick
+// wall, at least 12 px), at a drawing point (a jamb line) if one is near,
+// its position along the run on the quantum.
+function _doorHingeAt(pt) {
+  var upm = _upm(_currentPage);
+  var px = 12 / (Viewer.getZoom() * (150 / 72));
+  var host = hostAt(_doorRuns(), pt, Math.max(px, upm ? 0.15 * upm : 0));
+  if (!host) return null;
+  var snap = VectorSnap.findSnap(_currentPage, pt, px);
+  var on = onCentreline(snap ? { x: snap.x, y: snap.y } : pt, host.a, host.b, _doorLattice());
+  return { host: host.id, a: host.a, b: host.b, hinge: on };
+}
+
+function _doorWidthPt() {
+  var prod = productOf(_doorProduct) || DOOR_PRODUCTS[0];
+  var upm = _upm(_currentPage);
+  return widthOnQuantum(prod.width_m * (upm || 72 / 0.0254 / 48), _doorLattice());
+}
+
+// The door tool's clicks on a run. Returns true when it took the click.
+function _handlePlanDoorClick(e, pt, hitRadius) {
+  if (_doorHinge) {
+    // click 2: the quarter it swings into
+    var d = placeDoor(_doorHinge.hinge, _doorHinge.a, _doorHinge.b, pt, _doorWidthPt());
+    var prod = productOf(_doorProduct) || DOOR_PRODUCTS[0];
+    PolygonTool.addPlanDoor(_currentPage, d.hinge, d.strike, {
+      host: _doorHinge.host,
+      toward: d.toward,
+      product: prod.id,
+      height_m: prod.height_m
+    });
+    _doorHinge = null;
+    _doorCursor = _doorHingeAt(pt);
+    ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
+    _refreshMeasurements();
+    Viewer.requestRedraw();
+    setStatus("Door placed: pull its white node to stretch it. Click a run for the next hinge.", "ready");
+    return true;
+  }
+  if (PolygonTool.isDrawing() || _rectStart) return false;
+  // a door's own node: let the drag take it
+  var hit = PolygonTool.hitTestVertex(_currentPage, pt, hitRadius, { skipPolylines: true });
+  if (hit && hit.poly.type === "plan_door") return false;
+  var h = _doorHingeAt(pt);
+  if (!h) return false; // not on a run: the door tool's opening, as before
+  _doorHinge = h;
+  _doorCursor = { pointer: pt };
+  Viewer.requestRedraw();
+  setStatus("Hinge set. Click in the quarter the door swings into (Esc cancels).", "busy");
+  return true;
+}
+
+function _drawDoorPreview(ctx) {
+  if (_currentTool !== "door" || !_doorCursor) return;
+  if (_doorHinge) {
+    var d = placeDoor(_doorHinge.hinge, _doorHinge.a, _doorHinge.b, _doorCursor.pointer, _doorWidthPt());
+    PolygonTool.drawPlanDoor(ctx, d.hinge, d.strike, d.toward, { preview: true, nodes: true });
+    return;
+  }
+  // before click 1: where the hinge would land
+  var c = Viewer.pdfToCanvas(_doorCursor.hinge);
+  ctx.save();
+  ctx.strokeStyle = DOOR_EDGE;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(c.x, c.y, 6, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.font = "bold 12px system-ui, sans-serif";
+  ctx.fillStyle = DOOR_EDGE;
+  ctx.fillText("hinge", c.x + 10, c.y - 10);
+  ctx.restore();
+}
+
+function setDoorProduct(id) {
+  if (productOf(id)) _doorProduct = id;
 }
 
 function toggleOrtho() {
@@ -1806,6 +1937,10 @@ function setTool(tool) {
     _stampCursor = null;
   }
   _currentTool = tool;
+  _doorHinge = null;
+  _doorCursor = null;
+  var dp = document.getElementById("door-product");
+  if (dp) dp.style.display = tool === "door" ? "" : "none";
   if (tool === "stamp") setStatus("Same size as\u2026: click the window or door to copy", "busy");
   for (var i = 0; i < els.toolBtns.length; i++) {
     els.toolBtns[i].classList.toggle("active", els.toolBtns[i].dataset.tool === tool);
@@ -1885,6 +2020,13 @@ function _bindKeyboard() {
         break;
       case "Escape":
         if (GridTool.cancel()) break;
+        if (_doorHinge) {
+          _doorHinge = null;
+          _doorCursor = null;
+          Viewer.requestRedraw();
+          setStatus("Door cancelled", "ready");
+          break;
+        }
         // Cascade: cancel the most immediate in-progress action
         // 0a. Summary table open? Close it.
         if (document.getElementById("summary-panel").classList.contains("visible")) {
@@ -2170,7 +2312,11 @@ function _updateMeasurements() {
   // Polylines — collected separately since they have length-only measurements.
   var allMeas = PolygonTool.getAllMeasurements(_currentPage);
   var polylines = [];
+  var planDoors = [];
   var allPolys = PolygonTool.getPolygons(_currentPage);
+  allPolys.forEach(function (p, i) {
+    if (p.type === "plan_door") planDoors.push({ poly: p, polyIdx: i });
+  });
   for (var pi = 0; pi < allMeas.length; pi++) {
     if (allMeas[pi].type === "polyline") {
       // Find the raw array index for delete/rename wiring.
@@ -2183,7 +2329,7 @@ function _updateMeasurements() {
     }
   }
 
-  if (walls.length === 0 && orphans.length === 0 && polylines.length === 0) {
+  if (walls.length === 0 && orphans.length === 0 && polylines.length === 0 && planDoors.length === 0) {
     els.measurePanel.innerHTML =
       "<p class='empty'>No measurements on this page.<br><span style='font-size:10px;color:var(--text-dim);'>Press <b>M</b> to measure areas, <b>W</b> for windows, <b>P</b> for polylines.</span></p>";
     return;
@@ -2359,6 +2505,28 @@ function _updateMeasurements() {
     html += "</tbody></table>";
   }
 
+  // ── Doors in runs (js/door-plan.mjs): width as traced, the product sets the height ──
+  if (planDoors.length > 0) {
+    html += "<div class='measure-header' style='margin-top:8px;color:" + DOOR_EDGE + ";'>Doors in runs</div>";
+    html += "<table><thead><tr><th>Label</th><th>Width</th><th>Product</th><th></th></tr></thead><tbody>";
+    planDoors.forEach(function (d) {
+      var v = d.poly.vertices;
+      var wM = ScaleManager.pdfToMetres(_currentPage, Math.hypot(v[1].x - v[0].x, v[1].y - v[0].y));
+      var prod = (d.poly.door && d.poly.door.product) || "";
+      html += "<tr style='color:" + DOOR_EDGE + ";'>";
+      html +=
+        "<td class='label-cell' data-poly-idx='" + d.polyIdx + "' title='Click to rename'>" + d.poly.label + "</td>";
+      html += "<td class='num'>" + (wM !== null ? _doorWidthSaid(wM) : "\u2014") + "</td>";
+      html += "<td><select class='door-product-cell' data-poly-idx='" + d.polyIdx + "'>";
+      DOOR_PRODUCTS.forEach(function (p) {
+        html += "<option value='" + p.id + "'" + (p.id === prod ? " selected" : "") + ">" + _esc(p.label) + "</option>";
+      });
+      html += "</select></td>";
+      html += "<td class='del-cell' data-poly-idx='" + d.polyIdx + "' title='Delete'>\u00D7</td></tr>";
+    });
+    html += "</tbody></table>";
+  }
+
   // Undo hint
   html += "<div class='measure-hint'>";
   html += "<span class='key-hint'>\u2318Z</span> Undo &nbsp;";
@@ -2392,6 +2560,18 @@ function _updateMeasurements() {
     });
   }
 
+  // A door's product (and its height with it)
+  var prodCells = els.measurePanel.querySelectorAll(".door-product-cell");
+  for (var pc = 0; pc < prodCells.length; pc++) {
+    prodCells[pc].addEventListener("change", function () {
+      var prod = productOf(this.value);
+      if (!prod) return;
+      PolygonTool.setDoorProduct(_currentPage, parseInt(this.dataset.polyIdx, 10), prod.id, prod.height_m);
+      ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
+      setStatus("Door: " + prod.label, "ready");
+    });
+  }
+
   // Bind delete buttons
   var delCells = els.measurePanel.querySelectorAll(".del-cell");
   for (var dc = 0; dc < delCells.length; dc++) {
@@ -2404,6 +2584,20 @@ function _updateMeasurements() {
       setStatus("Measurement deleted", "ready");
     });
   }
+}
+
+// a door's width, in the sheet's units: 3'-0", 2'-8.5", 914 mm
+function _doorWidthSaid(m) {
+  var units = _pageUnits(_currentPage);
+  if (!(units ? units.imperial : _scaleSystem === "imperial")) return Math.round(m * 1000) + " mm";
+  var e = Math.round((m / 0.0254) * 8);
+  var ft = Math.floor(e / 96);
+  var inch = (e - ft * 96) / 8;
+  return ft + "'-" + inch + '"';
+}
+
+function _esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/'/g, "&#39;");
 }
 
 function _startLabelEdit(cell, polyIdx) {
@@ -3785,7 +3979,23 @@ function exportJSON() {
 function _pageUnits(pageNum) {
   var cal = ScaleManager.getCalibration(pageNum);
   if (!cal || !cal.pdfUnitsPerMetre) return null;
-  var imperial = cal.refUnit ? cal.refUnit === "ft" || cal.refUnit === "in" : _scaleSystem === "imperial";
+  // the description's rule (description-export.mjs): this sheet's calibration
+  // unit, else what the sheets say (a calibration's unit, a detected scale),
+  // else the toggle, so the lattice drawn on is the one the description writes
+  var imperial = cal.refUnit ? cal.refUnit === "ft" || cal.refUnit === "in" : null;
+  if (imperial === null) {
+    var said = ((ProjectStore.getProject() || {}).pages || [])
+      .map(function (pg) {
+        var c = pg.calibration || {};
+        if (c.refUnit) return c.refUnit === "ft" || c.refUnit === "in";
+        if (pg.scale && pg.scale.type) return pg.scale.type === "imperial";
+        return null;
+      })
+      .filter(function (v) {
+        return v !== null;
+      });
+    imperial = said.length ? said.indexOf(true) >= 0 : _scaleSystem === "imperial";
+  }
   return { pdfUnitsPerMetre: cal.pdfUnitsPerMetre, imperial: imperial };
 }
 
@@ -3813,7 +4023,7 @@ function exportDXF() {
     setStatus("Set this page's scale (Check Scale or Calibrate) before exporting a DXF", "error");
     return;
   }
-  var imperial = _pageUnits(pageNum).imperial;
+  var imperial = cal.refUnit ? cal.refUnit === "ft" || cal.refUnit === "in" : _scaleSystem === "imperial";
   setStatus("Writing DXF for page " + pageNum + "…", "busy");
   _pageOperators(pageNum)
     .then(function (r) {
@@ -4044,6 +4254,7 @@ window.PP = {
   exportGridToml: exportGridToml,
   exportDescription: exportDescription,
   toggleOrtho: toggleOrtho,
+  setDoorProduct: setDoorProduct,
   // Scale panel
   openScalePanel: openScalePanel,
   closeScalePanel: closeScalePanel,
