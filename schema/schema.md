@@ -1623,8 +1623,11 @@ did from ABCD's Help menu. His ruling: _"Yes, external."_
   web view. The tools are OBJECTIVE 4.0, Take Off, Eh!, the Builders and the OBC Matrix.
 - A tool's results come back to ABCD as files ABCD reads:
   - Take Off's DXF and OBJECTIVE's CSV through File ▸ Import (the CSV asks Target or Reference);
-  - a Becky script through File ▸ Open Becky Script…. Today a Take Off building description reaches one only
-    through `building_gen.py`.
+  - a Becky script through File ▸ Open…, one more type in its panel (ABCD #1111, 2026-12-04; the separate Open
+    Becky Script… item is gone). Today a Take Off building description reaches one only through `building_gen.py`;
+  - a Builder's record: _export to ABCD_ (.art) through File ▸ Open…, Import… or Merge…; _export to Office Library_
+    (.artlib) through Builders ▸ Builder Manager, Import .artlib into Office Library….
+- The landing page's tool map ("Which tool, when", `index.html`) tells users the same, tool by tool.
 - The Builders also exist natively in ABCD; the pages here are published from them (§5.2).
 - Open questions for Andy, on ABCD's side (the desktop records them in ABCD-OBJECTIVE-PRO.md):
   - ABCD opens a building description (`.toml`) directly, so no Python step is left to the user;
