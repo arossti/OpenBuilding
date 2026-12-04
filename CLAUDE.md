@@ -64,7 +64,8 @@ shared with the Builders (cyan on the web). No per-app `.css` files.
   Kept per page in the project JSON (`page.grid`). The toolbar's grid button writes the page's grid as the building
   description's `[building] quantum` + `[grid]` TOML (ABCD G1): positions from 1/A on 1/8" or 1 mm, never bays.
 - `js/description-export.mjs` — Take Off, Eh!'s building description for ABCD (G1 TOML, `building_gen.py`'s input):
-  grid, storeys, each plan's ring and ring openings (from faced wall sections or elevations), roof, frost walls.
+  grid, storeys, each plan's ring and ring openings (from faced wall sections or elevations, on the sheet's own grid
+  when it has one), roof, foundation walls.
   Pure; the toolbar's buildings button, or `npm run trace-to-description -- <project.json>` in node.
 - `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S22 router, the dashboard, and V3's start-up.
   OBJECTIVE itself is V3's code, verbatim, in `src/` (engine, sections S01–S21, case studies) + `climate/`.

@@ -18,15 +18,18 @@
  *   its edges read onto the grid lines just outside them, corner by corner
  *   ("1/A"), counter-clockwise from the lowest-left.
  * - ring_openings: every window and door inside a faced exterior wall,
- *   on the face of that facing (north is up on the plan). A wall SECTION is
- *   seen from inside (mirrored against its elevation), an ELEVATION from
- *   outside. Its storey is read from its height above the wall's foot.
+ *   on the face of that facing (north is up on the plan). Where the wall's
+ *   sheet has its own grid, each opening is read on it, line k being the
+ *   face's grid line k; else from the wall's edges, a SECTION seen from
+ *   inside (mirrored against its elevation), an ELEVATION from outside. Its
+ *   storey is read from its height above the wall's foot.
  *   Storeys whose ring and openings are the same share one plan.
  * - [roof]: the roof plan's assembly, Roof Pitch as rise:12, and its overhang
  *   past the outside faces.
- * - [foundation].frost_walls: Frost Wall Depth under a slab on grade, with
- *   the ground slab's foundation assembly (Andy 2026-12-04: ABCD models the
- *   soil). ⚠ building_gen.py has no word for it yet: the desktop adds one.
+ * - [foundation].walls: the foundation walls (Wg, facing ground) under a
+ *   slab on grade, Frost Wall Depth deep, with the ground slab's foundation
+ *   assembly (Andy 2026-12-04: frost walls are foundation walls, and ABCD
+ *   models the soil). ⚠ building_gen.py has no word for it yet.
  *
  * Every length is snapped ONCE onto the quantum (1/8" or 1 mm), where it is
  * written, and the largest snap is reported. Nothing is guessed silently:
@@ -531,11 +534,33 @@ export function toDescription(project, opts) {
     return [];
   });
   var hosted = {};
+  var anchored = []; // walls whose openings are read on their own sheet's grid
   var offLength = {}; // walls already warned off their face's length
+  var offGrid = {}; // walls already warned off their sheet's grid
   walls.forEach(function (w) {
     var b = bbox(w.poly.vertices);
     var len = (b.maxx - b.minx) / w.upm;
     var fromInside = w.page.classification === "section";
+    // a grid pulled on the wall's own sheet anchors its openings (Andy 2026-12-04: "the same
+    // interior corner method ... or the same grid"): no mirroring rule, no wall edge
+    var family = w.poly.facing === "East" || w.poly.facing === "West" ? acrossM : alongM;
+    // the view's reading: from outside, south and east run low to high left to right; from inside, reversed
+    var lowLeft = (w.poly.facing === "South" || w.poly.facing === "East") !== fromInside;
+    var anchor = sheetAnchor(w.page, w.upm, family, lowLeft);
+    if (anchor && anchor.flipped)
+      warn(
+        (w.poly.label || "a wall") +
+          " (page " +
+          w.page.pageNum +
+          "): its grid reads the other way from " +
+          (fromInside ? "a section seen from inside" : "an elevation seen from outside") +
+          "; the spacings decided"
+      );
+    if (anchor && anchor.refused) {
+      warn((w.poly.label || "a wall") + " (page " + w.page.pageNum + "): " + anchor.refused + "; read from its edges");
+      anchor = null;
+    }
+    if (anchor) anchored.push(w.poly.label || "a wall");
     // the face of this facing on the lowest storey (rings that differ are matched per storey below)
     var openings = (w.page.polygons || []).filter(function (o) {
       return (o.type === "window" || o.type === "door") && o.vertices && o.vertices.length >= 3;
@@ -593,6 +618,23 @@ export function toDescription(project, opts) {
       var a0 = face.p0[face.ax === 0 ? "x" : "y"];
       var lo = Math.min(a0 + face.u * s0, a0 + face.u * s1);
       var what = (o.label || o.type) + " (page " + w.page.pageNum + ")";
+      if (anchor) {
+        var ca = anchor.at(ob.minx);
+        var cb = anchor.at(ob.maxx);
+        var glo = Math.min(ca, cb);
+        if (Math.abs(glo - lo) > INCH && !offGrid[w.page.pageNum + "/" + w.poly.id]) {
+          offGrid[w.page.pageNum + "/" + w.poly.id] = true;
+          warn(
+            what +
+              ": its wall's edges and its sheet's grid disagree by " +
+              sayFine(Math.abs(glo - lo), qu) +
+              "; the grid is used"
+          );
+        }
+        lo = glo;
+        s0 = 0;
+        s1 = Math.abs(cb - ca);
+      }
       perStorey[k].push({
         kind: o.type,
         face: face.i,
@@ -678,7 +720,13 @@ export function toDescription(project, opts) {
   w("# " + name + ": the building's DESCRIPTION (ABCD G1), traced in Take Off, Eh!. Turn it into a Becky script with");
   w("#     python3 artex-osx/tools/building_gen.py <this file>");
   w("# Every traced length is on the " + qu.label + " quantum; the largest snap is " + "{LARGEST}" + ".");
-  w("# North is up on the plan sheets. Wall sections are read from inside, elevations from outside.");
+  w(
+    "# North is up on the plan sheets. " +
+      (anchored.length
+        ? "Openings on " + anchored.join(", ") + " are read on their sheet's own grid; the rest from the wall's edges"
+        : "Openings are read from their wall's edges") +
+      " (a wall section seen from inside, an elevation from outside)."
+  );
   w("{WARNINGS}");
   w("");
   w("[building]");
@@ -828,17 +876,20 @@ export function toDescription(project, opts) {
   var basement = params.param_basement_height_m;
   if (slabGround && frost > 0 && !(basement > 0)) {
     var fid = slabGround.foundation_preset;
-    var fname = fid ? asm("frost", fid) : missing("frost", "the frost walls");
+    var fname = fid ? asm("foundation", fid) : missing("foundation", "the foundation walls");
+    if (fid && lib[fid] && lib[fid]["class"] !== "Foundation")
+      warn("the foundation walls' assembly " + fid + " is a " + lib[fid]["class"] + ", not a Foundation (Wg) row");
     var per = 0;
     storeys[0].slab.forEach(function (p, i, a) {
       var n = a[(i + 1) % a.length];
       per += Math.abs(n.x - p.x) + Math.abs(n.y - p.y);
     });
-    w("# ── below grade (Andy 2026-12-04: ABCD's HFT solver models the soil). ⚠ building_gen.py has no word for");
-    w("#    this yet: the frost walls stand under the ground storey's ring, slab to footing. ──");
+    w("# ── below grade: the FOUNDATION WALLS (Wg, walls facing ground; Andy 2026-12-04: frost walls are");
+    w("#    foundation walls). Under the ground storey's ring, slab to footing; ABCD's HFT solver models the");
+    w("#    soil. ⚠ building_gen.py has no word for them yet. ──");
     w("[foundation]");
     w(
-      "frost_walls = { depth = " +
+      "walls = { depth = " +
         q(say(frost, "Frost Wall Depth")) +
         ", assembly = " +
         q(fname) +
@@ -1047,6 +1098,60 @@ function ringOf(pts, along, across, qu) {
     names: corners.map(function (c) {
       return c.xk + 1 + "/" + rowDesignation(c.yk);
     })
+  };
+}
+
+/**
+ * A wall sheet's own grid as a ruler (Andy 2026-12-04: read from "the gridline
+ * intersection lower left, whether that be 1/A or 6/F"). The sheet's square
+ * vertical lines, left to right, are the face's grid lines in plan order or
+ * reversed, whatever the sheet named them. Which: the view's reading
+ * (`forward`: the face's low end on the sheet's left), confirmed by the
+ * spacings; the other order only when only it fits.
+ * → { at(x) } (a sheet x → the plan coordinate), null without a grid, or
+ * { refused } when the lines cannot be the face's; `flipped` when the
+ * spacings overruled the view.
+ */
+function sheetAnchor(page, upm, family, forward) {
+  var g = page.grid;
+  if (!g || !g.lines) return null;
+  var xs = g.lines
+    .filter(function (l) {
+      return l.fam === "num" && !l.dir;
+    })
+    .map(function (l) {
+      return l.pos;
+    })
+    .sort(function (a, b) {
+      return a - b;
+    });
+  if (!xs.length) return null;
+  if (xs.length !== family.length)
+    return { refused: "its sheet's grid has " + xs.length + " vertical lines and the plan's family " + family.length };
+  if (xs.length === 1) return { refused: "one grid line gives no direction" };
+  function fit(fwd) {
+    var fam = fwd ? family : family.slice().reverse();
+    var sign = fwd ? 1 : -1;
+    var origin = 0;
+    xs.forEach(function (x, k) {
+      origin += fam[k] - (sign * x) / upm;
+    });
+    origin /= xs.length;
+    var worst = 0;
+    xs.forEach(function (x, k) {
+      worst = Math.max(worst, Math.abs(origin + (sign * x) / upm - fam[k]));
+    });
+    return { worst: worst, origin: origin, sign: sign };
+  }
+  var a = fit(forward);
+  var b = fit(!forward);
+  var use = a.worst <= INCH ? a : b.worst <= INCH ? b : null;
+  if (!use) return { refused: "its sheet's grid lines are spaced unlike the plan's" };
+  return {
+    flipped: use === b,
+    at: function (x) {
+      return use.origin + (use.sign * x) / upm;
+    }
   };
 }
 

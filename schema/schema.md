@@ -52,6 +52,18 @@ saved trace):**
   (7 1/4" on Greystone's short plot, against 6 3/4").
 - `building_gen.py` has no word for frost walls: `[foundation] frost_walls` is proposed to the desktop.
 
+**MERGED 12-04: #88 (Builders, 122 assemblies) and #89 (main `60f4ea9`).** Then, on `TakeOff-Description-Grid-Anchor`:
+- Openings anchor on the wall sheet's OWN grid when it has one (Andy: read from "the gridline intersection lower
+  left, whether that be 1/A or 6/F"). The sheet's vertical lines, left to right, are the face's lines in plan order
+  or reversed, whatever their names; the view gives the expected order, and the spacings confirm it. Without a grid,
+  the wall's edges are used as before. When edges and grid disagree by more than 1", the grid wins, with a ⚠.
+- The ground walls are written as `[foundation] walls = { depth, assembly }`: foundation walls (Wg, facing ground).
+  Andy: frost walls ARE foundation walls.
+- The test set was REGENERATED 12-04: `make-set.mjs` now places openings by `building_gen.py`'s coordinates. The
+  12-03 set is in `superseded 2026-12-03/`, and the saved Take Off trace's 66 openings were moved to the new
+  positions. Traced four ways (sections by edges; sections by grid with walls 3" short at each end; elevations by
+  grid; elevations by edges), every opening equals GREYSTONE.toml's: ground 18/18, typical 16/16.
+
 **PR 2 (Andy 2026-12-04): interior walls from the EXISTING Polyline tool [P].**
 - Its Preset list for "Wall — interior" asks for `exposure "inside"`; the library files interior walls as
   `adiabatic`, so the list is empty. Offer the full Wi list.
