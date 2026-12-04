@@ -124,7 +124,34 @@
           <i class="bi bi-filetype-csv"></i>
         </button>
         <button class="export-btn" onclick="PP.exportDXF()" data-tip="Export this page as DXF, at its scale, on layers">
-          <i class="bi bi-filetype-dxf"></i>
+          <!-- Bootstrap Icons has no filetype-dxf: its filetype page, lettered DXF as CSV and JSON are -->
+          <i class="bi"
+            ><svg class="bi-svg" width="1em" height="1em" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M14 4.5V14a2 2 0 0 1-2 2h-1v-1h1a1 1 0 0 0 1-1V4.5h-2A1.5 1.5 0 0 1 9.5 3V1H4a1 1 0 0 0-1 1v9H2V2a2 2 0 0 1 2-2h5.5z"
+              />
+              <text
+                x="0.2"
+                y="15.85"
+                font-family="system-ui, -apple-system, Helvetica, Arial, sans-serif"
+                font-size="5.4"
+                font-weight="700"
+                font-style="normal"
+                textLength="10.6"
+                lengthAdjust="spacingAndGlyphs"
+              >
+                DXF
+              </text>
+            </svg></i
+          >
+        </button>
+        <button
+          class="export-btn"
+          onclick="PP.exportGridToml()"
+          data-tip="Export this page's grid for the building description (TOML)"
+        >
+          <i class="bi bi-grid-3x3"></i>
         </button>
         <button class="export-btn" onclick="PP.exportJSON()" data-tip="Save project as JSON">
           <i class="bi bi-filetype-json"></i>

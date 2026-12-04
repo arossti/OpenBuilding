@@ -107,6 +107,21 @@ export function getRulers(pageNum) {
   return page && page.rulers ? page.rulers : [];
 }
 
+/** The page's grid (js/grid-tool.mjs getGrid), or null to clear it. */
+export function saveGrid(pageNum, grid) {
+  var page = _project.pages[pageNum - 1];
+  if (page) {
+    if (grid) page.grid = grid;
+    else delete page.grid;
+    _touch();
+  }
+}
+
+export function getGrid(pageNum) {
+  var page = _project.pages[pageNum - 1];
+  return page && page.grid ? page.grid : null;
+}
+
 /**
  * Save scale calibration data for a page.
  * @param {number} pageNum

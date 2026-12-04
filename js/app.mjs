@@ -27,6 +27,7 @@ import * as ScheduleParser from "./schedule-parser.mjs";
 import * as ProjectStore from "./project-store.mjs";
 import * as IDBStore from "./shared/indexed-db-store.mjs";
 import { exportDxf } from "./dxf-export.mjs";
+import * as GridTool from "./grid-tool.mjs";
 
 /* ── DOM refs ─────────────────────────────────────────── */
 
@@ -106,7 +107,25 @@ function init() {
   window.addEventListener("hashchange", function () {
     _applySheetHash();
   });
+  GridTool.init({
+    redraw: function () {
+      Viewer.requestRedraw();
+    },
+    toPdf: function (e) {
+      return Viewer.eventToPdfCoords(e);
+    },
+    zoom: function () {
+      return Viewer.getZoom();
+    },
+    calibration: _pageUnits,
+    status: setStatus,
+    changed: function (pageNum) {
+      ProjectStore.saveGrid(pageNum, GridTool.getGrid(pageNum));
+    },
+    operators: _pageOperators
+  });
   Viewer.setDrawCallback(function (ctx, pageNum) {
+    GridTool.draw(ctx, pageNum);
     PolygonTool.draw(ctx, pageNum);
     _drawRulers(ctx, pageNum);
     _drawRulerPreview(ctx);
@@ -202,6 +221,7 @@ function loadPdf(buffer, fileName, opts) {
   Loader.reset();
   PolygonTool.reset();
   ScaleManager.reset();
+  GridTool.reset();
   VectorSnap.reset();
   ProjectStore.reset();
   _rulers = {};
@@ -436,6 +456,10 @@ function goToPage(pageNum) {
     _updateMeasurements(PolygonTool.getAllMeasurements(pageNum));
 
     VectorSnap.extractGeometry(pageNum);
+    Loader.getPageSize(pageNum).then(function (size) {
+      GridTool.setPage(pageNum, size);
+      Viewer.requestRedraw();
+    });
 
     // Auto-prompt scale panel on unscaled pages
     var scaleState = ScaleManager.getState(pageNum);
@@ -610,6 +634,7 @@ function acceptScale() {
   }
   ScaleManager.accept(_currentPage, ratio);
   ProjectStore.saveCalibration(_currentPage, ScaleManager.getCalibration(_currentPage));
+  GridTool.invalidate(_currentPage);
   closeScalePanel();
 
   _updateSheetInfo(ProjectStore.getPage(_currentPage));
@@ -676,6 +701,10 @@ function verifyScale() {
 function _handleOverlayClick(e) {
   var pt = Viewer.eventToPdfCoords(e);
   var hitRadius = 10 / (Viewer.getZoom() * (150 / 72)); // ~10 screen pixels → PDF units
+
+  // Grid bubbles are grabbed in any tool; the angled-line pick takes its clicks.
+  var gridSnap = VectorSnap.findSnap(_currentPage, pt, 12 / (Viewer.getZoom() * (150 / 72)));
+  if (GridTool.handleMouseDown(e, pt, gridSnap ? { x: gridSnap.x, y: gridSnap.y } : null)) return;
 
   // Tools that own their click: don't hijack to edit an adjacent polygon.
   // Polyline so interior walls drawn up to a slab edge don't drag/insert
@@ -1096,6 +1125,8 @@ function _handleCalibrateClick(pt) {
         setStatus("Scale verified: " + badgeText + " (" + parsed.value + " " + parsed.unit + ")", "ready");
 
         ProjectStore.saveCalibration(_currentPage, ScaleManager.getCalibration(_currentPage));
+
+        GridTool.invalidate(_currentPage);
         _updateSheetInfo(ProjectStore.getPage(_currentPage));
         _updateScaleLabel();
         _refreshMeasurements();
@@ -1597,6 +1628,7 @@ function _bindKeyboard() {
         }
         break;
       case "Escape":
+        if (GridTool.cancel()) break;
         // Cascade: cancel the most immediate in-progress action
         // 0a. Summary table open? Close it.
         if (document.getElementById("summary-panel").classList.contains("visible")) {
@@ -2561,6 +2593,7 @@ function autoCalibrate() {
         segmentLength: best.segment.length
       });
       ProjectStore.saveCalibration(pageNum, ScaleManager.getCalibration(pageNum));
+      GridTool.invalidate(pageNum);
       closeScalePanel();
       _updateSheetInfo(ProjectStore.getPage(pageNum));
       _updateScaleLabel();
@@ -2624,6 +2657,7 @@ function autoCalibrate() {
       segmentLength: best.segment.length
     });
     ProjectStore.saveCalibration(pageNum, ScaleManager.getCalibration(pageNum));
+    GridTool.invalidate(pageNum);
     closeScalePanel();
     _updateSheetInfo(ProjectStore.getPage(pageNum));
     _updateScaleLabel();
@@ -2692,6 +2726,7 @@ function _showScaleDisagreement(pageNum, info) {
       segmentLength: info.bestSegmentLength
     });
     ProjectStore.saveCalibration(pageNum, ScaleManager.getCalibration(pageNum));
+    GridTool.invalidate(pageNum);
     closeScalePanel();
     _updateSheetInfo(ProjectStore.getPage(pageNum));
     _updateScaleLabel();
@@ -3352,6 +3387,26 @@ function exportJSON() {
   ProjectStore.download(ProjectStore.toJSON(), "takeoffeh-project.json", "application/json");
 }
 
+// A page's scale and units, or null when it has none: inches for a sheet
+// measured in feet or inches, millimetres otherwise.
+function _pageUnits(pageNum) {
+  var cal = ScaleManager.getCalibration(pageNum);
+  if (!cal || !cal.pdfUnitsPerMetre) return null;
+  var imperial = cal.refUnit ? cal.refUnit === "ft" || cal.refUnit === "in" : _scaleSystem === "imperial";
+  return { pdfUnitsPerMetre: cal.pdfUnitsPerMetre, imperial: imperial };
+}
+
+// A page's operator list with what the vector readers need alongside it.
+function _pageOperators(pageNum) {
+  return Promise.all([
+    Loader.getOperatorList(pageNum),
+    Loader.getViewportTransform(pageNum),
+    Loader.getPageSize(pageNum)
+  ]).then(function (r) {
+    return { ops: r[0], vpTx: r[1], OPS: Loader.getOPS(), width: r[2].width, height: r[2].height };
+  });
+}
+
 // The page on screen as a DXF at true scale, its line work sorted onto layers
 // (js/dxf-export.mjs). Needs the page's scale: accepted or verified.
 function exportDXF() {
@@ -3365,16 +3420,15 @@ function exportDXF() {
     setStatus("Set this page's scale (Check Scale or Calibrate) before exporting a DXF", "error");
     return;
   }
-  // Inches for a sheet measured in feet or inches; millimetres otherwise.
-  var imperial = cal.refUnit ? cal.refUnit === "ft" || cal.refUnit === "in" : _scaleSystem === "imperial";
+  var imperial = _pageUnits(pageNum).imperial;
   setStatus("Writing DXF for page " + pageNum + "…", "busy");
-  Promise.all([Loader.getOperatorList(pageNum), Loader.getViewportTransform(pageNum), Loader.getPageSize(pageNum)])
+  _pageOperators(pageNum)
     .then(function (r) {
-      var res = exportDxf(r[0], r[1], Loader.getOPS(), {
+      var res = exportDxf(r.ops, r.vpTx, r.OPS, {
         pdfUnitsPerMetre: cal.pdfUnitsPerMetre,
         imperial: imperial,
-        pageWidth: r[2].width,
-        pageHeight: r[2].height
+        pageWidth: r.width,
+        pageHeight: r.height
       });
       var base = (ProjectStore.getProject().fileName || "drawing").replace(/\.pdf$/i, "");
       ProjectStore.download(res.dxf, base + "-p" + pageNum + ".dxf", "application/dxf");
@@ -3397,6 +3451,37 @@ function exportDXF() {
       console.error("[TakeOffEh] DXF export failed", err);
       setStatus("DXF export failed: " + err.message, "error");
     });
+}
+
+// The page's grid as the building description's [building] and [grid]
+// sections (ABCD G1): positions from 1/A on the quantum, written as said.
+function exportGridToml() {
+  var pageNum = _currentPage;
+  if (!pageNum) {
+    setStatus("Open a drawing first", "error");
+    return;
+  }
+  var fileName = ProjectStore.getProject().fileName || "drawing.pdf";
+  var r = GridTool.toToml(pageNum, { fileName: fileName });
+  if (r.refused) {
+    setStatus(r.refused, "error");
+    return;
+  }
+  var base = fileName.replace(/\.pdf$/i, "");
+  ProjectStore.download(r.text, base + "-p" + pageNum + "-grid.toml", "application/toml");
+  // Snaps near half the quantum everywhere would mean the scale is off.
+  var half = r.largest.snap > 0.4 * r.quantum.m;
+  setStatus(
+    "Grid written on the " +
+      r.quantum.label +
+      " quantum; largest snap " +
+      (r.quantum.imperial
+        ? Math.round((r.largest.snap / 0.0254) * 64) + '/64"'
+        : (r.largest.snap * 1000).toFixed(2) + " mm") +
+      (r.largest.what ? " (" + r.largest.what + ")" : "") +
+      (half ? ": near half the quantum, check the scale" : ""),
+    half ? "error" : "ready"
+  );
 }
 
 /* ── JSON Import ──────────────────────────────────────── */
@@ -3434,6 +3519,7 @@ function _hydrateFromProjectData(data, pdfPageCount) {
       }
     }
     if (page.calibration) ScaleManager.restoreCalibration(pageNum, page.calibration);
+    if (page.grid) GridTool.loadGrid(pageNum, page.grid);
     if (page.rulers && page.rulers.length > 0) {
       _rulers[pageNum] = page.rulers.slice();
       rulerCount += page.rulers.length;
@@ -3525,6 +3611,7 @@ window.PP = {
   exportCSV: exportCSV,
   exportJSON: exportJSON,
   exportDXF: exportDXF,
+  exportGridToml: exportGridToml,
   // Scale panel
   openScalePanel: openScalePanel,
   closeScalePanel: closeScalePanel,
