@@ -577,7 +577,7 @@ function provenanceBlock(r) {
   const link = m.website
     ? (() => {
         const a = document.createElement("a");
-        a.className = "db-kv-link";
+        a.className = "ob-link";
         a.href = m.website;
         a.target = "_blank";
         a.rel = "noopener";
@@ -813,7 +813,7 @@ function epdMethodBlock(r) {
   const epdLink = epd.source_document_url
     ? (() => {
         const a = document.createElement("a");
-        a.className = "db-kv-link";
+        a.className = "ob-link";
         a.href = epd.source_document_url;
         a.target = "_blank";
         a.rel = "noopener";

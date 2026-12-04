@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" href="graphics/ob-logo-sm.png" />
     <meta name="robots" content="noindex,nofollow" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="obstyles.css?v=2026-12-04" />
+    <link rel="stylesheet" href="obstyles.css?v=2026-12-04b" />
   </head>
   <body>
     <div class="dep-app">
@@ -242,7 +242,7 @@
           "
         >
           Generated client-side from the manifest in this page. Last-edit timestamps live in git. See
-          <a href="https://github.com/arossti/OpenBuilding" class="db-kv-link">arossti/OpenBuilding</a> for history.
+          <a href="https://github.com/arossti/OpenBuilding" class="ob-link">arossti/OpenBuilding</a> for history.
         </footer>
       </main>
     </div>
@@ -461,7 +461,7 @@
         {
           path: "obstyles.css",
           purpose:
-            "Every page's styles in one file, scoped by html class: app-objective (OBJECTIVE), app-f280sheet, app-takeoffeh, app-landing, app-deps, app-database, under §N APP: banners.",
+            "Every deployed page's styles in one file, scoped by html class: app-objective (OBJECTIVE), app-f280sheet, app-takeoffeh, app-landing, app-deps, under §N APP: banners; §6 the controls they share.",
           usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Landing", "Deps", "Database"]
         },
         {
@@ -490,12 +490,6 @@
           path: "js/shared/polygon-map.mjs",
           purpose: "Polygons → dimensions (areas, lengths), the one map both Take Off, Eh! and OBJECTIVE's import use.",
           usedBy: ["OBJECTIVE", "Take Off, Eh!"]
-        },
-        {
-          path: "js/shared/file-handler.mjs",
-          purpose: "A first-generation JSON / CSV / xlsx open-save helper. No module imports it.",
-          usedBy: [],
-          status: "unused"
         },
 
         // ── Take Off, Eh! ──
@@ -535,7 +529,7 @@
         // ── Local only ──
         { group: "Local only — never deployed" },
         {
-          path: "database.html + js/database.mjs",
+          path: "database.html + js/database.mjs + database.css",
           purpose: "The legacy material catalogue viewer. Kept in the repo, never deployed (Andy 2026-11-25).",
           usedBy: ["Database"],
           status: "local"
@@ -714,7 +708,8 @@
     </header>
     <!-- page here -->
     <!-- Its styles go in obstyles.css under the next "§N  APP: name" banner (§12),
-         scoped with html.app-myapp — no per-page .css files.
+         scoped with html.app-myapp — no per-page .css files
+         (database.css is the one, and the Database is never deployed).
          Add the page to the cp line in .github/workflows/deploy-pages.yml,
          and to APP_FILES + USED_BY_APPS in dependencies.html. -->
     <script type="module" src="js/my-page.mjs"><\/script>
