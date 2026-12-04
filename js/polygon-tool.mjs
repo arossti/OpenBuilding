@@ -583,6 +583,12 @@ export function setFacing(pageNum, polyIdx, facing) {
   polys[polyIdx].facing = facing || null;
 }
 
+export function setTopFloor(pageNum, polyIdx, on) {
+  var polys = _polygons[pageNum];
+  if (!polys || !polys[polyIdx]) return;
+  polys[polyIdx].top_floor = on === true;
+}
+
 export function setScope(pageNum, polyIdx, scope) {
   var polys = _polygons[pageNum];
   if (!polys || !polys[polyIdx]) return;
@@ -1078,6 +1084,7 @@ export function loadPolygons(pageNum, polygons) {
       assembly_preset: p.assembly_preset || null,
       scope: p.scope === "garage" ? "garage" : "building",
       facing: p.facing || null,
+      top_floor: p.top_floor === true,
       _shrinkCandidates: p._shrinkCandidates || null,
       _pageNum: pageNum
     };

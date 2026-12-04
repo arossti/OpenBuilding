@@ -53,6 +53,7 @@
   - Files: `js/beam/pdf-bridge-import.mjs` (`envelopeByFacing`, `writeEnvelope`) and the import modal in `js/objective4.mjs`.
   - **BUILT 12-04** (`planOpenings` / `planEnvelope`). Greystone imports as 61 windows = 101.40 m² in 22 rows (8 by size only) and 5 doors = 10.37 m², and nothing is dropped. A window's head below the top of its wall goes to `eh_` (its overhang depth `ed_` is the user's). The import now writes with listeners muted and runs ONE `calculateAll`: before, each of ~360 `setValue`s recomputed and restamped the page, about 40 s, which is what stalled Playwright on 12-03.
 - **B:** the top-floor flag in Take Off's summary table (saved like `facing`), and d_85 written from it.
+  - **BUILT 12-04** (`js/shared/top-floor.mjs`, shared by both pages). Each floor row (slab foundation / above grade, building scope) has a "top floor" radio in the Facing column. One is set across the project. Until the user picks one, the default is the floor on the last floor sheet, marked "default". It is saved as `top_floor`. d_85 = that floor's inside area: Greystone A2.04 = 372.41. The traced roof no longer feeds d_85.
 - **C:** "same size as…", the window stamp in Take Off.
 - **The test for each:** import the saved Greystone JSON. Expect 61 windows = 101.40 m² in 22 rows, 5 doors = 10.37 m², d_85 = 372.41 (A2.04), and nothing dropped.
 
