@@ -123,14 +123,14 @@ const STATES = [
   { name: "database", url: "/database.html", wait: 3000 }
 ];
 
-async function snap(dir, browsers, base) {
+async function snap(dir, browsers, base, only, widths) {
   const pw = require("playwright");
   for (const which of browsers) {
     const b = which === "webkit" ? await pw.webkit.launch() : await pw.chromium.launch({ channel: "chrome" });
     const out = path.join(dir, which);
     fs.mkdirSync(out, { recursive: true });
-    for (const width of WIDTHS) {
-      for (const st of STATES) {
+    for (const width of widths || WIDTHS) {
+      for (const st of STATES.filter((s) => !only || only.includes(s.name))) {
         const ctx = await b.newContext({ viewport: { width, height: 900 } }); // fresh: no cache, no storage
         await ctx.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
         const p = await ctx.newPage();
@@ -138,6 +138,7 @@ async function snap(dir, browsers, base) {
         await p.waitForTimeout(st.wait || 1500);
         await p.evaluate(() => document.querySelectorAll(".modal.show, .modal-backdrop").forEach((m) => m.remove()));
         if (st.run) await st.run(p);
+        await p.evaluate(() => document.fonts.ready); // a CDN's icon font that arrives late is not a CSS change
         await p.waitForTimeout(400);
         const rows = await p.evaluate((props) => {
           const out = [];
@@ -206,12 +207,18 @@ const opt = (k, v) => {
 };
 if (cmd === "snap") {
   const br = opt("--browser", "both");
-  snap(d1, br === "both" ? ["chrome", "webkit"] : [br], opt("--base", "http://localhost:8831")).catch((e) => {
-    console.error(e);
-    process.exit(2);
-  });
+  const only = opt("--only", null)?.split(",");
+  const widths = opt("--width", null)?.split(",").map(Number);
+  snap(d1, br === "both" ? ["chrome", "webkit"] : [br], opt("--base", "http://localhost:8831"), only, widths).catch(
+    (e) => {
+      console.error(e);
+      process.exit(2);
+    }
+  );
 } else if (cmd === "diff") {
   diff(d1, rest[0]);
 } else {
-  console.log("usage: css-guard.cjs snap <dir> [--browser chrome|webkit|both] [--base URL] | diff <dirA> <dirB>");
+  console.log(
+    "usage: css-guard.cjs snap <dir> [--browser chrome|webkit|both] [--base URL] [--only state,…] [--width 1512,…] | diff <dirA> <dirB>"
+  );
 }
