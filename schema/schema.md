@@ -582,6 +582,8 @@ Try landscape letter and vertical letter page formats."_ Display only, print rul
 S10+ after the handoff."_ So Easy mode from S10 comes next: "Easy mode goes on from S10" below is how. **RULED the
 same day: _"Easy first then the CSS audit"_.** The audit below has not been started.
 
+**THE CSS ARC STARTED 2026-12-04: its audit, proposed standard, rulings asked and PR order are `docs/workplans/CSS-CONSOLIDATION.md`.**
+
 **AFTER EASY, the CSS arc, in Andy's words (2026-11-27, morning):** _"the next arc can consider refactoring the CSS which may
 have a lot of duplicated or separate style rules by now, it would be nice to standardize button sizes, toggles,
 sliders, fonts and other style formats if they are extensive/differnt."_
