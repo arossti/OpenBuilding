@@ -85,7 +85,9 @@ export function savePolygons(pageNum, polygons) {
         sheet_id: pageSheetId || p.sheet_id || null,
         sheet_class: pageSheetClass || p.sheet_class || null,
         assembly_preset: p.assembly_preset || null,
-        scope: p.scope === "garage" ? "garage" : "building"
+        scope: p.scope === "garage" ? "garage" : "building",
+        // a wall's facing (summary table): OBJECTIVE's import groups walls, windows and doors by it
+        facing: p.facing || null
       };
     });
     _touch();
