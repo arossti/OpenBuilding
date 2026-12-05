@@ -167,7 +167,8 @@
 
       // O4 reads one workbook version, v3.046, the sunset version (Andy 2026-12-01): ExcelMapper's cells are its
       // cells. An older workbook's rows moved (a v3.030 one reads wrong values), so any other version is refused
-      // before a value is read, and the page keeps what it had. An alert, because O4 has no #feedback-area.
+      // before a value is read, and the page keeps what it had. An alert as well as the console (Andy 2026-12-05:
+      // "keep the alert"): a refused file must not pass unseen.
       const version = this.workbookVersion(workbook);
       if (version !== "3.046") {
         const msg = version
@@ -1683,14 +1684,11 @@
       // console.log(`[FileHandler] ${message}`); // Keep logs minimal
       const feedbackArea = document.getElementById("feedback-area");
       if (feedbackArea) {
-        const colors = {
-          info: "#0dcaf0",
-          success: "#198754",
-          warning: "#ffc107",
-          error: "#dc3545",
-        };
+        // O4's heads-up console (objectivepro.html): the kind is its colour (obstyles.css .op-feedback), as V3's
+        // cyan, green, yellow and red were.
+        const kind = ["info", "success", "warning", "error"].includes(type) ? type : "info";
         feedbackArea.textContent = message;
-        feedbackArea.style.color = colors[type] || "#0dcaf0";
+        feedbackArea.dataset.kind = kind;
         if (type === "success" || type === "info") {
           setTimeout(() => {
             if (feedbackArea.textContent === message) {
