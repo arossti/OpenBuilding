@@ -1832,6 +1832,11 @@ body {
   font-size: 12px;
   font-weight: 500;
 }
+/* A unit with a slash keeps to one line (FieldManager markUnit): Firefox breaks after "/" (W/ | m²·K) where
+   Chrome and Safari do not (Andy 2026-12-05, the Firefox pass on Rakuna) */
+.op-v3 td.unit-nowrap {
+  white-space: nowrap;
+}
 
 /* Every editable value is a V4 input box (.bw-input), in §6's input fill (Andy 2026-12-05: a row's boxes match). */
 .op-v3 td.user-input,
