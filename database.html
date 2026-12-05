@@ -6,9 +6,8 @@
     <title>OpenBuilding.ca Material Database — Embodied Carbon Catalogue</title>
     <link rel="icon" type="image/svg+xml" href="graphics/ob-favicon.svg" />
     <link rel="icon" type="image/png" href="graphics/ob-logo-sm.png" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="obstyles.css?v=2026-12-05c" />
-    <link rel="stylesheet" href="database.css?v=2026-12-05c" />
+    <link rel="stylesheet" href="obstyles.css?v=2026-12-05d" />
+    <link rel="stylesheet" href="database.css?v=2026-12-05d" />
   </head>
   <body>
     <div id="db-app">
@@ -52,7 +51,9 @@
       <div id="db-controls">
         <div class="db-control-row">
           <div class="db-search-wrap">
-            <i class="bi bi-search db-search-icon"></i>
+            <svg class="ob-icon ob-icon-em db-search-icon" aria-hidden="true">
+              <use href="graphics/icons.svg#lucide-search" />
+            </svg>
             <input
               type="search"
               id="db-search"
@@ -61,7 +62,7 @@
               spellcheck="false"
             />
             <button id="db-clear-search" class="db-clear-btn" title="Clear search" hidden>
-              <i class="bi bi-x"></i>
+              <svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-x" /></svg>
             </button>
           </div>
 
@@ -76,7 +77,9 @@
               <span>EPD-only</span>
             </label>
             <button id="db-expand-toggle" class="db-util-btn" title="Expand all group sections / collapse to overview">
-              <i class="bi bi-chevron-bar-expand" id="db-expand-toggle-icon"></i>
+              <svg class="ob-icon ob-icon-em" aria-hidden="true" id="db-expand-toggle-icon">
+                <use href="graphics/icons.svg#lucide-chevrons-up-down" />
+              </svg>
               <span id="db-expand-toggle-label">Expand all</span>
             </button>
           </div>
@@ -109,7 +112,7 @@
       <section id="db-pending-panel" class="db-pending-panel" style="display: none">
         <div class="db-pending-header">
           <span class="db-pending-title">
-            <i class="bi bi-inbox"></i>
+            <svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-inbox" /></svg>
             Pending changes <span id="db-pending-count" class="db-pending-count">0</span>
           </span>
           <span class="db-pending-hint">
@@ -125,7 +128,7 @@
         <div class="db-verify-header">
           <span class="db-verify-title">Trust + Verify</span>
           <button type="button" class="db-verify-close" id="db-verify-close" title="Close">
-            <i class="bi bi-x-lg"></i>
+            <svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-x" /></svg>
           </button>
         </div>
         <div class="db-verify-body">
@@ -144,7 +147,8 @@
         <div class="db-verify-actions">
           <button type="button" id="db-verify-cancel" class="db-verify-cancel">Cancel</button>
           <button type="button" id="db-verify-commit" class="db-verify-commit">
-            <i class="bi bi-check-lg"></i> Commit (stub)
+            <svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-check" /></svg>
+            Commit (stub)
           </button>
         </div>
       </div>
@@ -167,7 +171,10 @@
           <tbody id="db-rows">
             <tr class="db-loading-row">
               <td colspan="8" class="db-loading-cell">
-                <i class="bi bi-hourglass-split"></i> Loading material catalogue…
+                <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                  <use href="graphics/icons.svg#lucide-hourglass" />
+                </svg>
+                Loading material catalogue…
               </td>
             </tr>
           </tbody>

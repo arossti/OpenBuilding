@@ -214,7 +214,9 @@ function updateExpandToggleLabel() {
   if (!label || !icon) return;
   const anyExpanded = state.expandedGroups.size > 0 || state.expanded.size > 0;
   label.textContent = anyExpanded ? "Collapse all" : "Expand all";
-  icon.className = anyExpanded ? "bi bi-chevron-bar-contract" : "bi bi-chevron-bar-expand";
+  icon
+    .querySelector("use")
+    ?.setAttribute("href", `graphics/icons.svg#lucide-${anyExpanded ? "chevrons-down-up" : "chevrons-up-down"}`);
 }
 
 function renderGroupChips() {
@@ -389,7 +391,7 @@ function renderMainRow(e) {
     <td class="num">${formatGwp(e.gwp_kgco2e)}</td>
     <td>${escapeHtml(e.functional_unit || "—")}</td>
     <td class="db-elements-cell">${renderTypicalElementsInline(e.typical_elements)}</td>
-    <td class="db-th-caret"><i class="bi bi-chevron-right db-caret"></i></td>
+    <td class="db-th-caret"><svg class="ob-icon ob-icon-em db-caret" aria-hidden="true"><use href="graphics/icons.svg#lucide-chevron-right" /></svg></td>
   `;
   return tr;
 }
@@ -464,7 +466,7 @@ function renderDetailRow(entry) {
 
   const full = state.recordCache.get(entry.id);
   if (!full) {
-    pane.innerHTML = `<div class="db-loading-cell"><i class="bi bi-hourglass-split"></i> Loading full record…</div>`;
+    pane.innerHTML = `<div class="db-loading-cell"><svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-hourglass" /></svg> Loading full record…</div>`;
   } else {
     pane.appendChild(section("Identity & Classification", [], identityBlock(full)));
     pane.appendChild(section("Manufacturer & Provenance", [], provenanceBlock(full)));
@@ -970,19 +972,19 @@ function renderPendingRow(rec) {
           <span>EPD: ${escapeHtml(epdId)}</span>
         </div>
         <div class="db-pending-row-source">
-          <i class="bi bi-file-earmark-pdf"></i> ${escapeHtml(rec.source_file)}
+          <svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-file-text" /></svg> ${escapeHtml(rec.source_file)}
           · ${escapeHtml(editor)} · ${escapeHtml(captured ? captured.slice(0, 16).replace("T", " ") : "")}
         </div>
       </div>
       <div class="db-pending-row-actions">
         <button type="button" class="db-pending-trust" data-source-file="${escapeAttr(rec.source_file)}" title="Trust: one-click commit, no review modal">
-          <i class="bi bi-lightning-charge"></i> Trust
+          <svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-zap" /></svg> Trust
         </button>
         <button type="button" class="db-pending-verify" data-source-file="${escapeAttr(rec.source_file)}" title="Trust + Verify: open the review modal">
-          <i class="bi bi-file-earmark-ruled"></i> Trust + Verify
+          <svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-file-spreadsheet" /></svg> Trust + Verify
         </button>
         <button type="button" class="db-pending-discard" data-source-file="${escapeAttr(rec.source_file)}" title="Discard this captured row">
-          <i class="bi bi-trash3"></i>
+          <svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-trash-2" /></svg>
         </button>
       </div>
     </div>
@@ -1026,9 +1028,15 @@ async function handleTrust(sourceFile) {
     if (dup) {
       const proceed = window.confirm(
         "An existing record looks like the same EPD:\n\n" +
-          "  " + (dup.indexEntry.display_name || dup.id) + "\n" +
-          "  BEAM ID: " + dup.id + "\n" +
-          "  Match: " + dup.matchType + "\n\n" +
+          "  " +
+          (dup.indexEntry.display_name || dup.id) +
+          "\n" +
+          "  BEAM ID: " +
+          dup.id +
+          "\n" +
+          "  Match: " +
+          dup.matchType +
+          "\n\n" +
           "Click OK to OVERWRITE the existing record with this EPD.\n" +
           "Click Cancel to commit this as a NEW separate entry."
       );
@@ -1270,8 +1278,12 @@ async function handleRemoveFresh(id) {
   }
   const proceed = window.confirm(
     "Remove this in-session entry?\n\n" +
-      "  " + (entry.display_name || id) + "\n" +
-      "  BEAM ID: " + id + "\n\n" +
+      "  " +
+      (entry.display_name || id) +
+      "\n" +
+      "  BEAM ID: " +
+      id +
+      "\n\n" +
       "This deletes the EPD-Parser commit from your local browser cache only.\n" +
       "The original BEAM catalogue records are never touched."
   );

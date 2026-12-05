@@ -16,7 +16,7 @@
          and the menus. -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="obstyles.css?v=2026-12-05c" />
+    <link rel="stylesheet" href="obstyles.css?v=2026-12-05d" />
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
   </head>
@@ -140,27 +140,42 @@
                 <ul class="dropdown-menu dropdown-menu-dark op-menu" aria-labelledby="obcPartBtn">
                   <li>
                     <button class="dropdown-item" type="button" data-part="2">
-                      <i class="bi bi-house-door"></i> Part 2 - Farm Buildings
+                      <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-house" />
+                      </svg>
+                      Part 2 - Farm Buildings
                     </button>
                   </li>
                   <li>
                     <button class="dropdown-item" type="button" data-part="3">
-                      <i class="bi bi-building"></i> Part 3 - Large Buildings
+                      <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-building" />
+                      </svg>
+                      Part 3 - Large Buildings
                     </button>
                   </li>
                   <li>
                     <button class="dropdown-item" type="button" data-part="9">
-                      <i class="bi bi-house"></i> Part 9 - Housing &amp; Small Buildings
+                      <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-house" />
+                      </svg>
+                      Part 9 - Housing &amp; Small Buildings
                     </button>
                   </li>
                   <li>
                     <button class="dropdown-item" type="button" data-part="10">
-                      <i class="bi bi-arrow-repeat"></i> Part 10 - Change of Use
+                      <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-refresh-cw" />
+                      </svg>
+                      Part 10 - Change of Use
                     </button>
                   </li>
                   <li>
                     <button class="dropdown-item" type="button" data-part="11">
-                      <i class="bi bi-clock-history"></i> Part 11 - Heritage &amp; Renovation
+                      <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-history" />
+                      </svg>
+                      Part 11 - Heritage &amp; Renovation
                     </button>
                   </li>
                 </ul>
@@ -185,7 +200,10 @@
                       id="obc-fill-objective"
                       title="Fill this matrix's fields that OBJECTIVE shares (project, address, practice, licence, occupancy, compliance path, climate zone, storeys) from OBJECTIVE's latest values in this browser"
                     >
-                      <i class="bi bi-box-arrow-in-down"></i> Fill from OBJECTIVE
+                      <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-import" />
+                      </svg>
+                      Fill from OBJECTIVE
                     </button>
                   </li>
                   <li>
@@ -195,7 +213,10 @@
                       id="obc-save-objective"
                       title="Save this matrix's shared fields for OBJECTIVE: they fill in there at once if it is open, or the next time it opens"
                     >
-                      <i class="bi bi-box-arrow-up"></i> Save to OBJECTIVE
+                      <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-upload" />
+                      </svg>
+                      Save to OBJECTIVE
                     </button>
                   </li>
                 </ul>
@@ -220,7 +241,10 @@
                       id="reset-imported-btn"
                       title="Reset all data and clear the saved state"
                     >
-                      <i class="bi bi-arrow-counterclockwise"></i> Reset
+                      <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-rotate-ccw" />
+                      </svg>
+                      Reset
                     </button>
                   </li>
                 </ul>
@@ -247,13 +271,19 @@
                       data-bs-target="#disclaimerModal"
                       title="Using the OBC Matrix, and the disclaimer"
                     >
-                      <i class="bi bi-info-circle"></i> Show Disclaimer
+                      <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-info" />
+                      </svg>
+                      Show Disclaimer
                     </button>
                   </li>
                   <!-- V3's notes toggle: the Notes column of every section, shown or hidden -->
                   <li>
                     <button class="dropdown-item" type="button" id="notes-toggle-btn" aria-pressed="true">
-                      <i class="bi bi-card-text"></i> <span class="obc-notes-label">Hide Notes</span>
+                      <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-notebook-text" />
+                      </svg>
+                      <span class="obc-notes-label">Hide Notes</span>
                     </button>
                   </li>
                   <li><hr class="dropdown-divider" /></li>
@@ -265,17 +295,26 @@
                       target="_blank"
                       rel="noopener"
                       title="App directory / home"
-                      ><i class="bi bi-house"></i> Home</a
+                      ><svg class="ob-icon ob-icon-em" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-house" />
+                      </svg>
+                      Home</a
                     >
                   </li>
                   <li>
                     <a class="dropdown-item" href="objectivepro.html" target="_blank" rel="noopener"
-                      ><i class="bi bi-box-arrow-up-right"></i> OBJECTIVE 4.0</a
+                      ><svg class="ob-icon ob-icon-em" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-external-link" />
+                      </svg>
+                      OBJECTIVE 4.0</a
                     >
                   </li>
                   <li>
                     <a class="dropdown-item" href="takeoffeh.html" target="_blank" rel="noopener"
-                      ><i class="bi bi-box-arrow-up-right"></i> Take Off, Eh!</a
+                      ><svg class="ob-icon ob-icon-em" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-external-link" />
+                      </svg>
+                      Take Off, Eh!</a
                     >
                   </li>
                 </ul>

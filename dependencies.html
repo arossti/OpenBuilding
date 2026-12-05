@@ -7,8 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="graphics/ob-favicon.svg" />
     <link rel="icon" type="image/png" href="graphics/ob-logo-sm.png" />
     <meta name="robots" content="noindex,nofollow" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="obstyles.css?v=2026-12-05c" />
+    <link rel="stylesheet" href="obstyles.css?v=2026-12-05d" />
   </head>
   <body>
     <div class="dep-app">
@@ -106,9 +105,18 @@
             </tbody>
           </table>
           <p class="dep-subtitle" style="margin-top: 8px">
-            <i class="bi bi-check-circle dep-status-ok"></i> loaded ·
-            <i class="bi bi-pc-display dep-status-pending"></i> local only, never deployed ·
-            <i class="bi bi-dash-circle dep-status-idle"></i> on disk (and deployed) but loaded by nothing
+            <svg class="ob-icon ob-icon-em dep-status-ok" aria-hidden="true">
+              <use href="graphics/icons.svg#lucide-circle-check" />
+            </svg>
+            loaded ·
+            <svg class="ob-icon ob-icon-em dep-status-pending" aria-hidden="true">
+              <use href="graphics/icons.svg#lucide-monitor" />
+            </svg>
+            local only, never deployed ·
+            <svg class="ob-icon ob-icon-em dep-status-idle" aria-hidden="true">
+              <use href="graphics/icons.svg#lucide-circle-minus" />
+            </svg>
+            on disk (and deployed) but loaded by nothing
           </p>
         </section>
 
@@ -183,8 +191,9 @@
               <tr>
                 <td>Bootstrap Icons</td>
                 <td>
-                  Every page here uses <code>1.11.3</code>. V3 on Cloudflare (<code>objective.openbuilding.ca</code>)
-                  still loads <code>1.10.3</code>; the icons V3's code names render the same in 1.11.3.
+                  OBJECTIVE and the OBC Matrix load <code>1.11.3</code>, for the icons V3's scripts write; every page's
+                  own icons are the sprite. V3 on Cloudflare (<code>objective.openbuilding.ca</code>) still loads
+                  <code>1.10.3</code>; the icons V3's code names render the same in 1.11.3.
                 </td>
               </tr>
               <tr>
@@ -268,8 +277,8 @@
           url: "https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css",
           kind: "css",
           purpose:
-            "Icon font — menus, toolbars, inline indicators. Take Off, Eh! moved to the sprite (graphics/icons.svg).",
-          usedBy: ["OBJECTIVE", "Landing", "Deps", "Database"]
+            "Icon font — only the icons V3's section scripts write at run time (O4's S01, S16, S19, S20; the OBC Matrix's navigation). Every page's own icons are the sprite (graphics/icons.svg); this leaves when those scripts move to it.",
+          usedBy: ["OBJECTIVE", "OBC Matrix"]
         },
         {
           name: "Bootstrap",
@@ -508,8 +517,8 @@
         {
           path: "graphics/icons.svg",
           purpose:
-            "The icon sprite: Lucide icons (ISC, vendored in graphics/icons/lucide/) and ABCD.EARTH's own Architecture glyphs (graphics/icons/abcd/), built by npm run icons from graphics/icons/icons.json.",
-          usedBy: ["Take Off, Eh!"]
+            "The icon sprite: Lucide icons (ISC, vendored in graphics/icons/lucide/), GitHub's mark from Octicons (MIT, graphics/icons/brand/) and ABCD.EARTH's own Architecture glyphs (graphics/icons/abcd/), built by npm run icons from graphics/icons/icons.json.",
+          usedBy: ["Take Off, Eh!", "OBJECTIVE", "OBC Matrix", "Landing", "Deps", "Database"]
         },
 
         // ── Builders ──
@@ -549,7 +558,7 @@
         const tr = document.createElement("tr");
         tr.dataset.depName = dep.name;
         tr.innerHTML = `
-          <td class="dep-status-cell"><i class="bi bi-hourglass dep-status-pending"></i></td>
+          <td class="dep-status-cell"><svg class="ob-icon ob-icon-em dep-status-pending" aria-hidden="true"><use href="graphics/icons.svg#lucide-hourglass" /></svg></td>
           <td><code>${escapeHtml(dep.name)}</code><br><span class="dep-subtitle">v${escapeHtml(dep.version)}</span></td>
           <td>
             <div class="dep-url">${escapeHtml(dep.url)}</div>
@@ -573,9 +582,9 @@
 
       // ── Render internal-files table ──────────────────────────────────
       const STATUS_ICON = {
-        local: `<i class="bi bi-pc-display dep-status-pending" title="local only, never deployed"></i>`,
-        unused: `<i class="bi bi-dash-circle dep-status-idle" title="on disk, loaded by nothing"></i>`,
-        live: `<i class="bi bi-check-circle dep-status-ok" title="loaded"></i>`
+        local: `<svg class="ob-icon ob-icon-em dep-status-pending" role="img"><title>local only, never deployed</title><use href="graphics/icons.svg#lucide-monitor" /></svg>`,
+        unused: `<svg class="ob-icon ob-icon-em dep-status-idle" role="img"><title>on disk, loaded by nothing</title><use href="graphics/icons.svg#lucide-circle-minus" /></svg>`,
+        live: `<svg class="ob-icon ob-icon-em dep-status-ok" role="img"><title>loaded</title><use href="graphics/icons.svg#lucide-circle-check" /></svg>`
       };
       const internalTbody = document.querySelector("#internal-table tbody");
       for (const mod of INTERNAL) {
@@ -612,8 +621,8 @@
             const icon = !uses
               ? ""
               : dep.status === "idle"
-                ? '<i class="bi bi-dash-circle dep-status-idle" title="loaded, never called"></i>'
-                : '<i class="bi bi-check dep-status-ok"></i>';
+                ? '<svg class="ob-icon ob-icon-em dep-status-idle" role="img"><title>loaded, never called</title><use href="graphics/icons.svg#lucide-circle-minus" /></svg>'
+                : '<svg class="ob-icon ob-icon-em dep-status-ok" aria-hidden="true"><use href="graphics/icons.svg#lucide-check" /></svg>';
             return `<td style="text-align:center">${icon}</td>`;
           }).join("");
         mTbody.appendChild(tr);
@@ -655,10 +664,10 @@
         const cell = tr.querySelector(".dep-status-cell");
         probeUrl(dep.url).then((ok) => {
           cell.innerHTML = !ok
-            ? '<i class="bi bi-x-circle-fill dep-status-fail" title="probe failed — check network / CORS / version"></i>'
+            ? '<svg class="ob-icon ob-icon-em dep-status-fail" role="img"><title>probe failed — check network / CORS / version</title><use href="graphics/icons.svg#lucide-circle-x" /></svg>'
             : dep.status === "idle"
-              ? '<i class="bi bi-dash-circle-fill dep-status-idle" title="reachable; loaded but never called"></i>'
-              : '<i class="bi bi-check-circle-fill dep-status-ok" title="reachable"></i>';
+              ? '<svg class="ob-icon ob-icon-em dep-status-idle" role="img"><title>reachable; loaded but never called</title><use href="graphics/icons.svg#lucide-circle-minus" /></svg>'
+              : '<svg class="ob-icon ob-icon-em dep-status-ok" role="img"><title>reachable</title><use href="graphics/icons.svg#lucide-circle-check" /></svg>';
           if (ok) okCount++;
           else failCount++;
           doneCount++;
@@ -694,7 +703,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>OpenBuilding.ca — My Page</title>
     <link rel="icon" type="image/svg+xml" href="graphics/ob-favicon.svg" />
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="obstyles.css" />
   </head>
   <body>

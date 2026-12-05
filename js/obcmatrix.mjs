@@ -225,7 +225,8 @@ function addDirectoryLink() {
   a.target = "_blank";
   a.rel = "noopener";
   a.title = "Find your profile in the OAA's member directory, then paste its address into 1.10";
-  a.innerHTML = 'OAA directory <i class="bi bi-box-arrow-up-right"></i>';
+  a.innerHTML =
+    'OAA directory <svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-external-link" /></svg>';
   label.append(" ", a);
 }
 
