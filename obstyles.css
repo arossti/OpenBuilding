@@ -1376,7 +1376,9 @@ a.btn-sm {
   border-color: var(--accent-lit);
 }
 .btn-outline-secondary,
-.btn-secondary {
+.btn-outline-secondary:disabled,
+.btn-secondary,
+.btn-secondary:disabled {
   background: transparent;
   border-color: var(--border);
   color: var(--text);
