@@ -175,17 +175,23 @@ async function snap(dir, browsers, base, only, widths, pc, dpr) {
               const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
               const inner = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
               row.lines = block ? Math.max(1, Math.round(inner / lh)) : 1;
-              let g = el;
-              let bg = "rgb(0, 0, 0)";
-              while (g) {
-                const c = getComputedStyle(g).backgroundColor;
-                if (c && c !== "transparent" && !/rgba\([^)]*,\s*0\)$/.test(c)) {
-                  bg = c;
+              // The ground: each translucent wash up the tree, laid over the first opaque one (black if none)
+              const layers = [];
+              let base = [0, 0, 0];
+              for (let g = el; g; g = g.parentElement) {
+                const m = getComputedStyle(g).backgroundColor.match(/rgba?\(([^)]*)\)/);
+                if (!m) continue;
+                const [cr, cg, cb, ca = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
+                if (ca === 0) continue;
+                if (ca >= 1) {
+                  base = [cr, cg, cb];
                   break;
                 }
-                g = g.parentElement;
+                layers.push([cr, cg, cb, ca]);
               }
-              row.ground = bg;
+              for (const [cr, cg, cb, ca] of layers.reverse())
+                base = base.map((v, i) => v * (1 - ca) + [cr, cg, cb][i] * ca);
+              row.ground = `rgb(${base.map((v) => Math.round(v)).join(", ")})`;
             }
             out.push(row);
             [...el.children].forEach((c, i) => walk(c, `${key}>${c.tagName.toLowerCase()}${i}`));

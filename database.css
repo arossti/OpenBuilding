@@ -47,8 +47,9 @@
   text-decoration: none;
 }
 .db-nav .nav-btn.active {
-  background: var(--accent-lit);
+  background: transparent;
   border-color: var(--accent-lit);
+  color: var(--accent-lit);
   cursor: default;
 }
 
@@ -174,21 +175,6 @@
 }
 .db-toggle:hover {
   color: var(--text);
-}
-
-.db-util-btn {
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  color: var(--text-dim);
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 11px;
-  font-family: var(--font);
-  cursor: pointer;
-}
-.db-util-btn:hover {
-  color: var(--text);
-  border-color: var(--accent-lit);
 }
 
 .db-result-bar {

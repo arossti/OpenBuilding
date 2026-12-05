@@ -110,23 +110,6 @@
   opacity: 0.8;
 }
 
-/* ── Navigation Button (cross-app link) ───────────────── */
-.nav-btn {
-  background: var(--accent);
-  border: 1px solid var(--accent-lit);
-  color: #fff;
-  padding: 3px 10px;
-  border-radius: 3px;
-  cursor: pointer;
-  font-size: 12px;
-  font-family: var(--font-body);
-  text-decoration: none;
-  transition: background 0.15s;
-}
-.nav-btn:hover {
-  background: var(--accent-lit);
-}
-
 /* ── Key Hint Badges ──────────────────────────────────── */
 .key-hint {
   display: inline-block;
@@ -151,7 +134,7 @@ html.theme-dark {
   --bg-panel: var(--ob-panel-2);
   --border: var(--ob-line);
   --text: var(--ob-text);
-  --text-dim: var(--ob-dim);
+  --text-dim: #96969c; /* --ob-dim (#8b8b92) is 4.22:1 on the panels; this is 4.86, and 4.59 on an input */
   --sidebar-w: 240px;
   --toolbar-h: 42px;
   --statusbar-h: 28px;
@@ -228,30 +211,7 @@ html.theme-dark body {
   flex-shrink: 0;
 }
 
-/* ── Toolbar Controls ─────────────────────────────────── */
-.tool-btn {
-  background: transparent;
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 4px 10px;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 12px;
-  font-family: var(--font);
-  transition:
-    background 0.15s,
-    border-color 0.15s;
-}
-.tool-btn:hover {
-  background: var(--bg-panel);
-  border-color: var(--accent);
-}
-.tool-btn.active {
-  background: var(--accent);
-  border-color: var(--accent-lit);
-  color: #fff;
-}
-
+/* ── Toolbar Controls (the buttons are §6's) ──────────── */
 /* Icon sizing in toolbar buttons */
 .tool-btn i,
 .export-btn i {
@@ -829,20 +789,6 @@ html.theme-dark body {
   color: var(--text-dim);
 }
 
-.browse-btn {
-  background: var(--accent);
-  color: #fff;
-  border: none;
-  padding: 8px 20px;
-  border-radius: 5px;
-  font-size: 13px;
-  cursor: pointer;
-  font-family: var(--font);
-}
-.browse-btn:hover {
-  background: var(--accent-lit);
-}
-
 #file-input {
   display: none;
 }
@@ -1318,6 +1264,165 @@ html.theme-dark body {
   margin-bottom: 2px;
 }
 
+/* Buttons (ruling 4): two sizes × four kinds, defined here once. A page's button takes them by its class below;
+   a new button takes .ob-btn (+ .ob-btn-sm, + .ob-btn-primary / -danger / -quiet).
+   - regular, 26 px: 13 px text, padding 4 / 10, radius 4. small, 20 px: 12 px text, padding 1 / 6, radius 3.
+   - default: line border, no fill. primary: the deep fill, white (5.36:1; the Reference's red, 4.83:1).
+     danger: red fill, white (4.83:1). quiet: no border until hovered.
+   Bootstrap's .btn-sm is the small size, and its kinds read the same tokens (its own variables, so its hover, focus
+   and active states follow). Not here: Take Off's grid-corner chip (a label on the sheet), the sidebar's tabs, the
+   fold arrows (the icons PR), the switch's labels and menu items (PR 4). */
+:root {
+  --btn-primary: var(--ob-sel);
+  --btn-danger: #dc2626;
+}
+body.reference-mode #op-main {
+  --btn-primary: #dc2626;
+}
+.ob-btn,
+.op-action-btn,
+.op-menu-btn,
+.tool-btn,
+.browse-btn,
+.db-util-btn,
+.ob-btn-sm,
+.nav-btn,
+.dep-copy-btn,
+.op-v3 .host-add-btn,
+.op-v3 .host-remove-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 16px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.ob-btn-sm,
+.nav-btn,
+.dep-copy-btn,
+.op-v3 .host-add-btn,
+.op-v3 .host-remove-btn,
+button.btn-sm,
+a.btn-sm {
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.ob-btn:hover,
+.op-action-btn:hover,
+.op-menu-btn:hover,
+.op-menu-btn.show,
+.tool-btn:hover,
+.browse-btn:hover,
+.db-util-btn:hover,
+.ob-btn-sm:hover,
+.dep-copy-btn:hover,
+.op-v3 .host-add-btn:hover,
+.op-v3 .host-remove-btn:hover {
+  background: var(--bg-panel);
+  border-color: var(--accent-lit);
+  color: var(--text);
+}
+.ob-btn-primary,
+.op-action-btn.primary,
+.tool-btn.active,
+.browse-btn.primary,
+.nav-btn {
+  background: var(--btn-primary);
+  border-color: var(--accent-lit);
+  color: #fff;
+}
+.ob-btn-primary:hover,
+.op-action-btn.primary:hover,
+.tool-btn.active:hover,
+.browse-btn.primary:hover,
+.nav-btn:hover {
+  background: var(--btn-primary);
+  border-color: #fff;
+  color: #fff;
+}
+.ob-btn-danger {
+  background: var(--btn-danger);
+  border-color: var(--ob-ref);
+  color: #fff;
+}
+.ob-btn-quiet,
+.op-menu-btn {
+  border-color: transparent;
+}
+.ob-btn:disabled,
+.op-action-btn.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.ob-btn:focus-visible,
+.op-menu-btn:focus-visible,
+.tool-btn:focus-visible {
+  outline: none;
+  border-color: var(--accent-lit);
+}
+.btn-outline-secondary,
+.btn-secondary {
+  background: transparent;
+  border-color: var(--border);
+  color: var(--text);
+}
+.btn-outline-secondary:hover,
+.btn-outline-secondary:focus,
+.btn-outline-secondary:active,
+.btn-secondary:hover,
+.btn-secondary:focus,
+.btn-secondary:active {
+  background: var(--bg-panel);
+  border-color: var(--accent-lit);
+  color: var(--text);
+}
+button.btn-primary,
+button.btn-primary:disabled,
+button.btn-outline-secondary.active {
+  background: var(--btn-primary);
+  border-color: var(--accent-lit);
+  color: #fff;
+}
+button.btn-danger {
+  background: var(--btn-danger);
+  border-color: var(--ob-ref);
+  color: #fff;
+}
+button.btn-primary:hover,
+button.btn-primary:focus,
+button.btn-primary:active,
+button.btn-danger:hover,
+button.btn-danger:focus,
+button.btn-danger:active {
+  border-color: #fff;
+  color: #fff;
+}
+button.btn-primary:hover,
+button.btn-primary:focus,
+button.btn-primary:active {
+  background: var(--btn-primary);
+}
+button.btn-danger:hover,
+button.btn-danger:focus,
+button.btn-danger:active {
+  background: var(--btn-danger);
+}
+
 /* ═════════════════════════════════════════════════════════════
    §8  APP: OBJECTIVE 4.0 — the targeted energy use intensity tool
    ═════════════════════════════════════════════════════════════ */
@@ -1579,12 +1684,6 @@ body {
 .op-v3 .data-table td.description-cell select {
   font-size: 12px;
 }
-.op-v3 .host-add-btn,
-.op-v3 .host-remove-btn {
-  padding: 1px 4px;
-  font-size: 10px;
-  margin-right: 2px;
-}
 .op-v3 .data-table td.description-cell .opaque-net {
   font-size: 10px;
   margin: 0;
@@ -1709,15 +1808,7 @@ body {
 }
 .op-v3 .host-add-btn,
 .op-v3 .host-remove-btn {
-  background: var(--bg-panel);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 2px 6px;
-  font-size: 12px;
-  line-height: 1.3;
   margin-right: 3px;
-  cursor: pointer;
 }
 .op-v3 .data-table td.description-cell .overhang,
 .op-v3 .data-table td.description-cell .opening-host-note {
@@ -1896,12 +1987,6 @@ body {
     2px 2px 4px rgba(0, 0, 0, 0.5),
     0 0 6px rgba(34, 211, 238, 0.5);
 }
-.op-v3 .btn-outline-secondary,
-.op-v3 .btn-secondary {
-  background: var(--bg-panel);
-  color: var(--text);
-  border: 1px solid var(--border);
-}
 
 /* Light panels V3's scripts inject with inline styles (S16's controls and
    placeholder, S17's placeholder, S20's notes and QC report, S01's gauge
@@ -1932,26 +2017,20 @@ body {
   border-color: var(--border) !important;
   background: var(--bg-panel);
 }
-.op-v3 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent-lit);
-  color: #fff;
-}
-.op-v3 .btn-primary:hover {
-  background: var(--accent-lit);
-}
-/* V3's plain buttons (S11's + skylight / + window / + door, its +/−):
-   V4 action buttons, small. */
+/* V3's plain buttons (S11's + skylight / + window / + door, its +/−): §6's small default button. !important over
+   the inline styles V3's scripts write. */
 .op-v3 button:not(.btn):not(.bw-asm-toggle) {
-  background: var(--bg-panel) !important;
+  background: transparent !important;
   color: var(--text) !important;
   border: 1px solid var(--border) !important;
   border-radius: 3px;
   font-size: 12px;
+  line-height: 16px;
   padding: 1px 6px;
   cursor: pointer;
 }
 .op-v3 button:not(.btn):not(.bw-asm-toggle):hover {
+  background: var(--bg-panel) !important;
   border-color: var(--accent-lit) !important;
 }
 /* "Using this calculator" (#disclaimerModal): V3's disclaimer modal, dark, with its yellow header and the
@@ -2143,25 +2222,12 @@ body {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
-  padding: 8px 14px 0;
+  padding: 4px 14px;
   background: var(--bg);
 }
 /* In the Reference model the band that names it sits right under the row */
 body.reference-mode #op-action-bar {
-  padding-bottom: 8px;
-}
-.op-action-btn {
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  color: var(--text);
-  padding: 4px 12px;
-  border-radius: 4px;
-  font-size: 12px;
-  font-family: var(--font);
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
+  padding-bottom: 12px;
 }
 #op-action-bar .op-action-btn,
 #op-action-bar .op-menu-btn,
@@ -2179,27 +2245,8 @@ body.reference-mode #op-action-bar {
   align-items: center;
   gap: 2px;
 }
-.op-menu-btn {
-  background: transparent;
-  border: 1px solid transparent;
-  color: var(--text);
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 13px;
-  font-family: var(--font);
-  cursor: pointer;
-}
-.op-menu-btn:hover,
-.op-menu-btn.show {
-  background: var(--bg-panel);
-  border-color: var(--border);
-}
 .op-menu-btn.show {
   color: var(--ob-accent);
-}
-.op-menu-btn:focus-visible {
-  outline: none;
-  border-color: var(--ob-accent);
 }
 .op-menu.dropdown-menu,
 .op-submenu {
@@ -2319,21 +2366,6 @@ body.reference-mode #op-action-bar {
   #sample-project-list .list-group-item {
     white-space: normal;
   }
-}
-.op-action-btn:hover {
-  border-color: var(--accent-lit);
-}
-.op-action-btn.primary {
-  background: var(--accent);
-  border-color: var(--accent-lit);
-  color: #fff;
-}
-.op-action-btn.primary:hover {
-  background: var(--accent-lit);
-}
-.op-action-btn.disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
 }
 .op-action-sep {
   width: 1px;
@@ -2957,17 +2989,11 @@ table.bw-pdf-import-table .delta.overwrite {
   border: 1px solid var(--border);
   border-radius: 4px;
 }
-.op-v3 .parallel-coordinates-controls .btn-sm,
-.op-v3 .wombat-controls .btn-sm {
-  font-size: 12px;
-  padding: 4px 12px;
-}
 .op-v3 #s18ActivateBtn,
 .op-v3 #wombat-activate-btn {
   flex-shrink: 0;
   margin-right: 6px;
   min-width: 160px;
-  padding: 4px 14px;
 }
 .op-v3 .parallel-coordinates-controls button:disabled:not(#s18ActivateBtn),
 .op-v3 .wombat-controls button:disabled:not(#wombat-activate-btn) {
@@ -2987,7 +3013,6 @@ table.bw-pdf-import-table .delta.overwrite {
   gap: 6px;
 }
 .op-v3 .parallel-coordinates-controls .btn-sm {
-  padding: 4px 8px;
   white-space: nowrap;
 }
 .op-v3 .parallel-coordinates-controls #s18ActivateBtn {
@@ -3693,14 +3718,14 @@ html.app-obc .expandable-add-btn:hover,
 html.app-obc .expandable-remove-btn:hover,
 html.app-obc .expandable-add-btn:active,
 html.app-obc .expandable-remove-btn:active {
-  background: var(--bg-panel) !important;
+  background: transparent !important;
   color: var(--text) !important;
   border: 1px solid var(--border) !important;
   border-radius: 3px !important;
   padding: 1px 6px !important;
   font-size: 12px !important;
   font-weight: 400 !important;
-  line-height: 1.3 !important;
+  line-height: 16px !important;
   min-width: 0 !important;
   height: auto !important;
   margin: 0 3px 0 0 !important;
@@ -4563,20 +4588,6 @@ table.dep-table tr.dep-group td {
 }
 .dep-status-pending {
   color: var(--text-dim);
-}
-.dep-copy-btn {
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  color: var(--text-dim);
-  padding: 1px 8px;
-  border-radius: 3px;
-  font-size: 10px;
-  font-family: var(--font-mono);
-  cursor: pointer;
-}
-.dep-copy-btn:hover {
-  color: var(--text);
-  border-color: var(--accent-lit);
 }
 .dep-copy-btn.copied {
   color: var(--accent-lit);
