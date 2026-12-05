@@ -454,6 +454,17 @@ TEUI.FieldManager = (function () {
   const STATIC_NUMBER = /^[-−]?\$?[\d,]*\.?\d+%?$/;
   // A row does not repeat its own ID (Andy 2026-11-27: "let's be sure ... we don't duplicate ID row and
   // name"): where the ID beside a value or leading a caption is the row's own, it is not drawn again.
+  // A unit written as one token with a slash (W/m²·K, kWh/yr, Bq/m³) keeps to one line: Firefox may break a line
+  // after a "/", and in an auto-sized table shrinks a narrow column to "W/" (Andy 2026-12-05, the Firefox pass).
+  // Display only (obstyles.css .unit-nowrap); a field's cell and a cell holding controls are left alone.
+  const UNIT_TOKEN = /^\S*\/\S*$/;
+  function markUnit(cellElement) {
+    if (cellElement.hasAttribute("data-field-id") || cellElement.children.length > 0) return;
+    if (UNIT_TOKEN.test(cellElement.textContent.trim())) {
+      cellElement.classList.add("unit-nowrap");
+    }
+  }
+
   function markCellId(cellElement, rowId) {
     if (
       cellElement.classList.contains("id-cell") ||
@@ -894,6 +905,7 @@ TEUI.FieldManager = (function () {
           }
 
           markCellId(cellElement, rowDef.id);
+          markUnit(cellElement);
           rowElement.appendChild(cellElement);
         });
 
