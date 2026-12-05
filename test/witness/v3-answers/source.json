@@ -1,0 +1,9 @@
+{
+  "what": "V3's answers: every [data-field-id] on V3's page after File > Load Sample of each case, read in WebKit",
+  "url": "http://localhost:8791/index.html",
+  "andyRndCommit": "036f0350af07a6d325401f1c759ba0bf8e805abb",
+  "playwright": "1.56.1",
+  "frozen": "2026-12-05",
+  "cases": 16,
+  "andyRndNote": "036f035 is the branch docs-v4-pointer: one docs file on top of main 645784e, so V3's code is main's"
+}

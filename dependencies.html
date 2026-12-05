@@ -61,9 +61,10 @@
         <section class="dep-section">
           <h2>1. External libraries — version-pinned</h2>
           <p class="lede">
-            OBJECTIVE 4.0 runs V3's engine and sections verbatim (<code>src/</code>), so its libraries are V3's, as
-            classic scripts, at V3's versions except SheetJS (0.20.3, for its security fixes). Take Off, Eh! keeps
-            PDF.js local. The Builders load nothing: each is one self-contained page published from ABCD.EARTH.
+            OBJECTIVE 4.0's engine and sections (<code>src/</code>) came from V3 and are maintained here, so its
+            libraries are V3's, as classic scripts, at V3's versions except SheetJS (0.20.3, for its security fixes).
+            Take Off, Eh! keeps PDF.js local. The Builders load nothing: each is one self-contained page published from
+            ABCD.EARTH.
           </p>
           <table class="dep-table" id="cdn-table">
             <thead>
@@ -375,7 +376,7 @@
         {
           path: "src/core/*.js (+ computation/, model/, ui/)",
           purpose:
-            "V3's engine, verbatim, as classic scripts in V3's order: StateManager, Calculator, FieldManager, Reference* (Target / Reference), FileHandler + ExcelMapper, the climate (ClimateStation*), Aim2, Basesimp, F280Weather, Cooling + CoolingISO52016, the computation graph, the multi-model state, DOMBridge.",
+            "OBJECTIVE's engine (from V3, maintained here), as classic scripts in V3's order: StateManager, Calculator, FieldManager, Reference* (Target / Reference), FileHandler + ExcelMapper, the climate (ClimateStation*), Aim2, Basesimp, F280Weather, Cooling + CoolingISO52016, the computation graph, the multi-model state, DOMBridge.",
           usedBy: ["OBJECTIVE"]
         },
         {
@@ -385,8 +386,7 @@
         },
         {
           path: "src/sections/Section01–21.js",
-          purpose:
-            "V3's sections S01–S21 (+ Section16C), verbatim but for the units-in-brackets captions and Section16's wire-once guard.",
+          purpose: "OBJECTIVE's sections S01–S21 (+ Section16C), from V3, maintained here.",
           usedBy: ["OBJECTIVE"]
         },
         {

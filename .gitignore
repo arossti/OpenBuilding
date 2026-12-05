@@ -38,3 +38,6 @@ data/beam/
 # the extension rules miss.
 docs/PDF References/EPD SAMPLES/BEAM 639 Rows/
 docs/PDF References/EPD-scaling-sets/
+
+# Playwright test runner output (npx playwright test)
+test-results/

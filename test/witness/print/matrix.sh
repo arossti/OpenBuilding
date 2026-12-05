@@ -2,7 +2,7 @@
 # The print matrix: Chrome and the system WebKit (Safari's engine and print path), Letter landscape and portrait,
 # WebKit under three host margin settings (0, 0.25 and 0.6 in: Safari's own are not known to the page).
 #   test/witness/print/matrix.sh <out dir> [url]
-# Needs: NODE_PATH at a node_modules with playwright, the machine's Chrome, Xcode's command line tools (swiftc),
+# Needs: npm install (Playwright), the machine's Chrome, Xcode's command line tools (swiftc),
 # poppler (pdftotext, pdftoppm). Serve the repo first (schema/scripts/nocache-serve.py 8831).
 # What it must show: on every line no section cut, disclaimerPages 1; on every ruler line the column whole on
 # the sheet (18 → 774 pt landscape, 18 → 594 pt portrait) at the same pt per column px in both engines.

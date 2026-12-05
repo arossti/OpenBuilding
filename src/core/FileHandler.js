@@ -152,9 +152,30 @@
       event.target.value = null; // Reset file input
     }
 
+    // The workbook's version, from REPORT!D2 ("The Targeting EUI Calculator BETA v3.046"), or null.
+    workbookVersion(workbook) {
+      const d2 = workbook?.Sheets?.REPORT?.D2;
+      const m = /v(3\.\d{3})/.exec(String(d2?.v ?? ""));
+      return m ? m[1] : null;
+    }
+
     processImportedExcel(workbook) {
       if (!this.excelMapper) {
         this.showStatus("Excel Mapper module is not available.", "error");
+        return;
+      }
+
+      // O4 reads one workbook version, v3.046, the sunset version (Andy 2026-12-01): ExcelMapper's cells are its
+      // cells. An older workbook's rows moved (a v3.030 one reads wrong values), so any other version is refused
+      // before a value is read, and the page keeps what it had. An alert, because O4 has no #feedback-area.
+      const version = this.workbookVersion(workbook);
+      if (version !== "3.046") {
+        const msg = version
+          ? `This workbook is OBJECTIVE v${version}; only v3.046 can be read.`
+          : "This workbook does not say which OBJECTIVE version it is (REPORT!D2); only v3.046 can be read.";
+        console.warn(`[FileHandler] Excel import refused: ${msg}`);
+        this.showStatus(msg, "warning");
+        alert(msg);
         return;
       }
 

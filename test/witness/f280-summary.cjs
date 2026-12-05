@@ -2,7 +2,6 @@
 // CSA F280-12 Cl. 7.1 a) asks a report for the input data of Annex D's summary sheet, and Cl. 8.3.2 a) - b) has the
 // verification agent review it against Annex D and Table E.1.
 //
-//   export NODE_PATH=../andy-rnd/node_modules
 //   node test/witness/f280-summary.cjs [out dir]     # with an out dir: the sheet's print PDF, by the machine's Chrome
 //
 // On case 02 with F280 Mode On. What must hold:

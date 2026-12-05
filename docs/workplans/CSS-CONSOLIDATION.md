@@ -48,7 +48,7 @@ controls took about the lines the pages' own copies gave up. The gain there is o
 ### What remains, in order
 
 1. **The O4 self-sufficiency PR** (Andy 2026-12-01): Playwright installed in this repo, V3's answers frozen into
-   a fixture, the v3.046 Excel guard.
+   a fixture, the v3.046 Excel guard. Opened 2026-12-05 (branch `O4-Self-Sufficiency`); the CSS arc is done.
 
 **Loose ends:**
 
@@ -74,7 +74,6 @@ To make it, serve main from a detached worktree (`nocache-serve.py`), with `data
 <worktree>/data`: git ignores `data/`, and without it Take Off's sample and the Database's catalogue fail to load and
 diff as false differences); the branch is served from the repo. Then:
 
-    export NODE_PATH=../andy-rnd/node_modules
     node test/witness/css-guard.cjs snap <main-sha> --base http://localhost:<main port>   # once per merge
     node test/witness/css-guard.cjs snap <after> --base http://localhost:<branch port>
     node test/witness/css-guard.cjs diff <main-sha> <after>

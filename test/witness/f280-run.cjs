@@ -1,6 +1,5 @@
 // CSA F280-12 Cl. 8.2: the qualified operator's run of the verification agent's case files on OBJECTIVE 4.0.
 //
-//   export NODE_PATH=../andy-rnd/node_modules
 //   node test/witness/f280-run.cjs <case inputs dir> <out dir> [--url <page>] [--annexj <fixture.json>]
 //                                  [--only <regex on case id>] [--jobs <n>]
 //
