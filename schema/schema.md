@@ -2071,6 +2071,53 @@ Witnesses to write with it:
    a surprise.
 3. The Duplex's Actual (14.8) and Target (13.2) are far below the other cases'. Not looked into.
 
+## 12. The F280 verification, Rev. 1: follow-ups (from Kieran's report, signed 2026-12-05)
+
+Kieran's report (CSA F280-12 Verification Report, Rev. 1, interim, 4 December 2026; signed by the QO 2026-12-05) is
+private, in the `KT F280 Validation Runs` folder. Here are only its counts and what it asks of the software. It
+verifies OBJECTIVE 4.0 at tag `f280-run-2026-11-26` (`dbd20df`): 100 of 107 required outputs pass, and the 6 not
+validated are attributed to two suspected errata in the Standard (E01, E26), which have been referred to CSA. No
+output fails on the software's account. The whole-house claim (Cl. 8.1.2 b)) waits on CSA's disposition; the report
+is revised then (Rev. 2).
+
+### 12.1 The summary sheet (Cl. 8.3.2 report review: 6 fields marked N, none affects the claim)
+
+1. **Field 15, Recovery % (finding I20, software).** The sheet prints the ATRE (0 %) "in the design loads"; the
+   heat loss uses the sensible recovery (76 %). Checked 2026-12-05: `src/sections/nodes/F280ComplianceNodes.js` takes
+   the heat loss's recovery from S13 d_118 (the sensible effectiveness) and only the cooling ventilation gain
+   (Cl. 6.2.7) from the ATRE, l_123. So `src/core/F280Summary.js` field 15 (and the printed sheet's field 15) should
+   print the sensible recovery for the heat loss, with the ATRE named as the cooling gain's. Display only; no value moves.
+2. **Field 21, Internal shading (finding I20, software).** The sheet prints nothing; the report asks for "None" when
+   no interior shading is entered. Display only (`none(21, …)` in `F280Summary.js`).
+3. **Fields 9, 16, 17, 19 (the case file, not the software).** Dimensional information based on, Front facing and
+   the two Assumed? fields have inputs in S21 (F.47–F.50); the base-case file leaves them empty. The operator does not
+   modify the VA's case files, so the values come from Kieran (his run list, VS-02) for Rev. 2.
+
+### 12.2 What the report names as limits (candidates, each Andy's to rule)
+
+4. **Interior shading (Cl. 8.3.5).** O4 has no interior-shading input; the Table 4 factors went in through each
+   window's summer shading %. An interior-shading category per window would carry it, and fill field 21 with a value.
+5. **Foundations (finding I17; Cl. 8.3.10).** Archetypes 2–4 were run with O4's single foundation as an equivalent
+   input (bias small, no change of outcome). Cl. 8.3.10 (perimeter insulation at a walk-out slab, insulation under the
+   full slab) is outside the claim and was not run. More than one foundation per building, which the frost-wall
+   question (§4 V4-7) also asks for, would let Cl. 8.3.10 be run and the claim widen.
+6. **Room by room (Cl. 8.4.2, Cl. 8.3.4 b)).** O4 is single-zone; room-by-room accuracy is outside the claim. Noted,
+   not planned here.
+7. **AIM-2 in NRCan's calculator.** The report lists the AIM-2 and BASESIMP components as not reproduced by the VA in
+   NRCan's calculators, with an AIM-2 run sheet prepared (R21). The operator's AIM2.xls witness of 2026-11-26 (private
+   folder, `diagnostics/i19-aim2-xls-witness.csv`: NRCan's workbook, computed by Excel, equals O4's leakage rates for
+   the eight A3 / A4 models of the 1960s and 1980s) may answer part of it: offer it to Kieran.
+
+### 12.3 What it means for the engine from now on
+
+8. **The verified build is `dbd20df`.** Any change to a calculation after it (§11 F280 Mode, an interior-shading
+   input, foundations) is re-run through `test/witness/f280-run.cjs` on Kieran's 45 files before it ships, and the
+   results go to Kieran for Rev. 2. Display-only changes (12.1, items 1–2) need the summary sheet's check (R16), not
+   a re-run. `parity.cjs` ALL MATCH since the tag says the 16 cases did not move; it does not cover the 45.
+9. **The name.** The report verifies "OBJECTIVE 4.0". If O4 is badged 5.0 (§4 V4-6), the record keeps the verified
+   identity: OBJECTIVE 4.0 at `dbd20df`.
+10. **§11 (F280 Mode) waited for this review.** The review is in; §11 is unblocked, under item 8.
+
 ## Appendix — Changelog
 
 - 2026-11-25: P0 shipped on `ob-landing-cleanup` (HUD, S01–S22 sidebar, BEAM tabs deleted, Glossary = S22).
