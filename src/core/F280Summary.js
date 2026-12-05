@@ -284,12 +284,15 @@
             "S13 V.1.1",
             "the unit's make and model are not carried"
           ),
+          // Field 15 is the recovery the heat loss uses: the sensible effectiveness, S13 d_118 (F280ComplianceNodes,
+          // Cl. 5.2.3.2). The ATRE (l_123) is the cooling ventilation gain's only (Cl. 6.2.7). Before 2026-12-05 the
+          // field printed the ATRE "in the design loads" (Kieran's report review, finding I20).
           field(
             15,
             "Recovery %",
-            Number.isFinite(atre) ? `${trim(atre, 1)} % in the design loads` : "",
-            "S13 V.3.3 ATRE",
-            Number.isFinite(sre) ? `the annual figures use the SRE, ${trim(sre, 1)} % (S13 V.1.1)` : ""
+            Number.isFinite(sre) ? `${trim(sre, 1)} % sensible, in the heat loss` : "",
+            "S13 V.1.1 SRE",
+            Number.isFinite(atre) ? `the cooling ventilation gain uses the ATRE, ${trim(atre, 1)} % (S13 V.3.3)` : ""
           ),
           field(16, "Front facing", recorded(facing), "S21 F.48", "a record: each wall's facing is its S11 row's"),
           field(17, "Assumed? (front facing)", recorded(inp("f280_facing_assumed")), "S21 F.49"),
@@ -320,11 +323,13 @@
             "S12 B.19.5, B.19.7, B.19.8",
             "AIM-2's terrain and shielding classes"
           ),
-          none(
+          // "None", as Table E.1 asks when no category applies (Kieran's report review, finding I20, 2026-12-05).
+          field(
             21,
             "Internal shading",
-            "OBJECTIVE holds no interior-shading category. Each window's summer shading % (the schedule below) is its one shading input: an overhang sets it by Annex A, otherwise it is typed.",
-            "S10 summer shading %"
+            "None",
+            "S10 summer shading %",
+            "OBJECTIVE holds no interior-shading category. Each window's summer shading % (the schedule below) is its one shading input: an overhang sets it by Annex A, otherwise it is typed."
           ),
           field(22, "Occupants", trim(inp("d_63"), 1), "S09 G.1.1"),
           field(23, "Units", "Metric (SI)", "fixed", "OBJECTIVE calculates and reports in SI"),
@@ -469,10 +474,10 @@
     const shorts = {
       13: ventRate > 0 ? "Included" : "Not included",
       14: sre > 0 || atre > 0 ? `Yes, ${recoveryType || "HRV"}` : "No",
-      15: Number.isFinite(atre) ? `${trim(atre, 1)} %` : "",
+      15: Number.isFinite(sre) ? `${trim(sre, 1)} %` : "",
       18: [tightness, ach50 > 0 ? `${trim(ach50, 2)} ACH50` : ""].filter(has).join(", "),
       20: [terrain, wallShield].filter(has).join("; "),
-      21: "see the window schedule",
+      21: "None",
     };
     all.forEach(f => {
       if (shorts[f.no] !== undefined) f.short = shorts[f.no];

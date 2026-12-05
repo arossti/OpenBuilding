@@ -2097,16 +2097,19 @@ is revised then (Rev. 2).
 
 4. **Interior shading (Cl. 8.3.5).** O4 has no interior-shading input; the Table 4 factors went in through each
    window's summer shading %. An interior-shading category per window would carry it, and fill field 21 with a value.
-5. **Foundations (finding I17; Cl. 8.3.10).** Archetypes 2–4 were run with O4's single foundation as an equivalent
-   input (bias small, no change of outcome). Cl. 8.3.10 (perimeter insulation at a walk-out slab, insulation under the
-   full slab) is outside the claim and was not run. More than one foundation per building, which the frost-wall
-   question (§4 V4-7) also asks for, would let Cl. 8.3.10 be run and the claim widen.
+5. **Foundations (finding I17; Cl. 8.3.10).** The report says Archetypes 2–4 were run with "OBJECTIVE's single
+   foundation as an equivalent input" (bias small, no change of outcome). **Corrected by Andy 2026-12-05:** that is
+   not entirely accurate. S11 already takes several walls and slabs below grade (B.9, B.10 and four more rows, each
+   with its own type, area or L × W, and RSI). What is single is the BASESIMP foundation configuration (S03 G.4.4),
+   one per building, which sets the ground's heat loss. Cl. 8.3.10 (perimeter insulation at a walk-out slab,
+   insulation under the full slab) is outside the claim and was not run. Tell Kieran the below-grade rows exist; a
+   second BASESIMP configuration, which the frost-wall question (§4 V4-7) may also need, is the open part.
 6. **Room by room (Cl. 8.4.2, Cl. 8.3.4 b)).** O4 is single-zone; room-by-room accuracy is outside the claim. Noted,
    not planned here.
 7. **AIM-2 in NRCan's calculator.** The report lists the AIM-2 and BASESIMP components as not reproduced by the VA in
    NRCan's calculators, with an AIM-2 run sheet prepared (R21). The operator's AIM2.xls witness of 2026-11-26 (private
-   folder, `diagnostics/i19-aim2-xls-witness.csv`: NRCan's workbook, computed by Excel, equals O4's leakage rates for
-   the eight A3 / A4 models of the 1960s and 1980s) may answer part of it: offer it to Kieran.
+   folder, `diagnostics/i19-aim2-xls-witness.csv`) ran NRCan's workbook in Excel on the AIM-2 scenarios and equals
+   O4's leakage rates. Drafted for Kieran 2026-12-05, as a GitHub issue in the private repo.
 
 ### 12.3 What it means for the engine from now on
 
