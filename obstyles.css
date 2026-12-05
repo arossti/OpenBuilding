@@ -1825,12 +1825,12 @@ body {
   font-weight: 500;
 }
 
-/* Every editable value is a V4 input box (.bw-input). */
+/* Every editable value is a V4 input box (.bw-input), in §6's input fill (Andy 2026-12-05: a row's boxes match). */
 .op-v3 td.user-input,
 .op-v3 td.editable,
 .op-v3 [contenteditable="true"],
 .op-v3 textarea {
-  background: var(--bg-sunken, rgba(0, 0, 0, 0.2)) !important;
+  background: var(--ob-input) !important;
   color: var(--text) !important;
   border: 1px solid var(--border) !important;
   border-radius: 3px;
@@ -1926,7 +1926,7 @@ body {
   height: 28px;
   transform: translateY(-50%);
   box-sizing: border-box;
-  background: var(--bg-sunken, rgba(0, 0, 0, 0.2));
+  background: var(--ob-input);
   border: 1px solid var(--border);
   border-radius: 3px;
   pointer-events: none;

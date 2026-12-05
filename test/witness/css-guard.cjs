@@ -219,6 +219,14 @@ async function snapState(b, which, out, st, base, W, pc, dpr) {
           row.ground = `rgb(${base.map((v) => Math.round(v)).join(", ")})`;
         }
         out.push(row);
+        // a box drawn by ::before or ::after (O4's input cells are one): its look, keyed under its element
+        for (const ps of ["::before", "::after"]) {
+          const pcs = getComputedStyle(el, ps);
+          if (pcs.content === "none" || pcs.content === "normal") continue;
+          const prow = { k: key + ps, content: pcs.content };
+          for (const pr of props) prow[pr] = pcs.getPropertyValue(pr);
+          out.push(prow);
+        }
         [...el.children].forEach((c, i) => walk(c, `${key}>${c.tagName.toLowerCase()}${i}`));
       };
       walk(document.body, "body");
