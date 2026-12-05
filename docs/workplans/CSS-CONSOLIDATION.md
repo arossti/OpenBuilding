@@ -9,17 +9,18 @@
 
 ### Status as of 2026-12-04, end of day (laptop `M2max`)
 
-PRs 1a, 1b and 2 are merged and live. Next is PR 3, buttons. Andy smoked the live site in Safari ("looks fine") and
+2026-12-05: PR 3, buttons, merged (#102), and the guard now takes a minute (this PR). Next is PR 4. Before that, Andy smoked the live site in Safari ("looks fine") and
 will try Chrome; Chrome and Edge on a real Windows machine are still owed for PR 2 (§6.4).
 
 ### What shipped
 
-| PR   | What                                                                                                                                                                                                                       | Pixels                                                   |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| #97  | This workplan: the audit, the standard, Andy's five rulings                                                                                                                                                                | none (docs)                                              |
-| #98  | 1a: BEAM's code names become OBJECTIVE's (`app-objective`, `op-*`, `js/objective/`, `window.O4`, `O4_State`); `?v=` cache-busting on the stylesheet and entry scripts; `test/witness/css-guard.cjs`                        | none (guard: 0, every difference explained)              |
-| #99  | 1b: sections in the file map's order, one banner each; §6 shared controls (`.ob-link`); §7 out to `database.css` (never deployed); 125 rules nothing names culled; `js/shared/file-handler.mjs` deleted                    | none (guard: 0 CSS differences)                          |
-| #100 | 2: type. The system sans and SF Mono (with Segoe UI and Consolas named for Windows); 72 sizes onto 10 / 12 / 13 / 18; print, the F280 sheet and icons unchanged. The guard gained `--pc [--dpr]`, `legibility` and `wraps` | the type, named; PC pass, legibility, print matrix clean |
+| PR   | What                                                                                                                                                                                                                       | Pixels                                                                  |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| #97  | This workplan: the audit, the standard, Andy's five rulings                                                                                                                                                                | none (docs)                                                             |
+| #98  | 1a: BEAM's code names become OBJECTIVE's (`app-objective`, `op-*`, `js/objective/`, `window.O4`, `O4_State`); `?v=` cache-busting on the stylesheet and entry scripts; `test/witness/css-guard.cjs`                        | none (guard: 0, every difference explained)                             |
+| #99  | 1b: sections in the file map's order, one banner each; §6 shared controls (`.ob-link`); §7 out to `database.css` (never deployed); 125 rules nothing names culled; `js/shared/file-handler.mjs` deleted                    | none (guard: 0 CSS differences)                                         |
+| #100 | 2: type. The system sans and SF Mono (with Segoe UI and Consolas named for Windows); 72 sizes onto 10 / 12 / 13 / 18; print, the F280 sheet and icons unchanged. The guard gained `--pc [--dpr]`, `legibility` and `wraps` | the type, named; PC pass, legibility, print matrix clean                |
+| #102 | 3: buttons. Two sizes (26 / 20 px) × four kinds in §6; Bootstrap's `button.btn-sm` is the small size; primary on `--ob-sel` (5.36:1), danger #dc2626 (4.83:1); `--text-dim` #96969c (4.86:1); O4's menu bar 4 / 4          | the buttons and the dim colour, named; PC wraps 0; legibility 468 → 270 |
 
 **Lines:** `obstyles.css` 6,821 → 5,026 (−1,795, −26%), of which 1,068 moved to `database.css` and 727 were
 deleted; with `file-handler.mjs` (235), 962 lines are gone outright. PRs 3 and 4 should shrink it most: each page's
@@ -39,7 +40,7 @@ own buttons, selects and menus give way to one set in §6.
 
 ### What remains, in order
 
-1. **PR 3, buttons** (ruling 4): two sizes (26 px at 13, 20 px at 12) × four kinds (default, primary, danger,
+1. ~~**PR 3, buttons**~~ shipped as #102 (ruling 4): two sizes (26 px at 13, 20 px at 12) × four kinds (default, primary, danger,
    quiet), defined once in §6; Bootstrap's `.btn-sm` takes them in one place. With it, the palette's two contrast
    shortfalls the legibility pass names:
    - white on `--accent` (#0891b2) is 3.68:1: the primary buttons and the cross-app links (`.nav-btn`);
@@ -62,18 +63,21 @@ own buttons, selects and menus give way to one set in §6.
 
 ### How to run the guard
 
-Serve two trees: main in a detached worktree and the branch in the repo (`nocache-serve.py`), then:
+Main's snapshots serve every PR until main moves: snap main once, into a folder named by its commit, and keep it.
+To make it, serve main from a detached worktree (`nocache-serve.py`); the branch is served from the repo. Then:
 
     export NODE_PATH=../andy-rnd/node_modules
-    node test/witness/css-guard.cjs snap <before> --base http://localhost:<main port>
+    node test/witness/css-guard.cjs snap <main-sha> --base http://localhost:<main port>   # once per merge
     node test/witness/css-guard.cjs snap <after> --base http://localhost:<branch port>
-    node test/witness/css-guard.cjs diff <before> <after>
+    node test/witness/css-guard.cjs diff <main-sha> <after>
     node test/witness/css-guard.cjs snap <pc> --browser chrome --base … --pc --dpr 1   # then: wraps <after> <pc>
     node test/witness/css-guard.cjs legibility <after>
 
-Both browsers at three widths take about 40 minutes; `--only <state,…>` and `--width 1512` re-check one case. Run
-nothing else heavy alongside it: O4's states wait on fixed timeouts. Bump `?v=` on every page's `obstyles.css` link
-in each CSS PR (now `2026-12-04c`). After a merge, wait for the Pages deploy and smoke the live site in a fresh
+A snap of both browsers at three widths takes about a minute (2026-12-05; it was 40). Each state loads once and the
+other widths are that page resized; the browsers run side by side, four states at a time in each. Checked: against
+fresh loads at every width, 0 differences once the mouse is parked; two runs, 0 differences. `--only <state,…>`
+and `--width 1512` still narrow it. Bump `?v=` on every page's `obstyles.css` link
+in each CSS PR (now `2026-12-05a`). After a merge, wait for the Pages deploy and smoke the live site in a fresh
 browser.
 
 ### The audit (2026-12-04 morning)

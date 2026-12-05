@@ -5,6 +5,8 @@
 // Elements are keyed by their place in the page (tag and child index from <body>), never by class or ID, so a
 // rename shows as no difference. Each run starts a fresh browser context: nothing cached, the hard refresh a user
 // would need.
+// A snap takes about a minute: each state loads once and is resized to the other widths, the two browsers run side
+// by side, four states at a time. Main's snap serves every PR until main moves (the workplan: How to run the guard).
 //
 //   export NODE_PATH=../andy-rnd/node_modules       (Playwright, until the self-sufficiency PR installs it here)
 //   python3 schema/scripts/nocache-serve.py 8831
@@ -138,76 +140,96 @@ const PC_FONTS = `:root, html.theme-dark {
   --bs-font-sans-serif: Arial, sans-serif !important; --bs-font-monospace: "Courier New", monospace !important;
 }`;
 
+// Each state loads once, at the first width, and settles; the other widths are the same page resized (a resize
+// re-lays the page out as a fresh load at that width would: run 2026-12-05 against fresh loads, 0 differences). The
+// two browsers run side by side, and four states at a time in each: the waits are idle, not work.
 async function snap(dir, browsers, base, only, widths, pc, dpr) {
   const pw = require("playwright");
-  for (const which of browsers) {
-    const b = which === "webkit" ? await pw.webkit.launch() : await pw.chromium.launch({ channel: "chrome" });
-    const out = path.join(dir, which);
-    fs.mkdirSync(out, { recursive: true });
-    for (const width of widths || WIDTHS) {
-      for (const st of STATES.filter((s) => !only || only.includes(s.name))) {
-        const ctx = await b.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: pc ? dpr : 2 }); // fresh: no cache, no storage
-        await ctx.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
-        const p = await ctx.newPage();
-        await p.goto(base + st.url, { waitUntil: "load" });
-        if (pc) await p.addStyleTag({ content: PC_FONTS });
-        await p.waitForTimeout(st.wait || 1500);
-        await p.evaluate(() => document.querySelectorAll(".modal.show, .modal-backdrop").forEach((m) => m.remove()));
-        if (st.run) await st.run(p);
-        await p.evaluate(() => document.fonts.ready); // a CDN's icon font that arrives late is not a CSS change
-        await p.waitForTimeout(400);
-        const rows = await p.evaluate((props) => {
-          const out = [];
-          const walk = (el, key) => {
-            const cs = getComputedStyle(el);
-            const r = el.getBoundingClientRect();
-            const row = { k: key, box: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)] };
-            for (const pr of props) row[pr] = cs.getPropertyValue(pr);
-            // text of its own, on screen: what it says, whether its box cuts it off, how many lines it takes, its ground
-            const own = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
-            if (own && r.width > 0 && r.height > 0 && cs.visibility !== "hidden") {
-              row.text = own.textContent.trim().slice(0, 32);
-              const block = cs.display !== "inline";
-              row.clip =
-                block &&
-                ((el.scrollWidth > el.clientWidth + 1 && cs.overflowX !== "visible") ||
-                  (el.scrollHeight > el.clientHeight + 1 && cs.overflowY !== "visible"));
-              const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
-              const inner = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-              row.lines = block ? Math.max(1, Math.round(inner / lh)) : 1;
-              // The ground: each translucent wash up the tree, laid over the first opaque one (black if none)
-              const layers = [];
-              let base = [0, 0, 0];
-              for (let g = el; g; g = g.parentElement) {
-                const m = getComputedStyle(g).backgroundColor.match(/rgba?\(([^)]*)\)/);
-                if (!m) continue;
-                const [cr, cg, cb, ca = 1] = m[1].split(/[ ,/]+/).filter(Boolean).map(Number);
-                if (ca === 0) continue;
-                if (ca >= 1) {
-                  base = [cr, cg, cb];
-                  break;
-                }
-                layers.push([cr, cg, cb, ca]);
-              }
-              for (const [cr, cg, cb, ca] of layers.reverse())
-                base = base.map((v, i) => v * (1 - ca) + [cr, cg, cb][i] * ca);
-              row.ground = `rgb(${base.map((v) => Math.round(v)).join(", ")})`;
-            }
-            out.push(row);
-            [...el.children].forEach((c, i) => walk(c, `${key}>${c.tagName.toLowerCase()}${i}`));
-          };
-          walk(document.body, "body");
-          return out;
-        }, PROPS);
-        const file = path.join(out, `${st.name}@${width}`);
-        fs.writeFileSync(`${file}.json`, JSON.stringify(rows));
-        await p.screenshot({ path: `${file}.png`, fullPage: true });
-        console.log(`${which} ${st.name}@${width}: ${rows.length} elements`);
-        await ctx.close();
-      }
+  const W = [...(widths || WIDTHS)];
+  const states = STATES.filter((s) => !only || only.includes(s.name));
+  await Promise.all(
+    browsers.map(async (which) => {
+      const b = which === "webkit" ? await pw.webkit.launch() : await pw.chromium.launch({ channel: "chrome" });
+      const out = path.join(dir, which);
+      fs.mkdirSync(out, { recursive: true });
+      const queue = [...states];
+      const worker = async () => {
+        for (let st; (st = queue.shift()); ) await snapState(b, which, out, st, base, W, pc, dpr);
+      };
+      await Promise.all(Array.from({ length: Math.min(4, states.length) }, worker));
+      await b.close();
+    })
+  );
+}
+async function snapState(b, which, out, st, base, W, pc, dpr) {
+  const ctx = await b.newContext({ viewport: { width: W[0], height: 900 }, deviceScaleFactor: pc ? dpr : 2 }); // fresh: no cache, no storage
+  await ctx.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  const p = await ctx.newPage();
+  await p.goto(base + st.url, { waitUntil: "load" });
+  if (pc) await p.addStyleTag({ content: PC_FONTS });
+  await p.waitForTimeout(st.wait || 1500);
+  await p.evaluate(() => document.querySelectorAll(".modal.show, .modal-backdrop").forEach((m) => m.remove()));
+  if (st.run) await st.run(p);
+  await p.mouse.move(0, 0); // what a state's clicks leave hovered is not its look, and a resize moves it
+  for (const [i, width] of W.entries()) {
+    if (i) {
+      await p.setViewportSize({ width, height: 900 });
+      await p.waitForTimeout(800);
     }
-    await b.close();
+    await p.evaluate(() => document.fonts.ready); // a CDN's icon font that arrives late is not a CSS change
+    await p.waitForTimeout(400);
+    const rows = await p.evaluate((props) => {
+      const out = [];
+      const walk = (el, key) => {
+        const cs = getComputedStyle(el);
+        const r = el.getBoundingClientRect();
+        const row = { k: key, box: [Math.round(r.x), Math.round(r.y), Math.round(r.width), Math.round(r.height)] };
+        for (const pr of props) row[pr] = cs.getPropertyValue(pr);
+        // text of its own, on screen: what it says, whether its box cuts it off, how many lines it takes, its ground
+        const own = [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim());
+        if (own && r.width > 0 && r.height > 0 && cs.visibility !== "hidden") {
+          row.text = own.textContent.trim().slice(0, 32);
+          const block = cs.display !== "inline";
+          row.clip =
+            block &&
+            ((el.scrollWidth > el.clientWidth + 1 && cs.overflowX !== "visible") ||
+              (el.scrollHeight > el.clientHeight + 1 && cs.overflowY !== "visible"));
+          const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+          const inner = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+          row.lines = block ? Math.max(1, Math.round(inner / lh)) : 1;
+          // The ground: each translucent wash up the tree, laid over the first opaque one (black if none)
+          const layers = [];
+          let base = [0, 0, 0];
+          for (let g = el; g; g = g.parentElement) {
+            const m = getComputedStyle(g).backgroundColor.match(/rgba?\(([^)]*)\)/);
+            if (!m) continue;
+            const [cr, cg, cb, ca = 1] = m[1]
+              .split(/[ ,/]+/)
+              .filter(Boolean)
+              .map(Number);
+            if (ca === 0) continue;
+            if (ca >= 1) {
+              base = [cr, cg, cb];
+              break;
+            }
+            layers.push([cr, cg, cb, ca]);
+          }
+          for (const [cr, cg, cb, ca] of layers.reverse())
+            base = base.map((v, i) => v * (1 - ca) + [cr, cg, cb][i] * ca);
+          row.ground = `rgb(${base.map((v) => Math.round(v)).join(", ")})`;
+        }
+        out.push(row);
+        [...el.children].forEach((c, i) => walk(c, `${key}>${c.tagName.toLowerCase()}${i}`));
+      };
+      walk(document.body, "body");
+      return out;
+    }, PROPS);
+    const file = path.join(out, `${st.name}@${width}`);
+    fs.writeFileSync(`${file}.json`, JSON.stringify(rows));
+    await p.screenshot({ path: `${file}.png`, fullPage: true });
+    console.log(`${which} ${st.name}@${width}: ${rows.length} elements`);
   }
+  await ctx.close();
 }
 
 const rgba = (s) => {
