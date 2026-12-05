@@ -18,6 +18,9 @@
 
 ## 0. Cold-start handoff (read this first)
 
+**Answered 2026-12-05 (Andy): §4's V4-1 to V4-7 have a STATUS each (V4-1, V4-2 done as built; V4-3 superseded;
+V4-4 and V4-6 open, the version number; frost walls in S11 open), and §8's open questions are answered.**
+
 **Ruled 2026-12-04 (Andy): ABCD opens the web tools in the external browser; their results come back as files (§5.3).**
 
 ### ▶ START HERE (2026-12-04, the laptop `M2max`): the trace-to-description tool, PR 1 of 2
@@ -1530,6 +1533,11 @@ CSA F280-12 and ASHRAE 140 (the compliance targets); NBC 2025 / NECB; the OBJECT
 and must be turned. Roofs, exposed floors, walls below grade and slabs keep no facing. A wall is what an F280
 Table 3 facing and ASHRAE 140's surfaces need.
 
+**V4-1 STATUS (Andy 2026-12-05): done in O4 as built; "Average" stays.** Walls are added and given a facing in both
+Take Off and S11 (each wall row's facing select, + window / + door). The first wall row (B.5) still offers "Avg"
+so the v3 case studies open as they were: _"I don't plan to re-litigate all the old case studies. We can add new
+ones this way later."_ New cases are entered by facing.
+
 **V4-2 — every opening sits in a wall (or a skylight in a roof).**
 
 - S11: an opening row exists only under its host. The doors' and windows' own group +/− and the "No host" choice
@@ -1538,14 +1546,27 @@ Table 3 facing and ASHRAE 140's surfaces need.
   or from its overhang) stay in S10. S10 lists the rows under their wall's name ("in B.5.2").
 - The wall's net area is what every calculation reads (as now).
 
+**V4-2 STATUS (Andy 2026-12-05): done in O4.** _"Windows can be defined hosted in S11 and then S10 reads them as
+mirrors."_ `src/core/Openings.js` pairs each S10 door or window row with its S11 twin. The "No host" choice stays
+for the v3 cases' unhosted rows (as "Avg" does, V4-1).
+
 **V4-3 — a v3 file opens in v4 without its envelope.** A v3 CSV has walls entered net and windows by orientation
 with no wall, and nothing in it says which window is in which wall, so it cannot be converted. v4 imports
 everything else (location, occupancy, systems, S12–S18, notes) and leaves S10's and S11's envelope rows empty,
 with a banner: _"Envelope from an OBJECTIVE 3 file: enter its walls and windows. Open it in OBJECTIVE 3 to see
 it as it was."_ (a link to the live site). Assembly RSIs and U-values: ❓ §5.
 
+**V4-3 STATUS (2026-12-05): superseded.** It was written for a v4 without "Average" and "No host", where a v3
+file's net walls and unhosted windows would have nowhere to go. Both stayed (V4-1, V4-2), so a v3 file opens
+whole, envelope included, and no banner is needed.
+
 **V4-4 — the file says its version.** A v4 CSV carries `objective_version` = 4, so a later v4 opens its own files
 whole and only a v3 file takes V4-3's path.
+
+**V4-4 STATUS (2026-12-05): open, waits on V4-6.** Andy: _"version 4 is now complete. Should CSV write something
+else?"_ The CSV writes no version today: row 1 is the field IDs and their labels, row 2 the values (rows 4–5 the
+OBC Matrix's). Recommendation: one more column, `objective_version`, holding the number V4-6 settles. V3 ignores
+fields it does not have (Andy 2026-11-26), and a later O4 could tell its own files from a v3 file's.
 
 **V4-5 — the cases.** ✅ 2026-11-26 (andy-rnd branch `f280-1-hosted`, where the F280 harness lives): F280-1
 re-expressed in V4 form - walls by facing (Table G.1.8 a)), every window and door hosted with W × H × count, each
@@ -1555,6 +1576,11 @@ Annex J's change (93.7–95.8 % before). Andy 2026-11-26: _"V3 will just ignore 
 list shows only the v4 ones.
 
 **V4-6 — say it is 4.0.** The header and the CSV both read OBJECTIVE 4.0.
+
+**V4-6 STATUS (2026-12-05): open, Andy to answer.** The page says "OBJECTIVE 4.0" (`objectivepro.html` title and
+brand). Andy: _"Technically, OBJECTIVE O4 should probably be badged 5.0, that was a huge oversight by me. I forgot
+we had renamed V3 4.012 online."_ (`src/core/` files still say 4.012 / 4.011 in their headers.) The number chosen
+here is the one V4-4 writes.
 
 **V4-7 — the envelope comes in from the PDF-Parser** (arossti/OpenBuilding `pdfparser.html`). It already measures
 walls on the drawings with their windows attached and reports each wall gross and net; its CSV nests the windows
@@ -1567,6 +1593,12 @@ under their wall (`sample csv exports/pdf-parser-measurements.csv`). Two additio
 - With the repos combined (§4), the import can read the parser's own data directly; the file stays the contract.
 
 **V4-7 frost walls, RULED 2026-12-04 (Andy):** they stay out of S11 B.9 (d_94), which is basement walls, and stay in the building description, for ABCD's HFT hourly isothermal solver (soil conditioned over a 10-year run). One trace in Take Off; each user takes its own view (see §0, E).
+
+**V4-7 STATUS 2026-12-05:** A–E are built and merged (§0: multiplier rows, top floor = ceiling, "same size as…",
+the presets, frost walls). Frost walls show in the import preview as info only (`js/objective4.mjs`) and are never
+written to OBJECTIVE. **Open (Andy 2026-12-05):** _"We may need to add Frost Walls as something distinct from
+Basement Walls?"_ That would be a new S11 row and a calculation change: it needs its section, row, ID and what
+reads it named before it is built.
 
 **V4-7 RULED 2026-12-03 late (Andy, after the Greystone test, §0): windows reach S11 as MULTIPLIER rows; the ceiling is the top floor.**
 This replaces "each opening in its own row" (2026-11-25), which ran out of rows: S11 has 39 window and 12 door rows, and Greystone has 61 windows.
@@ -1682,17 +1714,19 @@ which will remain the V3 deployment)"_. So:
 
 ## 8. Open questions
 
-### Still open (each with a recommendation)
+### Answered by Andy 2026-12-05 (were open)
 
 1. ~~The address~~: ruled, §4 (GitHub Pages in arossti/OpenBuilding).
-2. **The Reference model's openings.** Today a host is per model (Target and Reference each choose). In v4 the
-   Reference is the same building to code minimums, so recommendation: **the Reference's walls and openings are
-   the Target's** (geometry mirrored, its RSIs, U-values and SHGCs its own, as "Mirror Geometry" does today).
-3. **A v3 file's RSIs and U-values.** Recommendation: kept on the TYPE (the first wall's RSI is offered to every
-   new wall, as + copies it today), so a re-entered envelope starts with the old assemblies.
-4. **Below-grade walls with windows.** Kept (a walkout basement's windows); recommendation: yes, as now.
-5. **What opens first in v4.** Recommendation: F280-1 hosted (V4-5), not a blank page.
-6. **The sidebar group names** (§9.2 P0 ②). Recommendation: the seven proposed there.
+2. **The Reference model's openings.** Andy: _"Yes when a user says they do, but technically reference models can
+   use totally different geometry."_ The Reference takes the Target's walls and openings when the user says so;
+   otherwise it keeps its own. **To consider:** a flag in Take Off saying whether a trace is the Reference's
+   geometry or the Target's.
+3. **A v3 file's RSIs and U-values.** Andy: _"RSI values remain as they are per case study, can be entered directly
+   by a user, or can become a hardcoded value if an assembly is chosen."_
+4. **Below-grade walls with windows.** Yes. Andy: _"Below grade walls often have small widnows so yes."_
+5. **What opens first in v4.** Andy: _"TFT (Alexandria) opens as the default model, as before."_
+6. **The sidebar group names** (§9.2 P0 ②). Andy: _"Sidebar names could be simlified so they don't linewrap and
+   mess up spacing."_ To do: shorter names, each on one line.
 
 ---
 
