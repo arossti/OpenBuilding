@@ -266,23 +266,6 @@ html.theme-dark body {
   opacity: 1;
 }
 
-#measure-method,
-#window-mode {
-  background: var(--bg-panel);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 3px 6px;
-  font-size: 12px;
-  font-family: var(--font);
-  cursor: pointer;
-}
-#measure-method:focus,
-#window-mode:focus {
-  border-color: var(--accent);
-  outline: none;
-}
-
 .toolbar-sep {
   width: 1px;
   height: 20px;
@@ -539,19 +522,8 @@ html.theme-dark body {
   color: var(--text);
 }
 .pdf-params-input {
-  background: var(--bg);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 2px 6px;
-  font-size: 12px;
-  font-family: var(--font-mono);
   text-align: right;
   width: 100%;
-}
-.pdf-params-input:focus {
-  outline: 1px solid var(--accent-lit);
-  outline-offset: 1px;
 }
 .pdf-params-unit {
   font-size: 10px;
@@ -1425,6 +1397,135 @@ button.btn-danger:active {
   background: var(--btn-danger);
 }
 
+/* Select and input (§3): one box, 26 px, 12 px text, padding 4 / 8 (a select 22 on the right, for its arrow),
+   radius 3, the input fill and a line border. A new one takes .ob-input / .ob-select. Its text colour says its
+   role, where the page sets one: O4's cyan for the user's input (red in the Reference), §8's. The editable cells,
+   the sliders and textareas keep their own (one look each already). */
+.ob-input,
+.ob-select,
+.op-v3 select,
+.op-v3 .form-select,
+.op-v3 input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
+.op-project-name,
+.pdf-params-input,
+#measure-method,
+#window-mode,
+#db-search,
+#op-glossary-search {
+  box-sizing: border-box;
+  height: 26px;
+  min-height: 26px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background-color: var(--ob-input);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 12px;
+  line-height: 16px;
+}
+.ob-select,
+.op-v3 select,
+.op-v3 .form-select,
+#measure-method,
+#window-mode {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 22px;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M0 0l5 6 5-6z' fill='%2394a3b8'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 10px 6px;
+  cursor: pointer;
+}
+/* Numbers in the mono face */
+.pdf-params-input {
+  font-family: var(--font-mono);
+}
+/* O4: the same, over the inline styles V3's scripts write */
+.op-v3 select,
+.op-v3 .form-select,
+.op-v3 input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) {
+  background-color: var(--ob-input) !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+}
+.op-v3 select,
+.op-v3 .form-select {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M0 0l5 6 5-6z' fill='%2394a3b8'/></svg>") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  background-size: 10px 6px !important;
+}
+.op-v3 input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) {
+  padding: 4px 8px !important;
+}
+.ob-input:focus,
+.ob-select:focus,
+.op-v3 select:focus,
+.op-v3 .form-select:focus,
+.op-project-name:focus,
+.pdf-params-input:focus,
+#measure-method:focus,
+#window-mode:focus,
+#db-search:focus,
+#op-glossary-search:focus {
+  outline: none;
+  border-color: var(--accent-lit) !important;
+  box-shadow: 0 0 0 2px var(--accent-lt);
+}
+
+/* The switch: O4's pill is the site's (§3). */
+/* The pill switch outside a section (ARTexplorer's, as §8b's checkbox): lit cyan at Target, red at Reference */
+input.op-pill {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  width: 36px;
+  height: 18px;
+  border-radius: 9px;
+  background: #14181d;
+  box-shadow:
+    inset 2px 2px 4px rgba(0, 0, 0, 0.5),
+    inset -1px -1px 3px rgba(255, 255, 255, 0.07),
+    0 0 0 1px rgba(34, 211, 238, 0.3);
+  cursor: pointer;
+  flex-shrink: 0;
+  margin: 0;
+  transition: all 0.15s ease-out;
+}
+input.op-pill::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, var(--ob-accent) 0, var(--ob-accent) 2.5px, transparent 2.5px),
+    linear-gradient(145deg, #555c67, #454b54);
+  box-shadow:
+    2px 2px 4px rgba(0, 0, 0, 0.5),
+    0 0 6px rgba(34, 211, 238, 0.5);
+  transition: all 0.2s ease-out;
+}
+input.op-pill:checked {
+  box-shadow:
+    inset 2px 2px 4px rgba(0, 0, 0, 0.5),
+    inset -1px -1px 3px rgba(255, 255, 255, 0.07),
+    0 0 0 1px rgba(255, 107, 107, 0.45);
+}
+input.op-pill:checked::before {
+  left: 20px;
+  background:
+    radial-gradient(circle at center, #ff8a8a 0, #ff8a8a 2.5px, transparent 2.5px),
+    linear-gradient(145deg, #555c67, #454b54);
+  box-shadow:
+    2px 2px 4px rgba(0, 0, 0, 0.5),
+    0 0 6px rgba(255, 107, 107, 0.6);
+}
+
 /* ═════════════════════════════════════════════════════════════
    §8  APP: OBJECTIVE 4.0 — the targeted energy use intensity tool
    ═════════════════════════════════════════════════════════════ */
@@ -1728,7 +1829,6 @@ body {
 .op-v3 td.user-input,
 .op-v3 td.editable,
 .op-v3 [contenteditable="true"],
-.op-v3 input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 .op-v3 textarea {
   background: var(--bg-sunken, rgba(0, 0, 0, 0.2)) !important;
   color: var(--text) !important;
@@ -1750,29 +1850,7 @@ body {
   box-shadow: 0 0 0 2px var(--accent-lt);
 }
 
-/* Dropdowns are V4 selects (.bw-select). */
-.op-v3 select,
-.op-v3 .form-select {
-  appearance: none;
-  -webkit-appearance: none;
-  background-color: var(--bg-sunken, rgba(0, 0, 0, 0.2)) !important;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M0 0l5 6 5-6z' fill='%2394a3b8'/></svg>") !important;
-  background-repeat: no-repeat !important;
-  background-position: right 8px center !important;
-  background-size: 10px 6px !important;
-  color: var(--text) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 3px;
-  padding: 4px 24px 4px 8px;
-  font-size: 12px;
-  min-height: 28px;
-}
-.op-v3 select:focus,
-.op-v3 .form-select:focus {
-  outline: none;
-  border-color: var(--accent) !important;
-  box-shadow: 0 0 0 2px var(--accent-lt);
-}
+/* Dropdowns: §6's select. */
 /* A row is ONE line (Andy 2026-11-26: "the row's numeric input cells stay anchored to their row and do not
    inflate with size as a row doubles for related inputs"). A row's own controls (S11's type, facing, host,
    quantity, + window / + door; S10's overhang) sit side by side in its name cell, never stacked. */
@@ -2268,6 +2346,7 @@ body.reference-mode #op-action-bar {
   padding: 5px 14px;
   color: var(--text);
   font-size: 12px;
+  line-height: 18px; /* 28 px: O4's, and Take Off's (25 before) */
   white-space: nowrap;
 }
 .op-menu .dropdown-item > i {
@@ -2382,21 +2461,11 @@ body.reference-mode #op-action-bar {
   min-width: 90px;
   max-width: 240px;
   margin-left: auto;
-  padding: 4px 10px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  color: var(--text);
   font-family: var(--font-mono);
-  font-size: 12px;
   text-overflow: ellipsis;
 }
 .op-project-name::placeholder {
   color: var(--text-dim);
-}
-.op-project-name:focus {
-  outline: none;
-  border-color: var(--accent-lit);
 }
 
 /* ── Main layout: sidebar tabs + content panel ─────────── */
@@ -2571,17 +2640,7 @@ body.reference-mode .op-v3-card {
 }
 #op-glossary-search {
   width: 100%;
-  padding: 6px 10px 6px 32px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  color: var(--text);
-  font-size: 12px;
-  font-family: var(--font);
-}
-#op-glossary-search:focus {
-  outline: none;
-  border-color: var(--accent-lit);
+  padding: 4px 10px 4px 32px; /* the box is §6's; room for the search icon */
 }
 .op-ref-count {
   font-family: var(--font-mono);
@@ -3132,55 +3191,6 @@ table.bw-pdf-import-table .delta.overwrite {
 .op-model-label.active[data-model="reference"] {
   color: #ff8a8a;
   font-weight: 600;
-}
-/* The pill switch outside a section (ARTexplorer's, as §8b's checkbox): lit cyan at Target, red at Reference */
-input.op-pill {
-  -webkit-appearance: none;
-  appearance: none;
-  position: relative;
-  width: 36px;
-  height: 18px;
-  border-radius: 9px;
-  background: #14181d;
-  box-shadow:
-    inset 2px 2px 4px rgba(0, 0, 0, 0.5),
-    inset -1px -1px 3px rgba(255, 255, 255, 0.07),
-    0 0 0 1px rgba(34, 211, 238, 0.3);
-  cursor: pointer;
-  flex-shrink: 0;
-  margin: 0;
-  transition: all 0.15s ease-out;
-}
-input.op-pill::before {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at center, var(--ob-accent) 0, var(--ob-accent) 2.5px, transparent 2.5px),
-    linear-gradient(145deg, #555c67, #454b54);
-  box-shadow:
-    2px 2px 4px rgba(0, 0, 0, 0.5),
-    0 0 6px rgba(34, 211, 238, 0.5);
-  transition: all 0.2s ease-out;
-}
-input.op-pill:checked {
-  box-shadow:
-    inset 2px 2px 4px rgba(0, 0, 0, 0.5),
-    inset -1px -1px 3px rgba(255, 255, 255, 0.07),
-    0 0 0 1px rgba(255, 107, 107, 0.45);
-}
-input.op-pill:checked::before {
-  left: 20px;
-  background:
-    radial-gradient(circle at center, #ff8a8a 0, #ff8a8a 2.5px, transparent 2.5px),
-    linear-gradient(145deg, #555c67, #454b54);
-  box-shadow:
-    2px 2px 4px rgba(0, 0, 0, 0.5),
-    0 0 6px rgba(255, 107, 107, 0.6);
 }
 
 /* ── §8e Easy / Expert: how much of each section shows ──────────────────────
