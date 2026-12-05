@@ -84,8 +84,21 @@ A snap of both browsers at three widths takes about a minute (2026-12-05; it was
 other widths are that page resized; the browsers run side by side, four states at a time in each. Checked: against
 fresh loads at every width, 0 differences once the mouse is parked; two runs, 0 differences. `--only <state,…>`
 and `--width 1512` still narrow it. Bump `?v=` on every page's `obstyles.css` link
-in each CSS PR (now `2026-12-05e`). After a merge, wait for the Pages deploy and smoke the live site in a fresh
-browser.
+in each CSS PR (now `2026-12-05g`), and on a page's entry script when it changes. After a merge, wait for the Pages
+deploy and smoke the live site in a fresh browser.
+
+**Firefox, on Rakuna** (Andy 2026-12-05). Playwright's Firefox does not launch on macOS 27, so the Firefox pass runs
+on Rakuna (Linux), with Playwright's own Chromium beside it (no Google Chrome there). Snap main and the branch there,
+never against a Mac's snap: the fonts differ. In Rakuna's shell first: `export PATH=$HOME/.local/opt/node/bin:$PATH
+PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64` (Playwright 1.56.1 does not know Ubuntu 26.04). Then:
+
+    node test/witness/css-guard.cjs snap <dir> --browser chromium,firefox --base http://localhost:8831
+    node test/witness/css-guard.cjs cross <dir>        # text Firefox cuts off or breaks where Chromium does not
+    node test/witness/css-guard.cjs legibility <dir>
+
+`cross <dir> --against chrome --browser webkit` asks the same of a Mac's snap. A snap counts a text's lines from its
+own line boxes since 2026-12-05 (before, from its box's height, so every cell in a row with one wrapped cell read
+as two lines): snap main again with the current script before a diff.
 
 ### The audit (2026-12-04 morning)
 

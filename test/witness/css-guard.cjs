@@ -1,5 +1,5 @@
 // The CSS consolidation's guard (docs/workplans/CSS-CONSOLIDATION.md §6): every element's computed look and box,
-// on every page, in each state, at three widths, in Chrome and WebKit. Run it before a CSS change and after it, then
+// on every page, in each state, at three widths, in Chrome and WebKit (and Firefox, where it runs: below). Run it before a CSS change and after it, then
 // diff the two: a refactor PR must show no difference it does not name.
 //
 // Elements are keyed by their place in the page (tag and child index from <body>), never by class or ID, so a
@@ -9,10 +9,11 @@
 // by side, four states at a time. Main's snap serves every PR until main moves (the workplan: How to run the guard).
 //
 //   python3 schema/scripts/nocache-serve.py 8831
-//   node test/witness/css-guard.cjs snap <dir> [--browser chrome|webkit|both] [--base http://localhost:8831]
+//   node test/witness/css-guard.cjs snap <dir> [--browser chrome|webkit|both|firefox|chromium|a,b…] [--base …]
 //   node test/witness/css-guard.cjs diff <dirA> <dirB>
 //   node test/witness/css-guard.cjs legibility <dir>
 //   node test/witness/css-guard.cjs wraps <macDir> <pcDir>
+//   node test/witness/css-guard.cjs cross <dir> [--against chromium] [--browser firefox]
 //
 // snap writes <dir>/<browser>/<state>@<width>.json and a full-page .png beside each; diff reports, per file, how
 // many elements changed and the first of them, property by property. Options: --only state,… --width 1512,…
@@ -22,6 +23,13 @@
 // <pc> lists text that clips, or takes more lines, on the PC than on the Mac.
 // legibility <dir> lists text under 10 px, under WCAG AA contrast (4.5:1; 3:1 at 18 px and over) against the
 // ground it sits on, and text its box cuts off.
+//
+// Firefox (Andy 2026-12-05): Playwright's Firefox does not launch on macOS 27, so the Firefox pass runs on Rakuna
+// (Linux). Snap main and the branch there, never against a Mac's snap (the fonts differ), with Playwright's own
+// Chromium beside it (Rakuna has no Google Chrome): snap <dir> --browser chromium,firefox, then diff as above, and
+// cross <dir> lists text Firefox cuts off, or breaks onto more lines, where Chromium does not. Rakuna's shell needs
+//   export PATH=$HOME/.local/opt/node/bin:$PATH PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64
+// (Playwright 1.56.1 does not know Ubuntu 26.04; install once with npx playwright install firefox chromium).
 
 const fs = require("fs");
 const path = require("path");
@@ -142,13 +150,21 @@ const PC_FONTS = `:root, html.theme-dark {
 // Each state loads once, at the first width, and settles; the other widths are the same page resized (a resize
 // re-lays the page out as a fresh load at that width would: run 2026-12-05 against fresh loads, 0 differences). The
 // two browsers run side by side, and four states at a time in each: the waits are idle, not work.
+// chrome is the machine's Google Chrome; chromium is Playwright's own, for a machine without Chrome (Rakuna)
+const LAUNCH = {
+  chrome: (pw) => pw.chromium.launch({ channel: "chrome" }),
+  chromium: (pw) => pw.chromium.launch(),
+  webkit: (pw) => pw.webkit.launch(),
+  firefox: (pw) => pw.firefox.launch()
+};
+
 async function snap(dir, browsers, base, only, widths, pc, dpr) {
   const pw = require("playwright");
   const W = [...(widths || WIDTHS)];
   const states = STATES.filter((s) => !only || only.includes(s.name));
   await Promise.all(
     browsers.map(async (which) => {
-      const b = which === "webkit" ? await pw.webkit.launch() : await pw.chromium.launch({ channel: "chrome" });
+      const b = await LAUNCH[which](pw);
       const out = path.join(dir, which);
       fs.mkdirSync(out, { recursive: true });
       const queue = [...states];
@@ -193,9 +209,11 @@ async function snapState(b, which, out, st, base, W, pc, dpr) {
             block &&
             ((el.scrollWidth > el.clientWidth + 1 && cs.overflowX !== "visible") ||
               (el.scrollHeight > el.clientHeight + 1 && cs.overflowY !== "visible"));
-          const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
-          const inner = r.height - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-          row.lines = block ? Math.max(1, Math.round(inner / lh)) : 1;
+          // its lines: the text's own line boxes, not its box's height (a table cell is as tall as its row)
+          const range = document.createRange();
+          range.selectNodeContents(own);
+          const tops = new Set([...range.getClientRects()].filter((q) => q.width > 0).map((q) => Math.round(q.top)));
+          row.lines = Math.max(1, tops.size);
           // The ground: each translucent wash up the tree, laid over the first opaque one (black if none)
           const layers = [];
           let base = [0, 0, 0];
@@ -300,28 +318,36 @@ function legibility(dir) {
   console.log(total ? `${total} findings` : "0 findings");
 }
 
-function wraps(mac, pc) {
+// Text that B cuts off, or breaks onto more lines, where A does not: each [name, A's file, B's file].
+function textWorse(pairs, onB) {
   let total = 0;
-  for (const [which, f] of files(mac)) {
-    const fb = path.join(pc, which, f);
+  for (const [name, fa, fb] of pairs) {
     if (!fs.existsSync(fb)) continue;
     const B = new Map(JSON.parse(fs.readFileSync(fb, "utf8")).map((r) => [r.k, r]));
     const out = [];
     let longer = 0;
-    for (const a of JSON.parse(fs.readFileSync(path.join(mac, which, f), "utf8"))) {
+    for (const a of JSON.parse(fs.readFileSync(fa, "utf8"))) {
       const b = B.get(a.k);
       if (!b || a.text === undefined || b.text === undefined) continue;
-      // a failure: text the PC cuts off, or a one-line label that breaks; a paragraph a line longer is only counted
-      if (b.clip && !a.clip) out.push(`cut off on the PC: ${where(a, 3)}`);
+      // a failure: text B cuts off, or a one-line label that breaks; a paragraph a line longer is only counted
+      if (b.clip && !a.clip) out.push(`cut off ${onB}: ${where(a, 3)}`);
       else if (b.lines > a.lines && a.lines === 1) out.push(`a label breaks, 1 → ${b.lines} lines: ${where(a, 3)}`);
       else if (b.lines > a.lines) longer++;
     }
     total += out.length;
     const note = longer ? ` (${longer} paragraph${longer > 1 ? "s" : ""} a line longer)` : "";
-    console.log(`${which}/${f}: ${out.length ? out.length + " on the PC only" : "same"}${note}`);
+    console.log(`${name}: ${out.length ? out.length + " " + onB + " only" : "same"}${note}`);
     for (const o of out.slice(0, 12)) console.log(`   ${o}`);
   }
   console.log(total ? `${total} differences` : "0 differences");
+}
+
+// The PC pass: the same browser on the Mac and as a PC (snap --pc)
+function wraps(mac, pc) {
+  textWorse(
+    files(mac).map(([which, f]) => [`${which}/${f}`, path.join(mac, which, f), path.join(pc, which, f)]),
+    "on the PC"
+  );
 }
 
 function diff(a, b) {
@@ -371,7 +397,12 @@ if (cmd === "snap") {
   const widths = opt("--width", null)?.split(",").map(Number);
   const pc = rest.includes("--pc");
   const dpr = Number(opt("--dpr", 1));
-  const browsers = br === "both" ? ["chrome", "webkit"] : [br];
+  const browsers = br === "both" ? ["chrome", "webkit"] : br.split(",");
+  const unknown = browsers.filter((x) => !LAUNCH[x]);
+  if (unknown.length) {
+    console.log(`unknown browser ${unknown.join(", ")}: one of ${Object.keys(LAUNCH).join(", ")}, or both`);
+    process.exit(2);
+  }
   snap(d1, browsers, opt("--base", "http://localhost:8831"), only, widths, pc, dpr).catch((e) => {
     console.error(e);
     process.exit(2);
@@ -382,9 +413,25 @@ if (cmd === "snap") {
   legibility(d1);
 } else if (cmd === "wraps") {
   wraps(d1, rest[0]);
+} else if (cmd === "cross") {
+  // One snap, two browsers on the same machine: what the second draws worse than the first
+  const a = opt("--against", "chromium");
+  const b = opt("--browser", "firefox");
+  const fa = path.join(d1, a);
+  if (!fs.existsSync(fa) || !fs.existsSync(path.join(d1, b))) {
+    console.log(`cross: ${d1} needs both ${a}/ and ${b}/ (snap it with --browser ${a},${b})`);
+    process.exitCode = 2;
+  } else {
+    const fs_ = fs.readdirSync(fa).filter((f) => f.endsWith(".json"));
+    textWorse(
+      fs_.map((f) => [`${b}/${f}`, path.join(fa, f), path.join(d1, b, f)]),
+      `in ${b[0].toUpperCase() + b.slice(1)}`
+    );
+  }
 } else {
   console.log(
-    "usage: css-guard.cjs snap <dir> [--browser chrome|webkit|both] [--base URL] [--only state,…] [--width 1512,…] " +
-      "[--pc [--dpr 1.25]] | diff <dirA> <dirB> | legibility <dir> | wraps <macDir> <pcDir>"
+    "usage: css-guard.cjs snap <dir> [--browser chrome|webkit|both|firefox|chromium|a,b…] [--base URL] " +
+      "[--only state,…] [--width 1512,…] [--pc [--dpr 1.25]] | diff <dirA> <dirB> | legibility <dir> | " +
+      "wraps <macDir> <pcDir> | cross <dir> [--against chromium] [--browser firefox]"
   );
 }
