@@ -7,24 +7,30 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-04, end of day (laptop `M2max`)
+### Status as of 2026-12-05, end of day (laptop `M2max`)
 
-2026-12-05: PR 3, buttons, merged (#102), and the guard now takes a minute (this PR). Next is PR 4. Before that, Andy smoked the live site in Safari ("looks fine") and
-will try Chrome; Chrome and Edge on a real Windows machine are still owed for PR 2 (§6.4).
+PRs 3, 4 and 5a are merged and live, with the guard's speed-up, the cells' fill and O4's top spacing (#102–#107,
+main `8dc0767`, `?v=2026-12-05e`). Andy smoked each on the live site in Safari ("looks good"). Next is PR 5b. Chrome
+and Edge on a real Windows machine are still owed, now for #100–#107 together (§6.4).
 
 ### What shipped
 
-| PR   | What                                                                                                                                                                                                                       | Pixels                                                                  |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| #97  | This workplan: the audit, the standard, Andy's five rulings                                                                                                                                                                | none (docs)                                                             |
-| #98  | 1a: BEAM's code names become OBJECTIVE's (`app-objective`, `op-*`, `js/objective/`, `window.O4`, `O4_State`); `?v=` cache-busting on the stylesheet and entry scripts; `test/witness/css-guard.cjs`                        | none (guard: 0, every difference explained)                             |
-| #99  | 1b: sections in the file map's order, one banner each; §6 shared controls (`.ob-link`); §7 out to `database.css` (never deployed); 125 rules nothing names culled; `js/shared/file-handler.mjs` deleted                    | none (guard: 0 CSS differences)                                         |
-| #100 | 2: type. The system sans and SF Mono (with Segoe UI and Consolas named for Windows); 72 sizes onto 10 / 12 / 13 / 18; print, the F280 sheet and icons unchanged. The guard gained `--pc [--dpr]`, `legibility` and `wraps` | the type, named; PC pass, legibility, print matrix clean                |
-| #102 | 3: buttons. Two sizes (26 / 20 px) × four kinds in §6; Bootstrap's `button.btn-sm` is the small size; primary on `--ob-sel` (5.36:1), danger #dc2626 (4.83:1); `--text-dim` #96969c (4.86:1); O4's menu bar 4 / 4          | the buttons and the dim colour, named; PC wraps 0; legibility 468 → 270 |
+| PR   | What                                                                                                                                                                                                                             | Pixels                                                                  |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| #97  | This workplan: the audit, the standard, Andy's five rulings                                                                                                                                                                      | none (docs)                                                             |
+| #98  | 1a: BEAM's code names become OBJECTIVE's (`app-objective`, `op-*`, `js/objective/`, `window.O4`, `O4_State`); `?v=` cache-busting on the stylesheet and entry scripts; `test/witness/css-guard.cjs`                              | none (guard: 0, every difference explained)                             |
+| #99  | 1b: sections in the file map's order, one banner each; §6 shared controls (`.ob-link`); §7 out to `database.css` (never deployed); 125 rules nothing names culled; `js/shared/file-handler.mjs` deleted                          | none (guard: 0 CSS differences)                                         |
+| #100 | 2: type. The system sans and SF Mono (with Segoe UI and Consolas named for Windows); 72 sizes onto 10 / 12 / 13 / 18; print, the F280 sheet and icons unchanged. The guard gained `--pc [--dpr]`, `legibility` and `wraps`       | the type, named; PC pass, legibility, print matrix clean                |
+| #102 | 3: buttons. Two sizes (26 / 20 px) × four kinds in §6; Bootstrap's `button.btn-sm` is the small size; primary on `--ob-sel` (5.36:1), danger #dc2626 (4.83:1); `--text-dim` #96969c (4.86:1); O4's menu bar 4 / 4                | the buttons and the dim colour, named; PC wraps 0; legibility 468 → 270 |
+| #103 | The guard: a snap in about a minute (was 40). Each state loads once and is resized; the browsers run side by side, four states at a time                                                                                         | none (tooling)                                                          |
+| #104 | 4: selects and inputs one 26 px box (12 px, 4 / 8, radius 3, `--ob-input`); the pill is the site's switch (§6); menu items 28 px everywhere                                                                                      | the controls, named; PC wraps 0; legibility 270 → 252                   |
+| #105 | O4's editable cells take `--ob-input`; the guard records `::before` / `::after` boxes (the cells' box is one)                                                                                                                    | the cells' fill only                                                    |
+| #106 | 5a: every page's own icons (O4, OBC, landing, Deps, Database) to the sprite: 49 names onto 41 Lucide icons and GitHub's mark (Octicons, `graphics/icons/brand/`); `.ob-icon-em`; landing, Deps and Database drop Bootstrap Icons | the icons; PC wraps 0                                                   |
+| #107 | O4 and the OBC Matrix: 4 px over the first card (`#op-content` 16 → 4); the menu bar 4 / 4 in both models                                                                                                                        | everything up 12 px (8 in the Reference)                                |
 
-**Lines:** `obstyles.css` 6,821 → 5,026 (−1,795, −26%), of which 1,068 moved to `database.css` and 727 were
-deleted; with `file-handler.mjs` (235), 962 lines are gone outright. PRs 3 and 4 should shrink it most: each page's
-own buttons, selects and menus give way to one set in §6.
+**Lines:** `obstyles.css` 6,821 → 5,026 after PR 2 (−1,795, −26%), of which 1,068 moved to `database.css` and 727
+were deleted; with `file-handler.mjs` (235), 962 lines are gone outright. After PRs 3–5a it is 5,053: §6's one set of
+controls took about the lines the pages' own copies gave up. The gain there is one definition, not fewer lines.
 
 **Detail, by PR:**
 
@@ -40,22 +46,18 @@ own buttons, selects and menus give way to one set in §6.
 
 ### What remains, in order
 
-1. ~~**PR 3, buttons**~~ shipped as #102 (ruling 4): two sizes (26 px at 13, 20 px at 12) × four kinds (default, primary, danger,
-   quiet), defined once in §6; Bootstrap's `.btn-sm` takes them in one place. With it, the palette's two contrast
-   shortfalls the legibility pass names:
-   - white on `--accent` (#0891b2) is 3.68:1: the primary buttons and the cross-app links (`.nav-btn`);
-     `--ob-sel` (#0e7490) gives 5.36:1;
-   - `--text-dim` (#8b8b92) on the panels (#2a2a2e) is 4.22:1.
-2. **PR 4**: selects, inputs, the switch and menus (§3); Take Off's 25 px menu items take O4's 28.
-3. **PR 5**: icons. O4, the OBC Matrix, the landing page and Deps move to the sprite (`graphics/icons.svg`); the fold
-   arrows become its chevrons; Bootstrap Icons leaves the manifest when no page loads it.
-4. **Then the O4 self-sufficiency PR** (Andy 2026-12-01): Playwright installed in this repo, V3's answers frozen into
+1. **PR 5b**: the ~45 icons V3's scripts write at run time into O4 and the OBC Matrix (`src/sections/Section01`,
+   `16`, `19`, `20`; `src/core/ParallelCoordinates.js`, `Dependency.js`, `init.js`; `src/obc/OBC-Navigation.js`) move to
+   the sprite; the fold arrows (`.bw-asm-toggle`, ▼) become its chevrons. Then no page loads Bootstrap Icons and it
+   leaves the manifest (Deps' entry and the two `<link>`s). These are V3's files: icons only, no calculation.
+2. **Then the O4 self-sufficiency PR** (Andy 2026-12-01): Playwright installed in this repo, V3's answers frozen into
    a fixture, the v3.046 Excel guard.
 
 **Loose ends:**
 
-- `legibility` treats a translucent ground as opaque, so its lowest readings (1.09, 1.43, on 8 % and 16 % washes)
-  are wrong: composite the ground over its parent's before PR 3 relies on it.
+- Chrome and Edge on a real Windows machine: owed for #100–#107 (§6.4).
+- O4's help toggle shows one icon in both states (Lucide has no filled circle-help); its label says the state.
+- The deploy of #103 failed on GitHub's side ("try again later"); the next deploys succeeded. Nothing to fix.
 - `builders/tokens.css`'s `--ob-mono` lacks Consolas: a one-line change for ABCD (the desktop), since the file is
   published from there. `obstyles.css` states the full stack until then.
 - The Deps page logs one 404 on the live site: it checks for `database.html`, which is not deployed, and notes it
@@ -64,7 +66,9 @@ own buttons, selects and menus give way to one set in §6.
 ### How to run the guard
 
 Main's snapshots serve every PR until main moves: snap main once, into a folder named by its commit, and keep it.
-To make it, serve main from a detached worktree (`nocache-serve.py`); the branch is served from the repo. Then:
+To make it, serve main from a detached worktree (`nocache-serve.py`), with `data/` linked into it (`ln -s <repo>/data
+<worktree>/data`: git ignores `data/`, and without it Take Off's sample and the Database's catalogue fail to load and
+diff as false differences); the branch is served from the repo. Then:
 
     export NODE_PATH=../andy-rnd/node_modules
     node test/witness/css-guard.cjs snap <main-sha> --base http://localhost:<main port>   # once per merge
@@ -77,7 +81,7 @@ A snap of both browsers at three widths takes about a minute (2026-12-05; it was
 other widths are that page resized; the browsers run side by side, four states at a time in each. Checked: against
 fresh loads at every width, 0 differences once the mouse is parked; two runs, 0 differences. `--only <state,…>`
 and `--width 1512` still narrow it. Bump `?v=` on every page's `obstyles.css` link
-in each CSS PR (now `2026-12-05a`). After a merge, wait for the Pages deploy and smoke the live site in a fresh
+in each CSS PR (now `2026-12-05e`). After a merge, wait for the Pages deploy and smoke the live site in a fresh
 browser.
 
 ### The audit (2026-12-04 morning)
