@@ -2313,10 +2313,6 @@ body {
   padding: 4px 14px;
   background: var(--bg);
 }
-/* In the Reference model the band that names it sits right under the row */
-body.reference-mode #op-action-bar {
-  padding-bottom: 12px;
-}
 #op-action-bar .op-action-btn,
 #op-action-bar .op-menu-btn,
 #op-action-bar .op-model-toggle,
@@ -2546,7 +2542,7 @@ body.reference-mode #op-action-bar {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px 14px;
+  padding: 4px 14px 16px; /* 4 over the first card (Andy 2026-12-05: vertical space is at a premium) */
   background: var(--bg);
 }
 
@@ -3561,9 +3557,9 @@ body.reference-mode #op-content::before {
   content: "REFERENCE MODEL  ·  the same building at the reference standard";
   display: block;
   position: sticky;
-  top: -16px;
+  top: -4px;
   z-index: 5;
-  margin: -16px -14px 12px;
+  margin: -4px -14px 12px;
   padding: 5px 14px;
   background: #7f1d1d;
   color: #fecaca;
