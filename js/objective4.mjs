@@ -243,7 +243,7 @@ function sectionCard(tab) {
   const sub = PANEL_SUBTITLES[tab.id];
   card.innerHTML = `
     <header class="bw-asm-group-header">
-      <button class="bw-asm-toggle" type="button" aria-expanded="true">\u25BC</button>
+      <button class="bw-asm-toggle" type="button" aria-expanded="true" aria-label="Fold the section"><svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-chevron-right"></use></svg></button>
       <h3 class="bw-asm-group-name">S${pad2(tab.num)} ${escapeHtml(tab.label)}</h3>
       ${sub ? `<span class="op-card-subtitle">${escapeHtml(sub)}</span>` : ""}
     </header>
@@ -261,7 +261,6 @@ function setCardOpen(card, open) {
   const body = card.querySelector(".bw-asm-group-body");
   const btn = card.querySelector(".bw-asm-toggle");
   body.hidden = !open;
-  btn.textContent = open ? "\u25BC" : "\u25B6";
   btn.setAttribute("aria-expanded", String(open));
 }
 

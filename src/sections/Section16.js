@@ -1330,7 +1330,7 @@ window.TEUI.SectionModules.sect16 = (function () {
     // Helper function to create consistently styled buttons
     function createStyledButton(
       id,
-      iconClass,
+      iconName,
       text,
       initialDisplay = "inline-flex"
     ) {
@@ -1346,10 +1346,11 @@ window.TEUI.SectionModules.sect16 = (function () {
       button.style.display = initialDisplay;
 
       // Add icon if provided
-      if (iconClass) {
-        const icon = document.createElement("i");
-        icon.className = iconClass;
-        button.appendChild(icon);
+      if (iconName) {
+        button.insertAdjacentHTML(
+          "beforeend",
+          `<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-${iconName}"></use></svg>`
+        );
       }
 
       // Add text
@@ -1377,9 +1378,10 @@ window.TEUI.SectionModules.sect16 = (function () {
     activateBtn.style.cssText =
       "display: inline-flex; align-items: center; gap: 6px;";
 
-    const icon = document.createElement("i");
-    icon.className = "bi bi-arrow-clockwise";
-    activateBtn.appendChild(icon);
+    activateBtn.insertAdjacentHTML(
+      "beforeend",
+      '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-refresh-cw"></use></svg>'
+    );
 
     const textSpan = document.createElement("span");
     textSpan.textContent = "Activate Sankey";
@@ -1390,7 +1392,7 @@ window.TEUI.SectionModules.sect16 = (function () {
     // Create mode toggle button (heating/cooling) - initially hidden
     const modeToggleBtn = createStyledButton(
       "s16ModeToggleBtn",
-      "bi bi-snow",
+      "snowflake",
       "Cooling",
       "none"
     );
@@ -1402,7 +1404,7 @@ window.TEUI.SectionModules.sect16 = (function () {
     // Create emissions toggle button (initially hidden)
     const emissionsBtn = createStyledButton(
       "s16ToggleEmissionsBtn",
-      "bi bi-cloud",
+      "cloud",
       "Show Emissions",
       "none"
     );
@@ -1411,7 +1413,7 @@ window.TEUI.SectionModules.sect16 = (function () {
     // Create spacing toggle button (initially hidden)
     const spacingBtn = createStyledButton(
       "s16ToggleSpacingBtn",
-      "bi bi-arrows-angle-contract",
+      "shrink",
       "Energy Balance",
       "none"
     );
@@ -1420,7 +1422,7 @@ window.TEUI.SectionModules.sect16 = (function () {
     // Create fullscreen button (initially hidden)
     const fullscreenBtn = createStyledButton(
       "s16FullscreenBtn",
-      "bi bi-arrows-fullscreen",
+      "maximize",
       "Fullscreen",
       "none"
     );
@@ -1506,7 +1508,7 @@ window.TEUI.SectionModules.sect16 = (function () {
     // Create fullscreen close button
     const fullscreenCloseBtn = createStyledButton(
       "s16FullscreenCloseBtn",
-      "bi bi-x-lg",
+      "x",
       "Close"
     );
     fullscreenControlsRight.appendChild(fullscreenCloseBtn);
@@ -1630,11 +1632,14 @@ window.TEUI.SectionModules.sect16 = (function () {
         const isHeating = window.TEUI.sect16.currentMode === "heating";
 
         // Update button text and icon
-        const icon = this.querySelector("i");
+        const icon = this.querySelector("svg.ob-icon > use");
         const textSpan = this.querySelector("span");
 
         if (icon) {
-          icon.className = isHeating ? "bi bi-snow" : "bi bi-fire";
+          icon.setAttribute(
+            "href",
+            "graphics/icons.svg#lucide-" + (isHeating ? "snowflake" : "flame")
+          );
         }
 
         if (textSpan) {

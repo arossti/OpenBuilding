@@ -1774,17 +1774,17 @@ window.TEUI.SectionModules.sect19 = (function () {
         <div>
           <button id="wombat-refresh-btn" class="btn btn-outline-secondary btn-sm"
                   title="Refresh Topology" disabled>
-            <i class="bi bi-arrow-repeat"></i>
+            <svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-refresh-cw"></use></svg>
           </button>
 
           <button id="wombat-info-btn" class="btn btn-outline-secondary btn-sm"
                   title="What is WOMBAT?">
-            <i class="bi bi-gear"></i>
+            <svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-settings"></use></svg>
           </button>
 
           <button id="wombat-fullscreen-btn" class="btn btn-outline-secondary btn-sm"
                   title="Toggle Fullscreen" disabled>
-            <i class="bi bi-fullscreen"></i>
+            <svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-maximize"></use></svg>
           </button>
         </div>
       </div>
@@ -1969,7 +1969,7 @@ window.TEUI.SectionModules.sect19 = (function () {
     if (wombatSection.classList.contains("wombat-fullscreen")) {
       // Exit fullscreen
       wombatSection.classList.remove("wombat-fullscreen");
-      fullscreenBtn.innerHTML = '<i class="bi bi-fullscreen"></i>';
+      fullscreenBtn.innerHTML = '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-maximize"></use></svg>';
       fullscreenBtn.title = "Toggle Fullscreen";
 
       // Remove ESC key listener
@@ -1977,7 +1977,7 @@ window.TEUI.SectionModules.sect19 = (function () {
     } else {
       // Enter fullscreen
       wombatSection.classList.add("wombat-fullscreen");
-      fullscreenBtn.innerHTML = '<i class="bi bi-fullscreen-exit"></i>';
+      fullscreenBtn.innerHTML = '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-minimize"></use></svg>';
       fullscreenBtn.title = "Exit Fullscreen";
 
       // Add ESC key listener to exit fullscreen
@@ -2065,7 +2065,7 @@ window.TEUI.SectionModules.sect19 = (function () {
       activateBtn.classList.remove("btn-primary");
       activateBtn.classList.add("btn-outline-secondary");
       activateBtn.innerHTML =
-        '<i class="bi bi-arrow-repeat"></i> Refresh Topology';
+        '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-refresh-cw"></use></svg> Refresh Topology';
 
       // Enable refresh and fullscreen buttons
       if (refreshBtn) refreshBtn.disabled = false;

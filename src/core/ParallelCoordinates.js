@@ -107,7 +107,7 @@ window.TEUI.ParallelCoordinates = (function () {
     activateBtn.id = "s18ActivateBtn";
     activateBtn.className = "btn btn-primary btn-sm";
     activateBtn.innerHTML =
-      '<i class="bi bi-shuffle"></i> Activate Optimization View';
+      '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-shuffle"></use></svg> Activate Optimization View';
     activateBtn.addEventListener("click", activateVisualization);
 
     const layoutContainer = document.createElement("div");
@@ -115,25 +115,25 @@ window.TEUI.ParallelCoordinates = (function () {
     const refreshBtn = document.createElement("button");
     refreshBtn.className = "btn btn-outline-secondary btn-sm";
     refreshBtn.title = "Refresh Data";
-    refreshBtn.innerHTML = '<i class="bi bi-arrow-clockwise"></i>';
+    refreshBtn.innerHTML = '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-refresh-cw"></use></svg>';
     refreshBtn.disabled = true;
 
     const exportBtn = document.createElement("button");
     exportBtn.className = "btn btn-outline-secondary btn-sm";
     exportBtn.title = "Export as PNG";
-    exportBtn.innerHTML = '<i class="bi bi-download"></i>';
+    exportBtn.innerHTML = '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-download"></use></svg>';
     exportBtn.disabled = true;
 
     const settingsBtn = document.createElement("button");
     settingsBtn.className = "btn btn-outline-secondary btn-sm";
     settingsBtn.title = "Settings";
-    settingsBtn.innerHTML = '<i class="bi bi-gear"></i>';
+    settingsBtn.innerHTML = '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-settings"></use></svg>';
     settingsBtn.disabled = true;
 
     const fullscreenBtn = document.createElement("button");
     fullscreenBtn.className = "btn btn-outline-secondary btn-sm";
     fullscreenBtn.title = "Toggle Fullscreen";
-    fullscreenBtn.innerHTML = '<i class="bi bi-arrows-fullscreen"></i>';
+    fullscreenBtn.innerHTML = '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-maximize"></use></svg>';
     fullscreenBtn.disabled = true;
 
     layoutContainer.appendChild(refreshBtn);
@@ -205,12 +205,12 @@ window.TEUI.ParallelCoordinates = (function () {
     mainBtn.id = "s18ActivateBtn";
     if (isActivated) {
       mainBtn.className = "btn btn-outline-secondary btn-sm";
-      mainBtn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refresh Graph';
+      mainBtn.innerHTML = '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-refresh-cw"></use></svg> Refresh Graph';
       mainBtn.addEventListener("click", refresh);
     } else {
       mainBtn.className = "btn btn-primary btn-sm";
       mainBtn.innerHTML =
-        '<i class="bi bi-shuffle"></i> Activate Optimization View';
+        '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-shuffle"></use></svg> Activate Optimization View';
       mainBtn.addEventListener("click", activateVisualization);
     }
 
@@ -261,12 +261,12 @@ window.TEUI.ParallelCoordinates = (function () {
     const layoutContainer = document.createElement("div");
 
     const refreshBtn = createButton(
-      "bi-arrow-clockwise",
+      "refresh-cw",
       "Refresh Data",
       refresh
     );
-    const exportBtn = createButton("bi-download", "Export as PNG", exportToPNG);
-    const settingsBtn = createButton("bi-gear", "Settings", showSettingsModal);
+    const exportBtn = createButton("download", "Export as PNG", exportToPNG);
+    const settingsBtn = createButton("settings", "Settings", showSettingsModal);
 
     // Feedback console
     const feedbackConsole = document.createElement("span");
@@ -324,7 +324,7 @@ window.TEUI.ParallelCoordinates = (function () {
     legendContainer.appendChild(nodeLegendContainer);
 
     const fullscreenBtn = createButton(
-      "bi-arrows-fullscreen",
+      "maximize",
       "Toggle Fullscreen",
       toggleFullscreen
     );
@@ -371,12 +371,12 @@ window.TEUI.ParallelCoordinates = (function () {
   /**
    * Helper to create a button with icon
    */
-  function createButton(iconClass, tooltip, clickHandler) {
+  function createButton(iconName, tooltip, clickHandler) {
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn btn-outline-secondary btn-sm";
     btn.setAttribute("title", tooltip);
-    btn.innerHTML = `<i class="bi ${iconClass}"></i>`;
+    btn.innerHTML = `<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-${iconName}"></use></svg>`;
     btn.addEventListener("click", clickHandler);
     return btn;
   }

@@ -66,12 +66,6 @@ if (sheet) {
     if (key && m) byKey.set(key, { label, viewBox: m[1], body: m[2] });
   }
   fs.mkdirSync(path.join(DIR, "abcd"), { recursive: true });
-  for (const name of LIST.brand || []) {
-    const svg = fs.readFileSync(path.join(DIR, "brand", `${name}.svg`), "utf8");
-    symbols.push(
-      `  <symbol id="brand-${name}" viewBox="${attr(svg, "viewBox")}"><g fill="currentColor">${inner(svg)}</g></symbol>`
-    );
-  }
   for (const key of LIST.abcd) {
     const g = byKey.get(key);
     if (!g) throw new Error(`${sheet}: no Architecture glyph "${key}"`);
@@ -117,6 +111,12 @@ for (const key of LIST.abcd) {
   symbols.push(
     `  <symbol id="abcd-${key.replace(/\./g, "-")}" viewBox="${attr(svg, "viewBox")}" overflow="visible">` +
       `${inner(svg)}</symbol>`
+  );
+}
+for (const name of LIST.brand || []) {
+  const svg = fs.readFileSync(path.join(DIR, "brand", `${name}.svg`), "utf8");
+  symbols.push(
+    `  <symbol id="brand-${name}" viewBox="${attr(svg, "viewBox")}"><g fill="currentColor">${inner(svg)}</g></symbol>`
   );
 }
 const out =
