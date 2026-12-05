@@ -88,17 +88,7 @@
 }
 #db-search {
   width: 100%;
-  padding: 7px 30px 7px 32px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  color: var(--text);
-  font-size: 13px;
-  font-family: var(--font);
-}
-#db-search:focus {
-  outline: none;
-  border-color: var(--accent-lit);
+  padding: 4px 30px 4px 32px; /* the box is §6's; room for the search icon and the clear button */
 }
 .db-clear-btn {
   position: absolute;
