@@ -124,7 +124,7 @@ function boot() {
   initShare("objective", {
     fillButton: "op-fill-obc",
     saveButton: "op-save-obc",
-    status: (msg) => setStatus(msg),
+    status: (msg, kind) => setStatus(msg, kind),
     ready: "objective-ready"
   });
 }
@@ -569,7 +569,6 @@ function handleReset() {
   if (!window.confirm("Return every value to the last project you loaded or imported?")) return;
   SM.revertToLastImportedState();
   setStatus("Values returned to the last loaded project.", "ready");
-  setTimeout(() => setStatus(READY_MSG, "ready"), 3000);
 }
 
 function handleNewProject() {
@@ -690,7 +689,6 @@ function wireMenus() {
     menu?.parentElement.addEventListener("hidden.bs.dropdown", () => setFlyout(host, false));
   }
 }
-const READY_MSG = "Ready · OBJECTIVE 4.0";
 
 // ──────────────────────────────────────────────────────────────────────
 // TakeOffEh import modal
@@ -745,7 +743,7 @@ async function handleTrustTakeOffEh() {
     return;
   }
   if (projects.length === 0) {
-    setStatus("Trust: no saved Take Off, Eh! session found. Use Take Off, Eh! first.", "error");
+    setStatus("Trust: no saved Take Off, Eh! session found. Use Take Off, Eh! first.", "warning");
     return;
   }
   const project = projects[0];
@@ -761,7 +759,7 @@ async function handleTrustTakeOffEh() {
   if (dimIds.length === 0) {
     setStatus(
       "Trust: nothing to import from the latest Take Off, Eh! session. Tag its floor plans, roof, walls and foundation there first.",
-      "error"
+      "warning"
     );
     return;
   }
@@ -769,8 +767,8 @@ async function handleTrustTakeOffEh() {
     const result = await PdfBridge.applyImport(project.uuid, dimIds);
     const left = overflowNote(result.overflow);
     setStatus(
-      `Trust: ${result.applied} value${result.applied === 1 ? "" : "s"} into the Target's S02 / S11 / S12 from ${escapeHtml(project.pdfFileName)}${left} · Trust + Verify to review`,
-      left ? "error" : "ready"
+      `Trust: ${result.applied} value${result.applied === 1 ? "" : "s"} into the Target's S02 / S11 / S12 from ${project.pdfFileName}${left} · Trust + Verify to review`,
+      left ? "warning" : "ready"
     );
   } catch (err) {
     console.error("[OBJECTIVE] Trust apply failed:", err);
@@ -1027,8 +1025,8 @@ async function applyImportSelection() {
     const result = await PdfBridge.applyImport(importModalState.activeUuid, dimIds, importModalState.choices);
     const left = overflowNote(result.overflow);
     setStatus(
-      `Imported ${result.applied} value${result.applied === 1 ? "" : "s"} into S02 / S11 / S12 from Take Off, Eh! · ${escapeHtml(result.project.pdfFileName)}${left}`,
-      left ? "error" : "ready"
+      `Imported ${result.applied} value${result.applied === 1 ? "" : "s"} into S02 / S11 / S12 from Take Off, Eh! · ${result.project.pdfFileName}${left}`,
+      left ? "warning" : "ready"
     );
     closeImportModal();
   } catch (err) {
@@ -1047,11 +1045,12 @@ function wireImportModal() {
 // ──────────────────────────────────────────────────────────────────────
 // Status helpers
 // ──────────────────────────────────────────────────────────────────────
-function setStatus(msg, kind) {
-  const el = document.getElementById("op-status-msg");
-  if (!el) return;
-  el.textContent = msg;
-  el.className = kind === "busy" ? "status-busy" : kind === "error" ? "status-error" : "status-ready";
+// O4's messages go to the heads-up console (#feedback-area, Andy 2026-12-05), as the engine's do: one place, one
+// look. FileHandler.showStatus draws it: the kind's colour, info and success cleared after 5 s. The message is
+// text, never HTML. Kinds: busy (info), ready (success), warning, error.
+const STATUS_KIND = { busy: "info", ready: "success" };
+function setStatus(msg, kind = "info") {
+  window.TEUI?.FileHandler?.showStatus(msg, STATUS_KIND[kind] || kind);
 }
 
 // ──────────────────────────────────────────────────────────────────────

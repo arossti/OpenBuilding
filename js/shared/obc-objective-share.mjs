@@ -215,7 +215,7 @@ export function fillFrom(app, status) {
   const src = other(app);
   const source = readJSON(APPS[src].snapshot);
   if (!source?.values) {
-    status(`Nothing from ${APPS[src].name} in this browser yet: open it once first`);
+    status(`Nothing from ${APPS[src].name} in this browser yet: open it once first`, "warning");
     return;
   }
   const { changes, skipped } = plan(app, source);
@@ -230,7 +230,7 @@ export function fillFrom(app, status) {
   if (!window.confirm(`Fill ${n} field${n === 1 ? "" : "s"} from ${APPS[src].name}?\n\n${listing(changes, skipped)}`)) {
     return;
   }
-  if (apply(app, changes)) status(`Filled ${n} field${n === 1 ? "" : "s"} from ${APPS[src].name}`);
+  if (apply(app, changes)) status(`Filled ${n} field${n === 1 ? "" : "s"} from ${APPS[src].name}`, "ready");
 }
 
 export function saveTo(app, status) {
@@ -239,11 +239,11 @@ export function saveTo(app, status) {
   localStorage.setItem(APPS[app].snapshot, JSON.stringify(snap));
   const n = Object.keys(snap.values).length;
   if (!n) {
-    status(`Nothing to save to ${APPS[dst].name}: the shared fields are empty`);
+    status(`Nothing to save to ${APPS[dst].name}: the shared fields are empty`, "warning");
     return;
   }
   localStorage.setItem(APPS[dst].inbox, JSON.stringify(snap));
-  status(`Saved ${n} field${n === 1 ? "" : "s"} for ${APPS[dst].name}: they fill in there when it opens`);
+  status(`Saved ${n} field${n === 1 ? "" : "s"} for ${APPS[dst].name}: they fill in there when it opens`, "ready");
 }
 
 // Values another app saved for this one: filled without asking (the user asked, in the other app).
@@ -254,7 +254,7 @@ function receive(app, status) {
   const { changes } = plan(app, box);
   if (changes.length && apply(app, changes)) {
     const n = changes.length;
-    status(`Filled ${n} field${n === 1 ? "" : "s"} saved from ${APPS[box.app].name}`);
+    status(`Filled ${n} field${n === 1 ? "" : "s"} saved from ${APPS[box.app].name}`, "ready");
   }
 }
 
