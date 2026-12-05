@@ -1475,6 +1475,14 @@ button.btn-danger:active {
   box-shadow: 0 0 0 2px var(--accent-lt);
 }
 
+/* An icon from the sprite that takes the size of the text it sits in, as the icon font it replaced did (O4, the
+   OBC Matrix, the landing page, Deps, the Database); a button's or a toolbar's icon is .ob-icon alone, 16 px. */
+.ob-icon-em {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.125em;
+}
+
 /* The switch: O4's pill is the site's (§3). */
 /* The pill switch outside a section (ARTexplorer's, as §8b's checkbox): lit cyan at Target, red at Reference */
 input.op-pill {
@@ -2349,7 +2357,7 @@ body.reference-mode #op-action-bar {
   line-height: 18px; /* 28 px: O4's, and Take Off's (25 before) */
   white-space: nowrap;
 }
-.op-menu .dropdown-item > i {
+.op-menu .dropdown-item > .ob-icon-em {
   width: 14px;
   text-align: center;
   color: var(--text-dim);
@@ -2365,8 +2373,8 @@ body.reference-mode #op-action-bar {
   background: rgba(34, 211, 238, 0.2);
   color: var(--ob-accent);
 }
-.op-menu .dropdown-item:hover > i,
-.op-menu .dropdown-item:focus > i {
+.op-menu .dropdown-item:hover > .ob-icon-em,
+.op-menu .dropdown-item:focus > .ob-icon-em {
   color: inherit;
 }
 .op-menu .dropdown-divider {
@@ -2383,7 +2391,7 @@ body.reference-mode #op-action-bar {
   color: var(--text-dim);
 }
 /* The Disclaimer keeps the gold of the masthead button it was */
-.op-menu #disclaimerBtn > i {
+.op-menu #disclaimerBtn > .ob-icon-em {
   color: var(--gold);
 }
 .op-submenu-host {
@@ -3762,7 +3770,7 @@ html.app-obc .obc-oaa-link {
 html.app-obc .obc-oaa-link:hover {
   text-decoration: underline;
 }
-html.app-obc .obc-oaa-link i {
+html.app-obc .obc-oaa-link .ob-icon {
   font-size: 10px;
 }
 
@@ -4075,7 +4083,7 @@ html.app-obc .stamp-preview {
   .op-print-footer img {
     height: 44px;
   }
-  .op-print-footer .bi-github {
+  .op-print-footer .ob-icon {
     font-size: 38px;
     line-height: 1;
     color: #6c757d;
@@ -4183,7 +4191,7 @@ html.app-landing body {
 .landing-link:hover {
   color: var(--text);
 }
-.landing-link i {
+.landing-link .ob-icon {
   font-size: 13px;
 }
 
@@ -4589,7 +4597,7 @@ table.dep-table tr.dep-group td {
   width: 60px;
   text-align: center;
 }
-.dep-status-cell i {
+.dep-status-cell .ob-icon {
   font-size: 14px;
 }
 .dep-status-ok {

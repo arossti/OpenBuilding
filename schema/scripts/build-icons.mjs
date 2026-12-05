@@ -6,6 +6,8 @@
  * Two sources, both kept in the repo so the sprite builds offline:
  * - graphics/icons/lucide/<name>.svg — Lucide icons (ISC, graphics/icons/lucide/LICENSE), only the ones a page uses,
  *   as ABCD keeps them (artex-osx/assets/icons/lucide/).
+ * - graphics/icons/brand/<name>.svg — a filled brand mark Lucide does not draw: GitHub's, from Octicons (MIT,
+ *   graphics/icons/brand/LICENSE; @primer/octicons build/svg/mark-github-16.svg). Symbols brand-<name>.
  * - graphics/icons/abcd/<key>.svg — ABCD.EARTH's Architecture glyphs (arch_glyphs.rs, Andy's drawing), taken from
  *   the app's own contact sheet, which paints them through the same GlyphCanvas as the app's buttons. Their two inks
  *   become CSS variables: the light pen (the house) --glyph-ink, the action pen (the tool's lit line) --glyph-action.
@@ -64,6 +66,12 @@ if (sheet) {
     if (key && m) byKey.set(key, { label, viewBox: m[1], body: m[2] });
   }
   fs.mkdirSync(path.join(DIR, "abcd"), { recursive: true });
+  for (const name of LIST.brand || []) {
+    const svg = fs.readFileSync(path.join(DIR, "brand", `${name}.svg`), "utf8");
+    symbols.push(
+      `  <symbol id="brand-${name}" viewBox="${attr(svg, "viewBox")}"><g fill="currentColor">${inner(svg)}</g></symbol>`
+    );
+  }
   for (const key of LIST.abcd) {
     const g = byKey.get(key);
     if (!g) throw new Error(`${sheet}: no Architecture glyph "${key}"`);
@@ -113,7 +121,7 @@ for (const key of LIST.abcd) {
 }
 const out =
   `<!-- The site's icons: built by schema/scripts/build-icons.mjs from graphics/icons/ (graphics/icons/icons.json); ` +
-  `do not edit. Lucide icons are ISC (graphics/icons/lucide/LICENSE); abcd-* are ABCD.EARTH's Architecture glyphs. -->\n` +
+  `do not edit. Lucide icons are ISC (graphics/icons/lucide/LICENSE); abcd-* are ABCD.EARTH's Architecture glyphs; brand-github is Octicons' (MIT, graphics/icons/brand/LICENSE). -->\n` +
   `<svg xmlns="http://www.w3.org/2000/svg" style="display: none">\n${symbols.join("\n")}\n</svg>\n`;
 fs.writeFileSync(path.join(ROOT, "graphics/icons.svg"), out);
 console.log(`graphics/icons.svg: ${symbols.length} symbols`);

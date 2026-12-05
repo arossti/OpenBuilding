@@ -331,7 +331,7 @@ function renderGlossaryPanel() {
     <div class="op-ref-pane">
       <div class="op-ref-controls">
         <div class="op-ref-search-wrap">
-          <i class="bi bi-search op-ref-search-icon"></i>
+          <svg class="ob-icon ob-icon-em op-ref-search-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-search" /></svg>
           <input type="search" id="op-glossary-search" placeholder="Search terms, abbreviations, descriptions…" autocomplete="off" spellcheck="false" />
         </div>
         <span id="op-glossary-count" class="op-ref-count">${GLOSSARY.length} terms</span>
@@ -532,8 +532,6 @@ function syncHelp() {
   const btn = document.getElementById("op-help-toggle");
   if (!btn) return;
   btn.setAttribute("aria-pressed", String(on));
-  const icon = btn.querySelector("i");
-  if (icon) icon.className = on ? "bi bi-question-circle-fill" : "bi bi-question-circle";
   const label = btn.querySelector(".op-help-label");
   if (label) label.textContent = on ? "Hide Help" : "Show Help";
   const name = v === "expert" ? "Expert" : "Easy";
