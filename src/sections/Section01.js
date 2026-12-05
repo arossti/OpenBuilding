@@ -750,9 +750,10 @@ window.TEUI.SectionModules.sect01 = (function () {
     if (!expandBtn) return;
 
     // --- Create Global Factory Reset Icon ---
-    const resetIcon = document.createElement("i");
+    const resetIcon = document.createElement("span");
     resetIcon.id = "s01-reset-icon";
-    resetIcon.className = "bi bi-bootstrap-reboot";
+    resetIcon.innerHTML =
+      '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-rotate-ccw"></use></svg>';
     resetIcon.title = "Factory Reset - Clear ALL data and reset to defaults";
     resetIcon.style.cssText =
       "z-index: 111; position: relative; color: white; font-size: 1.5em; cursor: pointer; margin-left: 15px; margin-right: 12px;";

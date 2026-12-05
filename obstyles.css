@@ -2732,14 +2732,24 @@ table.op-glossary-table tbody tr {
 .bw-asm-group-header:hover {
   background: rgba(8, 145, 178, 0.14);
 }
+/* The fold's chevron (the sprite's, as the Builders' folds): turned down while the section is open */
 .bw-asm-toggle {
+  display: inline-flex;
+  align-items: center;
   background: transparent;
   border: none;
   color: var(--accent-lit);
-  font-size: 10px;
   cursor: pointer;
-  padding: 0 4px;
+  padding: 0 2px;
   min-width: 18px;
+}
+.bw-asm-toggle > .ob-icon {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.1s;
+}
+.bw-asm-toggle[aria-expanded="true"] > .ob-icon {
+  transform: rotate(90deg);
 }
 .bw-asm-group-name {
   font-family: var(--font-head);

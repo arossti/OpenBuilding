@@ -58,7 +58,14 @@
     "chevrons-up-down",
     "trash-2",
     "inbox",
-    "download"
+    "download",
+    "shuffle",
+    "settings",
+    "minimize",
+    "network",
+    "snowflake",
+    "flame",
+    "cloud"
   ],
   "abcd": ["polygons", "polylines", "openings.windows", "openings.doors"],
   "brand": ["github"]

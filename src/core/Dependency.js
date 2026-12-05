@@ -475,7 +475,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
 
     // Fullscreen button
     const fullscreenButton = document.createElement("button");
-    fullscreenButton.innerHTML = '<i class="bi bi-arrows-fullscreen"></i>'; // Bootstrap icon
+    fullscreenButton.innerHTML = '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-maximize"></use></svg>'; // Bootstrap icon
     fullscreenButton.title = "Toggle Fullscreen";
     fullscreenButton.className =
       "btn btn-outline-secondary btn-sm dependency-graph-fullscreen-button";
@@ -1339,7 +1339,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
       // Change icon
       if (this.fullscreenButton)
         this.fullscreenButton.innerHTML =
-          '<i class="bi bi-fullscreen-exit"></i>';
+          '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-minimize"></use></svg>';
 
       // Show floating controls and info in fullscreen
       document.addEventListener(
@@ -1417,7 +1417,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
                 );
                 if (fullscreenButton) {
                   fullscreenButton.innerHTML =
-                    '<i class="bi bi-fullscreen-exit"></i>';
+                    '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-minimize"></use></svg>';
                   fullscreenButton.onclick = () => this.toggleFullscreen();
                 }
               }
@@ -1478,7 +1478,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
       // Change icon back
       if (this.fullscreenButton)
         this.fullscreenButton.innerHTML =
-          '<i class="bi bi-arrows-fullscreen"></i>';
+          '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-maximize"></use></svg>';
 
       // Hide floating elements
       if (floatingControls) floatingControls.style.display = "none";
@@ -1876,7 +1876,7 @@ function createInitialControlsRow(controlsWrapper) {
   const activateBtn = document.createElement("button");
   activateBtn.id = "s17ActivateBtn";
   activateBtn.className = "btn btn-primary btn-sm";
-  activateBtn.innerHTML = '<i class="bi bi-diagram-3"></i> Activate Graph';
+  activateBtn.innerHTML = '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-network"></use></svg> Activate Graph';
   activateBtn.addEventListener("click", activateDependencyGraph);
 
   // Create search container (disabled)
@@ -1929,7 +1929,7 @@ function createInitialControlsRow(controlsWrapper) {
   legendToggleButton.disabled = true;
 
   const fullscreenButton = document.createElement("button");
-  fullscreenButton.innerHTML = '<i class="bi bi-arrows-fullscreen"></i>';
+  fullscreenButton.innerHTML = '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-maximize"></use></svg>';
   fullscreenButton.title = "Toggle Fullscreen";
   fullscreenButton.className = "btn btn-outline-secondary btn-sm";
   fullscreenButton.disabled = true;
@@ -1985,7 +1985,7 @@ function activateDependencyGraph() {
   // Update button text
   if (activateBtn) {
     activateBtn.innerHTML =
-      '<i class="bi bi-arrow-clockwise"></i> Refresh Graph';
+      '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-refresh-cw"></use></svg> Refresh Graph';
   }
 
   // If graph not yet created, create it now

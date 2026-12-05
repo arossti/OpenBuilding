@@ -96,7 +96,7 @@ function sectionCard(tab) {
   card.dataset.tabId = tab.id;
   card.innerHTML = `
     <header class="bw-asm-group-header">
-      <button class="bw-asm-toggle" type="button" aria-expanded="true">▼</button>
+      <button class="bw-asm-toggle" type="button" aria-expanded="true" aria-label="Fold the section"><svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-chevron-right"></use></svg></button>
       <h3 class="bw-asm-group-name" id="section-${pad2(tab.num)}-title">${pad2(tab.num)} ${escapeHtml(tab.label)}</h3>
     </header>
     <div class="bw-asm-group-body"></div>`;
@@ -113,7 +113,6 @@ function sectionCard(tab) {
 function setCardOpen(card, open) {
   card.querySelector(".bw-asm-group-body").hidden = !open;
   const btn = card.querySelector(".bw-asm-toggle");
-  btn.textContent = open ? "▼" : "▶";
   btn.setAttribute("aria-expanded", String(open));
 }
 

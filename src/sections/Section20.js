@@ -1105,7 +1105,7 @@ ${formatViolationsByType(filteredReport.violations)}`;
           "
           title="Copy QC report to clipboard"
         >
-          <i class="bi bi-clipboard" style="font-size: 16px;"></i>
+          <svg class="ob-icon ob-icon-em" aria-hidden="true" style="font-size: 16px;"><use href="graphics/icons.svg#lucide-copy"></use></svg>
           Copy to Clipboard
         </button>
       </div>
@@ -1174,7 +1174,7 @@ ${formatViolationsByType(filteredReport.violations)}`;
     // Temporarily change button appearance
     const originalText = copyBtn.innerHTML;
     copyBtn.innerHTML =
-      '<i class="bi bi-check-circle-fill" style="font-size: 16px;"></i> Copied!';
+      '<svg class="ob-icon ob-icon-em" aria-hidden="true" style="font-size: 16px;"><use href="graphics/icons.svg#lucide-circle-check"></use></svg> Copied!';
     copyBtn.style.background = "#28a745";
     copyBtn.disabled = true;
 
@@ -1256,7 +1256,7 @@ ${formatViolationsByType(filteredReport.violations)}`;
     `;
 
     modal.innerHTML = `
-      <i class="bi bi-check-circle-fill" style="font-size: 18px;"></i>
+      <svg class="ob-icon ob-icon-em" aria-hidden="true" style="font-size: 18px;"><use href="graphics/icons.svg#lucide-circle-check"></use></svg>
       QC Report copied to clipboard!
     `;
 
