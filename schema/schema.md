@@ -439,7 +439,9 @@ value typed within a second of a reload lost.
   **The self-sufficiency PR comes after the CSS audit** (_"Yes, do it after the CSS audit"_): V3's answers for
   the 16 cases frozen into a fixture here, which `parity.cjs` reads instead of a live andy-rnd; Playwright
   installed in this repo; the rule that `src/` stays verbatim dropped; **and a v3.046-only guard on Excel
-  import** (_"Yes, fold it into the self-sufficiency PR"_). No calculation change. The F280 harness, the Annex J
+  import** (_"Yes, fold it into the self-sufficiency PR"_). No calculation change. **Done 2026-12-05** (branch
+  `O4-Self-Sufficiency`): V3's answers in `test/witness/v3-answers/` (andy-rnd `main` `645784e`), Playwright 1.56.1
+  a devDependency, the verbatim rule out of CLAUDE.md, and the guard in `FileHandler.processImportedExcel`. The F280 harness, the Annex J
   fixture and Kieran's cases are a separate decision: they cannot come into this public repo as they are.
 - **Excel is legacy support, and v3.046 is the only workbook it must read** (_"that is the sunset version.
   Excel will no longer be used for anyone's OBJECTIVE work"_). A v3.030 workbook reads wrong values (its rows
@@ -676,10 +678,10 @@ The rest of its state, and the private folder it lives in, are further down ("Wh
 "WAITING ON OTHERS"). Check #27 at the start of a session.
 
 **To start:** `hostname` (the laptop is `M2max`); `git -C ~/.claude/projects/-Users-andrewthomson-Documents-OpenBuilding/memory pull -q`;
-here `git checkout main && git pull`; serve with `python3 schema/scripts/nocache-serve.py 8831` and
-`(cd ../andy-rnd && node test/static-server.cjs 8791)`; `test/witness/README.md` has every probe and what it
-must show (`export NODE_PATH=../andy-rnd/node_modules` in the same shell, or Playwright is not found; until the
-self-sufficiency PR, Playwright and its WebKit are andy-rnd's). For the Builders arc, also sync ABCD
+here `git checkout main && git pull`; serve with `python3 schema/scripts/nocache-serve.py 8831`;
+`test/witness/README.md` has every probe and what it must show. Playwright is this repo's since the
+self-sufficiency PR (`npm install`; `npx playwright install webkit` once per machine), and the parity reads V3's
+frozen answers (`test/witness/v3-answers/`), so V3 need not be served. For the Builders arc, also sync ABCD
 (`git -C ~/Documents/ABCD.EARTH pull private main`, its memory) and read its `ABCD-BUILDERS.md` §7.0b.
 
 ### The record of 2026-11-27, newest first (PR #37 – #46: Easy / Expert, the IDs, the reading aids)
@@ -1324,6 +1326,8 @@ in andy-rnd for the V3 page.
   A fifth (REMAINS 2): the host input's class in `src/sections/nodes/TransmissionLossNodes.js`.
   A sixth: display formats, `src/core/ui/DOMBridge.js` `stampInputsForMode` and `src/sections/Section21.js`
   `displayText`.
+  **The list closed 2026-12-05 (the self-sufficiency PR):** `src/` is O4's engine, maintained here, and nothing is
+  copied over from andy-rnd again. What it was checked against is now `test/witness/v3-answers/`.
   A seventh (2026-11-26): the Garage facing, `src/core/Openings.js`, `CoolingISO52016.js`, `wombatWindows.js`,
   `src/sections/Section10.js`, `Section11.js`, `nodes/RadiantGainsNodes.js`, `nodes/CoolingNodes.js`,
   `nodes/F280ComplianceNodes.js`.

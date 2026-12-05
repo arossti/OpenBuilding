@@ -1,18 +1,19 @@
 # test/witness — the probes run before each merge of OBJECTIVE 4.0 (2026-11-26)
 
 Playwright scripts, kept as they were run. Not deployed (the Pages workflow copies named folders only) and not
-linted. Playwright itself is installed in andy-rnd, so point `NODE_PATH` at it; WebKit is the installed browser,
-and the print PDF in `onepage.cjs` uses the machine's own Chrome (`channel: "chrome"`).
+linted. Playwright is this repo's (a devDependency, 1.56.1: `npm install`, then `npx playwright install webkit`
+once per machine); WebKit is the browser, and the print PDF in `onepage.cjs` uses the machine's own Chrome
+(`channel: "chrome"`). Nothing here needs V3 or andy-rnd (the self-sufficiency PR, Andy 2026-12-01) except the F280
+run's Annex J fixture, which stays in andy-rnd: whether the F280 harness moves is a separate decision.
 
-Serve first (both die on reboot):
+Serve first (it dies on reboot):
 
     python3 schema/scripts/nocache-serve.py 8831          # this repo; the scripts expect port 8831
-    (cd ../andy-rnd && node test/static-server.cjs 8791)  # V3, for the parity comparison
 
 Run from this repo's root; `<out>` is any folder for screenshots:
 
-    export NODE_PATH=../andy-rnd/node_modules
-    node test/witness/parity.cjs http://localhost:8831/objectivepro.html http://localhost:8791/index.html
+    node test/witness/parity.cjs                   # every field, 16 cases, against V3's frozen answers
+    node test/witness/excel-version.cjs <workbook.xlsx> …  # the v3.046-only guard on Excel import
     node test/witness/onepage.cjs <out>            # sidebar anchors, + / − for all, Reference, print PDF
     node test/witness/builders-assembly.cjs <out>  # §10 B2 + B3: B.9, B.10, B.5; save, type over, reload
     node test/witness/builders-opening.cjs <out>   # §10 B4: B.8.1, B.7.0, B.8.5
@@ -21,7 +22,7 @@ Run from this repo's root; `<out>` is any folder for screenshots:
     node test/witness/s19-reference.cjs <out>      # S19's roof type, aspect and windows per model
     node test/witness/host-per-model.cjs           # Trust's 4-opening write: the Reference still computes
     node test/witness/display-format.cjs           # typed numbers across a model switch; S21's rounding
-    ../andy-rnd/node_modules/.bin/playwright test --config=test/witness/v3-reference/pw.config.cjs
+    npx playwright test --config=test/witness/v3-reference/pw.config.cjs
     node test/witness/garage-facing.cjs            # a wall to an attached garage: the Garage facing
     node test/witness/f280-run.cjs <case inputs dir> <out dir> --annexj ../andy-rnd/test/fixtures/f280-annex-j.json
     node test/witness/f280-summary.cjs <out>       # S21's calculation summary sheet (F280 Annex D / Table E.1)
@@ -44,7 +45,17 @@ landscape`, then `node print/analyse.cjs out.pdf -v` lists the sections on paper
 
 What each must show:
 
-- `parity.cjs`: `2146 / 2146` on each of the 16 Load Sample cases, then `ALL MATCH` (about 4 minutes).
+- `parity.cjs`: `2146 / 2146` on each of the 16 Load Sample cases, then `ALL MATCH` (about a minute). It compares
+  every `[data-field-id]` on this page with V3's answers, frozen in `v3-answers/` (one file per case;
+  `source.json` says where and when they were read: andy-rnd `main` `645784e`, 2026-12-05). `+18 only here` are
+  fields V3 does not have; S21's mirrored numbers must be V3's rounded to the places shown. A difference is
+  either a fault here or an intended change to the engine: the second is ruled by Andy, and then the fixture's
+  value is changed with it, in the same PR, saying why. `parity.cjs freeze <V3 URL>` reads a live V3 again
+  (each case twice; an answer that differs between the two reads is not frozen).
+- `excel-version.cjs <workbook> …`: a v3.046 workbook `LOADED` (no alert, the TEUI and project name change); any
+  other version `REFUSED` with "This workbook is OBJECTIVE v3.0xx; only v3.046 can be read." and the page as it
+  was; then `ALL AS EXPECTED`. The workbooks are Andy's, not in the repo: copy them in to test, then delete the
+  copies (witnessed 2026-12-05 on TEUIv3046, Armour Road v3.046, Dogwood Studios v3.030 and v3.045).
 - The `builders-*` scripts print one line per step; the values to expect are in `schema/schema.md` §10 (B3, B4,
   B5 "Witnessed"). Their `reference click opens:` line reads `true` since 2026-11-26: the Builders work in both
   models.

@@ -8,7 +8,6 @@
 // A snap takes about a minute: each state loads once and is resized to the other widths, the two browsers run side
 // by side, four states at a time. Main's snap serves every PR until main moves (the workplan: How to run the guard).
 //
-//   export NODE_PATH=../andy-rnd/node_modules       (Playwright, until the self-sufficiency PR installs it here)
 //   python3 schema/scripts/nocache-serve.py 8831
 //   node test/witness/css-guard.cjs snap <dir> [--browser chrome|webkit|both] [--base http://localhost:8831]
 //   node test/witness/css-guard.cjs diff <dirA> <dirB>

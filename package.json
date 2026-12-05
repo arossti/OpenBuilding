@@ -22,10 +22,12 @@
     "icons": "node schema/scripts/build-icons.mjs"
   },
   "devDependencies": {
+    "@playwright/test": "1.56.1",
     "eslint": "^10.1.0",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.5",
     "pdfjs-dist": "^5.6.205",
+    "playwright": "1.56.1",
     "prettier": "^3.8.1"
   }
 }

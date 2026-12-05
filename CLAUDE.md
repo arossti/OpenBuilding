@@ -22,8 +22,15 @@ handoff. New workplans start from `docs/workplans/WORKPLAN-TEMPLATE.md`.
 - Print is the browser's own (`obstyles.css` §8d: only the sections open on screen print, one scale for any
   sheet, sections never cut, a one-page disclaimer; Chrome and Safari need different scale rules, explained there). After touching it, run
   `test/witness/print/matrix.sh <out>` (see `test/witness/README.md`) and look at the contact sheets.
+- Excel import reads v3.046 workbooks only (Andy 2026-12-01, the sunset version): `FileHandler.processImportedExcel`
+  refuses any other (REPORT!D2 names it) before a value is read. Never plan Excel features.
 - Lint and format the web code: `npm run lint`, `npx prettier --write <files you changed>` (run `npm install` once
   per clone). Format only the files you touch; a repo-wide `npm run format` rewrites unrelated files.
+- **`src/` is O4's engine** (OBJECTIVE's and the OBC Matrix's): it came from V3 and is maintained here, no
+  longer kept verbatim (Andy 2026-12-01: _"When we eventually retire V3, V4 will take its place, so it needs to be
+  self sufficient"_). A change that moves a calculated value is Andy's to rule first. After any change to `src/`,
+  `node test/witness/parity.cjs` must read `ALL MATCH` against V3's frozen answers (`test/witness/v3-answers/`);
+  an intended difference changes the fixture in the same PR, saying why. Playwright is this repo's (`npm install`).
 - The Builders (`builders/`) are build output from ABCD.EARTH: `npm run builders:check` / `npm run builders:publish`.
   Never edit them here.
 
@@ -39,7 +46,7 @@ The workflow stages a clean `_site/` (HTML, CSS, `js/`, `graphics/`, `lib/`, `bu
 | `/objectivepro.html` | `objectivepro.html` | OBJECTIVE 4.0: S01 Key Values as the masthead's dashboard, sidebar S02–S21 + S22 Glossary          |
 | `/f280-summary.html` | `f280-summary.html` | OBJECTIVE's F280 calculation summary sheet: opened from S21 in its own tab, printed by the browser |
 | `/takeoffeh.html`    | `takeoffeh.html`    | Take Off, Eh! — area + volume takeoff from drawings                                                |
-| `/obcmatrix.html`    | `obcmatrix.html`    | The OBC Matrix: V3's (`src/obc/`, verbatim) in OBJECTIVE 4.0's shell and dark styling (§8i)        |
+| `/obcmatrix.html`    | `obcmatrix.html`    | The OBC Matrix: V3's (`src/obc/`) in OBJECTIVE 4.0's shell and dark styling (§8i)                  |
 | (local only)         | `database.html`     | The BEAM material catalogue viewer (821 records, BfCA data): kept in the repo, never deployed      |
 | `/builders/*.html`   | `builders/`         | Material, Section, Opening and Assembly Builders (published from ABCD.EARTH)                       |
 | `/dependencies.html` | `dependencies.html` | Dev dependency manifest (not nav-linked)                                                           |
@@ -55,10 +62,11 @@ banners, in the order its file map lists; §6 holds the controls more than one p
 
 ### Icons — one sprite
 
-`graphics/icons.svg` (Take Off, Eh! so far; the other pages still use Bootstrap Icons): Lucide icons, vendored in
-`graphics/icons/lucide/` with their ISC licence, and ABCD.EARTH's own Architecture glyphs in `graphics/icons/abcd/`,
-where ABCD has one (Andy 2026-12-04). `graphics/icons/icons.json` lists them; `npm run icons` builds the sprite
-(`--lucide <lucide-static icons dir>`, `--abcd-sheet <ABCD's target/rose_sheet.html>` refresh the sources). Draw one
+`graphics/icons.svg`, every page's (no page loads Bootstrap Icons since #109): Lucide icons, vendored in
+`graphics/icons/lucide/` with their ISC licence, ABCD.EARTH's own Architecture glyphs in `graphics/icons/abcd/`,
+where ABCD has one (Andy 2026-12-04), and GitHub's mark (Octicons, `graphics/icons/brand/`).
+`graphics/icons/icons.json` lists them; `npm run icons` builds the sprite (`--lucide <lucide-static icons dir>`,
+`--abcd-sheet <ABCD's target/rose_sheet.html>` refresh the sources). Draw one
 as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`; an ABCD glyph's two inks are
 `--glyph-ink` and `--glyph-action` (`obstyles.css` `.ob-icon`).
 
@@ -90,9 +98,9 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   Bootstrap (`obstyles.css` "#toolbar .op-menu"); File holds open, save and the four exports, Edit undo / redo, View
   zoom, fit, the pages and the summary table. Zoom, fit and the drawing tools stay on the bar as well.
 - `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S22 router, the dashboard, and V3's start-up.
-  OBJECTIVE itself is V3's code, verbatim, in `src/` (engine, sections S01–S21, case studies) + `climate/`.
+  OBJECTIVE itself is `src/` (engine, sections S01–S21, case studies, from V3) + `climate/`.
 - `js/obcmatrix.mjs` + `js/obc-boot.js` — the OBC Matrix's page, after OBJECTIVE's: the sidebar of sections 01–10,
-  one page of cards, the Part / Edit / View row. The matrix itself is V3's code, verbatim, in `src/obc/`
+  one page of cards, the Part / Edit / View row. The matrix itself is `src/obc/` (from V3)
   (`src/obc/index.html` is V3's own page, still served; `OBC-Navigation.js` is not loaded by `obcmatrix.html`).
 - `js/shared/obc-objective-share.mjs` — the fields OBJECTIVE and the OBC Matrix share (`PAIRS`, Andy's rulings of
   2026-12-02; areas are not shared yet). File > Fill from / Save to, in both apps: each keeps a snapshot of its

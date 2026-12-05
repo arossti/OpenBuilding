@@ -1,6 +1,5 @@
 // A wall to an attached garage: the "Garage" facing (schema.md §0, 2026-11-26; src/core/Openings.js GARAGE).
 //
-//   export NODE_PATH=../andy-rnd/node_modules
 //   node test/witness/garage-facing.cjs
 //
 // On case 02 (F280 file) the Target takes a West wall (B.87a, 20 m², RSI 3) with a 2 x 1.5 m window and a
