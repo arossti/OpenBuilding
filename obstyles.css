@@ -2458,6 +2458,36 @@ body {
   background: var(--border);
   margin: 0 4px;
 }
+/* The heads-up console (Andy 2026-12-05): between Easy / Expert and the project's name, the messages V3's engine
+   writes to #feedback-area (FileHandler.showStatus). A long message wraps and the row grows while it shows (Andy:
+   "many messages are ephemeral and so size can restore when they fade away"); never narrower than 200 px, so on a
+   narrow row it takes a line of its own. Empty, it takes no room. Coloured by kind as V3's were, in O4's tones:
+   cyan info, green success, yellow warning, red error (#ff8a8a, the Reference's red for text: 4.5:1 and over on
+   the row; --ob-ref is 4.4:1). */
+.op-feedback {
+  flex: 1 1 200px;
+  min-width: 200px;
+  margin-left: 8px;
+  padding: 4px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--ob-accent);
+}
+.op-feedback:empty {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0;
+}
+.op-feedback[data-kind="success"] {
+  color: var(--ob-ok);
+}
+.op-feedback[data-kind="warning"] {
+  color: var(--ob-warn);
+}
+.op-feedback[data-kind="error"] {
+  color: #ff8a8a;
+}
 /* The project's name, at the right of the row: an input, S02's B.2 (js/objective4.mjs wireProjectName) */
 .op-project-name {
   flex: 1 1 90px;
