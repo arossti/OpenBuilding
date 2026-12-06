@@ -12,7 +12,15 @@
 import * as IDB from "../shared/indexed-db-store.mjs";
 import { computeAllDimensions } from "../shared/polygon-map.mjs";
 import { topFloor } from "../shared/top-floor.mjs";
-import { storeysOf, uncoveredTops, storeyVolume, facesBehind, groundFloors } from "./inside-faces.mjs";
+import {
+  storeysOf,
+  uncoveredTops,
+  storeyVolume,
+  facesBehind,
+  groundFloors,
+  exposedFloors,
+  faceUnder
+} from "./inside-faces.mjs";
 
 // The geometry parameters the aggregator lifts polygons with, as entered in
 // Take Off, Eh!'s sidebar (the project's params).
@@ -63,6 +71,9 @@ const sfx = (base, n) =>
   );
 const WALL_ROWS = ["86", ...sfx("87", 9)];
 
+// a sheet's quantum in metres: 1/8" on an imperial scale, else 1 mm (the description's)
+const quantumM = (page) => (page.scale && page.scale.type === "imperial" ? 0.0254 / 8 : 0.001);
+
 function shoelace(v) {
   let a = 0;
   for (let i = 0; i < v.length; i++) {
@@ -106,7 +117,7 @@ export function envelopeByFacing(projectJson, st = null) {
       )
         faced.push({ key: p.id + "@" + page.pageNum, page, poly: p, upm });
   }
-  const shown = st && !st.error && st.storeys.length ? facesBehind(st, faced) : null;
+  const shown = st && !st.error && st.storeys.length ? { ...facesBehind(st, faced), st } : null;
   for (const page of (projectJson && projectJson.pages) || []) {
     const upm = page.calibration && page.calibration.pdfUnitsPerMetre;
     const polys = (page.polygons || []).filter((p) => p.closed && p.scope !== "garage");
@@ -136,10 +147,17 @@ export function envelopeByFacing(projectJson, st = null) {
         if (!inside(c, w.vertices)) continue;
         const xs = o.vertices.map((v) => v.x);
         const ys = o.vertices.map((v) => v.y);
+        let width = (Math.max(...xs) - Math.min(...xs)) / upm;
+        // a curtain wall traced as wide as its inside face or wider fills the
+        // face (2 quanta: the building description's `fills = "face"`)
+        if (o.assembly_preset && placed) {
+          const len = faceUnder(shown.st, { key, page, poly: w, upm }, o);
+          if (len != null && width + 2 * quantumM(page) >= len) width = len;
+        }
         f.openings.push({
           kind: o.type,
           label: o.label,
-          w: Number(((Math.max(...xs) - Math.min(...xs)) / upm).toFixed(4)),
+          w: Number(width.toFixed(4)),
           h: Number(((Math.max(...ys) - Math.min(...ys)) / upm).toFixed(4)),
           head: Number(((Math.min(...ys) - wallTop) / upm).toFixed(4)),
           // a "same size as…" copy's family: the opening it was stamped from
@@ -406,6 +424,24 @@ export async function buildPreview(projectUuid, choices = {}) {
     };
   });
 
+  // the floors over outside air (d_87), by the levels only: a soffit needs a storey's place over the one below
+  if (byLevels) {
+    const agg = exposedAgg(byLevels);
+    const i86 = rows.findIndex((r) => r.dimId === "d_86");
+    rows.splice(i86 + 1, 0, {
+      dimId: "d_87",
+      label: "S11 B.6 Floor exposed (m\u00b2)",
+      current: SM ? num(SM.getValue("d_87")) : null,
+      computed: Number(agg.value.toFixed(2)),
+      summary: `S11 B.6 Floor exposed (m\u00b2): each storey above the ground storey where no storey is under it. ${buildSummary(agg)}`,
+      contributors: agg.contributors,
+      warnings: agg.warnings || [],
+      hasValue: true,
+      missingParams: [],
+      assemblyPresets: []
+    });
+  }
+
   const env = envelopeByFacing(project.projectJson, byLevels);
   if (env.facings.length) {
     const i86 = rows.findIndex((r) => r.dimId === "d_86");
@@ -520,6 +556,24 @@ function slabAgg(st) {
       summary:
         (u.k === 0 ? `the lowest storey (${name(u.k)}), whole` : `${name(u.k)}: where no storey is under it`) +
         ` ${u.area.toFixed(2)} m²`,
+      sheets: st.storeys[u.k].sheets
+    }))
+  };
+}
+
+// The floors over outside air (S11 B.6, d_87) by the levels: each storey above
+// the ground storey where no storey is under it (Christin: the 2e past the RDC,
+// 6.01 m², ABCD's soffit). None: 0, said.
+function exposedAgg(st) {
+  const parts = exposedFloors(st).filter((u) => u.area > 0.005);
+  const name = (k) => `${st.storeys[k].sheets.join(", ")} at ${st.storeys[k].level}`;
+  return {
+    value: parts.reduce((a, u) => a + u.area, 0),
+    warnings: parts.length
+      ? st.warnings
+      : [...st.warnings, "every storey above the ground storey stands on the one below"],
+    contributors: parts.map((u) => ({
+      summary: `${name(u.k)}: where no storey is under it ${u.area.toFixed(2)} m²`,
       sheets: st.storeys[u.k].sheets
     }))
   };
