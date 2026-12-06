@@ -382,6 +382,11 @@ export function classifyAll() {
   return Promise.all(promises);
 }
 
+/** One page, read from the sheet again (the class chip's "From the sheet"). */
+export function classifyPage(pageNum) {
+  return _classifyPage(pageNum);
+}
+
 function _classifyPage(pageNum) {
   return Promise.all([Loader.getTextContent(pageNum), Loader.getPageSize(pageNum)]).then(function (results) {
     var textItems = results[0];

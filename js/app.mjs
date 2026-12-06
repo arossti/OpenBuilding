@@ -112,6 +112,7 @@ function init() {
   els.viewerWrap = document.getElementById("viewer-wrap");
   els.thumbStrip = document.getElementById("thumb-strip");
   els.sheetInfo = document.getElementById("sheet-info");
+  _wireSheetEditor();
   els.measurePanel = document.getElementById("measure-panel");
   els.paramsPanel = document.getElementById("params-panel");
   els.statusBar = document.getElementById("status-bar");
@@ -2260,9 +2261,19 @@ function _updateSheetInfo(pageData) {
     els.sheetInfo.innerHTML = "";
     return;
   }
-  var html = "<strong>" + (pageData.sheetId || "\u2014") + "</strong>";
-  html += " <span class='sheet-class tag-" + pageData.classification + "'>" + pageData.classification + "</span>";
-  if (pageData.sheetTitle) html += "<br>" + pageData.sheetTitle;
+  els.sheetInfo.classList.remove("editing");
+  var html = "<strong>" + _esc(pageData.sheetId || "\u2014") + "</strong>";
+  var cls = pageData.classification || "other";
+  html +=
+    " <button type='button' class='sheet-class sheet-class-chip tag-" +
+    cls +
+    (pageData.sheet_by_hand ? " by-hand" : "") +
+    "' title='" +
+    (pageData.sheet_by_hand ? "Set by hand. " : "") +
+    "Click to set the class and title of this sheet'>" +
+    cls +
+    "</button>";
+  if (pageData.sheetTitle) html += "<br>" + _esc(pageData.sheetTitle);
 
   // Scale badge — three states
   var pageNum = pageData.pageNum;
@@ -2285,6 +2296,90 @@ function _updateSheetInfo(pageData) {
   if (pageData.scale) {
   }
   els.sheetInfo.innerHTML = html;
+}
+
+// The class chip: a sheet's class and title set by hand, for a set whose title
+// block the classifier can't read. The class decides Auto-Detect (plans and
+// elevations) and its tag, and the description export's elevations / sections.
+var SHEET_CLASSES = [
+  "plan",
+  "elevation",
+  "section",
+  "site",
+  "detail",
+  "schedule",
+  "general",
+  "structural",
+  "mechanical",
+  "electrical",
+  "plumbing",
+  "interior",
+  "3d",
+  "other"
+];
+
+function _openSheetEditor(pageNum) {
+  var page = ProjectStore.getPage(pageNum);
+  if (!page) return;
+  var cls = page.classification || "other";
+  var html = "<strong>" + _esc(page.sheetId || "\u2014") + "</strong> <select class='sheet-class-select'>";
+  SHEET_CLASSES.forEach(function (c) {
+    html += "<option value='" + c + "'" + (c === cls ? " selected" : "") + ">" + c + "</option>";
+  });
+  html +=
+    "</select><br><input type='text' class='sheet-title-input' placeholder='Title' value='" +
+    _esc(page.sheetTitle || "") +
+    "' /><br><button type='button' class='sheet-edit-done'>Done</button> " +
+    "<button type='button' class='sheet-edit-read' title='Read the class and title from the sheet again'>From the sheet</button>";
+  els.sheetInfo.classList.add("editing");
+  els.sheetInfo.innerHTML = html;
+  els.sheetInfo.querySelector(".sheet-title-input").focus();
+}
+
+function _applySheetEditor(pageNum) {
+  var sel = els.sheetInfo.querySelector(".sheet-class-select");
+  var input = els.sheetInfo.querySelector(".sheet-title-input");
+  if (!sel || !input) return;
+  ProjectStore.setSheetByHand(pageNum, sel.value, input.value.trim());
+  _afterSheetChange(pageNum);
+  setStatus("Sheet set by hand: " + sel.value + (input.value.trim() ? " \u2014 " + input.value.trim() : ""), "ready");
+}
+
+function _readSheetAgain(pageNum) {
+  SheetClassifier.classifyPage(pageNum).then(function (r) {
+    ProjectStore.setClassifications([r]);
+    _afterSheetChange(pageNum);
+    setStatus(
+      "Read from the sheet: " + (r.classification || "other") + (r.sheetTitle ? " \u2014 " + r.sheetTitle : ""),
+      "ready"
+    );
+  });
+}
+
+function _afterSheetChange(pageNum) {
+  var page = ProjectStore.getPage(pageNum);
+  if (PolygonTool.getPolygons(pageNum).length) ProjectStore.savePolygons(pageNum, PolygonTool.getPolygons(pageNum));
+  _updateThumbnailLabels([{ pageNum: pageNum, sheetId: page.sheetId, sheetTitle: page.sheetTitle }]);
+  if (pageNum === _currentPage) _updateSheetInfo(page);
+}
+
+function _wireSheetEditor() {
+  els.sheetInfo.addEventListener("click", function (e) {
+    if (e.target.closest(".sheet-class-chip")) _openSheetEditor(_currentPage);
+    else if (e.target.closest(".sheet-edit-done")) _applySheetEditor(_currentPage);
+    else if (e.target.closest(".sheet-edit-read")) _readSheetAgain(_currentPage);
+  });
+  // The editor's keys are its own: Enter sets, Esc leaves; no tool shortcuts.
+  els.sheetInfo.addEventListener("keydown", function (e) {
+    if (!els.sheetInfo.classList.contains("editing")) return;
+    e.stopPropagation();
+    if (e.key === "Enter") {
+      e.preventDefault();
+      _applySheetEditor(_currentPage);
+    } else if (e.key === "Escape") {
+      _updateSheetInfo(ProjectStore.getPage(_currentPage));
+    }
+  });
 }
 
 function _updateScaleLabel() {

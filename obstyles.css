@@ -392,6 +392,51 @@ html.theme-dark body {
   vertical-align: middle;
   margin-left: 4px;
 }
+/* the class chip: click to set the sheet's class and title by hand */
+button.sheet-class-chip {
+  border: 1px solid transparent;
+  font-family: inherit;
+  line-height: inherit;
+  cursor: pointer;
+}
+button.sheet-class-chip:hover {
+  border-color: var(--accent-lit);
+}
+button.sheet-class-chip.by-hand {
+  border-style: dashed;
+  border-color: var(--text-dim);
+}
+#sheet-info.editing {
+  max-height: none;
+}
+#sheet-info select,
+#sheet-info input,
+#sheet-info button.sheet-edit-done,
+#sheet-info button.sheet-edit-read {
+  font: inherit;
+  font-size: 11px;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 1px 4px;
+  margin-top: 3px;
+}
+#sheet-info select option {
+  background: var(--bg-surface);
+}
+#sheet-info input.sheet-title-input {
+  width: 100%;
+  box-sizing: border-box;
+  border-style: dashed;
+}
+#sheet-info button.sheet-edit-done,
+#sheet-info button.sheet-edit-read {
+  cursor: pointer;
+}
+#sheet-info button.sheet-edit-done {
+  border-color: var(--accent-lit);
+}
 .tag-plan {
   background: var(--accent);
   color: #fff;
