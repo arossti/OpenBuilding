@@ -33,6 +33,7 @@ import { toDescription } from "./description-export.mjs";
 import { snapWallPoint, latticeOf } from "./wall-snap.mjs";
 import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDoor, dragNode } from "./door-plan.mjs";
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
+import { parseLevels, sayLevels } from "./shared/levels.mjs";
 
 /* ── DOM refs ─────────────────────────────────────────── */
 
@@ -3323,6 +3324,38 @@ function _renderDepthInput(component, polyIdx, pageNum, currentDepth, small) {
   return html;
 }
 
+// A floor's (or a roof plan's) levels, in the Depth column: its top above the
+// drawings' datum as the sections print it, one storey per level, so a typical
+// plan is traced once ("3e au 7e": five levels). The building description
+// stacks the storeys by them (js/shared/levels.mjs).
+function _levelsImperial(pageNum) {
+  var u = _pageUnits(pageNum);
+  return u ? u.imperial : _scaleSystem === "imperial";
+}
+
+function _renderLevelsInput(poly, polyIdx, pageNum) {
+  var imperial = _levelsImperial(pageNum);
+  var roof = poly && poly.component === "roof_plan";
+  var tip = roof
+    ? "The roof's level: the top storey's ceiling, above the drawings' datum"
+    : "This floor's level above the drawings' datum, as the sections print it (" +
+      (imperial ? "100'-0\"" : "10 000 mm, or 10.000 m") +
+      "). One storey per level: list several for a typical plan.";
+  return (
+    "<td class='depth-cell'><input type='text' class='summary-levels-input bw-inline-input' data-poly-idx='" +
+    polyIdx +
+    "' data-page-num='" +
+    pageNum +
+    "' value='" +
+    _escAttr(sayLevels(poly && poly.levels_m, imperial)) +
+    "' placeholder='" +
+    (roof ? "roof level" : "level(s)") +
+    "' title=\"" +
+    tip +
+    '" /></td>'
+  );
+}
+
 // Presets are the Assembly Builder's assemblies (Andy 2026-11-25), read from
 // the published snapshot builders/assembly-builder.html (between its
 // /*ASM-START*/ … /*ASM-END*/ markers) once, when the summary first opens.
@@ -3484,7 +3517,7 @@ function _renderSummaryTable() {
   html += "<th>Type</th><th>Tag</th><th>Scope</th><th>Facing</th><th>Preset</th>";
   html += "<th>Gross m\u00B2</th><th>Net m\u00B2</th>";
   html += "<th>Gross ft\u00B2</th><th>Net ft\u00B2</th>";
-  html += "<th>Depth m</th>";
+  html += "<th title='Depth (a pad or pier), or a floor\u2019s level(s): one storey per level'>Depth m / Level</th>";
   html += "<th>Length / Perim m</th><th></th>";
   html += "</tr></thead><tbody>";
 
@@ -3600,7 +3633,9 @@ function _renderSummaryTable() {
       } else {
         html += "<td class='num' colspan='4'>\u2014</td>";
       }
-      html += _renderDepthInput(wm.component, wall.polyIdx, pageNum, wm.depth_m, false);
+      if (isFloor(allPolys[wall.polyIdx]) || wm.component === "roof_plan")
+        html += _renderLevelsInput(allPolys[wall.polyIdx], wall.polyIdx, pageNum);
+      else html += _renderDepthInput(wm.component, wall.polyIdx, pageNum, wm.depth_m, false);
       html += "<td class='num'>" + (wm.perimeterM !== null ? wm.perimeterM.toFixed(2) : "") + "</td>";
       html +=
         "<td class='del-cell' data-poly-idx='" +
@@ -3912,6 +3947,30 @@ function _renderSummaryTable() {
       setStatus("Scope updated: " + this.value, "ready");
       // a garage floor is never the top floor: the default may move
       if (isFloor(Object.assign({}, PolygonTool.getPolygons(pg)[idx], { scope: "building" }))) _renderSummaryTable();
+    });
+  }
+
+  var levelInputs = panel.querySelectorAll(".summary-levels-input");
+  for (var li = 0; li < levelInputs.length; li++) {
+    levelInputs[li].addEventListener("change", function () {
+      var idx = parseInt(this.dataset.polyIdx, 10);
+      var pg = parseInt(this.dataset.pageNum, 10);
+      var imperial = _levelsImperial(pg);
+      var r = parseLevels(this.value, imperial);
+      if (r.error) {
+        setStatus(r.error, "error");
+        this.value = sayLevels(PolygonTool.getPolygons(pg)[idx].levels_m, imperial);
+        return;
+      }
+      PolygonTool.setLevels(pg, idx, r.levels);
+      ProjectStore.savePolygons(pg, PolygonTool.getPolygons(pg));
+      this.value = sayLevels(r.levels, imperial);
+      setStatus(
+        r.levels.length
+          ? "Level" + (r.levels.length > 1 ? "s " : " ") + this.value + (r.levels.length > 1 ? ": one storey each" : "")
+          : "Level cleared",
+        "ready"
+      );
     });
   }
 

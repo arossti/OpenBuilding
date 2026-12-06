@@ -85,7 +85,10 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   description's `[building] quantum` + `[grid]` TOML (ABCD G1): positions from 1/A on 1/8" or 1 mm, never bays.
 - `js/description-export.mjs` — Take Off, Eh!'s building description for ABCD (G1 TOML, `building_gen.py`'s input):
   grid, storeys, each plan's ring and ring openings (from faced wall sections or elevations, on the sheet's own grid
-  when it has one), roof, foundation walls.
+  when it has one), roof, foundation walls. A floor off the grid (skewed, sawtooth, notched), or two floors at one level,
+  turns the plans into ZONES (building_gen's G2): each floor its corners `[x, y]` on the quantum, floors only so far.
+  A floor's Level (the summary table, `js/shared/levels.mjs`) stacks it: one storey per level, each writing `level`
+  and `height`; a roof plan's level is the top storey's ceiling.
   Pure; the toolbar's buildings button, or `npm run trace-to-description -- <project.json>` in node.
 - `js/wall-snap.mjs` — Take Off, Eh!'s polyline vertices for interior walls: drawn on centrelines, ortho by default
   (Shift releases), snapped to the sheet's grid, other runs' centrelines, the sheet's wall centres, else the quantum

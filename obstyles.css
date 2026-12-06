@@ -1180,6 +1180,11 @@ html.theme-dark body {
   outline: 1px solid var(--accent-lit);
   outline-offset: 1px;
 }
+/* a floor's levels: a typical plan lists several ("16 100, 19 000, …") */
+#summary-content input.summary-levels-input {
+  width: 9em;
+  text-align: left;
+}
 
 .summary-sheet-row td {
   padding-top: 12px !important;
