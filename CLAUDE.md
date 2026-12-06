@@ -89,7 +89,12 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
 - `js/description-export.mjs` — Take Off, Eh!'s building description for ABCD (G1 TOML, `building_gen.py`'s input):
   grid, storeys, each plan's ring and ring openings (from faced wall sections or elevations, on the sheet's own grid
   when it has one), roof, foundation walls. A floor off the grid (skewed, sawtooth, notched), or two floors at one level,
-  turns the plans into ZONES (building_gen's G2): each floor its corners `[x, y]` on the quantum, floors only so far.
+  turns the plans into ZONES (building_gen's G2): each floor its corners `[x, y]` on the quantum, ringed by its walls
+  (`ring = { name = "x{floor}" }`), a flat `[roof]` from a roof plan, and the elevations' windows and doors as POINTS
+  on the inside face (a building elevation shows the outermost face; a court's view the face its extent matches;
+  a curtain wall has no product and `fills = "face"` when traced as wide as its face). An elevation reads only its
+  own view's grid lines (a sheet of several views repeats names), and one line the plan disagrees with is left
+  out and said. Storeys whose windows differ by 2 quanta or less are one plan.
   A floor's Level (the summary table, `js/shared/levels.mjs`) stacks it: one storey per level, each writing `level`
   and `height`; a roof plan's level is the top storey's ceiling.
   Pure; the toolbar's buildings button, or `npm run trace-to-description -- <project.json>` in node.
