@@ -12,7 +12,7 @@
 import * as IDB from "../shared/indexed-db-store.mjs";
 import { computeAllDimensions } from "../shared/polygon-map.mjs";
 import { topFloor } from "../shared/top-floor.mjs";
-import { storeysOf, uncoveredTops, storeyVolume, facesBehind } from "./inside-faces.mjs";
+import { storeysOf, uncoveredTops, storeyVolume, facesBehind, groundFloors } from "./inside-faces.mjs";
 
 // The geometry parameters the aggregator lifts polygons with, as entered in
 // Take Off, Eh!'s sidebar (the project's params).
@@ -363,11 +363,13 @@ export async function buildPreview(projectUuid, choices = {}) {
   const byLevels = st && !st.error && st.storeys.length ? st : null;
 
   const note = (t) =>
-    byLevels && t.volume
-      ? "each storey's area \u00d7 its own height, by the levels (a basement's included)"
-      : byLevels && t.topFloor
-        ? "every storey's top with no storey over it"
-        : t.note;
+    byLevels && byLevels.ground > 0 && t.field === "d_95"
+      ? "the floors facing ground: the basement's, and the ground storey's where no basement is under it (Fg)"
+      : byLevels && t.volume
+        ? "each storey's area \u00d7 its own height, by the levels (a basement's included)"
+        : byLevels && t.topFloor
+          ? "every storey's top with no storey over it"
+          : t.note;
   const rows = V3_TARGETS.map((t) => {
     const agg = t.topFloor
       ? byLevels
@@ -375,7 +377,9 @@ export async function buildPreview(projectUuid, choices = {}) {
         : topFloorAgg(project.projectJson)
       : t.volume && byLevels
         ? volumeAgg(byLevels)
-        : dims[t.dim || t.volume] || { value: null, contributors: [], warnings: [] };
+        : t.field === "d_95" && byLevels && byLevels.ground > 0
+          ? slabAgg(byLevels)
+          : dims[t.dim || t.volume] || { value: null, contributors: [], warnings: [] };
     let value = agg.value;
     let summary = buildSummary(agg);
     if (t.volume && value != null && !byLevels) {
@@ -495,6 +499,27 @@ function roofAgg(st) {
         (u.k === st.storeys.length - 1
           ? `the top storey (${name(u.k)}), whole`
           : `${name(u.k)}: its top past the storey over it`) + ` ${u.area.toFixed(2)} m²`,
+      sheets: st.storeys[u.k].sheets
+    }))
+  };
+}
+
+// The slab (S11 B.10, Fg) by the levels, under a basement: the basement's floor,
+// and each part of the storeys up to the ground's with no storey under it (Andy
+// 2026-12-06: "Unless that floor has no basement under it and the basement plan
+// shows as unexcavated, then it must be treated as an Fg"; Christin's RDC over
+// the unexcavated block between 1.8 and 3, 26.45 m²). One row, their sum, its
+// parts said (Andy: two rows or a sum).
+function slabAgg(st) {
+  const parts = groundFloors(st).filter((u) => u.area > 0.005);
+  const name = (k) => `${st.storeys[k].sheets.join(", ")} at ${st.storeys[k].level}`;
+  return {
+    value: parts.reduce((a, u) => a + u.area, 0),
+    warnings: st.warnings,
+    contributors: parts.map((u) => ({
+      summary:
+        (u.k === 0 ? `the lowest storey (${name(u.k)}), whole` : `${name(u.k)}: where no storey is under it`) +
+        ` ${u.area.toFixed(2)} m²`,
       sheets: st.storeys[u.k].sheets
     }))
   };
