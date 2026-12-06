@@ -209,7 +209,8 @@ export function facesBehind(st, walls) {
     const famNames = ax === 0 ? F.alongNames : F.acrossNames;
     const fromInside = w.page.classification === "section";
     const lowLeft = (w.poly.facing === "South" || w.poly.facing === "East") !== fromInside;
-    const anchor = namedAnchor(w.page, w.upm, famM, famNames, lowLeft) || sheetAnchor(w.page, w.upm, famM, lowLeft);
+    const anchor =
+      namedAnchor(w.page, w.upm, famM, famNames, lowLeft, w.poly) || sheetAnchor(w.page, w.upm, famM, lowLeft);
     if (!anchor || anchor.refused) {
       unanchored.push(w);
       continue;
