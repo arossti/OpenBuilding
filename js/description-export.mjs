@@ -256,10 +256,43 @@ export function toDescription(project, opts) {
     var gb = b.poly.component === "slab_foundation" ? 0 : 1;
     return ga - gb || a.page.pageNum - b.page.pageNum;
   });
-  var topIdx = -1;
-  floors.forEach(function (f, i) {
-    if (f.poly.top_floor === true) topIdx = i;
+  // LEVELS (js/shared/levels.mjs): a floor polygon stands for one storey per
+  // level, so a typical plan is traced once; the storeys go up by level.
+  var leveled = floors.filter(function (f) {
+    return f.poly.levels_m && f.poly.levels_m.length;
   });
+  if (leveled.length && leveled.length < floors.length)
+    return {
+      refused:
+        "Give every floor its level, or none: " +
+        floors
+          .filter(function (f) {
+            return !(f.poly.levels_m && f.poly.levels_m.length);
+          })
+          .map(function (f) {
+            return (f.poly.label || "a floor") + " (page " + f.page.pageNum + ")";
+          })
+          .join(", ") +
+        " has none"
+    };
+  var byLevel = leveled.length > 0;
+  if (byLevel) {
+    var each = [];
+    floors.forEach(function (f) {
+      f.poly.levels_m.forEach(function (lv) {
+        each.push({ page: f.page, poly: f.poly, level: lv });
+      });
+    });
+    each.sort(function (a, b) {
+      return a.level - b.level || a.page.pageNum - b.page.pageNum;
+    });
+    floors = each;
+  }
+  var topIdx = -1;
+  if (!byLevel)
+    floors.forEach(function (f, i) {
+      if (f.poly.top_floor === true) topIdx = i;
+    });
   if (topIdx >= 0 && topIdx < floors.length - 1) {
     warn(
       floors.length -
@@ -277,11 +310,18 @@ export function toDescription(project, opts) {
     floors = floors.slice(0, topIdx + 1);
   }
   var perPage = {};
-  floors.forEach(function (f) {
-    perPage[f.page.pageNum] = (perPage[f.page.pageNum] || 0) + 1;
-  });
-  Object.keys(perPage).forEach(function (k) {
-    if (perPage[k] > 1) warn("page " + k + " has " + perPage[k] + " floor polygons: each is read as its own storey");
+  if (!byLevel) {
+    floors.forEach(function (f) {
+      perPage[f.page.pageNum] = (perPage[f.page.pageNum] || 0) + 1;
+    });
+    Object.keys(perPage).forEach(function (k) {
+      if (perPage[k] > 1) warn("page " + k + " has " + perPage[k] + " floor polygons: each is read as its own storey");
+    });
+  }
+  // two floors at one level are one storey's two zones: only zones say that
+  var sharedLevel = false;
+  floors.forEach(function (f, i) {
+    if (byLevel && i && f.level === floors[i - 1].level) sharedLevel = true;
   });
 
   /* ── the grid ── */
@@ -455,10 +495,11 @@ export function toDescription(project, opts) {
       // a borrowed frame is in the grid page's units: rescale for this page's
       return frame.upm === upm ? g : { x: (g.x * frame.upm) / upm, y: (g.y * frame.upm) / upm };
     };
+    f.toF = toF;
     var pts = f.poly.vertices.map(toF);
     var r = ringOf(pts, alongM, acrossM, qu);
     if (r.error) {
-      storeys.push({ floor: f, error: r.error });
+      storeys.push({ floor: f, error: r.error, offGrid: true });
       return;
     }
     r.offsets.forEach(function (o) {
@@ -466,6 +507,47 @@ export function toDescription(project, opts) {
     });
     storeys.push({ floor: f, ring: r, toF: toF });
   });
+  // A floor off the grid (skewed, sawtooth, notched), or two at one level:
+  // the plans are said as ZONES, each floor its corners (building_gen's G2)
+  var offRing = storeys.filter(function (s) {
+    return s.offGrid;
+  });
+  if (offRing.length || sharedLevel) {
+    return zonesDescription({
+      project: project,
+      opts: opts,
+      params: params,
+      pages: pages,
+      floors: floors,
+      byLevel: byLevel,
+      why: offRing.length
+        ? (offRing[0].floor.poly.label || "a floor") +
+          " (" +
+          (offRing[0].floor.page.sheetId || "page " + offRing[0].floor.page.pageNum) +
+          "): " +
+          offRing[0].error
+        : "two floors share a level: one storey's two zones",
+      qu: qu,
+      F: F,
+      gridPage: gridPage,
+      alongN: alongN,
+      acrossN: acrossN,
+      coordSaid: coordSaid,
+      snapN: snapN,
+      say: say,
+      warn: warn,
+      warnings: warnings,
+      largest: function () {
+        return largest;
+      },
+      asm: asm,
+      missing: missing,
+      asmRows: asmRows,
+      asmNames: asmNames,
+      extId: extId,
+      lib: lib
+    });
+  }
   var bad = storeys.filter(function (s) {
     return s.error;
   });
@@ -704,8 +786,39 @@ export function toDescription(project, opts) {
   } else if (tallest > 0) {
     storeyH = snapN(tallest / nStoreys, "the storey height") * qu.m;
     storeyHow = "the tallest faced wall / " + nStoreys + " storeys";
-  } else {
+  } else if (!byLevel) {
     return { refused: "Set Wall Height (the storey height), or trace a faced exterior wall" };
+  }
+  // levels: each storey its own height, the storey height the most common
+  var levelN = null;
+  var heightN = null;
+  var heightHow = null;
+  if (byLevel) {
+    var lh = levelHeights(
+      storeys.map(function (s) {
+        return s.floor.level;
+      }),
+      roofLevelOf(pages),
+      params.param_wall_height_m,
+      warn
+    );
+    if (lh.error) return { refused: lh.error };
+    levelN = storeys.map(function (s, k) {
+      return snapN(s.floor.level, "level " + (k + 1));
+    });
+    heightN = lh.heights.map(function (h, k) {
+      return snapN(h, "storey " + (k + 1) + "'s height");
+    });
+    heightHow = lh.how;
+    storeyH = modeOf(heightN) * qu.m;
+    storeyHow = "the most common; each storey says its own height";
+    if (
+      heightN.some(function (h) {
+        return h !== heightN[0];
+      }) &&
+      walls.length
+    )
+      warn("the storeys differ in height: openings are placed by the storey height, not yet by level");
   }
 
   /* ── the openings, per storey ── */
@@ -945,42 +1058,7 @@ export function toDescription(project, opts) {
   w(name + ", generated by Take Off, Eh! from its trace (" + (project.fileName || "the drawing") + ").");
   w("'''");
   w("");
-  w("[grid]");
-  w(
-    "along  = [" +
-      alongN
-        .map(function (n) {
-          return q(sayQ(n, qu));
-        })
-        .join(", ") +
-      "]   # lines 1.." +
-      alongN.length +
-      ", from page " +
-      gridPage.pageNum
-  );
-  w(
-    "across = [" +
-      acrossN
-        .map(function (n) {
-          return q(sayQ(n, qu));
-        })
-        .join(", ") +
-      "]   # lines A.." +
-      rowDesignation(acrossN.length - 1)
-  );
-  F.angled.forEach(function (l, i) {
-    if (!l.pick || l.pick.length < 2) {
-      warn("angled grid line S" + (i + 1) + " has no traced points: not written");
-      return;
-    }
-    var a = F.toFrame(l.pick[0]);
-    var b = F.toFrame(l.pick[1]);
-    w("");
-    w("[[grid.angled]]");
-    w('name = "S' + (i + 1) + '"');
-    w("through = [" + q(say(a.x, "angled S" + (i + 1))) + ", " + q(say(a.y, "angled S" + (i + 1))) + "]");
-    w("direction = [" + q(say(b.x - a.x, "angled direction")) + ", " + q(say(b.y - a.y, "angled direction")) + "]");
-  });
+  writeGrid(w, { qu: qu, F: F, gridPage: gridPage, alongN: alongN, acrossN: acrossN, say: say, warn: warn });
   w("");
 
   // assemblies: written after every name is known
@@ -1021,10 +1099,14 @@ export function toDescription(project, opts) {
   w("");
 
   w("# ── the storeys, bottom up ──");
-  storeys.forEach(function (s) {
+  storeys.forEach(function (s, k) {
     w("[[storeys]]");
     w("plan = " + q(s.plan.name));
     w("slab = " + q(s.slabName));
+    if (levelN) {
+      w("level = " + q(sayQ(levelN[k], qu)) + "   # z " + sayQ(levelN[k] - levelN[0], qu));
+      w("height = " + q(sayQ(heightN[k], qu)) + "   # " + heightHow[k]);
+    }
     w("sheet = " + q(s.floor.page.sheetId || "page " + s.floor.page.pageNum));
   });
   w("");
@@ -1239,6 +1321,420 @@ export function toDescription(project, opts) {
     w("");
   });
 
+  var text = finishText(out, asmAt, asmRows, warnings, largest, qu);
+  return { text: text, warnings: warnings, largest: largest, quantum: qu, refused: null, plans: plans.length };
+}
+
+/* ── ZONES: floors off the grid (building_gen.py's G2 vocabulary) ── */
+
+// an edge this close to square is squared (Christin's real skews are 0.46° and
+// more; a trace snapped to the sheet's vectors is square to well under this)
+var SQUARE_TOL = (0.25 * Math.PI) / 180;
+
+/**
+ * Each storey's height from the levels: the next level less its own; the top
+ * one's from the roof plan's level, else Wall Height, else the storey below's.
+ * → { heights: [m], how: [text] } or { error }
+ */
+function levelHeights(levels, roofLevel, wallHeight, warn) {
+  var heights = [];
+  var how = [];
+  for (var k = 0; k + 1 < levels.length; k++) {
+    heights.push(levels[k + 1] - levels[k]);
+    how.push("to the next level");
+  }
+  var top = levels[levels.length - 1];
+  if (roofLevel != null && roofLevel > top) {
+    heights.push(roofLevel - top);
+    how.push("to the roof plan's level");
+  } else if (wallHeight > 0) {
+    heights.push(wallHeight);
+    how.push("❓ Take Off's Wall Height: give the roof plan its level");
+    warn("the top storey's height is Wall Height: give the roof plan its level");
+  } else if (heights.length) {
+    heights.push(heights[heights.length - 1]);
+    how.push("❓ the storey below's: give the roof plan its level");
+    warn("the top storey's height is the storey below's: give the roof plan its level");
+  } else {
+    return { error: "One level and no roof level: give the roof plan its level, or set Wall Height" };
+  }
+  if (roofLevel != null && roofLevel <= top) warn("the roof plan's level is not above the top floor's: not used");
+  return { heights: heights, how: how };
+}
+
+/** The roof plan's level (a roof_plan polygon's first), or null. */
+function roofLevelOf(pages) {
+  var lv = null;
+  pages.forEach(function (page) {
+    (page.polygons || []).forEach(function (p) {
+      if (lv === null && p.component === "roof_plan" && p.levels_m && p.levels_m.length) lv = p.levels_m[0];
+    });
+  });
+  return lv;
+}
+
+/** The most common value (ties: the first). */
+function modeOf(a) {
+  var best = a[0];
+  var n = 0;
+  a.forEach(function (v) {
+    var c = a.filter(function (x) {
+      return x === v;
+    }).length;
+    if (c > n) {
+      n = c;
+      best = v;
+    }
+  });
+  return best;
+}
+
+/**
+ * A floor polygon (frame metres) as a zone's floor: repeated and straight-on
+ * corners dropped, the edges within SQUARE_TOL of the grid squared (a corner's
+ * x is shared with its neighbour's along a vertical edge, its y along a
+ * horizontal one), each coordinate on the quantum; counter-clockwise from the
+ * lowest-left (y, then x).
+ * → { pts: [[xN, yN]], squared, moved (m), skewed (edges left at an angle) }
+ */
+function floorOf(raw, qu, snapN, what) {
+  var v = [];
+  raw.forEach(function (p) {
+    var l = v[v.length - 1];
+    if (!l || Math.hypot(p.x - l.x, p.y - l.y) > qu.m) v.push({ x: p.x, y: p.y });
+  });
+  if (v.length > 1 && Math.hypot(v[0].x - v[v.length - 1].x, v[0].y - v[v.length - 1].y) <= qu.m) v.pop();
+  // a corner on a straight line (within half a quantum) is no corner
+  var changed = true;
+  while (changed && v.length > 3) {
+    changed = false;
+    for (var i = 0; i < v.length; i++) {
+      var a = v[(i + v.length - 1) % v.length];
+      var b = v[i];
+      var c = v[(i + 1) % v.length];
+      var len = Math.hypot(c.x - a.x, c.y - a.y);
+      if (len && Math.abs((c.x - a.x) * (b.y - a.y) - (c.y - a.y) * (b.x - a.x)) / len < qu.m / 2) {
+        v.splice(i, 1);
+        changed = true;
+        break;
+      }
+    }
+  }
+  // square the near-square edges: union-find on each corner's x and y
+  var n = v.length;
+  var parent = [];
+  for (i = 0; i < 2 * n; i++) parent.push(i); // 2i: corner i's x, 2i+1: its y
+  function find(k) {
+    while (parent[k] !== k) k = parent[k] = parent[parent[k]];
+    return k;
+  }
+  var squared = 0;
+  var skewed = 0;
+  for (i = 0; i < n; i++) {
+    var j = (i + 1) % n;
+    var dx = v[j].x - v[i].x;
+    var dy = v[j].y - v[i].y;
+    var ang = Math.atan2(Math.min(Math.abs(dx), Math.abs(dy)), Math.max(Math.abs(dx), Math.abs(dy)));
+    if (ang > SQUARE_TOL) {
+      skewed++;
+      continue;
+    }
+    if (ang > 0) squared++;
+    var ax = Math.abs(dx) > Math.abs(dy) ? 1 : 0; // along x: the y's are one
+    parent[find(2 * i + ax)] = find(2 * j + ax);
+  }
+  var sums = {};
+  for (i = 0; i < 2 * n; i++) {
+    var r = find(i);
+    var val = i % 2 ? v[i >> 1].y : v[i >> 1].x;
+    sums[r] = sums[r] || { s: 0, c: 0 };
+    sums[r].s += val;
+    sums[r].c++;
+  }
+  var moved = 0;
+  var pts = v.map(function (p, k) {
+    var X = sums[find(2 * k)];
+    var Y = sums[find(2 * k + 1)];
+    var x = X.s / X.c;
+    var y = Y.s / Y.c;
+    moved = Math.max(moved, Math.abs(x - p.x), Math.abs(y - p.y));
+    return [snapN(x, what), snapN(y, what)];
+  });
+  // on the quantum: drop what became repeated or straight
+  var out = [];
+  pts.forEach(function (p) {
+    var l = out[out.length - 1];
+    if (!l || l[0] !== p[0] || l[1] !== p[1]) out.push(p);
+  });
+  if (out.length > 1 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1]) out.pop();
+  for (i = out.length - 1; i >= 0 && out.length > 3; i--) {
+    var A = out[(i + out.length - 1) % out.length];
+    var B = out[i];
+    var C = out[(i + 1) % out.length];
+    if ((C[0] - A[0]) * (B[1] - A[1]) - (C[1] - A[1]) * (B[0] - A[0]) === 0) out.splice(i, 1);
+  }
+  var area2 = 0;
+  for (i = 0; i < out.length; i++) {
+    j = (i + 1) % out.length;
+    area2 += out[i][0] * out[j][1] - out[j][0] * out[i][1];
+  }
+  if (area2 < 0) out.reverse();
+  var start = 0;
+  out.forEach(function (p, k) {
+    var s = out[start];
+    if (p[1] < s[1] || (p[1] === s[1] && p[0] < s[0])) start = k;
+  });
+  out = out.slice(start).concat(out.slice(0, start));
+  return { pts: out, squared: squared, moved: moved, skewed: skewed, area2: Math.abs(area2) };
+}
+
+/**
+ * The description said as ZONES: one zone per floor polygon, its floor its
+ * corners, one storey per level (several floors at a level: several zones).
+ * Floors only, so far (Andy's order, 2026-12-05: the floors stack first, then
+ * the walls and the roof, then openings and interior walls).
+ */
+function zonesDescription(c) {
+  var qu = c.qu;
+  var warn = c.warn;
+  var snapN = c.snapN;
+  var params = c.params;
+  var floors = c.floors;
+
+  // the storeys: the floors at each level, or each floor its own
+  var levels = [];
+  var groups = [];
+  floors.forEach(function (f) {
+    if (c.byLevel && groups.length && f.level === levels[levels.length - 1]) groups[groups.length - 1].push(f);
+    else {
+      groups.push([f]);
+      levels.push(f.level);
+    }
+  });
+  var heights;
+  var how;
+  if (c.byLevel) {
+    var lh = levelHeights(levels, roofLevelOf(c.pages), params.param_wall_height_m, warn);
+    if (lh.error) return { refused: lh.error };
+    heights = lh.heights;
+    how = lh.how;
+  } else if (params.param_wall_height_m > 0) {
+    heights = groups.map(function () {
+      return params.param_wall_height_m;
+    });
+    how = groups.map(function () {
+      return "Take Off's Wall Height";
+    });
+    warn("the floors have no levels: every storey is Wall Height, stacked from the first");
+  } else {
+    return { refused: "Give the floors their levels (the summary table's Level), or set Wall Height" };
+  }
+  var levelN = c.byLevel
+    ? levels.map(function (lv, k) {
+        return snapN(lv, "level " + (k + 1));
+      })
+    : null;
+  var heightN = heights.map(function (h, k) {
+    return snapN(h, "storey " + (k + 1) + "'s height");
+  });
+
+  // each floor polygon read once (a typical plan stands at several levels)
+  var read = {};
+  var bad = null;
+  floors.forEach(function (f) {
+    if (bad || read[f.poly.id]) return;
+    if (!f.toF) {
+      bad = (f.poly.label || "a floor") + " (page " + f.page.pageNum + "): its page has no scale";
+      return;
+    }
+    var what = (f.poly.label || "floor") + " (" + (f.page.sheetId || "page " + f.page.pageNum) + ")";
+    var fl = floorOf(f.poly.vertices.map(f.toF), qu, snapN, what);
+    if (fl.pts.length < 3) bad = what + ": no area left on the quantum";
+    read[f.poly.id] = fl;
+  });
+  if (bad) return { refused: bad };
+
+  // the slabs
+  var slabOfFloor = function (f, k) {
+    var id = f.poly.assembly_preset;
+    var base = f.poly.component === "slab_foundation" ? "slab_ground" : "slab_upper";
+    var mk = "?" + base;
+    return id
+      ? c.asm(base, id)
+      : c.asmNames[mk] || (c.asmNames[mk] = c.missing(base, "the " + (k === 0 ? "ground" : "upper") + " slab"));
+  };
+  var storeys = groups.map(function (g, k) {
+    var zones = g.map(function (f, i) {
+      return { f: f, fl: read[f.poly.id], slab: slabOfFloor(f, k), number: String(i + 1) };
+    });
+    return {
+      zones: zones,
+      key: JSON.stringify(
+        zones.map(function (z) {
+          return [z.fl.pts, z.slab, z.f.poly.label || ""];
+        })
+      ),
+      sheet: g
+        .map(function (f) {
+          return f.page.sheetId || "page " + f.page.pageNum;
+        })
+        .filter(function (s, i, a) {
+          return a.indexOf(s) === i;
+        })
+        .join(", ")
+    };
+  });
+  var plans = [];
+  storeys.forEach(function (s, k) {
+    var p = plans.filter(function (x) {
+      return x.key === s.key;
+    })[0];
+    if (!p) {
+      p = { key: s.key, storeys: [], first: s };
+      plans.push(p);
+    }
+    p.storeys.push(k);
+    s.plan = p;
+  });
+  var shared = 0;
+  plans.forEach(function (p) {
+    var k = p.storeys[0];
+    if (p.storeys.length > 1) p.name = shared++ ? "typical_" + shared : "typical";
+    else if (k === 0) p.name = "ground";
+    else if (k === storeys.length - 1) p.name = "top";
+    else p.name = "level_" + k;
+  });
+
+  // what the zones form does not write yet
+  var later = {};
+  c.pages.forEach(function (page) {
+    (page.polygons || []).forEach(function (p) {
+      if (p.component === "wall_exterior" && p.facing) later["the exterior walls and their openings"] = true;
+      if (p.type === "polyline" && p.component === "wall_interior") later["the interior runs"] = true;
+      if (p.type === "plan_door") later["the plan doors"] = true;
+      if (p.component === "roof_plan") later["the roof"] = true;
+    });
+  });
+  var laterList = Object.keys(later);
+  if (laterList.length) warn("zones are written as floors only, so far: not yet written: " + laterList.join(", "));
+
+  /* ── write ── */
+  var out = [];
+  var w = function (s) {
+    out.push(s);
+  };
+  var project = c.project;
+  var name = (c.opts.fileName || project.fileName || "building").replace(/\.pdf$/i, "");
+  var slug = name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "building";
+  w("# " + name + ": the building's DESCRIPTION (ABCD G1), traced in Take Off, Eh!. Turn it into a Becky script with");
+  w("#     python3 artex-osx/tools/building_gen.py <this file>");
+  w("# Every traced length is on the " + qu.label + " quantum; the largest snap is {LARGEST}.");
+  w("# The plans are said as ZONES (building_gen's G2): " + c.why + ".");
+  w("# Each zone's floor is its traced polygon, x along from line 1, y across from line A, counter-clockwise.");
+  w("# FLOORS ONLY so far: the walls and the roof come next, then the openings and the interior walls.");
+  w("{WARNINGS}");
+  w("");
+  w("[building]");
+  w("name = " + q(name));
+  w("script = " + q(slug + ".becky"));
+  w("quantum = " + q(qu.label));
+  var typical = modeOf(heightN);
+  w(
+    "storey_height = " +
+      q(sayQ(typical, qu)) +
+      "   # " +
+      (c.byLevel ? "the most common; each storey says its own height" : how[0])
+  );
+  w('grid_extension = "' + (qu.imperial ? "10'" : "3000mm") + '"');
+  w("save_to = " + q("~/Documents/" + slug + ".art"));
+  w("notes = '''");
+  w(name + ", generated by Take Off, Eh! from its trace (" + (project.fileName || "the drawing") + ").");
+  w("'''");
+  w("");
+  writeGrid(w, c);
+  w("");
+  var asmAt = out.length;
+  w("");
+  var extName;
+  if (c.extId) extName = c.asm("exterior", c.extId);
+  else {
+    extName = "exterior";
+    c.asmRows.push(["exterior", "", "❓ the exterior walls: not written yet (floors only); pick their assembly"]);
+  }
+  w("[kinds.exterior]");
+  w("assembly = " + q(extName) + "   # building_gen needs the kind; the zones' rings are not written yet");
+  w("");
+
+  w("# ── the storeys, bottom up" + (c.byLevel ? ": each at its level, z = its level less the first's" : "") + " ──");
+  storeys.forEach(function (s, k) {
+    w("[[storeys]]");
+    w("plan = " + q(s.plan.name));
+    w("slab = " + q(s.zones[0].slab));
+    if (levelN) w("level = " + q(sayQ(levelN[k], qu)) + "   # z " + sayQ(levelN[k] - levelN[0], qu));
+    w("height = " + q(sayQ(heightN[k], qu)) + "   # " + how[k]);
+    w("sheet = " + q(s.sheet));
+  });
+  w("");
+
+  plans.forEach(function (p) {
+    w(
+      "# ═══ " +
+        p.name +
+        ": storey " +
+        p.storeys
+          .map(function (k) {
+            return k + 1;
+          })
+          .join(", ") +
+        " (" +
+        p.first.sheet +
+        ") ═══"
+    );
+    p.first.zones.forEach(function (z) {
+      var fl = z.fl;
+      var m2 = fl.area2 * qu.m * qu.m * 0.5;
+      w("[[plans." + p.name + ".zones]]");
+      w("number = " + q(z.number));
+      w("name = " + q(z.f.poly.label || "Floor"));
+      w('condition = "Conditioned"   # ❓ Take Off does not say');
+      w("cost_per_sf = 0   # ❓ Take Off does not say");
+      w(
+        "note = " +
+          q(
+            fl.pts.length +
+              " corners, " +
+              m2.toFixed(2) +
+              " m²" +
+              (fl.skewed ? ", " + fl.skewed + " edge(s) off square" : "") +
+              (fl.squared ? ", " + fl.squared + " squared (" + sayFine(fl.moved, qu) + " at most)" : "")
+          )
+      );
+      var said = fl.pts.map(function (pt) {
+        return "[" + q(c.coordSaid(pt[0], 0)) + ", " + q(c.coordSaid(pt[1], 1)) + "]";
+      });
+      var lines = [];
+      for (var i = 0; i < said.length; i += 4) lines.push(said.slice(i, i + 4).join(", "));
+      w("floor = [" + (lines.length > 1 ? "\n  " + lines.join(",\n  ") + ",\n]" : lines[0] + "]"));
+      w("slab = " + q(z.slab));
+      w("");
+    });
+  });
+
+  var largest = c.largest();
+  var text = finishText(out, asmAt, c.asmRows, c.warnings, largest, qu);
+  return {
+    text: text,
+    warnings: c.warnings,
+    largest: largest,
+    quantum: qu,
+    refused: null,
+    plans: plans.length,
+    zones: true
+  };
+}
+
+/** The [assemblies] table spliced in at asmAt, the largest snap and the warnings filled in. */
+function finishText(out, asmAt, asmRows, warnings, largest, qu) {
   // the assemblies table, now every name is known
   var asmLines = ["[assemblies]"];
   asmRows.forEach(function (r) {
@@ -1265,7 +1761,54 @@ export function toDescription(project, opts) {
           .join("\n") + "\n"
       : ""
   );
-  return { text: text, warnings: warnings, largest: largest, quantum: qu, refused: null, plans: plans.length };
+  return text;
+}
+
+/** The [grid] table: line positions from 1/A, and the angled lines. */
+function writeGrid(w, c) {
+  var qu = c.qu;
+  var F = c.F;
+  var gridPage = c.gridPage;
+  var alongN = c.alongN;
+  var acrossN = c.acrossN;
+  var say = c.say;
+  var warn = c.warn;
+  w("[grid]");
+  w(
+    "along  = [" +
+      alongN
+        .map(function (n) {
+          return q(sayQ(n, qu));
+        })
+        .join(", ") +
+      "]   # lines 1.." +
+      alongN.length +
+      ", from page " +
+      gridPage.pageNum
+  );
+  w(
+    "across = [" +
+      acrossN
+        .map(function (n) {
+          return q(sayQ(n, qu));
+        })
+        .join(", ") +
+      "]   # lines A.." +
+      rowDesignation(acrossN.length - 1)
+  );
+  F.angled.forEach(function (l, i) {
+    if (!l.pick || l.pick.length < 2) {
+      warn("angled grid line S" + (i + 1) + " has no traced points: not written");
+      return;
+    }
+    var a = F.toFrame(l.pick[0]);
+    var b = F.toFrame(l.pick[1]);
+    w("");
+    w("[[grid.angled]]");
+    w('name = "S' + (i + 1) + '"');
+    w("through = [" + q(say(a.x, "angled S" + (i + 1))) + ", " + q(say(a.y, "angled S" + (i + 1))) + "]");
+    w("direction = [" + q(say(b.x - a.x, "angled direction")) + ", " + q(say(b.y - a.y, "angled direction")) + "]");
+  });
 }
 
 export function rowDesignation(j) {
