@@ -1,0 +1,267 @@
+// inside-faces.mjs
+// OBJECTIVE's envelope from the floors' INSIDE faces, as ABCD's topology has
+// them (Andy 2026-12-05, Christin): each storey the floor polygon(s) at its
+// level, its height to the next level (the roof plan's for the top), read in
+// the frame of each sheet's own grid, the way the building description reads
+// them (js/description-export.mjs).
+// - roof: every storey's top with no storey over it (the top floor, and the
+//   RDC past the 2e: Andy's ruling, ABCD BUILDING-GENERATION §8.0 item 3);
+// - volume: each storey's area x its own height, the basement's included;
+// - walls: each faced exterior wall on an elevation takes the inside faces it
+//   shows (its facing, its span on its sheet's grid, its storeys); a face no
+//   elevation shows (a party wall) is counted apart, never as exterior wall.
+// Floors without levels: null, and the bridge keeps its older readings.
+// Pure: no DOM, so node can check it.
+
+import { frameOf, namedAnchor, sheetAnchor, levelHeights, roofLevelOf, groundStorey } from "../description-export.mjs";
+
+const FLOORS = ["slab_foundation", "slab_above_grade"];
+const NORMAL = { North: [0, 1], South: [0, -1], East: [1, 0], West: [-1, 0] };
+const EPS = 1e-9;
+
+function signedArea(r) {
+  let a = 0;
+  for (let i = 0; i < r.length; i++) {
+    const j = (i + 1) % r.length;
+    a += r[i].x * r[j].y - r[j].x * r[i].y;
+  }
+  return a / 2;
+}
+
+// the x-intervals of a set of rings on the line y (each ring even-odd, the set unioned)
+function intervals(rings, y) {
+  const all = [];
+  for (const r of rings) {
+    const xs = [];
+    for (let i = 0; i < r.length; i++) {
+      const a = r[i];
+      const b = r[(i + 1) % r.length];
+      if (a.y <= y !== b.y <= y) xs.push(a.x + ((y - a.y) * (b.x - a.x)) / (b.y - a.y));
+    }
+    xs.sort((p, q) => p - q);
+    for (let k = 0; k + 1 < xs.length; k += 2) all.push([xs[k], xs[k + 1]]);
+  }
+  all.sort((p, q) => p[0] - q[0]);
+  const out = [];
+  for (const iv of all) {
+    const last = out[out.length - 1];
+    if (last && iv[0] <= last[1]) last[1] = Math.max(last[1], iv[1]);
+    else out.push(iv.slice());
+  }
+  return out;
+}
+
+const lengthOf = (ivs) => ivs.reduce((s, iv) => s + iv[1] - iv[0], 0);
+
+function overlap(a, b) {
+  let s = 0;
+  let i = 0;
+  let j = 0;
+  while (i < a.length && j < b.length) {
+    s += Math.max(0, Math.min(a[i][1], b[j][1]) - Math.max(a[i][0], b[j][0]));
+    if (a[i][1] < b[j][1]) i++;
+    else j++;
+  }
+  return s;
+}
+
+// The area of A not under B, exactly: between consecutive event heights (every
+// corner, every crossing of two edges) each cross-section's length is linear
+// in y, so its value at the strip's middle times the strip's height is the
+// strip's area. With B empty: the area of A's union.
+export function areaNotUnder(A, B) {
+  const edges = [];
+  const ys = [];
+  for (const r of A.concat(B))
+    for (let i = 0; i < r.length; i++) {
+      edges.push([r[i], r[(i + 1) % r.length]]);
+      ys.push(r[i].y);
+    }
+  for (let i = 0; i < edges.length; i++)
+    for (let j = i + 1; j < edges.length; j++) {
+      const [p, p2] = edges[i];
+      const [q, q2] = edges[j];
+      const rx = p2.x - p.x;
+      const ry = p2.y - p.y;
+      const sx = q2.x - q.x;
+      const sy = q2.y - q.y;
+      const den = rx * sy - ry * sx;
+      if (Math.abs(den) < EPS) continue;
+      const t = ((q.x - p.x) * sy - (q.y - p.y) * sx) / den;
+      const u = ((q.x - p.x) * ry - (q.y - p.y) * rx) / den;
+      if (t > EPS && t < 1 - EPS && u > EPS && u < 1 - EPS) ys.push(p.y + t * ry);
+    }
+  ys.sort((a, b) => a - b);
+  let area = 0;
+  for (let k = 0; k + 1 < ys.length; k++) {
+    const h = ys[k + 1] - ys[k];
+    if (h < EPS) continue;
+    const y = (ys[k] + ys[k + 1]) / 2;
+    const a = intervals(A, y);
+    area += h * (lengthOf(a) - (B.length ? overlap(a, intervals(B, y)) : 0));
+  }
+  return area;
+}
+
+/**
+ * The storeys, bottom up, from the floors' levels: { storeys: [{ level, height,
+ * rings (frame m, counter-clockwise), area, component, sheets }], F (the grid
+ * page's frame), ground (the ground storey's index), warnings }, or null when
+ * no floor carries a level.
+ */
+export function storeysOf(projectJson, params = {}) {
+  const pages = (projectJson && projectJson.pages) || [];
+  const floors = [];
+  for (const page of pages)
+    for (const p of page.polygons || []) {
+      if (p.closed === false || p.scope === "garage" || !FLOORS.includes(p.component)) continue;
+      if (!p.vertices || p.vertices.length < 3 || !(p.levels_m && p.levels_m.length)) continue;
+      floors.push({ page, poly: p });
+    }
+  if (!floors.length) return null;
+  const warnings = [];
+  const gridPage =
+    floors.map((f) => f.page).find((pg) => pg.grid && pg.grid.lines && pg.grid.lines.length) ||
+    pages.find((pg) => pg.grid && pg.grid.lines && pg.grid.lines.length) ||
+    null;
+  const F = gridPage ? frameOf(gridPage) : null;
+  const byLevel = new Map();
+  for (const f of floors) {
+    const upm = f.page.calibration && f.page.calibration.pdfUnitsPerMetre;
+    if (!upm) {
+      warnings.push(`${f.poly.label || "a floor"} (page ${f.page.pageNum}) has no scale: left out`);
+      continue;
+    }
+    const own = f.page.grid && f.page.grid.lines && f.page.grid.lines.length ? frameOf(f.page) : null;
+    let toF;
+    if (own) toF = own.toFrame;
+    else if (F)
+      toF = (p) => {
+        const g = F.toFrame(p);
+        return { x: (g.x * F.upm) / upm, y: (g.y * F.upm) / upm };
+      };
+    else toF = (p) => ({ x: p.x / upm, y: -p.y / upm });
+    let ring = f.poly.vertices.map(toF);
+    if (signedArea(ring) < 0) ring = ring.reverse();
+    for (const lv of f.poly.levels_m) {
+      const key = Math.round(lv * 1000);
+      if (!byLevel.has(key)) byLevel.set(key, { level: lv, rings: [], component: f.poly.component, sheets: [] });
+      const s = byLevel.get(key);
+      s.rings.push(ring);
+      const sheet = f.page.sheetId || `page ${f.page.pageNum}`;
+      if (!s.sheets.includes(sheet)) s.sheets.push(sheet);
+    }
+  }
+  const storeys = [...byLevel.values()].sort((a, b) => a.level - b.level);
+  if (!storeys.length) return null;
+  const lh = levelHeights(
+    storeys.map((s) => s.level),
+    roofLevelOf(pages),
+    Number(params.param_wall_height_m) || 0,
+    (w) => warnings.push(w)
+  );
+  if (lh.error) return { error: lh.error, warnings };
+  storeys.forEach((s, k) => {
+    s.height = lh.heights[k];
+    s.area = areaNotUnder(s.rings, []);
+  });
+  const ground = groundStorey(
+    storeys.map((s) => s.component),
+    Number(params.param_basement_height_m) || 0
+  );
+  return { storeys, F, ground: ground < 0 ? 0 : ground, warnings };
+}
+
+/** Each storey's top with no storey over it: [{ storey k, area }], the top storey whole. */
+export function uncoveredTops(st) {
+  return st.storeys.map((s, k) => ({
+    k,
+    area: k + 1 < st.storeys.length ? areaNotUnder(s.rings, st.storeys[k + 1].rings) : s.area
+  }));
+}
+
+/** Each storey's area x its own height, summed: the conditioned volume (m³). */
+export function storeyVolume(st) {
+  return st.storeys.reduce((v, s) => v + s.area * s.height, 0);
+}
+
+/**
+ * The inside faces each faced wall shows. walls: [{ key, page, poly, upm }]
+ * (exterior walls on elevations or sections, a facing each). → { byWall:
+ * Map key → m², unanchored: [labels], unanchoredKeys, unshown: { facing → m² } }. A wall's
+ * span is its outline on its sheet's grid (lines named as the plan's, else all
+ * of the plan's family); its height from its Level (blank: the ground
+ * storey's) up. Each storey's face goes to the wall of its facing whose span
+ * best matches the face's (a courtyard elevation takes the courtyard's face).
+ */
+export function facesBehind(st, walls) {
+  const F = st.F;
+  const read = [];
+  const unanchored = [];
+  for (const w of walls) {
+    const nrm = NORMAL[w.poly.facing];
+    if (!nrm || !F) {
+      unanchored.push(w);
+      continue;
+    }
+    const ax = nrm[0] ? 1 : 0;
+    const famM = ax === 0 ? F.along : F.across;
+    const famNames = ax === 0 ? F.alongNames : F.acrossNames;
+    const fromInside = w.page.classification === "section";
+    const lowLeft = (w.poly.facing === "South" || w.poly.facing === "East") !== fromInside;
+    const anchor = namedAnchor(w.page, w.upm, famM, famNames, lowLeft) || sheetAnchor(w.page, w.upm, famM, lowLeft);
+    if (!anchor || anchor.refused) {
+      unanchored.push(w);
+      continue;
+    }
+    const xs = w.poly.vertices.map((v) => v.x);
+    const ysPage = w.poly.vertices.map((v) => v.y);
+    const span = [anchor.at(Math.min(...xs)), anchor.at(Math.max(...xs))].sort((a, b) => a - b);
+    const bottom = w.poly.levels_m && w.poly.levels_m.length ? w.poly.levels_m[0] : st.storeys[st.ground].level;
+    const top = bottom + (Math.max(...ysPage) - Math.min(...ysPage)) / w.upm;
+    read.push({ w, facing: w.poly.facing, ax, span, bottom, top });
+  }
+  const byWall = new Map();
+  const unshown = {};
+  st.storeys.forEach((s, k) => {
+    if (k < st.ground) return; // below grade: the basement walls, d_94
+    const z0 = s.level;
+    const z1 = s.level + s.height;
+    for (const r of s.rings)
+      for (let i = 0; i < r.length; i++) {
+        const a = r[i];
+        const b = r[(i + 1) % r.length];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 1e-6) continue;
+        // counter-clockwise: the outside is right of travel; the nearest plan direction
+        const nx = dy / len;
+        const ny = -dx / len;
+        const facing = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? "East" : "West") : ny > 0 ? "North" : "South";
+        const ax = facing === "North" || facing === "South" ? 0 : 1;
+        const lo = Math.min(a[ax ? "y" : "x"], b[ax ? "y" : "x"]);
+        const hi = Math.max(a[ax ? "y" : "x"], b[ax ? "y" : "x"]);
+        let best = null;
+        for (const rw of read) {
+          if (rw.facing !== facing) continue;
+          const zIn = Math.min(z1, rw.top) - Math.max(z0, rw.bottom);
+          if (zIn <= 0.01) continue;
+          const over = Math.min(hi, rw.span[1]) - Math.max(lo, rw.span[0]);
+          if (over <= 0.001) continue;
+          const score = over / (Math.max(hi, rw.span[1]) - Math.min(lo, rw.span[0]));
+          if (!best || score > best.score) best = { rw, score, zIn };
+        }
+        if (best) {
+          const h = Math.min(best.zIn, s.height);
+          byWall.set(best.rw.w.key, (byWall.get(best.rw.w.key) || 0) + len * h);
+        } else unshown[facing] = (unshown[facing] || 0) + len * s.height;
+      }
+  });
+  return {
+    byWall,
+    unanchored: unanchored.map((w) => w.poly.label || "a wall"),
+    unanchoredKeys: unanchored.map((w) => w.key),
+    unshown
+  };
+}

@@ -12,6 +12,7 @@
 import * as IDB from "../shared/indexed-db-store.mjs";
 import { computeAllDimensions } from "../shared/polygon-map.mjs";
 import { topFloor } from "../shared/top-floor.mjs";
+import { storeysOf, uncoveredTops, storeyVolume, facesBehind } from "./inside-faces.mjs";
 
 // The geometry parameters the aggregator lifts polygons with, as entered in
 // Take Off, Eh!'s sidebar (the project's params).
@@ -84,9 +85,28 @@ function inside(pt, v) {
 // Take Off's summary table; its windows and doors (inside it) share it. Each
 // opening is kept on its own here, with its head's depth below the top of its
 // wall (page y runs down); planOpenings groups them into S11's rows.
-export function envelopeByFacing(projectJson) {
+// With the floors' levels (`st`, inside-faces.mjs) a wall's area is the
+// INSIDE faces it shows, as ABCD's topology has them (Andy 2026-12-05), not
+// its outline on the elevation; a wall its sheet's grid cannot place keeps
+// its outline, and the faces no elevation shows (party walls) are counted apart.
+export function envelopeByFacing(projectJson, st = null) {
   const byFacing = new Map();
   const unconfirmed = [];
+  const faced = [];
+  for (const page of (projectJson && projectJson.pages) || []) {
+    const upm = page.calibration && page.calibration.pdfUnitsPerMetre;
+    if (!upm) continue;
+    for (const p of page.polygons || [])
+      if (
+        p.closed &&
+        p.scope !== "garage" &&
+        (p.type || "area") === "area" &&
+        p.facing &&
+        (p.component === "wall_exterior" || (!p.component && page.classification === "elevation"))
+      )
+        faced.push({ key: p.id + "@" + page.pageNum, page, poly: p, upm });
+  }
+  const shown = st && !st.error && st.storeys.length ? facesBehind(st, faced) : null;
   for (const page of (projectJson && projectJson.pages) || []) {
     const upm = page.calibration && page.calibration.pdfUnitsPerMetre;
     const polys = (page.polygons || []).filter((p) => p.closed && p.scope !== "garage");
@@ -101,8 +121,12 @@ export function envelopeByFacing(projectJson) {
         unconfirmed.push(`${w.label || "wall"} on page ${page.pageNum}`);
         continue;
       }
-      const f = byFacing.get(w.facing) || { facing: w.facing, wall: 0, openings: [] };
-      f.wall += shoelace(w.vertices) / (upm * upm);
+      const f = byFacing.get(w.facing) || { facing: w.facing, wall: 0, outline: 0, openings: [] };
+      const outline = shoelace(w.vertices) / (upm * upm);
+      f.outline += outline;
+      const key = w.id + "@" + page.pageNum;
+      const placed = shown && !shown.unanchoredKeys.includes(key);
+      f.wall += placed ? shown.byWall.get(key) || 0 : outline;
       const wallTop = Math.min(...w.vertices.map((v) => v.y));
       for (const o of polys.filter((p) => p.type === "window" || p.type === "door")) {
         const c = {
@@ -125,7 +149,11 @@ export function envelopeByFacing(projectJson) {
       byFacing.set(w.facing, f);
     }
   }
-  return { facings: [...byFacing.values()].filter((f) => f.wall > 0), unconfirmed };
+  return {
+    facings: [...byFacing.values()].filter((f) => f.wall > 0),
+    unconfirmed,
+    inside: shown ? { unanchored: shown.unanchored, unshown: shown.unshown } : null
+  };
 }
 
 // ── S11's opening rows: multipliers (roadmap §4 V4-7, ruled 2026-12-03) ──
@@ -305,6 +333,20 @@ export function envelopeSummary(env, plan) {
           ? ` (${o.area.toFixed(2)} m² of wall and its ${o.openings} opening(s)).`
           : `, ${o.openings} ${o.kind}(s), ${o.area.toFixed(2)} m².`)
     );
+  if (env.inside) {
+    parts.push(" Wall areas: the plans' inside faces each elevation shows (ABCD's), not the elevations' outlines.");
+    const un = Object.entries(env.inside.unshown).filter(([, a]) => a > 0.005);
+    if (un.length)
+      parts.push(
+        ` Inside faces no elevation shows (party walls, or a face not traced): ` +
+          un.map(([f, a]) => `${f} ${a.toFixed(2)} m²`).join(", ") +
+          ", not written."
+      );
+    if (env.inside.unanchored.length)
+      parts.push(
+        ` Placed by their outline (no grid on their sheet, named as the plan's): ${env.inside.unanchored.join(", ")}.`
+      );
+  }
   if (env.unconfirmed.length) parts.push(` Not imported (no facing set): ${env.unconfirmed.join(", ")}.`);
   return parts.join("");
 }
@@ -316,14 +358,27 @@ export async function buildPreview(projectUuid, choices = {}) {
   const dims = computeAllDimensions({ projectJson: project.projectJson, params });
   const SM = v3().StateManager;
   const f2f = num(SM?.getValue("g_106"));
+  // the storeys by their levels (Christin): the roof, the volume and the walls from them
+  const st = storeysOf(project.projectJson, params);
+  const byLevels = st && !st.error && st.storeys.length ? st : null;
 
+  const note = (t) =>
+    byLevels && t.volume
+      ? "each storey's area \u00d7 its own height, by the levels (a basement's included)"
+      : byLevels && t.topFloor
+        ? "every storey's top with no storey over it"
+        : t.note;
   const rows = V3_TARGETS.map((t) => {
     const agg = t.topFloor
-      ? topFloorAgg(project.projectJson)
-      : dims[t.dim || t.volume] || { value: null, contributors: [], warnings: [] };
+      ? byLevels
+        ? roofAgg(byLevels)
+        : topFloorAgg(project.projectJson)
+      : t.volume && byLevels
+        ? volumeAgg(byLevels)
+        : dims[t.dim || t.volume] || { value: null, contributors: [], warnings: [] };
     let value = agg.value;
     let summary = buildSummary(agg);
-    if (t.volume && value != null) {
+    if (t.volume && value != null && !byLevels) {
       if (f2f && f2f > 0) {
         value = value * f2f;
         summary = `${summary} \u00d7 ${f2f} m (S12 floor-to-floor)`;
@@ -338,7 +393,7 @@ export async function buildPreview(projectUuid, choices = {}) {
       label: t.label,
       current,
       computed: value != null ? Number(value.toFixed(2)) : null,
-      summary: t.note ? `${t.label}: ${t.note}. ${summary}` : `${t.label}. ${summary}`,
+      summary: note(t) ? `${t.label}: ${note(t)}. ${summary}` : `${t.label}. ${summary}`,
       contributors: agg.contributors || [],
       warnings: agg.warnings || [],
       hasValue: value != null,
@@ -347,7 +402,7 @@ export async function buildPreview(projectUuid, choices = {}) {
     };
   });
 
-  const env = envelopeByFacing(project.projectJson);
+  const env = envelopeByFacing(project.projectJson, byLevels);
   if (env.facings.length) {
     const i86 = rows.findIndex((r) => r.dimId === "d_86");
     if (i86 >= 0) rows.splice(i86, 1);
@@ -425,6 +480,37 @@ export async function applyImport(projectUuid, fieldIdsToApply, choices = {}) {
   }
   if (applied && T.Calculator?.calculateAll) T.Calculator.calculateAll();
   return { applied, overflow, project: preview.project };
+}
+
+// The roof by the levels: every storey's top with no storey over it (Andy
+// 2026-12-05: the RDC's 22.85 m² past the 2e is roof, as in ABCD's take-off).
+function roofAgg(st) {
+  const tops = uncoveredTops(st).filter((u) => u.area > 0.005);
+  const name = (k) => `${st.storeys[k].sheets.join(", ")} at ${st.storeys[k].level}`;
+  return {
+    value: tops.reduce((a, u) => a + u.area, 0),
+    warnings: st.warnings,
+    contributors: tops.map((u) => ({
+      summary:
+        (u.k === st.storeys.length - 1
+          ? `the top storey (${name(u.k)}), whole`
+          : `${name(u.k)}: its top past the storey over it`) + ` ${u.area.toFixed(2)} m²`,
+      sheets: st.storeys[u.k].sheets
+    }))
+  };
+}
+
+// The conditioned volume by the levels: each storey's area x its own height,
+// the basement's included (Andy 2026-12-05: Christin's basement is conditioned).
+function volumeAgg(st) {
+  return {
+    value: storeyVolume(st),
+    warnings: st.warnings,
+    contributors: st.storeys.map((s) => ({
+      summary: `${s.sheets.join(", ")} at ${s.level}: ${s.area.toFixed(2)} m² \u00d7 ${s.height.toFixed(2)} m`,
+      sheets: s.sheets
+    }))
+  };
 }
 
 // The top floor as an aggregate row: its area, its sheet, how it was chosen.
