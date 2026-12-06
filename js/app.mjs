@@ -98,7 +98,7 @@ function _redoRuler() {
 }
 
 // Unified undo history — tracks order of polygon vs ruler actions
-var _undoOrder = []; // "polygon" | "ruler"
+var _undoOrder = []; // "polygon" | "ruler" | "grid"
 var _redoOrder = [];
 
 /* ── Boot ─────────────────────────────────────────────── */
@@ -142,6 +142,10 @@ function init() {
     status: setStatus,
     changed: function (pageNum) {
       ProjectStore.saveGrid(pageNum, GridTool.getGrid(pageNum));
+    },
+    recorded: function () {
+      _undoOrder.push("grid");
+      _redoOrder = [];
     },
     operators: _pageOperators
   });
@@ -1966,13 +1970,21 @@ function setTool(tool) {
   _rebuildComponentTagSelect();
 }
 
-/* ── Undo / Redo — one order across polygons and rulers (⌘Z / ⇧⌘Z, Edit menu) ── */
+/* ── Undo / Redo — one order across polygons, rulers and the grid (⌘Z / ⇧⌘Z, Edit menu) ── */
+
+// A grid step on another page is undone there, and said so.
+function _gridStep(pg, what) {
+  if (pg == null) return;
+  setStatus(what + " grid" + (pg !== _currentPage ? " (page " + pg + ")" : ""), "ready");
+}
 
 function undo() {
   if (_undoOrder.length === 0) return;
   var lastType = _undoOrder.pop();
   _redoOrder.push(lastType);
-  if (lastType === "ruler") {
+  if (lastType === "grid") {
+    _gridStep(GridTool.undo(), "Undo");
+  } else if (lastType === "ruler") {
     var rulerPg = _undoRuler();
     if (rulerPg !== false) ProjectStore.saveRulers(rulerPg, _rulers[rulerPg] || []);
     Viewer.requestRedraw();
@@ -1989,7 +2001,9 @@ function redo() {
   if (_redoOrder.length === 0) return;
   var lastType = _redoOrder.pop();
   _undoOrder.push(lastType);
-  if (lastType === "ruler") {
+  if (lastType === "grid") {
+    _gridStep(GridTool.redo(), "Redo");
+  } else if (lastType === "ruler") {
     var redoPg = _redoRuler();
     if (redoPg !== false) ProjectStore.saveRulers(redoPg, _rulers[redoPg] || []);
     Viewer.requestRedraw();

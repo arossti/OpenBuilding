@@ -82,8 +82,9 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   drawn grid (`centreLines`: the long-and-short dash pattern most long lines share, as a PDF dash pattern or as
   separate strokes on any layer, long dash ≥ 4 mm on paper), ICF cores and wall centres (via `dxf-export.mjs`'s classifier). Double-click a bubble for the line's
   card: its NAME as the sheet says it (B.6, 1.7: a named line takes no slot, and names by position skip the typed
-  ones) and Angle / Square (any number of angled lines; an angled line leaves its family, named S1… unless typed).
-  Typed names are written as `along_names` / `across_names`. `nameGridLine` / `angleGridLine` script the same.
+  ones; an unnamed line carries on the sequence the typed whole numbers or letters run in, so left of 7 on an
+  elevation reading 7 6 5 is 8) and Angle / Square (any number of angled lines; an angled line leaves its family, named S1… unless typed).
+  Typed names are written as `along_names` / `across_names`. Every grid change is one step in ⌘Z's order (`undo` / `redo`). `nameGridLine` / `angleGridLine` script the same.
   Kept per page in the project JSON (`page.grid`). The toolbar's grid button writes the page's grid as the building
   description's `[building] quantum` + `[grid]` TOML (ABCD G1): positions from 1/A on 1/8" or 1 mm, never bays.
 - `js/description-export.mjs` — Take Off, Eh!'s building description for ABCD (G1 TOML, `building_gen.py`'s input):

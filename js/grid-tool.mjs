@@ -61,6 +61,7 @@ var _hooks = {
   }, // → { pdfUnitsPerMetre, imperial }
   status: function () {},
   changed: function () {},
+  recorded: function () {}, // a grid change took an undo step
   operators: null // pageNum → Promise<{ ops, vpTx, OPS }>
 };
 
@@ -111,6 +112,12 @@ export function getGrid(pageNum) {
 
 export function loadGrid(pageNum, data) {
   if (!data || !data.lines) return;
+  _loadRaw(pageNum, data);
+  _saved[pageNum] = rawGrid(pageNum);
+  _syncCornerChip();
+}
+
+function _loadRaw(pageNum, data) {
   _grids[pageNum] = {
     corner: data.corner || "bl",
     lines: data.lines.map(function (l) {
@@ -124,15 +131,80 @@ export function loadGrid(pageNum, data) {
       };
     })
   };
-  _syncCornerChip();
 }
 
 export function reset() {
   closeCard();
   _grids = {};
+  _saved = {};
+  _undo = [];
+  _redo = [];
   _targets = {};
   _drag = null;
   _anglePick = null;
+}
+
+/* ── Undo: each change a page's grid before and after ──── */
+
+// Every change the grid makes (a line pulled, moved, removed, named, angled or
+// squared, the corner cycled) is one step: its page's grid before and after,
+// as the project keeps it. The app's ⌘Z order takes "grid" from the hook
+// `recorded` and calls undo() / redo() here.
+var _saved = {}; // pageNum → the grid as last committed
+var _undo = [];
+var _redo = [];
+var EMPTY = JSON.stringify({ corner: "bl", lines: [] });
+
+function rawGrid(pageNum) {
+  var g = _grids[pageNum];
+  if (!g) return EMPTY;
+  return JSON.stringify({
+    corner: g.corner,
+    lines: g.lines.map(function (l) {
+      return { fam: l.fam, pos: l.pos, dir: l.dir || null, pick: l.pick || null, label: l.label || null };
+    })
+  });
+}
+
+function commit(pageNum) {
+  var now = rawGrid(pageNum);
+  var before = _saved[pageNum] || EMPTY;
+  if (now !== before) {
+    _undo.push({ page: pageNum, before: before, after: now });
+    _redo = [];
+    _saved[pageNum] = now;
+    _hooks.recorded();
+  }
+  _hooks.changed(pageNum);
+}
+
+function restore(pageNum, state) {
+  closeCard();
+  _anglePick = null;
+  _drag = null;
+  _loadRaw(pageNum, JSON.parse(state));
+  _saved[pageNum] = state;
+  _syncCornerChip();
+  _hooks.changed(pageNum);
+  _hooks.redraw();
+}
+
+/** Undo the last grid change: its page number, or null when there is none. */
+export function undo() {
+  var h = _undo.pop();
+  if (!h) return null;
+  restore(h.page, h.before);
+  _redo.push(h);
+  return h.page;
+}
+
+/** Redo the last undone grid change: its page number, or null. */
+export function redo() {
+  var h = _redo.pop();
+  if (!h) return null;
+  restore(h.page, h.after);
+  _undo.push(h);
+  return h.page;
 }
 
 /* ── Naming: by position from the 1/A corner ──────────── */
@@ -193,12 +265,21 @@ function named(pageNum, extra) {
   var sqLets = lets.filter(square);
   var out = [];
   var k = 0;
+  // names the sequence gives are reserved, so a line named by position skips them
+  function reserve(seq) {
+    Object.keys(seq).forEach(function (i) {
+      typed[seq[i]] = true;
+    });
+    return seq;
+  }
+  var seq = reserve(bySequence(sqNums, typed));
   sqNums.forEach(function (l, i) {
-    out.push({ line: l, name: l.label || next(num), index: i, first: sqNums[0] });
+    out.push({ line: l, name: l.label || seq[i] || next(num), index: i, first: sqNums[0] });
   });
   k = 0;
+  seq = reserve(bySequence(sqLets, typed));
   sqLets.forEach(function (l, i) {
-    out.push({ line: l, name: l.label || next(rowDesignation), index: i, first: sqLets[0] });
+    out.push({ line: l, name: l.label || seq[i] || next(rowDesignation), index: i, first: sqLets[0] });
   });
   k = 0;
   lines
@@ -208,6 +289,75 @@ function named(pageNum, extra) {
     .forEach(function (l) {
       out.push({ line: l, name: l.label || next(ang), index: -1, first: null });
     });
+  return out;
+}
+
+// A typed name in a sequence: a whole number (7) or one letter (C); dotted
+// names (1.7, B.6) are between lines and say nothing of the step.
+function stepOf(name) {
+  if (/^\d+$/.test(name)) return { kind: "n", v: Number(name) };
+  if (/^[A-Z]$/.test(name)) return { kind: "l", v: name.charCodeAt(0) - 65 };
+  return null;
+}
+
+/**
+ * Names for a family's untyped square lines (in naming order) that carry on
+ * the sequence the sheet's typed names run in. A north elevation reads
+ * 8 7 6 … from its left: a line pulled left of 7 is 8, not 1 (Christin's
+ * A200). The typed whole numbers (or single letters) must run one way; each
+ * untyped line counts on from the nearest typed one before it, else back
+ * from the nearest after it. A name already typed, taken, or before 1 / A
+ * is no name, and the line is named by position as before. → { i: name }.
+ */
+function bySequence(lines, typed) {
+  var steps = lines.map(function (l) {
+    return l.label ? stepOf(l.label) : null;
+  });
+  var known = [];
+  steps.forEach(function (s, i) {
+    if (s) known.push({ i: i, s: s });
+  });
+  if (known.length < 2) return {};
+  var kind = known[0].s.kind;
+  for (var j = 1; j < known.length; j++) {
+    if (known[j].s.kind !== kind) return {};
+  }
+  var dir = Math.sign(known[1].s.v - known[0].s.v);
+  for (j = 1; j < known.length; j++) {
+    if (Math.sign(known[j].s.v - known[j - 1].s.v) !== dir) return {};
+  }
+  if (!dir) return {};
+  function say(v) {
+    return kind === "n" ? String(v) : rowDesignation(v);
+  }
+  function untyped(from, to) {
+    var n = 0;
+    for (var u = from; u < to; u++) {
+      if (!lines[u].label) n++;
+    }
+    return n;
+  }
+  var out = {};
+  var taken = {};
+  lines.forEach(function (l, i) {
+    if (l.label) return;
+    var before = null;
+    var after = null;
+    for (var a = i - 1; a >= 0 && !before; a--) {
+      if (steps[a]) before = { i: a, s: steps[a] };
+    }
+    for (var b = i + 1; b < lines.length && !after; b++) {
+      if (steps[b]) after = { i: b, s: steps[b] };
+    }
+    // the steps are the untyped lines between: a dotted line (7.1) is not one
+    var v = before ? before.s.v + dir * untyped(before.i + 1, i + 1) : after.s.v - dir * untyped(i, after.i);
+    var min = kind === "n" ? 1 : 0;
+    if (kind === "l" && v > 25) return;
+    var name = say(v);
+    if (v < min || typed[name] || taken[name]) return;
+    taken[name] = true;
+    out[i] = name;
+  });
   return out;
 }
 
@@ -771,7 +921,7 @@ function cycleCorner() {
   var g = grid(_page);
   g.corner = CORNERS[(CORNERS.indexOf(g.corner) + 1) % 4];
   _syncCornerChip();
-  _hooks.changed(_page);
+  commit(_page);
   _hooks.redraw();
   _hooks.status(
     "1/A corner: " + { bl: "bottom left", tl: "top left", tr: "top right", br: "bottom right" }[g.corner],
@@ -868,7 +1018,7 @@ function _bindDragWindow() {
         var name = d.name; // as it was when grabbed
         g.lines.splice(g.lines.indexOf(d.line), 1);
         _hooks.status("Grid " + name + " removed", "ready");
-        _hooks.changed(_page);
+        commit(_page);
       }
       _hooks.redraw();
       return;
@@ -876,7 +1026,7 @@ function _bindDragWindow() {
     if (d.isNew) g.lines.push(d.line);
     var desc = describe(_page, d.line) || [];
     _hooks.status(desc.join(" · ") + (d.snap ? " · on the " + d.snap.kind : ""), "ready");
-    _hooks.changed(_page);
+    commit(_page);
     _hooks.redraw();
   }
   window.addEventListener("mousemove", move);
@@ -933,7 +1083,7 @@ function toggleAngle(line) {
     line.dir = null;
     line.pick = null;
     _hooks.status("Grid " + name + " squared: it is " + nameOf(_page, line) + " now", "ready");
-    _hooks.changed(_page);
+    commit(_page);
     _hooks.redraw();
     return;
   }
@@ -991,7 +1141,7 @@ function _pickAngle(p) {
       " (ABCD sets its exact spread)",
     "ready"
   );
-  _hooks.changed(_page);
+  commit(_page);
   _hooks.redraw();
 }
 
@@ -1033,7 +1183,7 @@ export function nameGridLine(pageNum, current, text) {
   if (!n) return { error: "No grid line " + current + " on page " + pageNum };
   var r = nameLine(pageNum, n.line, text);
   if (r.ok) {
-    _hooks.changed(pageNum);
+    commit(pageNum);
     _hooks.redraw();
   }
   return r;
@@ -1101,7 +1251,7 @@ function openCard(line, e) {
       t ? "Grid " + name + " is named " + res.name : "Grid " + name + " is named by position: " + res.name,
       "ready"
     );
-    _hooks.changed(_page);
+    commit(_page);
     _hooks.redraw();
     return true;
   }
