@@ -58,8 +58,25 @@ export function setClassifications(classResults) {
       page.sheetTitle = cr.sheetTitle;
       page.classification = cr.classification;
       page.scale = cr.scale;
+      delete page.sheet_by_hand;
     }
   }
+  _touch();
+}
+
+/**
+ * A sheet's class and title set by hand (the class chip): kept in the project
+ * as `sheet_by_hand`, and carried onto the page's polygons' sheet_class.
+ */
+export function setSheetByHand(pageNum, classification, sheetTitle) {
+  var page = _project.pages[pageNum - 1];
+  if (!page) return;
+  page.classification = classification || null;
+  page.sheetTitle = sheetTitle || null;
+  page.sheet_by_hand = true;
+  (page.polygons || []).forEach(function (p) {
+    p.sheet_class = page.classification;
+  });
   _touch();
 }
 

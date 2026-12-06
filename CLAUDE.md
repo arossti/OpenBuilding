@@ -98,6 +98,8 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   English or French (PLAN DU REZ-DE-CHAUSSÉE, ÉLÉVATION…, COUPES…, DÉTAILS…; accents dropped to classify). Without a
   title the number decides: dotted ids by `SHEET_PREFIXES` (A2.xx plans), undotted hundreds by the National CAD
   Standard (`SHEET_TYPES_NCS`: A1xx plans, A2xx elevations, A3xx sections). Auto-Detect runs on plans and elevations.
+  The sheet panel's class chip sets a page's class and title by hand (`page.sheet_by_hand`, kept in the project);
+  its "From the sheet" reads the page again.
 - `js/wall-snap.mjs` — Take Off, Eh!'s polyline vertices for interior walls: drawn on centrelines, ortho by default
   (Shift releases), snapped to the sheet's grid, other runs' centrelines, the sheet's wall centres, else the quantum
   from line 1/A, so the description's walls meet as T and L joints in ABCD.
