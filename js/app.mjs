@@ -4372,7 +4372,17 @@ function _importJsonFile(file) {
       if (!proceed) return;
     }
 
+    // The project takes over the session the PDF opened, and is saved now:
+    // OBJECTIVE's Trust reads the newest saved session, which was the empty
+    // one opening the PDF made (its PDF bytes are stored under its uuid).
+    var session = ProjectStore.getProject();
+    if (session.uuid) data.uuid = session.uuid;
+    if (session.fileName) data.fileName = session.fileName;
+    data.updatedAt = new Date().toISOString();
+
     var counts = _hydrateFromProjectData(data, pdfPageCount);
+    ProjectStore.resumeAutosave();
+    _renderParamsPanel();
     var areaCount = counts.areas;
     var winCount = counts.windows;
     var rulerCount = counts.rulers;

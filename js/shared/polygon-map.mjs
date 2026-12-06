@@ -182,8 +182,11 @@ export function componentsForDim(dimId) {
 }
 
 // ── Aggregation primitives ──────────────────────────────
+// A floor above grade stands for one storey per level (js/shared/levels.mjs):
+// a typical plan traced once and given five levels is five floors, and five
+// storeys of walls round its perimeter.
 function sumArea(polys) {
-  return polys.reduce((acc, p) => acc + (p.measurement.areaM2 || 0), 0);
+  return polys.reduce((acc, p) => acc + (p.measurement.areaM2 || 0) * (p.storeys || 1), 0);
 }
 
 function sumNetArea(polys) {
@@ -205,7 +208,7 @@ function sumLength(polys) {
 }
 
 function sumPerimeter(polys) {
-  return polys.reduce((acc, p) => acc + (p.measurement.perimeterM || 0), 0);
+  return polys.reduce((acc, p) => acc + (p.measurement.perimeterM || 0) * (p.storeys || 1), 0);
 }
 
 function sumAreaTimesDepth(polys) {
@@ -263,6 +266,11 @@ export function flattenProjectPolygons(projectJson) {
         depth_m: p.depth_m || null,
         scope: p.scope === "garage" ? "garage" : "building",
         mode: p.mode || "net",
+        // only a floor above grade repeats: a slab, a roof or a wall is one
+        storeys:
+          p.component === "slab_above_grade" && Array.isArray(p.levels_m) && p.levels_m.length > 1
+            ? p.levels_m.length
+            : 1,
         measurement,
         children: []
       };
@@ -509,6 +517,8 @@ function describeSummary(component, polygons, aggregate, paramUsed, usedFallback
   const n = polygons.length;
   const noun = n === 1 ? "polygon" : "polygons";
   let base = `${n} ${component.replace(/_/g, " ")} ${noun}`;
+  const storeys = polygons.reduce((a, p) => a + (p.storeys || 1), 0);
+  if (storeys > n) base += ` (${storeys} storeys by their levels)`;
   if (paramUsed) base += ` \u00d7 ${paramUsed.name.replace("param_", "")} (${paramUsed.value})`;
   if (usedFallback) base += ` \u2014 fallback path`;
   return base;
