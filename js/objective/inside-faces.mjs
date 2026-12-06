@@ -9,7 +9,8 @@
 // - volume: each storey's area x its own height, the basement's included;
 // - walls: each faced exterior wall on an elevation takes the inside faces it
 //   shows (its facing, its span on its sheet's grid, its storeys); a face no
-//   elevation shows (a party wall) is counted apart, never as exterior wall.
+//   elevation shows (a party wall) is counted apart (`unshown`), and the
+//   bridge writes it as its facing's wall (Andy 2026-12-06).
 // Floors without levels: null, and the bridge keeps its older readings.
 // Pure: no DOM, so node can check it.
 

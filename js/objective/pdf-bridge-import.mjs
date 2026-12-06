@@ -167,6 +167,16 @@ export function envelopeByFacing(projectJson, st = null) {
       byFacing.set(w.facing, f);
     }
   }
+  // An inside face no elevation shows (Christin's west party wall on line 1) is
+  // exterior wall all the same (Andy 2026-12-06: "yes to the party wall"; the
+  // client's model and ABCD's take-off count it): its facing's row, no openings.
+  if (shown)
+    for (const [facing, a] of Object.entries(shown.unshown)) {
+      if (a <= 0.005) continue;
+      const f = byFacing.get(facing) || { facing, wall: 0, outline: 0, openings: [] };
+      f.wall += a;
+      byFacing.set(facing, f);
+    }
   return {
     facings: [...byFacing.values()].filter((f) => f.wall > 0),
     unconfirmed,
@@ -356,9 +366,9 @@ export function envelopeSummary(env, plan) {
     const un = Object.entries(env.inside.unshown).filter(([, a]) => a > 0.005);
     if (un.length)
       parts.push(
-        ` Inside faces no elevation shows (party walls, or a face not traced): ` +
+        ` Inside faces no elevation shows (party walls, or a face not traced), written as their facing's wall: ` +
           un.map(([f, a]) => `${f} ${a.toFixed(2)} m²`).join(", ") +
-          ", not written."
+          "."
       );
     if (env.inside.unanchored.length)
       parts.push(
