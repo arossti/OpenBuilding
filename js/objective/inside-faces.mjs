@@ -180,6 +180,23 @@ export function uncoveredTops(st) {
   }));
 }
 
+/**
+ * The floors facing ground (Fg), up to the ground storey: [{ storey k, area }],
+ * the lowest storey whole, each storey above it where no storey is under it
+ * (a ground storey over an unexcavated part of the basement).
+ */
+export function groundFloors(st) {
+  return st.storeys.slice(0, st.ground + 1).map((s, k) => ({
+    k,
+    area: k
+      ? areaNotUnder(
+          s.rings,
+          st.storeys.slice(0, k).flatMap((b) => b.rings)
+        )
+      : s.area
+  }));
+}
+
 /** Each storey's area x its own height, summed: the conditioned volume (m³). */
 export function storeyVolume(st) {
   return st.storeys.reduce((v, s) => v + s.area * s.height, 0);
