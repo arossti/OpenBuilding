@@ -351,17 +351,19 @@ export function toDescription(project, opts) {
       return l.fam === "let";
     });
     if (!nums.length || !lets.length) return null;
-    var corner = g.corner || "bl";
-    var fromRight = corner === "br" || corner === "tr";
-    var fromTop = corner === "tl" || corner === "tr";
+    // The frame is the PAGE's, x to its right and y up it, from the lowest-left
+    // square lines, whatever the 1/A corner: the corner says the NAMES (which
+    // `along_names` / `across_names` carry), never the geometry. Read from the
+    // corner, a 1/A at the top left or bottom right mirrored the building
+    // (Christin: A at the north, 1 at the west).
     nums.sort(function (a, b) {
-      return fromRight ? b.pos - a.pos : a.pos - b.pos;
+      return a.pos - b.pos;
     });
     lets.sort(function (a, b) {
-      return fromTop ? a.pos - b.pos : b.pos - a.pos;
+      return b.pos - a.pos; // page y grows down: the lowest line first
     });
-    var sx = fromRight ? -1 : 1;
-    var sy = fromTop ? 1 : -1; // page y grows down
+    var sx = 1;
+    var sy = -1;
     var ox = nums[0].pos;
     var oy = lets[0].pos;
     return {
@@ -1438,10 +1440,11 @@ function modeOf(a) {
  * corners dropped, the edges within SQUARE_TOL of the grid squared (a corner's
  * x is shared with its neighbour's along a vertical edge, its y along a
  * horizontal one), each coordinate on the quantum; counter-clockwise from the
- * lowest-left (y, then x).
- * → { pts: [[xN, yN]], squared, moved (m), skewed (edges left at an angle) }
+ * lowest-left (y, then x). A coordinate within `known.reach` quanta of one
+ * of `known` [xs, ys] (the storeys below's) takes that one.
+ * → { pts: [[xN, yN]], squared, moved (m), skewed (edges left at an angle), shared }
  */
-function floorOf(raw, qu, snapN, what) {
+function floorOf(raw, qu, snapN, what, known) {
   var v = [];
   raw.forEach(function (p) {
     var l = v[v.length - 1];
@@ -1504,6 +1507,27 @@ function floorOf(raw, qu, snapN, what) {
     moved = Math.max(moved, Math.abs(x - p.x), Math.abs(y - p.y));
     return [snapN(x, what), snapN(y, what)];
   });
+  // the storeys below: a coordinate within `known.reach` quanta of one already
+  // written takes it (Christin's sheets are not registered to each other: the
+  // same corner reads 1 mm apart on A102 and A103), so the floors stack true
+  var shared = 0;
+  if (known) {
+    pts.forEach(function (p) {
+      var hit = false;
+      [0, 1].forEach(function (ax) {
+        var best = null;
+        known[ax].forEach(function (v) {
+          var d = Math.abs(v - p[ax]);
+          if (d && d <= known.reach && (best === null || d < Math.abs(best - p[ax]))) best = v;
+        });
+        if (best !== null) {
+          p[ax] = best;
+          hit = true;
+        }
+      });
+      if (hit) shared++;
+    });
+  }
   // on the quantum: drop what became repeated or straight
   var out = [];
   pts.forEach(function (p) {
@@ -1529,7 +1553,7 @@ function floorOf(raw, qu, snapN, what) {
     if (p[1] < s[1] || (p[1] === s[1] && p[0] < s[0])) start = k;
   });
   out = out.slice(start).concat(out.slice(0, start));
-  return { pts: out, squared: squared, moved: moved, skewed: skewed, area2: Math.abs(area2) };
+  return { pts: out, squared: squared, moved: moved, skewed: skewed, shared: shared, area2: Math.abs(area2) };
 }
 
 /**
@@ -1582,8 +1606,12 @@ function zonesDescription(c) {
     return snapN(h, "storey " + (k + 1) + "'s height");
   });
 
-  // each floor polygon read once (a typical plan stands at several levels)
+  // each floor polygon read once (a typical plan stands at several levels),
+  // bottom up, each sharing the coordinates of the floors under it
   var read = {};
+  var known = [[], []];
+  known.reach = 2; // quanta: 1/4" or 2 mm
+  var sharedAll = 0;
   var bad = null;
   floors.forEach(function (f) {
     if (bad || read[f.poly.id]) return;
@@ -1592,11 +1620,23 @@ function zonesDescription(c) {
       return;
     }
     var what = (f.poly.label || "floor") + " (" + (f.page.sheetId || "page " + f.page.pageNum) + ")";
-    var fl = floorOf(f.poly.vertices.map(f.toF), qu, snapN, what);
+    var fl = floorOf(f.poly.vertices.map(f.toF), qu, snapN, what, known);
     if (fl.pts.length < 3) bad = what + ": no area left on the quantum";
     read[f.poly.id] = fl;
+    sharedAll += fl.shared;
+    fl.pts.forEach(function (p) {
+      if (known[0].indexOf(p[0]) < 0) known[0].push(p[0]);
+      if (known[1].indexOf(p[1]) < 0) known[1].push(p[1]);
+    });
   });
   if (bad) return { refused: bad };
+  if (sharedAll)
+    warn(
+      sharedAll +
+        " corner(s) of the upper floors took the storey below's coordinate (within " +
+        sayFine(known.reach * qu.m, qu) +
+        "): the sheets are not registered to each other"
+    );
 
   // the slabs
   var slabOfFloor = function (f, k) {
@@ -1605,7 +1645,8 @@ function zonesDescription(c) {
     var mk = "?" + base;
     return id
       ? c.asm(base, id)
-      : c.asmNames[mk] || (c.asmNames[mk] = c.missing(base, "the " + (k === 0 ? "ground" : "upper") + " slab"));
+      : c.asmNames[mk] ||
+          (c.asmNames[mk] = c.missing(base, "the " + (base === "slab_ground" ? "ground" : "upper") + " slab"));
   };
   var storeys = groups.map(function (g, k) {
     var zones = g.map(function (f, i) {
@@ -1675,7 +1716,13 @@ function zonesDescription(c) {
   w("#     python3 artex-osx/tools/building_gen.py <this file>");
   w("# Every traced length is on the " + qu.label + " quantum; the largest snap is {LARGEST}.");
   w("# The plans are said as ZONES (building_gen's G2): " + c.why + ".");
-  w("# Each zone's floor is its traced polygon, x along from line 1, y across from line A, counter-clockwise.");
+  w(
+    "# Each zone's floor is its traced polygon, counter-clockwise: x to the right from line " +
+      c.F.alongNames[0] +
+      ", y up the sheet from line " +
+      c.F.acrossNames[0] +
+      "."
+  );
   w("# FLOORS ONLY so far: the walls and the roof come next, then the openings and the interior walls.");
   w("{WARNINGS}");
   w("");
@@ -1772,7 +1819,8 @@ function zonesDescription(c) {
               m2.toFixed(2) +
               " m²" +
               (fl.skewed ? ", " + fl.skewed + " edge(s) off square" : "") +
-              (fl.squared ? ", " + fl.squared + " squared (" + sayFine(fl.moved, qu) + " at most)" : "")
+              (fl.squared ? ", " + fl.squared + " squared (" + sayFine(fl.moved, qu) + " at most)" : "") +
+              (fl.shared ? ", " + fl.shared + " on the storey below's coordinates" : "")
           )
       );
       var said = fl.pts.map(function (pt) {

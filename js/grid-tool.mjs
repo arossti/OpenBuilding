@@ -1019,8 +1019,17 @@ export function toToml(pageNum, meta) {
   });
   if (!nums.length || !lets.length) return { refused: "The grid needs at least a square line 1 and line A" };
   var g = grid(pageNum);
-  var sx = g.corner === "br" || g.corner === "tr" ? -1 : 1; // +x on the page
-  var sy = g.corner === "tl" || g.corner === "tr" ? 1 : -1; // +y on the page (y grows down)
+  // the PAGE's frame, x right and y up, from the lowest-left square lines: the
+  // 1/A corner says the names, never the geometry (from the corner, a 1/A at
+  // the top left or bottom right mirrored the building)
+  nums.sort(function (a, b) {
+    return a.line.pos - b.line.pos;
+  });
+  lets.sort(function (a, b) {
+    return b.line.pos - a.line.pos;
+  });
+  var sx = 1;
+  var sy = -1; // page y grows down
   var ox = nums[0].line.pos;
   var oy = lets[0].line.pos;
   var q = quantum(cal);
@@ -1038,7 +1047,7 @@ export function toToml(pageNum, meta) {
   out.push(
     "# 1/A corner: " +
       { bl: "bottom left", tl: "top left", tr: "top right", br: "bottom right" }[g.corner] +
-      " of the plan as it reads on screen; x along from the first square numbered line, y across from the first lettered"
+      " (it names the lines); x to the right from the leftmost square numbered line, y up from the lowest lettered line"
   );
   var along = nums
     .filter(function (n) {
