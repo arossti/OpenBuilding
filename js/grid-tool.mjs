@@ -448,43 +448,12 @@ export function snapTargets(items, W, H, cal) {
   function push(list, pos, kind, rank, from, to) {
     list.push({ pos: pos, kind: kind, rank: rank, from: from, to: to });
   }
-  // 0 — drawn grid lines: a centre line (dash-dot: long and short dashes, at
-  // least 3:1) on one axis spanning a good part of the page. A uniformly
-  // dashed line is a dimension or extension line, not a grid.
-  var chains = { v: new Map(), h: new Map() };
-  items.forEach(function (it) {
-    if (it.layer !== "DASHES" || it.pts.length !== 2) return;
-    var a = it.pts[0];
-    var b = it.pts[1];
-    var vert = Math.abs(a.x - b.x) < 0.3;
-    var horiz = Math.abs(a.y - b.y) < 0.3;
-    if (!vert && !horiz) return;
-    var key = Math.round(((vert ? a.x + b.x : a.y + b.y) / 2) * 2) / 2;
-    var map = vert ? chains.v : chains.h;
-    var c = map.get(key) || { lo: Infinity, hi: -Infinity, n: 0, lens: [] };
-    var lo = vert ? Math.min(a.y, b.y) : Math.min(a.x, b.x);
-    var hi = vert ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
-    c.lo = Math.min(c.lo, lo);
-    c.hi = Math.max(c.hi, hi);
-    c.lens.push(hi - lo);
-    c.n++;
-    map.set(key, c);
-  });
-  function centreLine(c, span) {
-    if (c.n < 6 || c.hi - c.lo < 0.3 * span) return false;
-    // a centre line repeats its short dash: a quarter of its dashes at most a
-    // third of its longest (a dimension line has one short dash, at its end)
-    var longest = Math.max.apply(null, c.lens);
-    var shorts = c.lens.filter(function (l) {
-      return l <= longest / 3;
-    }).length;
-    return shorts >= 0.25 * c.n && shorts < c.n;
-  }
-  chains.v.forEach(function (c, x) {
-    if (centreLine(c, H)) push(v, x, "drawn grid", 0, c.lo, c.hi);
-  });
-  chains.h.forEach(function (c, y) {
-    if (centreLine(c, W)) push(h, y, "drawn grid", 0, c.lo, c.hi);
+  // 0 — drawn grid lines: a CENTRE LINE, a long dash and a short dash
+  // repeating along one axis over a good part of the page (centreLines).
+  // Whether the sheet draws it with a PDF dash pattern (DASHES) or as short
+  // strokes on any layer (Christin: 35.4 + 7.1 pt dashes on LINES-MEDIUM).
+  centreLines(items, W, H).forEach(function (c) {
+    push(c.vert ? v : h, c.pos, "drawn grid", 0, c.lo, c.hi);
   });
   // 1 — poché cores: an elongated grey fill's centre line.
   items.forEach(function (it) {
@@ -533,6 +502,194 @@ export function snapTargets(items, W, H, cal) {
     });
   });
   return { v: v, h: h };
+}
+
+/**
+ * The sheet's centre lines, square to the page: each axis-aligned stroke
+ * piece (a 2-point open item, any layer but text and fills) gathered by its
+ * line (within 0.3 pt). A line is a centre line when it repeats TWO dash
+ * lengths, long and short (the long at least 4 mm on the paper and twice the
+ * short, each at least four times, a piece within 6 % of its length), and the long dashes recur at
+ * a steady period (most steps a whole number of periods, within 6 %), over at
+ * least 30 % of the page. A uniformly dashed line, a dimension or a hatch
+ * repeats one length; a wall's faces are long and few. The grid is the
+ * pattern most of those lines share; shorter lines in that same pattern
+ * (three long dashes or more) are grid lines too.
+ * → [{ vert, pos, lo, hi, n, dash: [long, short, period] }]
+ */
+export function centreLines(items, W, H) {
+  var lines = { v: [], h: [] };
+  items.forEach(function (it) {
+    if (it.closed || it.pts.length !== 2) return;
+    if (it.layer === "TEXT" || it.layer === "SOLID" || it.layer.indexOf("POCHE-") === 0) return;
+    var a = it.pts[0];
+    var b = it.pts[1];
+    var vert = Math.abs(a.x - b.x) < 0.3;
+    if (!vert && Math.abs(a.y - b.y) >= 0.3) return;
+    var lo = vert ? Math.min(a.y, b.y) : Math.min(a.x, b.x);
+    var hi = vert ? Math.max(a.y, b.y) : Math.max(a.x, b.x);
+    if (hi - lo < 0.5) return;
+    (vert ? lines.v : lines.h).push({ c: vert ? (a.x + b.x) / 2 : (a.y + b.y) / 2, lo: lo, hi: hi, len: hi - lo });
+  });
+  var runs = [];
+  [
+    ["v", true, H],
+    ["h", false, W]
+  ].forEach(function (f) {
+    var ps = lines[f[0]].sort(function (p, q) {
+      return p.c - q.c;
+    });
+    // runs of pieces on one line: each within 0.3 pt of the run's first
+    var i = 0;
+    while (i < ps.length) {
+      var j = i;
+      while (j < ps.length && ps[j].c - ps[i].c <= 0.3) j++;
+      runs.push({ vert: f[1], span: f[2], run: ps.slice(i, j) });
+      i = j;
+    }
+  });
+  // 1: the long centre lines, any pattern
+  var found = [];
+  runs.forEach(function (r) {
+    var c = centreLine(r.run, r.span);
+    if (c) {
+      found.push({ vert: r.vert, pos: c.pos, lo: c.lo, hi: c.hi, n: r.run.length, dash: c.dash });
+      r.done = true;
+    }
+  });
+  // 2: the sheet's GRID is the pattern most of them share (Christin: 35.43 +
+  // 7.08 pt at 56.70; its property and hidden lines have their own patterns)
+  var best = null;
+  found.forEach(function (c) {
+    var same = found.filter(function (d) {
+      return near(d.dash[0], c.dash[0]) && near(d.dash[1], c.dash[1]);
+    }).length;
+    if (!best || same > best.same) best = { dash: c.dash, same: same };
+  });
+  if (!best || best.same < 2) return [];
+  var out = found.filter(function (d) {
+    return near(d.dash[0], best.dash[0]) && near(d.dash[1], best.dash[1]);
+  });
+  // 3: the short lines in that pattern (Christin's 1.7 crosses a third of
+  // the plan): three long dashes or more, at its period
+  runs.forEach(function (r) {
+    if (r.done || r.run.length < 6) return;
+    var c = pattern(r.run, best.dash[0], best.dash[1]);
+    if (!c || !near(c.dash[2], best.dash[2])) return;
+    var lo = Infinity;
+    var hi = -Infinity;
+    r.run.forEach(function (p) {
+      lo = Math.min(lo, p.lo);
+      hi = Math.max(hi, p.hi);
+    });
+    out.push({ vert: r.vert, pos: c.pos, lo: lo, hi: hi, n: r.run.length, dash: c.dash });
+  });
+  return out;
+}
+
+function median(a) {
+  var s = a.slice().sort(function (p, q) {
+    return p - q;
+  });
+  return s[s.length >> 1];
+}
+
+function centreLine(run, span) {
+  if (run.length < 8) return null;
+  var lo = Infinity;
+  var hi = -Infinity;
+  run.forEach(function (p) {
+    lo = Math.min(lo, p.lo);
+    hi = Math.max(hi, p.hi);
+  });
+  if (hi - lo < 0.3 * span) return null;
+  // the two dash lengths: each common length (four pieces or more) tried as
+  // the long dash, with each common length under half of it as the short,
+  // commonest first; the first pair that passes is the line's (a few odd
+  // pieces where it meets a bubble or a wall do not decide it)
+  var lens = run.map(function (p) {
+    return p.len;
+  });
+  var common = [];
+  lens
+    .slice()
+    .sort(function (p, q) {
+      return p - q;
+    })
+    .forEach(function (l) {
+      if (
+        common.some(function (c) {
+          return near(l, c.l);
+        })
+      )
+        return;
+      var n = lens.filter(function (m) {
+        return near(m, l);
+      }).length;
+      if (n >= 4) common.push({ l: l, n: n });
+    });
+  common.sort(function (p, q) {
+    return q.n - p.n;
+  });
+  for (var a = 0; a < common.length; a++) {
+    for (var b = 0; b < common.length; b++) {
+      if (common[b].l > common[a].l / 2) continue;
+      var ok = pattern(run, common[a].l, common[b].l);
+      if (ok) return { pos: ok.pos, lo: lo, hi: hi, dash: ok.dash };
+    }
+  }
+  return null;
+}
+
+function len(p) {
+  return p.len;
+}
+
+function near(l, m) {
+  return Math.abs(l - m) <= 0.06 * m;
+}
+
+// a centre line's long dash is centimetres on the paper (Christin's 12.5 mm);
+// a siding, shingle or hatch texture repeats dashes of a millimetre or two
+var MIN_LONG_DASH = (4 / 25.4) * 72; // 4 mm on the paper, in points
+
+/** Long dashes of length L and short of S, alternating at a steady period: the line's position, or null. */
+function pattern(run, L, S) {
+  if (L < MIN_LONG_DASH) return null;
+  var longs = run.filter(function (p) {
+    return near(p.len, L);
+  });
+  var shorts = run.filter(function (p) {
+    return near(p.len, S);
+  });
+  // long and short alternate: about as many of each
+  if (shorts.length < 0.5 * longs.length || shorts.length > 2 * longs.length) return null;
+  // a steady period: the long dashes' steps, most a whole number of periods
+  var starts = longs
+    .map(function (p) {
+      return p.lo;
+    })
+    .sort(function (p, q) {
+      return p - q;
+    });
+  var steps = [];
+  for (var k = 1; k < starts.length; k++) if (starts[k] - starts[k - 1] > 0.5) steps.push(starts[k] - starts[k - 1]);
+  if (steps.length < 3) return null;
+  var P = median(steps);
+  if (P < L) return null;
+  var steady = steps.filter(function (d) {
+    var m = Math.round(d / P);
+    return m >= 1 && Math.abs(d - m * P) <= 0.06 * P;
+  }).length;
+  if (steady < 0.6 * steps.length) return null;
+  return {
+    pos: median(
+      longs.concat(shorts).map(function (p) {
+        return p.c;
+      })
+    ),
+    dash: [median(longs.map(len)), median(shorts.map(len)), P]
+  };
 }
 
 function box(pts) {

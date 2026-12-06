@@ -79,7 +79,8 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   centrelines. Pure; `npm run pdf-to-dxf -- <pdf> --page N --scale 48 --imperial` runs it in node.
 - `js/grid-tool.mjs` — Take Off, Eh!'s grid: lines pulled from the four triangles in the margins (left/right =
   numbers, top/bottom = letters), named by position from the 1/A corner (the chip cycles it), snapped to the sheet's
-  drawn grid, ICF cores and wall centres (via `dxf-export.mjs`'s classifier). Double-click a bubble for the line's
+  drawn grid (`centreLines`: the long-and-short dash pattern most long lines share, as a PDF dash pattern or as
+  separate strokes on any layer, long dash ≥ 4 mm on paper), ICF cores and wall centres (via `dxf-export.mjs`'s classifier). Double-click a bubble for the line's
   card: its NAME as the sheet says it (B.6, 1.7: a named line takes no slot, and names by position skip the typed
   ones) and Angle / Square (any number of angled lines; an angled line leaves its family, named S1… unless typed).
   Typed names are written as `along_names` / `across_names`. `nameGridLine` / `angleGridLine` script the same.
