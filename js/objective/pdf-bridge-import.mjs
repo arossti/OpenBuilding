@@ -658,10 +658,13 @@ function uniquePresets(contributors) {
   return Array.from(s);
 }
 
-// The model's own RSI for a wall above grade and U-values for a window and a
-// door, read before Trust writes: each the first row of its kind with an area
-// (a wall row: its type "walls", B.5's row 86 by default), else that kind's
-// first row. → { wall, window, door } as the model says them (null: blank).
+// The model's own RSI for a wall above grade, and for a window and a door its
+// U-value (S11 g_) with its S10 twin's SHGC (f_) and winter and summer shading
+// (g_, h_), read before Trust writes: each the first row of its kind with an
+// area (a wall row: its type "walls", B.5's row 86 by default), else that
+// kind's first row; a window by its facing's own row first. → { wall, window:
+// { u, shgc, winter, summer }, door, byFacing: { North: … } } as the model
+// says them (null: blank).
 function keptValues(SM, OPEN) {
   const val = (id) => {
     const v = SM.getValue(id);
@@ -670,12 +673,20 @@ function keptValues(SM, OPEN) {
   const area = (id) => num(val(id)) > 0;
   const walls = WALL_ROWS.filter((r) => (val(`c_${r}`) || (r === "86" ? "walls" : "")) === "walls");
   const wall = walls.find((r) => area(`d_${r}`)) || walls[0] || "86";
+  const said = (o) =>
+    o ? { u: val(`g_${o.s11}`), shgc: val(`f_${o.s10}`), winter: val(`g_${o.s10}`), summer: val(`h_${o.s10}`) } : {};
   const opening = (kind) => {
     const rows = OPEN.filter((o) => o.kind === kind);
-    const o = rows.find((x) => area(`d_${x.s10}`)) || rows[0];
-    return o ? val(`g_${o.s11}`) : null;
+    return said(rows.find((x) => area(`d_${x.s10}`)) || rows[0]);
   };
-  return { wall: val(`f_${wall}`), window: opening("window"), door: opening("door") };
+  // a window of a facing takes its facing's own row first (S10's windowNorth …),
+  // where the model has windows that way, as the shading differs by facing
+  const byFacing = {};
+  for (const f of ["North", "East", "South", "West"]) {
+    const o = OPEN.find((x) => x.id === "window" + f);
+    if (o && area(`d_${o.s10}`)) byFacing[f] = said(o);
+  }
+  return { wall: val(`f_${wall}`), window: opening("window"), door: opening("door"), byFacing };
 }
 
 // S11 from the walls' facings: one wall row per facing (gross area; S11 nets
@@ -687,8 +698,8 @@ function keptValues(SM, OPEN) {
 // below the top of its wall as its overhang's height (eh_, F280 Annex A; its
 // depth ed_ is the user's). Every opening row is cleared first. Each row
 // written takes the RSI (a wall, f_) or U-value (a window or door, g_) the
-// model had for its kind before (Andy 2026-12-06): a new row is never left on
-// a default. Returns the count of rows written.
+// model had for its kind before, and a window or door its SHGC and shading too
+// (Andy 2026-12-06): a new row is never left on a default. Returns the count of rows written.
 function writeEnvelope(SM, env, plan) {
   const set = (id, v) => SM.setValue(id, String(v), "user-modified");
   const OPEN = (window.TEUI && window.TEUI.Openings && window.TEUI.Openings.ALL) || [];
@@ -726,7 +737,11 @@ function writeEnvelope(SM, env, plan) {
     set(`dq_${o.s11}`, r.count);
     set(`d_${o.s10}`, +(r.w * r.h * r.count).toFixed(4));
     set(`e_${o.s10}`, r.facing);
-    if (kept[r.kind] != null) set(`g_${o.s11}`, kept[r.kind]);
+    const k = (r.kind === "window" && kept.byFacing[r.facing]) || kept[r.kind];
+    if (k.u != null) set(`g_${o.s11}`, k.u);
+    if (k.shgc != null) set(`f_${o.s10}`, k.shgc);
+    if (k.winter != null) set(`g_${o.s10}`, k.winter);
+    if (k.summer != null) set(`h_${o.s10}`, k.summer);
     if (r.kind === "window" && r.head != null) set(`eh_${o.s10}`, r.head);
     n++;
   }
