@@ -560,7 +560,10 @@ export function toDescription(project, opts) {
       asmRows: asmRows,
       asmNames: asmNames,
       extId: extId,
-      lib: lib
+      lib: lib,
+      walls: walls,
+      alongM: alongM,
+      acrossM: acrossM
     });
   }
   var bad = storeys.filter(function (s) {
@@ -1651,15 +1654,16 @@ function zonesDescription(c) {
   var storeys = groups.map(function (g, k) {
     var zones = g.map(function (f, i) {
       // building_gen puts the storey's floor number (k + 1) for {floor}: 101, 201, …
-      return { f: f, fl: read[f.poly.id], slab: slabOfFloor(f, k), number: "{floor}" + (i < 9 ? "0" : "") + (i + 1) };
+      return {
+        f: f,
+        fl: read[f.poly.id],
+        slab: slabOfFloor(f, k),
+        number: "{floor}" + (i < 9 ? "0" : "") + (i + 1),
+        openings: []
+      };
     });
     return {
       zones: zones,
-      key: JSON.stringify(
-        zones.map(function (z) {
-          return [z.fl.pts, z.slab, z.f.poly.label || ""];
-        })
-      ),
       sheet: g
         .map(function (f) {
           return f.page.sheetId || "page " + f.page.pageNum;
@@ -1669,6 +1673,70 @@ function zonesDescription(c) {
         })
         .join(", ")
     };
+  });
+
+  // the windows, from the elevations, each a point on its zone's inside face
+  var base = levelN
+    ? levelN
+    : heightN.map(function (h, k) {
+        return heightN.slice(0, k).reduce(function (a, b) {
+          return a + b;
+        }, 0);
+      });
+  var groundK = levelN
+    ? groundStorey(
+        groups.map(function (g) {
+          return g[0].poly.component;
+        }),
+        params.param_basement_height_m
+      )
+    : -1;
+  var nOpen = zoneOpenings(c, storeys, base, heightN, groundK < 0 ? 0 : groundK);
+  storeys.forEach(function (s) {
+    s.zones.forEach(function (z) {
+      z.openings.sort(function (a, b) {
+        return a.at[0] - b.at[0] || a.at[1] - b.at[1] || a.sill - b.sill;
+      });
+    });
+    s.geomKey = JSON.stringify(
+      s.zones.map(function (z) {
+        return [z.fl.pts, z.slab, z.f.poly.label || ""];
+      })
+    );
+    s.key = JSON.stringify([
+      s.geomKey,
+      s.zones.map(function (z) {
+        return z.openings.map(function (o) {
+          return [o.at, o.width, o.height, o.sill, o.product || ""];
+        });
+      })
+    ]);
+  });
+  // storeys alike but for their windows: said where (the desktop's ask, 12-05)
+  var differ = {};
+  storeys.forEach(function (s, k) {
+    storeys.forEach(function (t, j) {
+      if (j > k && s.geomKey === t.geomKey && s.key !== t.key) {
+        differ[s.geomKey] = differ[s.geomKey] || [];
+        [k, j].forEach(function (x) {
+          if (differ[s.geomKey].indexOf(x) < 0) differ[s.geomKey].push(x);
+        });
+      }
+    });
+  });
+  Object.keys(differ).forEach(function (g) {
+    warn(
+      "storeys " +
+        differ[g]
+          .sort(function (a, b) {
+            return a - b;
+          })
+          .map(function (k) {
+            return k + 1;
+          })
+          .join(", ") +
+        " share a floor but not their windows: each different set is its own plan"
+    );
   });
   var plans = [];
   storeys.forEach(function (s, k) {
@@ -1695,14 +1763,14 @@ function zonesDescription(c) {
   var later = {};
   c.pages.forEach(function (page) {
     (page.polygons || []).forEach(function (p) {
-      if (p.component === "wall_exterior" && p.facing) later["the exterior walls and their openings"] = true;
       if (p.type === "polyline" && p.component === "wall_interior") later["the interior runs"] = true;
       if (p.type === "plan_door") later["the plan doors"] = true;
       if (p.component === "roof_plan") later["the roof"] = true;
     });
   });
   var laterList = Object.keys(later);
-  if (laterList.length) warn("zones are written as floors only, so far: not yet written: " + laterList.join(", "));
+  if (laterList.length)
+    warn("zones are written as floors and windows, so far: not yet written: " + laterList.join(", "));
 
   /* ── write ── */
   var out = [];
@@ -1723,7 +1791,11 @@ function zonesDescription(c) {
       c.F.acrossNames[0] +
       "."
   );
-  w("# FLOORS ONLY so far: the walls and the roof come next, then the openings and the interior walls.");
+  w(
+    "# FLOORS and " +
+      (nOpen ? nOpen + " WINDOW(S)" : "no windows (none traced in a faced elevation wall)") +
+      " so far: ABCD rings the floors with walls; each window is a point on its zone's inside face."
+  );
   w("{WARNINGS}");
   w("");
   w("[building]");
@@ -1828,6 +1900,23 @@ function zonesDescription(c) {
       for (var i = 0; i < said.length; i += 4) lines.push(said.slice(i, i + 4).join(", "));
       w("floor = [" + (lines.length > 1 ? "\n  " + lines.join(",\n  ") + ",\n]" : lines[0] + "]"));
       w("slab = " + q(z.slab));
+      if (z.openings.length) {
+        w("openings = [");
+        z.openings.forEach(function (o) {
+          var parts = [
+            "wall = " + q("x{floor}"),
+            "at = [" + q(sayQ(o.at[0], qu)) + ", " + q(sayQ(o.at[1], qu)) + "]",
+            "width = " + q(sayQ(o.width, qu)),
+            "height = " + q(sayQ(o.height, qu)),
+            "sill = " + q(sayQ(o.sill, qu)),
+            'kind = "window"'
+          ];
+          if (o.product) parts.push("product = " + q(o.product));
+          parts.push("note = " + q(o.note));
+          w("  { " + parts.join(", ") + " },");
+        });
+        w("]");
+      }
       w("");
     });
   });
@@ -1842,6 +1931,164 @@ function zonesDescription(c) {
     refused: null,
     plans: plans.length,
     zones: true
+  };
+}
+
+/**
+ * The zones' windows, from the faced exterior walls traced on elevations (and
+ * sections, seen from inside): each window a POINT, its centre on the inside
+ * face of its storey's zone, in the frame (the desktop's form, 2026-12-05:
+ * `{ wall = "x{floor}", at = [x, y], width, height, sill, kind = "window" }`).
+ * - Along the face: the wall's own sheet's grid (lines named as the plan's, or
+ *   all of the plan's family), never its edges: a zone's faces are not the
+ *   elevation's outline.
+ * - Up: the wall's bottom edge is at its Level (the summary table), else the
+ *   ground storey's; a window is in the storey its sill stands in.
+ * - Across: the zone edge facing the wall's way under the window's centre;
+ *   where several do (a courtyard behind the street face), the one whose
+ *   extent the wall's own best matches.
+ * - A curtain wall is a window with a glazed wall assembly (its Preset; Andy
+ *   2026-12-05): written with that assembly as its product.
+ * Fills each zone's `openings`; returns how many were written.
+ */
+function zoneOpenings(c, storeys, base, heightN, groundK) {
+  var qu = c.qu;
+  var warn = c.warn;
+  var snapN = c.snapN;
+  var NORMAL = { North: [0, 1], South: [0, -1], East: [1, 0], West: [-1, 0] };
+  var n = 0;
+  var hosted = {};
+  (c.walls || []).forEach(function (w) {
+    var wlabel = (w.poly.label || "a wall") + " (" + (w.page.sheetId || "page " + w.page.pageNum) + ")";
+    var nrm = NORMAL[w.poly.facing];
+    if (!nrm) {
+      warn(wlabel + ": facing " + w.poly.facing + " is not a plan direction: its windows are not written");
+      return;
+    }
+    var openings = (w.page.polygons || []).filter(function (o) {
+      return (
+        o.type === "window" &&
+        o.vertices &&
+        o.vertices.length >= 3 &&
+        !hosted[o.id + "@" + w.page.pageNum] &&
+        inside(centroid(o.vertices), w.poly.vertices)
+      );
+    });
+    if (!openings.length) return;
+    var ax = nrm[0] ? 1 : 0; // the face runs along x (north, south) or y (east, west)
+    var famM = ax === 0 ? c.alongM : c.acrossM;
+    var famNames = ax === 0 ? c.F.alongNames : c.F.acrossNames;
+    var fromInside = w.page.classification === "section";
+    var lowLeft = (w.poly.facing === "South" || w.poly.facing === "East") !== fromInside;
+    var anchor = namedAnchor(w.page, w.upm, famM, famNames, lowLeft) || sheetAnchor(w.page, w.upm, famM, lowLeft);
+    if (!anchor || anchor.refused) {
+      warn(
+        wlabel +
+          ": " +
+          (anchor ? anchor.refused : "its sheet has no grid") +
+          ": its " +
+          openings.length +
+          " window(s) are not written (pull the grid on the elevation, its lines named as the plan's)"
+      );
+      return;
+    }
+    var b = bbox(w.poly.vertices);
+    var wa = [anchor.at(b.minx), anchor.at(b.maxx)].sort(function (x, y) {
+      return x - y;
+    });
+    var bottom = w.poly.levels_m && w.poly.levels_m.length ? w.poly.levels_m[0] : base[groundK] * qu.m;
+    openings.forEach(function (o) {
+      hosted[o.id + "@" + w.page.pageNum] = true;
+      var what = (o.label || "window") + " on " + wlabel;
+      var ob = bbox(o.vertices);
+      var z = bottom + (b.maxy - ob.maxy) / w.upm;
+      var k = -1;
+      base.forEach(function (lv, j) {
+        if (lv * qu.m <= z + qu.m) k = j;
+      });
+      if (k < 0 || z >= (base[k] + heightN[k]) * qu.m) {
+        warn(what + ": its sill is in no storey: not written");
+        return;
+      }
+      var mid = anchor.at((ob.minx + ob.maxx) / 2);
+      var best = null;
+      storeys[k].zones.forEach(function (zn) {
+        var pts = zn.fl.pts;
+        pts.forEach(function (p, i) {
+          var q2 = pts[(i + 1) % pts.length];
+          var dx = q2[0] - p[0];
+          var dy = q2[1] - p[1];
+          // counter-clockwise: the outside is to the right of travel
+          if (Math.sign(dy) !== nrm[0] || Math.sign(-dx) !== nrm[1]) return;
+          var lo = Math.min(p[ax], q2[ax]) * qu.m;
+          var hi = Math.max(p[ax], q2[ax]) * qu.m;
+          if (mid < lo - qu.m || mid > hi + qu.m) return;
+          var over = Math.max(0, Math.min(hi, wa[1]) - Math.max(lo, wa[0]));
+          var score = over / (Math.max(hi, wa[1]) - Math.min(lo, wa[0]));
+          if (!best || score > best.score) best = { zone: zn, across: p[1 - ax], score: score };
+        });
+      });
+      if (!best) {
+        warn(what + ": storey " + (k + 1) + "'s floor has no " + w.poly.facing + " face under it: not written");
+        return;
+      }
+      var at = [0, 0];
+      at[ax] = snapN(mid, what);
+      at[1 - ax] = best.across;
+      var rec = {
+        at: at,
+        width: snapN((ob.maxx - ob.minx) / w.upm, what),
+        height: snapN((ob.maxy - ob.miny) / w.upm, what),
+        sill: snapN(z - base[k] * qu.m, what),
+        note: (o.label || "window") + ", " + w.poly.facing + ", " + (w.page.sheetId || "page " + w.page.pageNum)
+      };
+      if (o.assembly_preset) {
+        rec.product = c.asm("curtain_wall", o.assembly_preset);
+        rec.note = "curtain wall: " + rec.note;
+      }
+      best.zone.openings.push(rec);
+      n++;
+    });
+  });
+  return n;
+}
+
+/**
+ * An elevation's grid read by its lines' NAMES (typed as the plan's: 1.7, B.6),
+ * so the elevation needs only the lines it shows; at least two. null when
+ * fewer than two of its vertical lines carry a plan name.
+ */
+function namedAnchor(page, upm, famM, famNames, forward) {
+  var g = page.grid;
+  if (!g || !g.lines) return null;
+  var pairs = [];
+  g.lines.forEach(function (l) {
+    if (l.fam !== "num" || l.dir || !l.name) return;
+    var k = famNames.indexOf(l.name);
+    if (k >= 0) pairs.push([l.pos, famM[k]]);
+  });
+  if (pairs.length < 2) return null;
+  function fit(sign) {
+    var origin = 0;
+    pairs.forEach(function (p) {
+      origin += p[1] - (sign * p[0]) / upm;
+    });
+    origin /= pairs.length;
+    var worst = 0;
+    pairs.forEach(function (p) {
+      worst = Math.max(worst, Math.abs(origin + (sign * p[0]) / upm - p[1]));
+    });
+    return { worst: worst, origin: origin, sign: sign };
+  }
+  var a = fit(forward ? 1 : -1);
+  var b = fit(forward ? -1 : 1);
+  var use = a.worst <= b.worst ? a : b;
+  if (use.worst > INCH) return { refused: "its named grid lines are spaced unlike the plan's" };
+  return {
+    flipped: use === b,
+    at: function (x) {
+      return use.origin + (use.sign * x) / upm;
+    }
   };
 }
 

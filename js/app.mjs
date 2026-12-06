@@ -3438,11 +3438,14 @@ function _levelsImperial(pageNum) {
 function _renderLevelsInput(poly, polyIdx, pageNum) {
   var imperial = _levelsImperial(pageNum);
   var roof = poly && poly.component === "roof_plan";
+  var wall = poly && !roof && !isFloor(poly);
   var tip = roof
     ? "The roof's level: the top storey's ceiling, above the drawings' datum"
-    : "This floor's level above the drawings' datum, as the sections print it (" +
-      (imperial ? "100'-0\"" : "10 000 mm, or 10.000 m") +
-      "). One storey per level: list several for a typical plan.";
+    : wall
+      ? "The level of this wall's bottom edge, above the drawings' datum: its windows' storeys and sills are read from it (blank: the ground storey's level)"
+      : "This floor's level above the drawings' datum, as the sections print it (" +
+        (imperial ? "100'-0\"" : "10 000 mm, or 10.000 m") +
+        "). One storey per level: list several for a typical plan.";
   return (
     "<td class='depth-cell'><input type='text' class='summary-levels-input bw-inline-input' data-poly-idx='" +
     polyIdx +
@@ -3451,7 +3454,7 @@ function _renderLevelsInput(poly, polyIdx, pageNum) {
     "' value='" +
     _escAttr(sayLevels(poly && poly.levels_m, imperial)) +
     "' placeholder='" +
-    (roof ? "roof level" : "level(s)") +
+    (roof ? "roof level" : wall ? "bottom level" : "level(s)") +
     "' title=\"" +
     tip +
     '" /></td>'
@@ -3533,6 +3536,7 @@ function _renderFoundationSelect(polyIdx, pageNum, current) {
 
 function _renderPresetSelect(component, polyIdx, pageNum, currentPreset, small, poly) {
   var sizeAttr = small ? " style='font-size:10px;'" : "";
+  if (poly && poly.type === "window") return _renderCurtainSelect(polyIdx, pageNum, currentPreset, sizeAttr);
   if (!PolygonTool.componentCarriesPreset(component)) {
     return "<td class='preset-cell'" + sizeAttr + ">\u2014</td>";
   }
@@ -3561,6 +3565,34 @@ function _renderPresetSelect(component, polyIdx, pageNum, currentPreset, small, 
     html += _renderFoundationSelect(polyIdx, pageNum, poly && poly.foundation_preset);
   html += "</td>";
   return html;
+}
+
+// A window's Preset: a punched window (blank), or a curtain wall traced as one
+// whole-wall window, its glazed wall assembly (Andy 2026-12-05: Christin's
+// terrace and courtyard curtain walls, until ABCD builds curtain walls). The
+// description names it as the opening's product; OBJECTIVE counts it as glazing.
+function _renderCurtainSelect(polyIdx, pageNum, current, sizeAttr) {
+  var opts = (_assemblyLib || []).filter(function (a) {
+    return a.cls === "Wall" && /curtain/i.test(a.id + " " + a.name);
+  });
+  var cur = current || "";
+  var html =
+    "<td class='preset-cell'" +
+    sizeAttr +
+    "><select class='summary-preset-select bw-inline-select' title='A punched window, or a curtain wall traced as one window: its glazed wall assembly' data-poly-idx='" +
+    polyIdx +
+    "' data-page-num='" +
+    pageNum +
+    "'><option value=''>(punched window)</option>";
+  var found = false;
+  for (var i = 0; i < opts.length; i++) {
+    var sel = opts[i].id === cur ? " selected" : "";
+    if (sel) found = true;
+    html +=
+      "<option value='" + _escAttr(opts[i].id) + "'" + sel + ">curtain wall: " + _escAttr(opts[i].name) + "</option>";
+  }
+  if (cur && !found) html += "<option value='" + _escAttr(cur) + "' selected>(legacy: " + _escAttr(cur) + ")</option>";
+  return html + "</select></td>";
 }
 
 // A floor's cell in the Facing column: the top floor, whose inside area is
@@ -3735,7 +3767,9 @@ function _renderSummaryTable() {
       } else {
         html += "<td class='num' colspan='4'>\u2014</td>";
       }
-      if (isFloor(allPolys[wall.polyIdx]) || wm.component === "roof_plan")
+      // an exterior wall on an elevation or section: the level of its bottom edge
+      var wallLevel = takesFacing && (page.classification === "elevation" || page.classification === "section");
+      if (isFloor(allPolys[wall.polyIdx]) || wm.component === "roof_plan" || wallLevel)
         html += _renderLevelsInput(allPolys[wall.polyIdx], wall.polyIdx, pageNum);
       else html += _renderDepthInput(wm.component, wall.polyIdx, pageNum, wm.depth_m, false);
       html += "<td class='num'>" + (wm.perimeterM !== null ? wm.perimeterM.toFixed(2) : "") + "</td>";
@@ -3774,7 +3808,14 @@ function _renderSummaryTable() {
           html += _renderScopeSelect(child.polyIdx, pageNum, cm.scope, true);
           html +=
             "<td class='facing-cell' style='font-size:10px;'>" + (wm.facing ? "\u21b3 " + wm.facing : "") + "</td>";
-          html += _renderPresetSelect(cm.component, child.polyIdx, pageNum, cm.assembly_preset, true);
+          html += _renderPresetSelect(
+            cm.component,
+            child.polyIdx,
+            pageNum,
+            cm.assembly_preset,
+            true,
+            allPolys[child.polyIdx]
+          );
           if (cm.areaM2 !== null) {
             html += "<td class='num' style='font-size:10px;'>" + cPrefix + cm.areaM2.toFixed(2) + "</td>";
             html += "<td class='num' style='font-size:10px;'></td>";
@@ -3822,7 +3863,14 @@ function _renderSummaryTable() {
       html += _renderTagSelect(om.type || "window", assoc.orphanWindows[o].polyIdx, pageNum, om.component, false);
       html += _renderScopeSelect(assoc.orphanWindows[o].polyIdx, pageNum, om.scope, false);
       html += "<td class='facing-cell'></td>";
-      html += _renderPresetSelect(om.component, assoc.orphanWindows[o].polyIdx, pageNum, om.assembly_preset, false);
+      html += _renderPresetSelect(
+        om.component,
+        assoc.orphanWindows[o].polyIdx,
+        pageNum,
+        om.assembly_preset,
+        false,
+        allPolys[assoc.orphanWindows[o].polyIdx]
+      );
       if (om.areaM2 !== null) {
         html += "<td class='num'>" + oPrefix + om.areaM2.toFixed(2) + "</td><td class='num'></td>";
         html += "<td class='num'>" + oPrefix + om.areaFt2.toFixed(2) + "</td><td class='num'></td>";
