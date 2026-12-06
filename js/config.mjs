@@ -31,6 +31,20 @@ export var SHEET_PREFIXES = {
   P: "plumbing"
 };
 
+// National CAD Standard sheet types, for undotted hundreds numbers (A100,
+// A-201): the digit after the discipline letter. 4 is large-scale views
+// (enlarged plans, wall sections), read here as detail.
+export var SHEET_TYPES_NCS = {
+  0: "general",
+  1: "plan",
+  2: "elevation",
+  3: "section",
+  4: "detail",
+  5: "detail",
+  6: "schedule",
+  9: "3d"
+};
+
 /* ── Scale patterns (regex) ───────────────────────────── */
 
 export var SCALE_PATTERNS = [

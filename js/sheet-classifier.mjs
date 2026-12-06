@@ -3,7 +3,7 @@
  */
 
 import * as Loader from "./pdf-loader.mjs";
-import { SCALE_PATTERNS, SHEET_PREFIXES, CLASS, METRIC_SCALES, IMPERIAL_SCALES } from "./config.mjs";
+import { SCALE_PATTERNS, SHEET_PREFIXES, SHEET_TYPES_NCS, CLASS, METRIC_SCALES, IMPERIAL_SCALES } from "./config.mjs";
 
 // All known scale ratios for validation
 var KNOWN_RATIOS = {};
@@ -22,42 +22,41 @@ export function parseTitleBlock(textItems, pageWidth, pageHeight) {
   // more robust than guessing which corner the title block lives in.
   var result = { sheetId: null, sheetTitle: null, scale: null, raw: textItems };
 
-  // First try raw-item match — works on Calgary-style CAD exports that
-  // emit the sheet id as a single text item.
-  var sheetIdPattern = /^[A-Z]\d+\.\d+$/;
+  // The sheet's own number is the LARGEST id-shaped text on the page: it sits
+  // alone in the title block, while callouts, door tags and keynotes repeat
+  // small across the drawing. Taking the first match picked a door tag
+  // ("P001.0") over a French sheet's "A100" (Christin, 2026-12-05).
+  //
+  // Raw items first: CAD exports emit the number as one text item. Dotted
+  // (A2.03) or undotted with three or more digits (A100, A1001), one or two
+  // letters, an optional hyphen (A-101).
+  var idItem = /^[A-Z]{1,2}-?(?:\d+\.\d+|\d{3,4})$/;
+  var candidates = [];
   for (var i = 0; i < textItems.length; i++) {
     var s = textItems[i].str.trim();
-    if (sheetIdPattern.test(s)) {
-      result.sheetId = s;
-      break;
+    if (idItem.test(s))
+      candidates.push({ id: s, fontSize: textItems[i].fontSize || 0, y: textItems[i].y, x: textItems[i].x });
+  }
+  // Fallback: spatially joined rows, for per-glyph text (pdfjs v4 on
+  // ArchiCad-style CID-font PDFs, where "A2.44" arrives as five items).
+  if (candidates.length === 0) {
+    var idInRow = /(?:^|[^A-Za-z0-9.])([A-Z]{1,2}-?(?:\d+\.\d+|\d{3,4}))(?![A-Za-z0-9]|\.\d)/g;
+    var rows = _clusterRows(textItems);
+    for (var r = 0; r < rows.length; r++) {
+      var m;
+      idInRow.lastIndex = 0;
+      while ((m = idInRow.exec(rows[r].text)))
+        candidates.push({ id: m[1], fontSize: rows[r].fontSize || 0, y: rows[r].y, x: rows[r].xMax });
     }
   }
-  // Fallback — scan spatial-joined rows for the sheetId pattern embedded
-  // in longer strings. Catches per-glyph text (pdfjs v4 on ArchiCad-
-  // style CID-font PDFs) where "A2.44" arrives as five separate items
-  // "A" + "2" + "." + "4" + "4" and the raw-item loop misses it.
-  //
-  // Pages often contain multiple sheet-id-shaped strings — section and
-  // elevation callouts ("A4.01", "A5.05", etc.) scattered across the
-  // drawing. The SHEET'S OWN id is conventionally the largest-font one,
-  // sitting alone in the title block. Collect all candidates, then pick
-  // the largest fontSize (tie-break on lowest-on-page, since title
-  // blocks conventionally live at the bottom-right).
-  if (!result.sheetId) {
-    var idInRow = /\b([A-Z]\d+\.\d+)\b/;
-    var rows = _clusterRows(textItems);
-    var candidates = [];
-    for (var r = 0; r < rows.length; r++) {
-      var m = rows[r].text.match(idInRow);
-      if (m) candidates.push({ id: m[1], fontSize: rows[r].fontSize || 0, y: rows[r].y });
-    }
-    if (candidates.length > 0) {
-      candidates.sort(function (a, b) {
-        if (Math.abs(a.fontSize - b.fontSize) > 0.5) return b.fontSize - a.fontSize;
-        return b.y - a.y;
-      });
-      result.sheetId = candidates[0].id;
-    }
+  if (candidates.length > 0) {
+    // Largest font; ties toward the bottom-right, where title blocks live.
+    candidates.sort(function (a, b) {
+      if (Math.abs(a.fontSize - b.fontSize) > 0.5) return b.fontSize - a.fontSize;
+      if (Math.abs(a.y - b.y) > 5) return b.y - a.y;
+      return b.x - a.x;
+    });
+    result.sheetId = candidates[0].id;
   }
 
   result.scale = detectScale(textItems);
@@ -91,6 +90,49 @@ var _DRAWING_TYPE_RX = /\b(plan|elevation|section|site|key[\s-]*plan)\b/i;
 var _TITLE_EXTRACT_RX =
   /((?:\b(?:north|south|east|west|nw|ne|sw|se|front|rear|left|right|first|second|third|1st|2nd|3rd|ground|main|upper|lower|basement|roof|foundation|floor|storey|story|level|key|site)\b\s+){0,3})\b(plan|elevation|section|site|key[\s-]*plan)\b(?:\s+([A-Z]-[A-Z]|[A-Z]{2}|\d-\d|[A-Z]\d|\d[A-Z]))?/i;
 
+// French titles put the qualifiers AFTER the keyword: "PLAN DU SOUS-SOL",
+// "PLAN DU 3e AU 7e ÉTAGE", "ÉLÉVATION RUE CHRISTIN", "COUPES TYPES",
+// "DÉTAILS MARQUISES" (330 Rue Christin, Montréal). Only French words, so an
+// English "PLAN Dr" is not read as one: plan + a French connector, or a
+// keyword English doesn't use. Unicode-aware edges, since \b treats É as
+// a non-word letter.
+var _FR_TITLE_RX =
+  /(?<![\p{L}\d])(?:plans?(?=[ \t]+(?:(?:du|de|des|au|aux|en|général|générale)(?![\p{L}\d])|d['’]))|élévations?|façades?|coupes?|détails?|implantation|toitures?)(?![\p{L}\d])((?:[ \t]+[\p{L}\d'’,-]+){0,6})/iu;
+// A title ends at a scale, a number on its own or the word for scale.
+var _FR_TITLE_STOP = /^(?:\d+|.*:.*|échelle|echelle|scale|\d+\/\d+.*)$/i;
+
+function _frenchTitle(text) {
+  var m = text.match(_FR_TITLE_RX);
+  if (!m) return null;
+  var words = m[0].trim().split(/[ \t]+/);
+  var out = [words[0]];
+  for (var i = 1; i < words.length && !_FR_TITLE_STOP.test(words[i]); i++) out.push(words[i]);
+  return out
+    .join(" ")
+    .replace(/[,-]+$/, "")
+    .trim();
+}
+
+// A row spans the whole page, so a title can share its baseline with a
+// legend or callout: read the French title inside one run of items, split
+// where the gap between them is wider than two characters.
+function _frenchTitleInRow(row) {
+  var items = row.items;
+  var run = [items[0]];
+  for (var i = 1; i <= items.length; i++) {
+    var prev = items[i - 1];
+    var gap = i < items.length ? items[i].x - (prev.x + (prev.width || 0)) : Infinity;
+    if (gap > (prev.fontSize || 8) * 2) {
+      var t = _frenchTitle(_spatialJoin(run).replace(/\s+/g, " ").trim());
+      if (t) return t;
+      if (i < items.length) run = [items[i]];
+    } else {
+      run.push(items[i]);
+    }
+  }
+  return null;
+}
+
 // Row-cluster all text on the page, then extract the cleanest title PHRASE
 // from each row using _TITLE_EXTRACT_RX (keyword + optional leading
 // orientation/level qualifiers). Returning the extracted phrase — not the
@@ -106,9 +148,14 @@ function _findDrawingTypeTitle(textItems) {
   for (var i = 0; i < rows.length; i++) {
     var row = rows[i];
     if (/^\d+$/.test(row.text)) continue;
-    var m = row.text.match(_TITLE_EXTRACT_RX);
-    if (!m) continue;
-    var phrase = m[0].replace(/\s+/g, " ").trim();
+    // A French title first: the English reading of "PLAN DU SOUS-SOL" is
+    // "PLAN DU", with DU taken for a section mark.
+    var phrase = _frenchTitleInRow(row);
+    if (!phrase) {
+      var m = row.text.match(_TITLE_EXTRACT_RX);
+      if (!m) continue;
+      phrase = m[0].replace(/\s+/g, " ").trim();
+    }
     if (phrase.length < 4) continue;
     extracted.push({ row: row, phrase: phrase });
   }
@@ -275,15 +322,28 @@ export function detectScale(textItems) {
 }
 
 export function classifySheet(sheetId, sheetTitle) {
-  var title = (sheetTitle || "").toLowerCase();
+  // Accents dropped, so a French ÉLÉVATION or DÉTAILS meets the English rule.
+  var title = (sheetTitle || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
 
   if (/\bplan\b/.test(title) && /\b(foundation|main|upper|floor|level|ground|basement)\b/.test(title))
     return CLASS.PLAN;
   if (/\broof\s+plan\b/.test(title)) return CLASS.PLAN;
   if (/\bsite\s+plan\b/.test(title)) return CLASS.SITE;
-  if (/\bsection/.test(title)) return CLASS.SECTION;
-  if (/\belevation/.test(title)) return CLASS.ELEVATION;
-  if (/\bschedule/.test(title)) return CLASS.SCHEDULE;
+  // French: plan du sous-sol / du rez-de-chaussée / du 2e étage / de toiture,
+  // plan d'implantation.
+  if (/\bimplantation\b/.test(title)) return CLASS.SITE;
+  if (
+    /\bplans?\b/.test(title) &&
+    /\b(sous-sol|rez-de-chaussee|etages?|niveaux?|mezzanine|fondations?|toits?|toitures?)\b/.test(title)
+  )
+    return CLASS.PLAN;
+  if (/\btoitures?\b/.test(title)) return CLASS.PLAN;
+  if (/\bsection/.test(title) || /\bcoupes?\b/.test(title)) return CLASS.SECTION;
+  if (/\belevation/.test(title) || /\bfacades?\b/.test(title)) return CLASS.ELEVATION;
+  if (/\bschedule/.test(title) || /\b(tableau|nomenclature|bordereau)/.test(title)) return CLASS.SCHEDULE;
   if (/\bdetail/.test(title)) return CLASS.DETAIL;
   if (/\bnotes?\b/.test(title)) return CLASS.GENERAL;
   if (/\bframing\b/.test(title)) return CLASS.STRUCTURAL;
@@ -291,6 +351,11 @@ export function classifySheet(sheetId, sheetTitle) {
   if (/\b3d\b|\bview/.test(title)) return CLASS.OTHER;
 
   if (sheetId) {
+    // An undotted hundreds number (A100, A-201, A3001) follows the National
+    // CAD Standard: the digit after the discipline letter is the sheet type
+    // (1 plans, 2 elevations, 3 sections, 4 large-scale views …).
+    var ncs = sheetId.match(/^A-?(\d)\d{2,3}$/);
+    if (ncs && SHEET_TYPES_NCS[ncs[1]]) return SHEET_TYPES_NCS[ncs[1]];
     // ANSI A-series convention (Andy 2026-04-23): A0/A1 general/site,
     // A2/A3 plans, A4 elevations, A5 sections, etc. Extract leading
     // letter + first digit block (e.g. "A2.44" → "A2") and look up

@@ -93,6 +93,11 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   A floor's Level (the summary table, `js/shared/levels.mjs`) stacks it: one storey per level, each writing `level`
   and `height`; a roof plan's level is the top storey's ceiling.
   Pure; the toolbar's buildings button, or `npm run trace-to-description -- <project.json>` in node.
+- `js/sheet-classifier.mjs` — Take Off, Eh!'s sheet number, title and class per page. The number is the largest
+  id-shaped text (A2.03, or undotted A100 / A-101), not the first: door tags and callouts repeat small. Titles in
+  English or French (PLAN DU REZ-DE-CHAUSSÉE, ÉLÉVATION…, COUPES…, DÉTAILS…; accents dropped to classify). Without a
+  title the number decides: dotted ids by `SHEET_PREFIXES` (A2.xx plans), undotted hundreds by the National CAD
+  Standard (`SHEET_TYPES_NCS`: A1xx plans, A2xx elevations, A3xx sections). Auto-Detect runs on plans and elevations.
 - `js/wall-snap.mjs` — Take Off, Eh!'s polyline vertices for interior walls: drawn on centrelines, ortho by default
   (Shift releases), snapped to the sheet's grid, other runs' centrelines, the sheet's wall centres, else the quantum
   from line 1/A, so the description's walls meet as T and L joints in ABCD.
