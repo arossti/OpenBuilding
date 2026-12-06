@@ -2924,14 +2924,21 @@ function _autoTagFromPage(pageNum, textItems) {
   var page = ProjectStore.getPage(pageNum);
   if (!page) return { component: null, scope: "building", preset: null };
   var cls = page.classification;
-  var title = (page.sheetTitle || "").toLowerCase();
+  // Accents dropped, so the French words below read plainly.
+  var title = (page.sheetTitle || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
   var isGarage = /\bgarage\b/.test(title) || _pageTextContainsGarage(textItems);
   var scope = isGarage ? "garage" : "building";
 
   if (cls === "plan") {
-    if (/\bfoundation\b/.test(title)) return { component: "slab_foundation", scope: scope, preset: null };
-    if (/\broof\b/.test(title)) return { component: "roof_plan", scope: scope, preset: null };
-    if (/\b(main|upper|lower|basement|ground|floor)\b/.test(title) || isGarage) {
+    if (/\b(foundation|fondations?)\b/.test(title)) return { component: "slab_foundation", scope: scope, preset: null };
+    if (/\b(roof|toits?|toitures?)\b/.test(title)) return { component: "roof_plan", scope: scope, preset: null };
+    if (
+      /\b(main|upper|lower|basement|ground|floor|sous-sol|rez-de-chaussee|etages?|niveaux?)\b/.test(title) ||
+      isGarage
+    ) {
       return { component: "slab_above_grade", scope: scope, preset: null };
     }
   } else if (cls === "elevation") {
