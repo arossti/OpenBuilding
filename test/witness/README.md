@@ -45,7 +45,7 @@ landscape`, then `node print/analyse.cjs out.pdf -v` lists the sections on paper
 
 What each must show:
 
-- `parity.cjs`: `2146 / 2146` on each of the 16 Load Sample cases, then `ALL MATCH` (about a minute). It compares
+- `parity.cjs`: `2146 / 2146` on each of V3's 16 Load Sample cases (a case born in O4, `O4_ONLY` in the script, has no V3 answer and is not read: the Montréal MURB), then `ALL MATCH` (about a minute). It compares
   every `[data-field-id]` on this page with V3's answers, frozen in `v3-answers/` (one file per case;
   `source.json` says where and when they were read: andy-rnd `main` `645784e`, 2026-12-05). `+18 only here` are
   fields V3 does not have; S21's mirrored numbers must be V3's rounded to the places shown. A difference is
