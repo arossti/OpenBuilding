@@ -1,4 +1,4 @@
-// Every [data-field-id] on OBJECTIVE 4.0's page against V3's answers, all 16 Load Sample cases.
+// Every [data-field-id] on OBJECTIVE 4.0's page against V3's answers, every Load Sample case V3 has (O4_ONLY below are not V3's).
 //
 // V3's answers are frozen in test/witness/v3-answers/ (one file per case, plus source.json saying where they were
 // read): O4 needs no V3 to check itself against (Andy 2026-12-01, the self-sufficiency PR).
@@ -12,9 +12,13 @@ const path = require("path");
 const { execSync } = require("child_process");
 
 const FIXTURE = path.join(__dirname, "v3-answers");
+// Case studies born in O4, with no V3 answer to hold them to (Andy 2026-12-06, the Montréal MURB: "We can jump
+// right to a V4 (O4) case study here, no need to use V3"). Named here, so a V3 case that loses its fixture
+// still fails.
+const O4_ONLY = ["13-murb-nbc-montreal.csv"];
 const cases = fs
   .readdirSync("src/template/case-studies")
-  .filter((f) => f.endsWith(".csv"))
+  .filter((f) => f.endsWith(".csv") && !O4_ONLY.includes(f))
   .sort();
 
 async function read(browser, url, file) {
