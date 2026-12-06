@@ -42,6 +42,7 @@
  */
 
 import { DOOR_PRODUCTS, productOf } from "./door-plan.mjs";
+import { namesLines } from "./grid-tool.mjs";
 
 var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var INCH = 0.0254;
@@ -376,6 +377,14 @@ export function toDescription(project, opts) {
       across: lets.map(function (l) {
         return ((l.pos - oy) * sy) / upm;
       }),
+      // the names as the grid tool gave them (a line named as the sheet names
+      // it, B.6, keeps it); a grid saved without names: by position
+      alongNames: nums.map(function (l, i) {
+        return l.name || String(i + 1);
+      }),
+      acrossNames: lets.map(function (l, i) {
+        return l.name || rowDesignation(i);
+      }),
       angled: g.lines.filter(function (l) {
         return l.dir;
       }),
@@ -388,11 +397,15 @@ export function toDescription(project, opts) {
   if (!F) return { refused: "The grid's page needs a scale, and the grid a square line 1 and line A" };
   // the grid, on the quantum: these positions ARE the description's
   var alongN = F.along.map(function (m, i) {
-    return snapN(m, "grid line " + (i + 1));
+    return snapN(m, "grid line " + F.alongNames[i]);
   });
   var acrossN = F.across.map(function (m, i) {
-    return snapN(m, "grid line " + rowDesignation(i));
+    return snapN(m, "grid line " + F.acrossNames[i]);
   });
+  var dup = F.alongNames.concat(F.acrossNames).filter(function (n, i, a) {
+    return a.indexOf(n) !== i;
+  })[0];
+  if (dup) return { refused: "Two grid lines on page " + gridPage.pageNum + " are named " + dup };
   var alongM = alongN.map(function (n) {
     return n * qu.m;
   });
@@ -404,7 +417,7 @@ export function toDescription(project, opts) {
   function coordSaid(n, ax) {
     var fam = ax === 0 ? alongN : acrossN;
     var k = fam.indexOf(n);
-    if (k >= 0) return ax === 0 ? String(k + 1) : rowDesignation(k);
+    if (k >= 0) return ax === 0 ? F.alongNames[k] : F.acrossNames[k];
     return sayQ(n, qu);
   }
 
@@ -497,7 +510,7 @@ export function toDescription(project, opts) {
     };
     f.toF = toF;
     var pts = f.poly.vertices.map(toF);
-    var r = ringOf(pts, alongM, acrossM, qu);
+    var r = ringOf(pts, alongM, acrossM, qu, F.alongNames, F.acrossNames);
     if (r.error) {
       storeys.push({ floor: f, error: r.error, offGrid: true });
       return;
@@ -1834,8 +1847,10 @@ function writeGrid(w, c) {
           return q(sayQ(n, qu));
         })
         .join(", ") +
-      "]   # lines 1.." +
-      alongN.length +
+      "]   # lines " +
+      F.alongNames[0] +
+      ".." +
+      F.alongNames[alongN.length - 1] +
       ", from page " +
       gridPage.pageNum
   );
@@ -1846,20 +1861,32 @@ function writeGrid(w, c) {
           return q(sayQ(n, qu));
         })
         .join(", ") +
-      "]   # lines A.." +
-      rowDesignation(acrossN.length - 1)
+      "]   # lines " +
+      F.acrossNames[0] +
+      ".." +
+      F.acrossNames[acrossN.length - 1]
   );
+  // a line named as the sheet names it (B.6): the family's names, in order
+  namesLines(
+    F.alongNames.map(function (n) {
+      return { name: n };
+    }),
+    F.acrossNames.map(function (n) {
+      return { name: n };
+    })
+  ).forEach(w);
   F.angled.forEach(function (l, i) {
+    var nm = l.name || "S" + (i + 1);
     if (!l.pick || l.pick.length < 2) {
-      warn("angled grid line S" + (i + 1) + " has no traced points: not written");
+      warn("angled grid line " + nm + " has no traced points: not written");
       return;
     }
     var a = F.toFrame(l.pick[0]);
     var b = F.toFrame(l.pick[1]);
     w("");
     w("[[grid.angled]]");
-    w('name = "S' + (i + 1) + '"');
-    w("through = [" + q(say(a.x, "angled S" + (i + 1))) + ", " + q(say(a.y, "angled S" + (i + 1))) + "]");
+    w("name = " + q(nm));
+    w("through = [" + q(say(a.x, "angled " + nm)) + ", " + q(say(a.y, "angled " + nm)) + "]");
     w("direction = [" + q(say(b.x - a.x, "angled direction")) + ", " + q(say(b.y - a.y, "angled direction")) + "]");
   });
 }
@@ -1874,7 +1901,7 @@ export function rowDesignation(j) {
  * inside a grid line of its axis; the corners are those lines' crossings,
  * counter-clockwise from the lowest-left.
  */
-function ringOf(pts, along, across, qu) {
+function ringOf(pts, along, across, qu, alongNames, acrossNames) {
   // drop repeated and collinear vertices
   var v = [];
   pts.forEach(function (p) {
@@ -1947,7 +1974,7 @@ function ringOf(pts, along, across, qu) {
     corners: corners,
     offsets: offsets,
     names: corners.map(function (c) {
-      return c.xk + 1 + "/" + rowDesignation(c.yk);
+      return alongNames[c.xk] + "/" + acrossNames[c.yk];
     })
   };
 }

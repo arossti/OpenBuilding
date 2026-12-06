@@ -79,8 +79,10 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   centrelines. Pure; `npm run pdf-to-dxf -- <pdf> --page N --scale 48 --imperial` runs it in node.
 - `js/grid-tool.mjs` — Take Off, Eh!'s grid: lines pulled from the four triangles in the margins (left/right =
   numbers, top/bottom = letters), named by position from the 1/A corner (the chip cycles it), snapped to the sheet's
-  drawn grid, ICF cores and wall centres (via `dxf-export.mjs`'s classifier); double-click a bubble to angle one line
-  (it leaves the numbering or lettering and is named S1: ABCD letters each family by position).
+  drawn grid, ICF cores and wall centres (via `dxf-export.mjs`'s classifier). Double-click a bubble for the line's
+  card: its NAME as the sheet says it (B.6, 1.7: a named line takes no slot, and names by position skip the typed
+  ones) and Angle / Square (any number of angled lines; an angled line leaves its family, named S1… unless typed).
+  Typed names are written as `along_names` / `across_names`. `nameGridLine` / `angleGridLine` script the same.
   Kept per page in the project JSON (`page.grid`). The toolbar's grid button writes the page's grid as the building
   description's `[building] quantum` + `[grid]` TOML (ABCD G1): positions from 1/A on 1/8" or 1 mm, never bays.
 - `js/description-export.mjs` — Take Off, Eh!'s building description for ABCD (G1 TOML, `building_gen.py`'s input):
