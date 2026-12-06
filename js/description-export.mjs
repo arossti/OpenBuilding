@@ -1931,6 +1931,12 @@ function writeGrid(w, c) {
     }
     var a = F.toFrame(l.pick[0]);
     var b = F.toFrame(l.pick[1]);
+    // said from its lower point, up the sheet, whichever end was picked first
+    if (b.y < a.y || (b.y === a.y && b.x < a.x)) {
+      var t = a;
+      a = b;
+      b = t;
+    }
     w("");
     w("[[grid.angled]]");
     w("name = " + q(nm));

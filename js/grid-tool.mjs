@@ -1261,6 +1261,10 @@ export function toToml(pageNum, meta) {
       var d = n.line.dir;
       // the two snapped points it was traced through (else two on the line)
       var e = n.line.pick || [a, { x: a.x + d.x * 100, y: a.y + d.y * 100 }];
+      // said from its lower point, up the sheet, whichever end was picked first
+      var up0 = (e[0].y - oy) * sy;
+      var up1 = (e[1].y - oy) * sy;
+      if (up1 < up0 || (up1 === up0 && (e[1].x - ox) * sx < (e[0].x - ox) * sx)) e = [e[1], e[0]];
       var run = (e[1].x - e[0].x) * sx;
       var rise = (e[1].y - e[0].y) * sy;
       body.push("");
