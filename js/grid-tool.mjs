@@ -10,12 +10,15 @@
  * Names follow POSITION, counted from the 1/A corner (default bottom-left as
  * the plan reads on screen; the corner chip cycles it). A line dropped between
  * A and B becomes B and the old B becomes C; the bubble renames itself while
- * it is dragged.
+ * it is dragged. A line may instead be NAMED as the sheet names it (B.6, 1.7):
+ * a named line keeps its name and takes no slot, so B.6 between B and C
+ * leaves C as C (Christin, 2026-12-05).
  *
  * A bubble can be grabbed in any tool: drag it to move the line, off the page
- * to delete it. Double-click a bubble to angle that line: two clicks on the
- * sheet give its direction (one angled line per sheet; ABCD sets its exact
- * spread). Double-click an angled line's bubble to square it again.
+ * to delete it. Double-click a bubble for its line's card: its name, and
+ * Angle (two clicks on the sheet give its direction; ABCD sets its exact
+ * spread) or Square. A sheet may have several angled lines (Christin: its
+ * party walls and street face are each off square).
  *
  * Snapping, on a vector sheet: the sheet's own drawn grid lines, then poché
  * core centres, then wall centres (between paired wall faces), then wall
@@ -35,7 +38,7 @@ var BUBBLE_R = 18; // bubble radius, page points: a 1/2" plotted bubble
 var BUBBLE_INSET = 30; // bubble centre from the page edge, page points
 var SNAP_PX = 10; // snap reach, screen pixels
 
-var _grids = {}; // pageNum → { corner, lines: [{ id, fam, pos, dir }] }
+var _grids = {}; // pageNum → { corner, lines: [{ id, fam, pos, dir, pick, label }] }
 var _nextId = 1;
 var _page = 0;
 var _size = null; // { width, height } of the page at scale 1
@@ -74,6 +77,7 @@ export function setPage(pageNum, size) {
   _page = pageNum;
   _size = size;
   _anglePick = null;
+  closeCard();
   _prepareTargets(pageNum);
   _syncCornerChip();
 }
@@ -97,6 +101,7 @@ export function getGrid(pageNum) {
     corner: g.corner,
     lines: named(pageNum).map(function (n) {
       var out = { name: n.name, fam: n.line.fam, pos: n.line.pos };
+      if (n.line.label) out.label = n.line.label;
       if (n.line.dir) out.dir = n.line.dir;
       if (n.line.pick) out.pick = n.line.pick;
       return out;
@@ -109,13 +114,21 @@ export function loadGrid(pageNum, data) {
   _grids[pageNum] = {
     corner: data.corner || "bl",
     lines: data.lines.map(function (l) {
-      return { id: _nextId++, fam: l.fam, pos: l.pos, dir: l.dir || null, pick: l.pick || null };
+      return {
+        id: _nextId++,
+        fam: l.fam,
+        pos: l.pos,
+        dir: l.dir || null,
+        pick: l.pick || null,
+        label: l.label || null
+      };
     })
   };
   _syncCornerChip();
 }
 
 export function reset() {
+  closeCard();
   _grids = {};
   _targets = {};
   _drag = null;
@@ -153,26 +166,47 @@ function named(pageNum, extra) {
   lets.sort(function (a, b) {
     return fromTop ? a.pos - b.pos : b.pos - a.pos;
   });
-  // The angled line takes no slot in its family's numbering or lettering
+  // An angled line takes no slot in its family's numbering or lettering
   // (ABCD letters `across` by position): A, B (angled), C reads A, S1, B.
+  // Nor does a NAMED line: A, B, B.6 (named), C reads A, B, B.6, C. A name
+  // by position skips the names typed on the sheet, so the angled party wall
+  // named 1 makes the square lines 2, 3 … (Christin).
+  // `index` counts every square line of the family (the distances read by it).
+  var typed = {};
+  lines.forEach(function (l) {
+    if (l.label) typed[l.label] = true;
+  });
+  function next(say) {
+    while (typed[say(k)]) k++;
+    return say(k++);
+  }
+  function num(i) {
+    return String(i + 1);
+  }
+  function ang(i) {
+    return ANGLED_PREFIX + (i + 1);
+  }
   function square(l) {
     return !l.dir;
   }
   var sqNums = nums.filter(square);
   var sqLets = lets.filter(square);
   var out = [];
+  var k = 0;
   sqNums.forEach(function (l, i) {
-    out.push({ line: l, name: String(i + 1), index: i, first: sqNums[0] });
+    out.push({ line: l, name: l.label || next(num), index: i, first: sqNums[0] });
   });
+  k = 0;
   sqLets.forEach(function (l, i) {
-    out.push({ line: l, name: rowDesignation(i), index: i, first: sqLets[0] });
+    out.push({ line: l, name: l.label || next(rowDesignation), index: i, first: sqLets[0] });
   });
+  k = 0;
   lines
     .filter(function (l) {
       return l.dir;
     })
-    .forEach(function (l, i) {
-      out.push({ line: l, name: ANGLED_PREFIX + (i + 1), index: -1, first: null });
+    .forEach(function (l) {
+      out.push({ line: l, name: l.label || next(ang), index: -1, first: null });
     });
   return out;
 }
@@ -278,7 +312,7 @@ function bubble(ctx, p, name, colour, active) {
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = "#ffffff";
-  var fs = name.length > 2 ? r * 0.8 : r * 1.05;
+  var fs = name.length > 3 ? r * 0.62 : name.length > 2 ? r * 0.8 : r * 1.05;
   ctx.font = "600 " + fs + "px system-ui, -apple-system, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -710,7 +744,7 @@ export function handleMouseDown(e, pt, snapPt) {
   var now = Date.now();
   if (_lastDown.id === hit.id && now - _lastDown.t < 400) {
     _lastDown = { id: 0, t: 0 };
-    toggleAngle(hit);
+    openCard(hit, e);
     return true;
   }
   _lastDown = { id: hit.id, t: now };
@@ -744,16 +778,6 @@ function toggleAngle(line) {
     _hooks.status("Grid " + name + " squared: it is " + nameOf(_page, line) + " now", "ready");
     _hooks.changed(_page);
     _hooks.redraw();
-    return;
-  }
-  var other = grid(_page).lines.filter(function (l) {
-    return l.dir && l !== line;
-  })[0];
-  if (other) {
-    _hooks.status(
-      "One angled grid line per sheet: " + nameOf(_page, other) + " is angled (double-click it to square it)",
-      "error"
-    );
     return;
   }
   _anglePick = { line: line, p1: null };
@@ -814,8 +838,154 @@ function _pickAngle(p) {
   _hooks.redraw();
 }
 
+/* ── A line's name, typed (B.6, 1.7) ─────────────────── */
+
+var NAME_RE = /^[A-Za-z0-9][A-Za-z0-9.'-]{0,4}$/;
+
+/**
+ * Name a line as the sheet names it, or "" to name it by position again.
+ * → { ok, name } or { error }.
+ */
+function nameLine(pageNum, line, text) {
+  var t = String(text || "").trim();
+  if (!t) {
+    line.label = null;
+    return { ok: true, name: nameOf(pageNum, line) };
+  }
+  if (!NAME_RE.test(t)) return { error: "A grid line's name: up to 5 letters, digits, . ' or - (B.6, 1.7, 7.1)" };
+  var was = line.label;
+  line.label = t;
+  var clash = named(pageNum).filter(function (n) {
+    return n.name === t && n.line !== line;
+  })[0];
+  if (clash) {
+    line.label = was;
+    return { error: "Another line on this sheet is " + t + ": name that one first, or pick another name" };
+  }
+  return { ok: true, name: t };
+}
+
+/**
+ * Name the line now called `current` on a page (the card, or a script):
+ * nameGridLine(3, "C", "B.6"). "" gives it back its name by position.
+ */
+export function nameGridLine(pageNum, current, text) {
+  var n = named(pageNum).filter(function (x) {
+    return x.name === current;
+  })[0];
+  if (!n) return { error: "No grid line " + current + " on page " + pageNum };
+  var r = nameLine(pageNum, n.line, text);
+  if (r.ok) {
+    _hooks.changed(pageNum);
+    _hooks.redraw();
+  }
+  return r;
+}
+
+/** Angle the line now called `current` through two page points (a script's pick). */
+export function angleGridLine(pageNum, current, p1, p2) {
+  var n = named(pageNum).filter(function (x) {
+    return x.name === current;
+  })[0];
+  if (!n) return { error: "No grid line " + current + " on page " + pageNum };
+  if (pageNum !== _page) return { error: "Open page " + pageNum + " first" };
+  _anglePick = { line: n.line, p1: p1 };
+  _pickAngle(p2);
+  return n.line.dir ? { ok: true, name: nameOf(pageNum, n.line) } : { error: "Not angled: see the status line" };
+}
+
+/* ── The line's card: double-click a bubble ───────────── */
+
+var _card = null;
+
+function closeCard() {
+  if (_card && _card.parentNode) _card.parentNode.removeChild(_card);
+  _card = null;
+}
+
+function openCard(line, e) {
+  closeCard();
+  if (typeof document === "undefined") return;
+  var wrap = document.getElementById("viewer-wrap");
+  if (!wrap) return;
+  var r = wrap.getBoundingClientRect();
+  var name = nameOf(_page, line);
+  var card = document.createElement("div");
+  card.className = "grid-card";
+  card.style.left = Math.max(4, e.clientX - r.left + 12) + "px";
+  card.style.top = Math.max(4, e.clientY - r.top + 12) + "px";
+  var label = document.createElement("label");
+  label.textContent = "Grid line";
+  var input = document.createElement("input");
+  input.type = "text";
+  input.value = line.label || "";
+  input.placeholder = line.label ? "" : name;
+  input.title =
+    "As the sheet names it (B.6, 1.7): it keeps the name and the lines around it keep theirs. Empty: by position.";
+  label.appendChild(input);
+  card.appendChild(label);
+  var angle = document.createElement("button");
+  angle.type = "button";
+  angle.textContent = line.dir ? "Square" : "Angle";
+  angle.title = line.dir
+    ? "Square it again: it rejoins its family's order"
+    : "Angle it: then click two points along the angled face";
+  card.appendChild(angle);
+  function apply() {
+    var t = input.value.trim();
+    if (t === (line.label || "")) return true;
+    var res = nameLine(_page, line, t);
+    if (res.error) {
+      _hooks.status(res.error, "error");
+      input.select();
+      return false;
+    }
+    _hooks.status(
+      t ? "Grid " + name + " is named " + res.name : "Grid " + name + " is named by position: " + res.name,
+      "ready"
+    );
+    _hooks.changed(_page);
+    _hooks.redraw();
+    return true;
+  }
+  input.addEventListener("keydown", function (ev) {
+    ev.stopPropagation();
+    if (ev.key === "Enter") {
+      if (apply()) closeCard();
+    } else if (ev.key === "Escape") closeCard();
+  });
+  angle.addEventListener("click", function () {
+    if (!apply()) return;
+    closeCard();
+    toggleAngle(line);
+  });
+  ["mousedown", "click", "dblclick", "wheel"].forEach(function (t) {
+    card.addEventListener(t, function (ev) {
+      ev.stopPropagation();
+    });
+  });
+  wrap.appendChild(card);
+  _card = card;
+  setTimeout(function () {
+    input.focus();
+    input.select();
+  }, 0);
+  // a press anywhere else applies the name and closes the card
+  function away(ev) {
+    if (!_card || _card.contains(ev.target)) return;
+    window.removeEventListener("mousedown", away, true);
+    apply();
+    closeCard();
+  }
+  window.addEventListener("mousedown", away, true);
+}
+
 /** Esc: leave the angle pick. Returns true when it was active. */
 export function cancel() {
+  if (_card) {
+    closeCard();
+    return true;
+  }
   if (!_anglePick) return false;
   _anglePick = null;
   _hooks.status("Angle cancelled", "ready");
@@ -868,7 +1038,7 @@ export function toToml(pageNum, meta) {
   out.push(
     "# 1/A corner: " +
       { bl: "bottom left", tl: "top left", tr: "top right", br: "bottom right" }[g.corner] +
-      " of the plan as it reads on screen; x along 1..n, y across A.."
+      " of the plan as it reads on screen; x along from the first square numbered line, y across from the first lettered"
   );
   var along = nums
     .filter(function (n) {
@@ -911,6 +1081,11 @@ export function toToml(pageNum, meta) {
   body.push("[grid]");
   body.push("along = [" + along.join(", ") + "]");
   body.push("across = [" + across.join(", ") + "]");
+  // lines named as the sheet names them (B.6, 1.7): the names, in order, when
+  // they are not the positions' own (building_gen names by position otherwise)
+  namesLines(nums, lets).forEach(function (l) {
+    body.push(l);
+  });
   list
     .filter(function (n) {
       return n.line.dir;
@@ -943,6 +1118,40 @@ export function toToml(pageNum, meta) {
       "."
   );
   return { text: out.concat([""], body).join("\n") + "\n", largest: largest, refused: null, quantum: q };
+}
+
+/** `along_names` / `across_names` lines, when a family's names are not its positions' own. */
+export function namesLines(nums, lets) {
+  var out = [];
+  [
+    [
+      "along_names",
+      nums,
+      function (i) {
+        return String(i + 1);
+      }
+    ],
+    ["across_names", lets, rowDesignation]
+  ].forEach(function (f) {
+    var names = f[1].map(function (n) {
+      return n.name;
+    });
+    var own = names.every(function (nm, i) {
+      return nm === f[2](i);
+    });
+    if (!own)
+      out.push(
+        f[0] +
+          " = [" +
+          names
+            .map(function (nm) {
+              return '"' + esc(nm) + '"';
+            })
+            .join(", ") +
+          "]"
+      );
+  });
+  return out;
 }
 
 function lenSigned(pdf, len) {
