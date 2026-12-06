@@ -1034,6 +1034,23 @@ export function toDescription(project, opts) {
   w("script = " + q(slug + ".becky"));
   w("quantum = " + q(qu.label));
   w("storey_height = " + q(sayQ(Math.round(storeyH / qu.m), qu)) + "   # " + storeyHow);
+  var ringGround = levelN
+    ? groundStorey(
+        storeys.map(function (s) {
+          return s.floor.poly.component;
+        }),
+        params.param_basement_height_m
+      )
+    : -1;
+  var ringDatum = levelN ? levelN[ringGround < 0 ? 0 : ringGround] : 0;
+  if (ringGround >= 0)
+    w(
+      "datum = " +
+        q(sayQ(ringDatum, qu)) +
+        "   # z = 0: the ground storey's level (" +
+        (storeys[ringGround].floor.page.sheetId || "page " + storeys[ringGround].floor.page.pageNum) +
+        "), the storeys under it on the ground's slab"
+    );
   if (upperD) {
     w(
       "wall_height = " +
@@ -1104,7 +1121,7 @@ export function toDescription(project, opts) {
     w("plan = " + q(s.plan.name));
     w("slab = " + q(s.slabName));
     if (levelN) {
-      w("level = " + q(sayQ(levelN[k], qu)) + "   # z " + sayQ(levelN[k] - levelN[0], qu));
+      w("level = " + q(sayQ(levelN[k], qu)) + "   # z " + sayQ(levelN[k] - ringDatum, qu));
       w("height = " + q(sayQ(heightN[k], qu)) + "   # " + heightHow[k]);
     }
     w("sheet = " + q(s.floor.page.sheetId || "page " + s.floor.page.pageNum));
@@ -1373,6 +1390,20 @@ function roofLevelOf(pages) {
   return lv;
 }
 
+/**
+ * The ground storey over a basement (Take Off's Basement Height set): the
+ * first storey whose floor is not a slab on the ground, when every storey
+ * below it is one (Christin: the sous-sol on its slab, RDC the ground storey).
+ * Its level is the description's datum (z = 0); -1 when there is no basement,
+ * so the lowest storey is the ground storey (Greystone's slab on grade).
+ */
+function groundStorey(components, basement) {
+  if (!(basement > 0)) return -1;
+  var k = 0;
+  while (k < components.length && components[k] === "slab_foundation") k++;
+  return k > 0 && k < components.length ? k : -1;
+}
+
 /** The most common value (ties: the first). */
 function modeOf(a) {
   var best = a[0];
@@ -1565,7 +1596,8 @@ function zonesDescription(c) {
   };
   var storeys = groups.map(function (g, k) {
     var zones = g.map(function (f, i) {
-      return { f: f, fl: read[f.poly.id], slab: slabOfFloor(f, k), number: String(i + 1) };
+      // building_gen puts the storey's floor number (k + 1) for {floor}: 101, 201, …
+      return { f: f, fl: read[f.poly.id], slab: slabOfFloor(f, k), number: "{floor}" + (i < 9 ? "0" : "") + (i + 1) };
     });
     return {
       zones: zones,
@@ -1639,12 +1671,29 @@ function zonesDescription(c) {
   w("script = " + q(slug + ".becky"));
   w("quantum = " + q(qu.label));
   var typical = modeOf(heightN);
+  var ground = levelN
+    ? groundStorey(
+        groups.map(function (g) {
+          return g[0].poly.component;
+        }),
+        params.param_basement_height_m
+      )
+    : -1;
+  var datum = levelN ? levelN[ground < 0 ? 0 : ground] : 0;
   w(
     "storey_height = " +
       q(sayQ(typical, qu)) +
       "   # " +
       (c.byLevel ? "the most common; each storey says its own height" : how[0])
   );
+  if (ground >= 0)
+    w(
+      "datum = " +
+        q(sayQ(datum, qu)) +
+        "   # z = 0: the ground storey's level (" +
+        storeys[ground].sheet +
+        "), the storeys under it on the ground's slab"
+    );
   w('grid_extension = "' + (qu.imperial ? "10'" : "3000mm") + '"');
   w("save_to = " + q("~/Documents/" + slug + ".art"));
   w("notes = '''");
@@ -1665,12 +1714,16 @@ function zonesDescription(c) {
   w("assembly = " + q(extName) + "   # building_gen needs the kind; the zones' rings are not written yet");
   w("");
 
-  w("# ── the storeys, bottom up" + (c.byLevel ? ": each at its level, z = its level less the first's" : "") + " ──");
+  w(
+    "# ── the storeys, bottom up" +
+      (c.byLevel ? ": each at its level, z = its level less the " + (ground >= 0 ? "datum" : "first's") : "") +
+      " ──"
+  );
   storeys.forEach(function (s, k) {
     w("[[storeys]]");
     w("plan = " + q(s.plan.name));
     w("slab = " + q(s.zones[0].slab));
-    if (levelN) w("level = " + q(sayQ(levelN[k], qu)) + "   # z " + sayQ(levelN[k] - levelN[0], qu));
+    if (levelN) w("level = " + q(sayQ(levelN[k], qu)) + "   # z " + sayQ(levelN[k] - datum, qu));
     w("height = " + q(sayQ(heightN[k], qu)) + "   # " + how[k]);
     w("sheet = " + q(s.sheet));
   });
