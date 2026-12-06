@@ -1809,8 +1809,6 @@ function zonesDescription(c) {
       w("[[plans." + p.name + ".zones]]");
       w("number = " + q(z.number));
       w("name = " + q(z.f.poly.label || "Floor"));
-      w('condition = "Conditioned"   # ❓ Take Off does not say');
-      w("cost_per_sf = 0   # ❓ Take Off does not say");
       w(
         "note = " +
           q(
@@ -1940,7 +1938,13 @@ function writeGrid(w, c) {
     w("");
     w("[[grid.angled]]");
     w("name = " + q(nm));
-    w("through = [" + q(say(a.x, "angled " + nm)) + ", " + q(say(a.y, "angled " + nm)) + "]");
+    // a coordinate on a square line is said by the line's name (building_gen reads "E", "B.6")
+    var at = function (v, ns, names) {
+      var n = Math.round(v / qu.m);
+      var i = ns.indexOf(n);
+      return i >= 0 && names[i] ? names[i] : say(v, "angled " + nm);
+    };
+    w("through = [" + q(at(a.x, alongN, F.alongNames)) + ", " + q(at(a.y, acrossN, F.acrossNames)) + "]");
     w("direction = [" + q(say(b.x - a.x, "angled direction")) + ", " + q(say(b.y - a.y, "angled direction")) + "]");
   });
 }

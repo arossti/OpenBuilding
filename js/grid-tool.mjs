@@ -1270,13 +1270,14 @@ export function toToml(pageNum, meta) {
       body.push("");
       body.push("[[grid.angled]]");
       body.push('name = "' + n.name + '"');
-      body.push(
-        'through = ["' +
-          esc(len((e[0].x - ox) * sx, "angled " + n.name)) +
-          '", "' +
-          esc(len((e[0].y - oy) * sy, "angled " + n.name)) +
-          '"]'
-      );
+      // a coordinate on a square line is said by the line's name (building_gen reads "E", "B.6")
+      var tx = esc(len((e[0].x - ox) * sx, "angled " + n.name));
+      var ty = esc(len((e[0].y - oy) * sy, "angled " + n.name));
+      var ix = along.indexOf('"' + tx + '"');
+      var iy = across.indexOf('"' + ty + '"');
+      if (ix >= 0) tx = esc(nums[ix].name);
+      if (iy >= 0) ty = esc(lets[iy].name);
+      body.push('through = ["' + tx + '", "' + ty + '"]');
       body.push('direction = ["' + esc(lenSigned(run, len)) + '", "' + esc(lenSigned(rise, len)) + '"]');
     });
   out.push(
