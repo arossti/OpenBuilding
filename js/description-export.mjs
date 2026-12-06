@@ -337,64 +337,6 @@ export function toDescription(project, opts) {
   }
   if (!gridPage) return { refused: "Pull the grid on a floor plan first: the ring is written by grid corners" };
 
-  function frameOf(page) {
-    var g = page.grid;
-    var upm = page.calibration && page.calibration.pdfUnitsPerMetre;
-    if (!upm) return null;
-    var sq = g.lines.filter(function (l) {
-      return !l.dir;
-    });
-    var nums = sq.filter(function (l) {
-      return l.fam === "num";
-    });
-    var lets = sq.filter(function (l) {
-      return l.fam === "let";
-    });
-    if (!nums.length || !lets.length) return null;
-    // The frame is the PAGE's, x to its right and y up it, from the lowest-left
-    // square lines, whatever the 1/A corner: the corner says the NAMES (which
-    // `along_names` / `across_names` carry), never the geometry. Read from the
-    // corner, a 1/A at the top left or bottom right mirrored the building
-    // (Christin: A at the north, 1 at the west).
-    nums.sort(function (a, b) {
-      return a.pos - b.pos;
-    });
-    lets.sort(function (a, b) {
-      return b.pos - a.pos; // page y grows down: the lowest line first
-    });
-    var sx = 1;
-    var sy = -1;
-    var ox = nums[0].pos;
-    var oy = lets[0].pos;
-    return {
-      page: page,
-      upm: upm,
-      sx: sx,
-      sy: sy,
-      ox: ox,
-      oy: oy,
-      along: nums.map(function (l) {
-        return ((l.pos - ox) * sx) / upm;
-      }),
-      across: lets.map(function (l) {
-        return ((l.pos - oy) * sy) / upm;
-      }),
-      // the names as the grid tool gave them (a line named as the sheet names
-      // it, B.6, keeps it); a grid saved without names: by position
-      alongNames: nums.map(function (l, i) {
-        return l.name || String(i + 1);
-      }),
-      acrossNames: lets.map(function (l, i) {
-        return l.name || rowDesignation(i);
-      }),
-      angled: g.lines.filter(function (l) {
-        return l.dir;
-      }),
-      toFrame: function (p) {
-        return { x: ((p.x - ox) * sx) / upm, y: ((p.y - oy) * sy) / upm };
-      }
-    };
-  }
   var F = frameOf(gridPage);
   if (!F) return { refused: "The grid's page needs a scale, and the grid a square line 1 and line A" };
   // the grid, on the quantum: these positions ARE the description's
@@ -1371,7 +1313,7 @@ var SQUARE_TOL = (0.25 * Math.PI) / 180;
  * one's from the roof plan's level, else Wall Height, else the storey below's.
  * → { heights: [m], how: [text] } or { error }
  */
-function levelHeights(levels, roofLevel, wallHeight, warn) {
+export function levelHeights(levels, roofLevel, wallHeight, warn) {
   var heights = [];
   var how = [];
   for (var k = 0; k + 1 < levels.length; k++) {
@@ -1398,7 +1340,7 @@ function levelHeights(levels, roofLevel, wallHeight, warn) {
 }
 
 /** The roof plan's level (a roof_plan polygon's first), or null. */
-function roofLevelOf(pages) {
+export function roofLevelOf(pages) {
   var lv = null;
   pages.forEach(function (page) {
     (page.polygons || []).forEach(function (p) {
@@ -1415,7 +1357,7 @@ function roofLevelOf(pages) {
  * Its level is the description's datum (z = 0); -1 when there is no basement,
  * so the lowest storey is the ground storey (Greystone's slab on grade).
  */
-function groundStorey(components, basement) {
+export function groundStorey(components, basement) {
   if (!(basement > 0)) return -1;
   var k = 0;
   while (k < components.length && components[k] === "slab_foundation") k++;
@@ -2058,7 +2000,7 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
  * so the elevation needs only the lines it shows; at least two. null when
  * fewer than two of its vertical lines carry a plan name.
  */
-function namedAnchor(page, upm, famM, famNames, forward) {
+export function namedAnchor(page, upm, famM, famNames, forward) {
   var g = page.grid;
   if (!g || !g.lines) return null;
   var pairs = [];
@@ -2295,7 +2237,7 @@ function ringOf(pts, along, across, qu, alongNames, acrossNames) {
  * { refused } when the lines cannot be the face's; `flipped` when the
  * spacings overruled the view.
  */
-function sheetAnchor(page, upm, family, forward) {
+export function sheetAnchor(page, upm, family, forward) {
   var g = page.grid;
   if (!g || !g.lines) return null;
   var xs = g.lines
@@ -2334,6 +2276,66 @@ function sheetAnchor(page, upm, family, forward) {
     flipped: use === b,
     at: function (x) {
       return use.origin + (use.sign * x) / upm;
+    }
+  };
+}
+
+/** A sheet's grid frame: x right, y up the page, from its lowest-left square lines (null without them or a scale). */
+export function frameOf(page) {
+  var g = page.grid;
+  var upm = page.calibration && page.calibration.pdfUnitsPerMetre;
+  if (!upm) return null;
+  var sq = g.lines.filter(function (l) {
+    return !l.dir;
+  });
+  var nums = sq.filter(function (l) {
+    return l.fam === "num";
+  });
+  var lets = sq.filter(function (l) {
+    return l.fam === "let";
+  });
+  if (!nums.length || !lets.length) return null;
+  // The frame is the PAGE's, x to its right and y up it, from the lowest-left
+  // square lines, whatever the 1/A corner: the corner says the NAMES (which
+  // `along_names` / `across_names` carry), never the geometry. Read from the
+  // corner, a 1/A at the top left or bottom right mirrored the building
+  // (Christin: A at the north, 1 at the west).
+  nums.sort(function (a, b) {
+    return a.pos - b.pos;
+  });
+  lets.sort(function (a, b) {
+    return b.pos - a.pos; // page y grows down: the lowest line first
+  });
+  var sx = 1;
+  var sy = -1;
+  var ox = nums[0].pos;
+  var oy = lets[0].pos;
+  return {
+    page: page,
+    upm: upm,
+    sx: sx,
+    sy: sy,
+    ox: ox,
+    oy: oy,
+    along: nums.map(function (l) {
+      return ((l.pos - ox) * sx) / upm;
+    }),
+    across: lets.map(function (l) {
+      return ((l.pos - oy) * sy) / upm;
+    }),
+    // the names as the grid tool gave them (a line named as the sheet names
+    // it, B.6, keeps it); a grid saved without names: by position
+    alongNames: nums.map(function (l, i) {
+      return l.name || String(i + 1);
+    }),
+    acrossNames: lets.map(function (l, i) {
+      return l.name || rowDesignation(i);
+    }),
+    angled: g.lines.filter(function (l) {
+      return l.dir;
+    }),
+    toFrame: function (p) {
+      return { x: ((p.x - ox) * sx) / upm, y: ((p.y - oy) * sy) / upm };
     }
   };
 }
