@@ -203,6 +203,95 @@ export function storeyVolume(st) {
 }
 
 /**
+ * The floors over outside air (S11 B.6, d_87), above the ground storey: [{
+ * storey k, area }], each storey's part with no storey under it (Christin: the
+ * 2e past the RDC, 6.01 m², ABCD's soffit).
+ */
+export function exposedFloors(st) {
+  return st.storeys
+    .map((s, k) => ({
+      k,
+      area:
+        k > st.ground
+          ? areaNotUnder(
+              s.rings,
+              st.storeys.slice(0, k).flatMap((b) => b.rings)
+            )
+          : 0
+    }))
+    .filter((u) => u.k > st.ground);
+}
+
+// A storey's ring edges, each with its facing (counter-clockwise: the outside
+// is right of travel; the nearest plan direction) and its span on that
+// facing's axis (the frame's x for North / South, y for East / West).
+function* faceEdges(s) {
+  for (const r of s.rings)
+    for (let i = 0; i < r.length; i++) {
+      const a = r[i];
+      const b = r[(i + 1) % r.length];
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 1e-6) continue;
+      const nx = dy / len;
+      const ny = -dx / len;
+      const facing = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? "East" : "West") : ny > 0 ? "North" : "South";
+      const ax = facing === "North" || facing === "South" ? "x" : "y";
+      yield { facing, lo: Math.min(a[ax], b[ax]), hi: Math.max(a[ax], b[ax]), len };
+    }
+}
+
+// A faced wall read on its sheet's grid: its span along its facing's axis (m,
+// the frame's), its bottom (its Level, blank: the ground storey's) and top, and
+// the anchor that placed it; null when the sheet's grid does not place it.
+function readWall(st, w) {
+  const F = st.F;
+  const nrm = NORMAL[w.poly.facing];
+  if (!nrm || !F) return null;
+  const ax = nrm[0] ? 1 : 0;
+  const famM = ax === 0 ? F.along : F.across;
+  const famNames = ax === 0 ? F.alongNames : F.acrossNames;
+  const fromInside = w.page.classification === "section";
+  const lowLeft = (w.poly.facing === "South" || w.poly.facing === "East") !== fromInside;
+  const anchor =
+    namedAnchor(w.page, w.upm, famM, famNames, lowLeft, w.poly) || sheetAnchor(w.page, w.upm, famM, lowLeft);
+  if (!anchor || anchor.refused) return null;
+  const xs = w.poly.vertices.map((v) => v.x);
+  const ysPage = w.poly.vertices.map((v) => v.y);
+  const span = [anchor.at(Math.min(...xs)), anchor.at(Math.max(...xs))].sort((a, b) => a - b);
+  const bottom = w.poly.levels_m && w.poly.levels_m.length ? w.poly.levels_m[0] : st.storeys[st.ground].level;
+  const top = bottom + (Math.max(...ysPage) - Math.min(...ysPage)) / w.upm;
+  return { w, facing: w.poly.facing, ax, span, bottom, top, anchor, foot: Math.max(...ysPage) };
+}
+
+/**
+ * The inside face an opening on a faced wall stands on: the length (m) of
+ * the ring edge of its wall's facing, on the storey its sill is in, that its
+ * span overlaps best; null when the wall's grid does not place it or no face
+ * is under it. Trust sizes a curtain wall traced as wide as its face or wider
+ * to the face, the building description's `fills = "face"`.
+ */
+export function faceUnder(st, w, o) {
+  const r = readWall(st, w);
+  if (!r) return null;
+  const xs = o.vertices.map((v) => v.x);
+  const sill = r.bottom + (r.foot - Math.max(...o.vertices.map((v) => v.y))) / w.upm;
+  const s = st.storeys.find((t) => sill >= t.level - 0.01 && sill < t.level + t.height - 0.01);
+  if (!s) return null;
+  const span = [r.anchor.at(Math.min(...xs)), r.anchor.at(Math.max(...xs))].sort((a, b) => a - b);
+  let best = null;
+  for (const e of faceEdges(s)) {
+    if (e.facing !== r.facing) continue;
+    const over = Math.min(e.hi, span[1]) - Math.max(e.lo, span[0]);
+    if (over <= 0.001) continue;
+    const score = over / (Math.max(e.hi, span[1]) - Math.min(e.lo, span[0]));
+    if (!best || score > best.score) best = { score, len: e.len };
+  }
+  return best ? best.len : null;
+}
+
+/**
  * The inside faces each faced wall shows. walls: [{ key, page, poly, upm }]
  * (exterior walls on elevations or sections, a facing each). → { byWall:
  * Map key → m², unanchored: [labels], unanchoredKeys, unshown: { facing → m² } }. A wall's
@@ -212,32 +301,12 @@ export function storeyVolume(st) {
  * best matches the face's (a courtyard elevation takes the courtyard's face).
  */
 export function facesBehind(st, walls) {
-  const F = st.F;
   const read = [];
   const unanchored = [];
   for (const w of walls) {
-    const nrm = NORMAL[w.poly.facing];
-    if (!nrm || !F) {
-      unanchored.push(w);
-      continue;
-    }
-    const ax = nrm[0] ? 1 : 0;
-    const famM = ax === 0 ? F.along : F.across;
-    const famNames = ax === 0 ? F.alongNames : F.acrossNames;
-    const fromInside = w.page.classification === "section";
-    const lowLeft = (w.poly.facing === "South" || w.poly.facing === "East") !== fromInside;
-    const anchor =
-      namedAnchor(w.page, w.upm, famM, famNames, lowLeft, w.poly) || sheetAnchor(w.page, w.upm, famM, lowLeft);
-    if (!anchor || anchor.refused) {
-      unanchored.push(w);
-      continue;
-    }
-    const xs = w.poly.vertices.map((v) => v.x);
-    const ysPage = w.poly.vertices.map((v) => v.y);
-    const span = [anchor.at(Math.min(...xs)), anchor.at(Math.max(...xs))].sort((a, b) => a - b);
-    const bottom = w.poly.levels_m && w.poly.levels_m.length ? w.poly.levels_m[0] : st.storeys[st.ground].level;
-    const top = bottom + (Math.max(...ysPage) - Math.min(...ysPage)) / w.upm;
-    read.push({ w, facing: w.poly.facing, ax, span, bottom, top });
+    const r = readWall(st, w);
+    if (r) read.push(r);
+    else unanchored.push(w);
   }
   const byWall = new Map();
   const unshown = {};
@@ -245,36 +314,22 @@ export function facesBehind(st, walls) {
     if (k < st.ground) return; // below grade: the basement walls, d_94
     const z0 = s.level;
     const z1 = s.level + s.height;
-    for (const r of s.rings)
-      for (let i = 0; i < r.length; i++) {
-        const a = r[i];
-        const b = r[(i + 1) % r.length];
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const len = Math.hypot(dx, dy);
-        if (len < 1e-6) continue;
-        // counter-clockwise: the outside is right of travel; the nearest plan direction
-        const nx = dy / len;
-        const ny = -dx / len;
-        const facing = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? "East" : "West") : ny > 0 ? "North" : "South";
-        const ax = facing === "North" || facing === "South" ? 0 : 1;
-        const lo = Math.min(a[ax ? "y" : "x"], b[ax ? "y" : "x"]);
-        const hi = Math.max(a[ax ? "y" : "x"], b[ax ? "y" : "x"]);
-        let best = null;
-        for (const rw of read) {
-          if (rw.facing !== facing) continue;
-          const zIn = Math.min(z1, rw.top) - Math.max(z0, rw.bottom);
-          if (zIn <= 0.01) continue;
-          const over = Math.min(hi, rw.span[1]) - Math.max(lo, rw.span[0]);
-          if (over <= 0.001) continue;
-          const score = over / (Math.max(hi, rw.span[1]) - Math.min(lo, rw.span[0]));
-          if (!best || score > best.score) best = { rw, score, zIn };
-        }
-        if (best) {
-          const h = Math.min(best.zIn, s.height);
-          byWall.set(best.rw.w.key, (byWall.get(best.rw.w.key) || 0) + len * h);
-        } else unshown[facing] = (unshown[facing] || 0) + len * s.height;
+    for (const { facing, lo, hi, len } of faceEdges(s)) {
+      let best = null;
+      for (const rw of read) {
+        if (rw.facing !== facing) continue;
+        const zIn = Math.min(z1, rw.top) - Math.max(z0, rw.bottom);
+        if (zIn <= 0.01) continue;
+        const over = Math.min(hi, rw.span[1]) - Math.max(lo, rw.span[0]);
+        if (over <= 0.001) continue;
+        const score = over / (Math.max(hi, rw.span[1]) - Math.min(lo, rw.span[0]));
+        if (!best || score > best.score) best = { rw, score, zIn };
       }
+      if (best) {
+        const h = Math.min(best.zIn, s.height);
+        byWall.set(best.rw.w.key, (byWall.get(best.rw.w.key) || 0) + len * h);
+      } else unshown[facing] = (unshown[facing] || 0) + len * s.height;
+    }
   });
   return {
     byWall,
