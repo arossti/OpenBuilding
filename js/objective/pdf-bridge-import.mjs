@@ -658,6 +658,26 @@ function uniquePresets(contributors) {
   return Array.from(s);
 }
 
+// The model's own RSI for a wall above grade and U-values for a window and a
+// door, read before Trust writes: each the first row of its kind with an area
+// (a wall row: its type "walls", B.5's row 86 by default), else that kind's
+// first row. → { wall, window, door } as the model says them (null: blank).
+function keptValues(SM, OPEN) {
+  const val = (id) => {
+    const v = SM.getValue(id);
+    return v == null || v === "" ? null : v;
+  };
+  const area = (id) => num(val(id)) > 0;
+  const walls = WALL_ROWS.filter((r) => (val(`c_${r}`) || (r === "86" ? "walls" : "")) === "walls");
+  const wall = walls.find((r) => area(`d_${r}`)) || walls[0] || "86";
+  const opening = (kind) => {
+    const rows = OPEN.filter((o) => o.kind === kind);
+    const o = rows.find((x) => area(`d_${x.s10}`)) || rows[0];
+    return o ? val(`g_${o.s11}`) : null;
+  };
+  return { wall: val(`f_${wall}`), window: opening("window"), door: opening("door") };
+}
+
 // S11 from the walls' facings: one wall row per facing (gross area; S11 nets
 // out what it hosts), then one row per planned group of windows or doors
 // (planOpenings), hosted in its facing's wall, its quantity the count.
@@ -665,11 +685,14 @@ function uniquePresets(contributors) {
 // host, W, H and quantity on the S11 row; the area (W × H × Q) and the facing
 // on its S10 twin, which is where an opening's area lives; a window's head
 // below the top of its wall as its overhang's height (eh_, F280 Annex A; its
-// depth ed_ is the user's). Every opening row is cleared first. Returns the
-// count of rows written.
+// depth ed_ is the user's). Every opening row is cleared first. Each row
+// written takes the RSI (a wall, f_) or U-value (a window or door, g_) the
+// model had for its kind before (Andy 2026-12-06): a new row is never left on
+// a default. Returns the count of rows written.
 function writeEnvelope(SM, env, plan) {
   const set = (id, v) => SM.setValue(id, String(v), "user-modified");
   const OPEN = (window.TEUI && window.TEUI.Openings && window.TEUI.Openings.ALL) || [];
+  const kept = keptValues(SM, OPEN);
   let n = 0;
   WALL_ROWS.forEach((r) => set(`d_${r}`, 0));
   for (const o of OPEN) {
@@ -691,6 +714,7 @@ function writeEnvelope(SM, env, plan) {
     set(`c_${wallRow}`, "walls");
     set(`cf_${wallRow}`, f.facing);
     set(`d_${wallRow}`, f.wall.toFixed(2));
+    if (kept.wall != null) set(`f_${wallRow}`, kept.wall);
     n++;
   });
   for (const r of plan.rows) {
@@ -702,6 +726,7 @@ function writeEnvelope(SM, env, plan) {
     set(`dq_${o.s11}`, r.count);
     set(`d_${o.s10}`, +(r.w * r.h * r.count).toFixed(4));
     set(`e_${o.s10}`, r.facing);
+    if (kept[r.kind] != null) set(`g_${o.s11}`, kept[r.kind]);
     if (r.kind === "window" && r.head != null) set(`eh_${o.s10}`, r.head);
     n++;
   }
