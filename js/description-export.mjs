@@ -1888,7 +1888,11 @@ function zonesDescription(c) {
  *   ground storey's; a window is in the storey its sill stands in.
  * - Across: the zone edge facing the wall's way under the window's centre;
  *   where several do (a courtyard behind the street face), the one whose
- *   extent the wall's own best matches.
+ *   extent the wall's own best matches. A square edge first; only where none
+ *   is under the window, an edge off square, facing the plan direction
+ *   nearest its outward normal (as inside-faces.mjs reads it), the point on
+ *   the edge itself (Christin's stair tower, 2.5° off). Square first keeps a
+ *   courtyard's window off a long, slightly angled street face (line 8).
  * - A curtain wall is a window with a glazed wall assembly (its Preset; Andy
  *   2026-12-05): written with that assembly as its product.
  * Fills each zone's `openings`; returns how many were written.
@@ -1960,14 +1964,22 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
           var q2 = pts[(i + 1) % pts.length];
           var dx = q2[0] - p[0];
           var dy = q2[1] - p[1];
-          // counter-clockwise: the outside is to the right of travel
-          if (Math.sign(dy) !== nrm[0] || Math.sign(-dx) !== nrm[1]) return;
+          // counter-clockwise: the outside is to the right of travel; an edge off
+          // square takes the plan direction nearest its outward normal
+          if (dx === 0 && dy === 0) return;
+          var square = dx === 0 || dy === 0;
+          var faces = Math.abs(dy) > Math.abs(dx) ? [Math.sign(dy), 0] : [0, Math.sign(-dx)];
+          if (faces[0] !== nrm[0] || faces[1] !== nrm[1]) return;
           var lo = Math.min(p[ax], q2[ax]) * qu.m;
           var hi = Math.max(p[ax], q2[ax]) * qu.m;
           if (mid < lo - qu.m || mid > hi + qu.m) return;
           var over = Math.max(0, Math.min(hi, wa[1]) - Math.max(lo, wa[0]));
           var score = over / (Math.max(hi, wa[1]) - Math.min(lo, wa[0]));
-          if (!best || score > best.score) best = { zone: zn, across: p[1 - ax], score: score };
+          // the point on the edge under the window's centre (a square edge: its own line)
+          var t = Math.min(1, Math.max(0, (mid / qu.m - p[ax]) / (q2[ax] - p[ax])));
+          var across = Math.round(p[1 - ax] + t * (q2[1 - ax] - p[1 - ax]));
+          if (!best || (square && !best.square) || (square === best.square && score > best.score))
+            best = { zone: zn, across: across, score: score, square: square };
         });
       });
       if (!best) {
