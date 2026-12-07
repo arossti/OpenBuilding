@@ -132,7 +132,8 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   Opening a file with those rows replaces the matrix's values (an open matrix reloads); a 3-row file leaves it alone.
 - `js/obc-stamp.mjs` — Section 01's Seal & Signature: V3's uploader, plus the image kept in this browser
   (`OBC_Stamp_Image`, a PNG of at most 400 px a side), carried in the CSV as `obc.stamp`, and a question before removal.
-- `js/objective/*.mjs` — `pdf-bridge-import.mjs` (Trust / Trust + Verify) and `reference-data.mjs` (S22 Glossary).
+- `js/objective/*.mjs` — `pdf-bridge-import.mjs` (Trust / Trust + Verify: the model on screen, Target or Reference;
+  facings turned to the compass by Take Off's North Arrow parameter, the description stays square to the sheet) and `reference-data.mjs` (S22 Glossary).
 - `js/objective-builders.mjs` — the Builders inside OBJECTIVE: S11's row IDs open the Assembly Builder in a popup;
   Apply Selected writes the row's RSI (roadmap §10).
 - `src/core/F280Summary.js` + `js/f280-summary.mjs` — the F280 calculation summary sheet (CSA F280-12 Annex D,
