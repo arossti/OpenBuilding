@@ -767,7 +767,7 @@ async function handleTrustTakeOffEh() {
     const result = await PdfBridge.applyImport(project.uuid, dimIds);
     const left = overflowNote(result.overflow);
     setStatus(
-      `Trust: ${result.applied} value${result.applied === 1 ? "" : "s"} into the Target's S02 / S11 / S12 from ${project.pdfFileName}${left} · Trust + Verify to review`,
+      `Trust: ${result.applied} value${result.applied === 1 ? "" : "s"} into the ${window.TEUI?.ReferenceToggle?.isReferenceMode?.() ? "Reference" : "Target"}'s S02 / S11 / S12 from ${project.pdfFileName}${left} · Trust + Verify to review`,
       left ? "warning" : "ready"
     );
   } catch (err) {
