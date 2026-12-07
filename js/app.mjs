@@ -956,6 +956,10 @@ var GEOMETRY_PARAMS = [
   // building description (ABCD models the soil), never in OBJECTIVE's d_94.
   { id: "param_frost_wall_depth_m", label: "Frost Wall Depth", unit: "m", step: 0.01 },
   { id: "param_roof_pitch_deg", label: "Roof Pitch", unit: "\u00b0", step: 0.5 },
+  // Andy 2026-12-07: the drawing's north arrow, its angle clockwise from the
+  // sheet's up (Christin 45: the sheet's up is NorthWest). OBJECTIVE's import
+  // turns each facing by it; the building description stays square to the sheet.
+  { id: "param_north_arrow_deg", label: "North Arrow", unit: "\u00b0", step: 1 },
   { id: "param_footing_height_m", label: "Footing Height", unit: "m", step: 0.01 },
   { id: "param_footing_width_m", label: "Footing Width", unit: "m", step: 0.01 }
 ];

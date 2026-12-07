@@ -26,7 +26,7 @@ import {
 // Take Off, Eh!'s sidebar (the project's params).
 const PARAM_FIELDS = ["param_wall_height_m", "param_basement_height_m", "param_roof_pitch_deg"];
 // read too, but never required: most buildings have no frost walls
-const OPTIONAL_PARAMS = ["param_frost_wall_depth_m"];
+const OPTIONAL_PARAMS = ["param_frost_wall_depth_m", "param_north_arrow_deg"];
 
 // OBJECTIVE field ← aggregated dimension. `dim` names a polygon-map
 // dimension; `volume` multiplies one by V3's own typical floor-to-floor
@@ -328,6 +328,19 @@ function v3() {
 // The model on screen (Andy: Reference and Target are independent; a feature
 // reads and writes the model shown): the Target's ids, or the Reference's
 // ref_ ids while the Reference is shown. Trust in each model in turn fills both.
+// A plan facing as the compass reads it: turned by the drawing's north arrow
+// (Take Off's North Arrow, clockwise from the sheet's up; Andy 2026-12-07), to
+// the nearest of S10's eight. Christin, 45°: North -> NorthWest, East ->
+// NorthEast, South -> SouthEast, West -> SouthWest. No arrow: as drawn.
+const COMPASS = ["North", "NorthEast", "East", "SouthEast", "South", "SouthWest", "West", "NorthWest"];
+export function compassFacing(facing, arrowDeg) {
+  const a = Number(arrowDeg);
+  const k = COMPASS.indexOf(facing);
+  if (!a || k < 0) return facing;
+  const bearing = (((k * 45 - a) % 360) + 360) % 360;
+  return COMPASS[Math.round(bearing / 45) % 8];
+}
+
 function onScreen(SM) {
   if (!SM || !window.TEUI?.ReferenceToggle?.isReferenceMode?.()) return SM;
   return {
@@ -495,7 +508,15 @@ export async function buildPreview(projectUuid, choices = {}) {
     label: "S11 walls, windows, doors by facing",
     current: null,
     computed: env.facings.length ? Number(wallTotal.toFixed(2)) : null,
-    summary: envelopeSummary(env, plan),
+    summary:
+      envelopeSummary(env, plan) +
+      (Number(params.param_north_arrow_deg)
+        ? ` Facings turned by the North Arrow (${params.param_north_arrow_deg}°): ` +
+          env.facings
+            .map((f) => `${f.facing} \u2192 ${compassFacing(f.facing, params.param_north_arrow_deg)}`)
+            .join(", ") +
+          "."
+        : ""),
     contributors: [],
     warnings: [],
     hasValue: env.facings.length > 0,
@@ -531,7 +552,7 @@ export async function applyImport(projectUuid, fieldIdsToApply, choices = {}) {
     for (const row of preview.rows) {
       if (!chosen.has(row.dimId) || !row.hasValue) continue;
       if (row.dimId === "s11_envelope") {
-        applied += writeEnvelope(SM, row.envelope, row.plan);
+        applied += writeEnvelope(SM, row.envelope, row.plan, preview.params.param_north_arrow_deg);
         overflow = row.plan.overflow;
       } else {
         SM.setValue(row.dimId, String(row.computed), "user-modified");
@@ -676,8 +697,8 @@ function uniquePresets(contributors) {
 // (g_, h_), read before Trust writes: each the first row of its kind with an
 // area (a wall row: its type "walls", B.5's row 86 by default), else that
 // kind's first row; a window by its facing's own row first. → { wall, window:
-// { u, shgc, winter, summer }, door, byFacing: { North: … } } as the model
-// says them (null: blank).
+// { u, shgc, winter, summer }, door, byFacing(planFacing, compass) } as the
+// model says them (null: blank).
 function keptValues(SM, OPEN) {
   const val = (id) => {
     const v = SM.getValue(id);
@@ -692,13 +713,15 @@ function keptValues(SM, OPEN) {
     const rows = OPEN.filter((o) => o.kind === kind);
     return said(rows.find((x) => area(`d_${x.s10}`)) || rows[0]);
   };
-  // a window of a facing takes its facing's own row first (S10's windowNorth …),
-  // where the model has windows that way, as the shading differs by facing
-  const byFacing = {};
-  for (const f of ["North", "East", "South", "West"]) {
-    const o = OPEN.find((x) => x.id === "window" + f);
-    if (o && area(`d_${o.s10}`)) byFacing[f] = said(o);
-  }
+  // a window of a facing takes that facing's own row first, as the shading
+  // differs by facing: the first window row with an area that SAYS the facing
+  // (its e_, compass-turned: a model Trust wrote, or the owner's NorthWest),
+  // else S10's row of that name (windowNorth …), where it has an area
+  const windows = OPEN.filter((o) => o.kind === "window" && area(`d_${o.s10}`));
+  const byFacing = (planFacing, compass) => {
+    const o = windows.find((x) => val(`e_${x.s10}`) === compass) || windows.find((x) => x.id === "window" + planFacing);
+    return o ? said(o) : null;
+  };
   return { wall: val(`f_${wall}`), window: opening("window"), door: opening("door"), byFacing };
 }
 
@@ -713,7 +736,8 @@ function keptValues(SM, OPEN) {
 // written takes the RSI (a wall, f_) or U-value (a window or door, g_) the
 // model had for its kind before, and a window or door its SHGC and shading too
 // (Andy 2026-12-06): a new row is never left on a default. Returns the count of rows written.
-function writeEnvelope(SM, env, plan) {
+function writeEnvelope(SM, env, plan, arrowDeg) {
+  const turned = (f) => compassFacing(f, arrowDeg);
   const set = (id, v) => SM.setValue(id, String(v), "user-modified");
   const OPEN = (window.TEUI && window.TEUI.Openings && window.TEUI.Openings.ALL) || [];
   const kept = keptValues(SM, OPEN);
@@ -736,7 +760,7 @@ function writeEnvelope(SM, env, plan) {
     const wallRow = WALL_ROWS[i];
     hostOf.set(f.facing, wallRow);
     set(`c_${wallRow}`, "walls");
-    set(`cf_${wallRow}`, f.facing);
+    set(`cf_${wallRow}`, turned(f.facing));
     set(`d_${wallRow}`, f.wall.toFixed(2));
     if (kept.wall != null) set(`f_${wallRow}`, kept.wall);
     n++;
@@ -749,8 +773,8 @@ function writeEnvelope(SM, env, plan) {
     set(`dh_${o.s11}`, r.h);
     set(`dq_${o.s11}`, r.count);
     set(`d_${o.s10}`, +(r.w * r.h * r.count).toFixed(4));
-    set(`e_${o.s10}`, r.facing);
-    const k = (r.kind === "window" && kept.byFacing[r.facing]) || kept[r.kind];
+    set(`e_${o.s10}`, turned(r.facing));
+    const k = (r.kind === "window" && kept.byFacing(r.facing, turned(r.facing))) || kept[r.kind];
     if (k.u != null) set(`g_${o.s11}`, k.u);
     if (k.shgc != null) set(`f_${o.s10}`, k.shgc);
     if (k.winter != null) set(`g_${o.s10}`, k.winter);
