@@ -325,6 +325,19 @@ function v3() {
   return window.TEUI || {};
 }
 
+// The model on screen (Andy: Reference and Target are independent; a feature
+// reads and writes the model shown): the Target's ids, or the Reference's
+// ref_ ids while the Reference is shown. Trust in each model in turn fills both.
+function onScreen(SM) {
+  if (!SM || !window.TEUI?.ReferenceToggle?.isReferenceMode?.()) return SM;
+  return {
+    getValue: (id) => SM.getValue("ref_" + id),
+    setValue: (id, v, how) => SM.setValue("ref_" + id, v, how),
+    muteListeners: () => SM.muteListeners?.(),
+    unmuteListeners: () => SM.unmuteListeners?.()
+  };
+}
+
 function readParams(project) {
   const fromProject = (project && project.projectJson && project.projectJson.params) || {};
   const params = {};
@@ -384,7 +397,7 @@ export async function buildPreview(projectUuid, choices = {}) {
   if (!project) throw new Error("project not found: " + projectUuid);
   const params = readParams(project);
   const dims = computeAllDimensions({ projectJson: project.projectJson, params });
-  const SM = v3().StateManager;
+  const SM = onScreen(v3().StateManager);
   const f2f = num(SM?.getValue("g_106"));
   // the storeys by their levels (Christin): the roof, the volume and the walls from them
   const st = storeysOf(project.projectJson, params);
@@ -508,7 +521,7 @@ export async function applyImport(projectUuid, fieldIdsToApply, choices = {}) {
   const T = v3();
   if (!T.StateManager) throw new Error("OBJECTIVE's engine is not loaded");
   const chosen = new Set(fieldIdsToApply);
-  const SM = T.StateManager;
+  const SM = onScreen(T.StateManager);
   let applied = 0;
   let overflow = [];
   // Muted, as V3's FileHandler imports: each setValue would otherwise
