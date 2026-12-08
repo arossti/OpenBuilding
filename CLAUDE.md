@@ -85,8 +85,8 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   ones; an unnamed line carries on the sequence the typed whole numbers or letters run in, so left of 7 on an
   elevation reading 7 6 5 is 8) and Angle / Square (any number of angled lines; an angled line leaves its family, named S1… unless typed).
   Typed names are written as `along_names` / `across_names`. Every grid change is one step in ⌘Z's order (`undo` / `redo`). `nameGridLine` / `angleGridLine` script the same.
-  Kept per page in the project JSON (`page.grid`). The toolbar's grid button writes the page's grid as the building
-  description's `[building] quantum` + `[grid]` TOML (ABCD G1): positions from 1/A on 1/8" or 1 mm, never bays.
+  Kept per page in the project JSON (`page.grid`). The Building Description writes the grid (`[building] quantum` +
+  `[grid]`, ABCD G1): positions from 1/A on 1/8" or 1 mm, never bays.
 - `js/description-export.mjs` — Take Off, Eh!'s building description for ABCD (G1 TOML, `building_gen.py`'s input):
   grid, storeys, each plan's ring and ring openings (from faced wall sections or elevations, on the sheet's own grid
   when it has one), roof, foundation walls. A floor off the grid (skewed, sawtooth, notched), or two floors at one level,
@@ -99,6 +99,8 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   height (not the roof's) writes `[building] typical = "tag"`, built once and tagged to each (ABCD #1143).
   A floor's Level (the summary table, `js/shared/levels.mjs`) stacks it: one storey per level, each writing `level`
   and `height`; a roof plan's level is the top storey's ceiling.
+  With no floors traced it writes the grid alone (`[building]` + `[grid]`); its status line names the quantum and the
+  grid's largest snap, "check the scale" near half the quantum (the page-grid export's, retired 2026-12-08).
   Pure; the toolbar's buildings button, or `npm run trace-to-description -- <project.json>` in node.
 - `js/sheet-classifier.mjs` — Take Off, Eh!'s sheet number, title and class per page. The number is the largest
   id-shaped text (A2.03, or undotted A100 / A-101), not the first: door tags and callouts repeat small. Titles in
@@ -115,7 +117,7 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   run, on the quantum. ABCD's standard products (interior wood 36" × 6'-8", exterior hollow metal 36" × 7'). The
   description writes them as `doors` with `swing` (0 = the run's right) and `hinge` ("start" | "end").
 - `js/menubar.mjs` — Take Off, Eh!'s File / Edit / View menus (Andy 2026-12-04): O4's markup and classes without
-  Bootstrap (`obstyles.css` "#toolbar .op-menu"); File holds open, save and the four exports, Edit undo / redo, View
+  Bootstrap (`obstyles.css` "#toolbar .op-menu"); File holds open, save and the three exports, Edit undo / redo, View
   zoom, fit, the pages and the summary table. Zoom, fit and the drawing tools stay on the bar as well.
 - `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S22 router, the dashboard, and V3's start-up.
   OBJECTIVE itself is `src/` (engine, sections S01–S21, case studies, from V3) + `climate/`.

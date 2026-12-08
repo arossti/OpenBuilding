@@ -260,7 +260,7 @@ export function toDescription(project, opts) {
       floors.push({ page: page, poly: p });
     });
   });
-  if (!floors.length) return { refused: "Trace the floors first: a slab polygon on each floor sheet" };
+  // no floors yet: the grid alone (Andy 2026-12-08), written below once read
   floors.sort(function (a, b) {
     var ga = a.poly.component === "slab_foundation" ? 0 : 1;
     var gb = b.poly.component === "slab_foundation" ? 0 : 1;
@@ -344,7 +344,12 @@ export function toDescription(project, opts) {
       if (!gridPage && p.grid && p.grid.lines && p.grid.lines.length) gridPage = p;
     });
   }
-  if (!gridPage) return { refused: "Pull the grid on a floor plan first: the ring is written by grid corners" };
+  if (!gridPage)
+    return {
+      refused: floors.length
+        ? "Pull the grid on a floor plan first: the ring is written by grid corners"
+        : "Pull a grid or trace the floors first: there is nothing to describe"
+    };
 
   var F = frameOf(gridPage);
   if (!F) return { refused: "The grid's page needs a scale, and the grid a square line 1 and line A" };
@@ -368,6 +373,21 @@ export function toDescription(project, opts) {
     return a.indexOf(n) !== i;
   })[0];
   if (dup) return { refused: "Two grid lines on page " + gridPage.pageNum + " are named " + dup };
+  if (!floors.length)
+    return gridAlone(project, opts, {
+      qu: qu,
+      F: F,
+      gridPage: gridPage,
+      alongN: alongN,
+      acrossN: acrossN,
+      say: say,
+      warn: warn,
+      warnings: warnings,
+      largest: function () {
+        return largest;
+      },
+      gridLargest: gridLargest
+    });
   var alongM = alongN.map(function (n) {
     return n * qu.m;
   });
@@ -2345,6 +2365,44 @@ function finishText(out, asmAt, asmRows, warnings, largest, qu, gridLargest) {
       : ""
   );
   return text;
+}
+
+/**
+ * No floors traced yet: the description is the grid alone, [building] and
+ * [grid] (Andy 2026-12-08: the grid's one way to ABCD, areas or not).
+ */
+function gridAlone(project, opts, c) {
+  var out = [];
+  var w = function (s) {
+    out.push(s);
+  };
+  var qu = c.qu;
+  var name = (opts.fileName || project.fileName || "building").replace(/\.pdf$/i, "");
+  w(
+    "# " +
+      name +
+      ": the building's DESCRIPTION (ABCD G1), traced in Take Off, Eh!: the grid alone, no floors traced yet."
+  );
+  w("# Every traced length is on the " + qu.label + " quantum; the largest snap is {LARGEST}.");
+  w("{WARNINGS}");
+  w("");
+  w("[building]");
+  w("name = " + q(name));
+  w("quantum = " + q(qu.label));
+  w("");
+  writeGrid(w, c);
+  var largest = c.largest();
+  var text = finishText(out, out.length, [], c.warnings, largest, qu, c.gridLargest).replace("[assemblies]\n", "");
+  return {
+    text: text,
+    warnings: c.warnings,
+    largest: largest,
+    gridLargest: c.gridLargest,
+    quantum: qu,
+    refused: null,
+    plans: 0,
+    gridAlone: true
+  };
 }
 
 /** The [grid] table: line positions from 1/A, and the angled lines. */

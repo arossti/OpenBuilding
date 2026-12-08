@@ -4323,8 +4323,8 @@ function exportDescription() {
       "Description written on the " +
         r.quantum.label +
         " quantum: " +
-        r.plans +
-        " plan(s); the grid's largest snap " +
+        (r.gridAlone ? "the grid alone (no floors traced yet)" : r.plans + " plan(s)") +
+        "; the grid's largest snap " +
         sayFine(g.snap, r.quantum) +
         (g.what ? " (" + g.what + ")" : "") +
         (half ? ": near half the quantum, check the scale" : "") +

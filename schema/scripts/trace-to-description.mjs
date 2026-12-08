@@ -58,4 +58,6 @@ const gridSnap =
   sayFine(g.snap, r.quantum) +
   (g.what ? " (" + g.what + ")" : "") +
   (g.snap > 0.4 * r.quantum.m ? ": near half the quantum, check the scale" : "");
-console.error(`✓ ${r.plans} plan(s) on the ${r.quantum.label} quantum; largest snap ${snap}; the grid's ${gridSnap}`);
+console.error(
+  `✓ ${r.gridAlone ? "the grid alone" : r.plans + " plan(s)"} on the ${r.quantum.label} quantum; largest snap ${snap}; the grid's ${gridSnap}`
+);
