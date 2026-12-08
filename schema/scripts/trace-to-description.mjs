@@ -53,4 +53,9 @@ if (out) fs.writeFileSync(out, r.text);
 else process.stdout.write(r.text);
 for (const w of r.warnings) console.error("⚠ " + w);
 const snap = sayFine(r.largest.snap, r.quantum) + (r.largest.what ? " (" + r.largest.what + ")" : "");
-console.error(`✓ ${r.plans} plan(s); largest snap ${snap}`);
+const g = r.gridLargest;
+const gridSnap =
+  sayFine(g.snap, r.quantum) +
+  (g.what ? " (" + g.what + ")" : "") +
+  (g.snap > 0.4 * r.quantum.m ? ": near half the quantum, check the scale" : "");
+console.error(`✓ ${r.plans} plan(s) on the ${r.quantum.label} quantum; largest snap ${snap}; the grid's ${gridSnap}`);

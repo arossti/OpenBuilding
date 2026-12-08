@@ -199,7 +199,7 @@ function layerDepths(a) {
 /**
  * @param project  the project JSON (pages, polygons, grid, calibration, params)
  * @param opts     { library: [assembly], imperial?: boolean, fallbackImperial?: boolean, fileName?: string }
- * @returns        { text, warnings, largest, quantum, refused }
+ * @returns        { text, warnings, largest, gridLargest, quantum, refused, plans }
  */
 export function toDescription(project, opts) {
   opts = opts || {};
@@ -240,6 +240,15 @@ export function toDescription(project, opts) {
   }
   function say(m, what) {
     return sayQ(snapN(m, what), qu);
+  }
+  // The grid's own largest snap: its lines are dimensioned on the drawings, so
+  // on a true scale they land near the quantum; one near half of it everywhere
+  // means the scale is off (the retired page-grid export's check).
+  var gridLargest = { snap: 0, what: "" };
+  function gridSnap(m, what) {
+    var s = Math.abs(m - Math.round(m / qu.m) * qu.m);
+    if (s > gridLargest.snap) gridLargest = { snap: s, what: what };
+    return m;
   }
 
   /* ── the floors: the storeys, bottom up ── */
@@ -341,10 +350,19 @@ export function toDescription(project, opts) {
   if (!F) return { refused: "The grid's page needs a scale, and the grid a square line 1 and line A" };
   // the grid, on the quantum: these positions ARE the description's
   var alongN = F.along.map(function (m, i) {
-    return snapN(m, "grid line " + F.alongNames[i]);
+    return snapN(gridSnap(m, "line " + F.alongNames[i]), "grid line " + F.alongNames[i]);
   });
   var acrossN = F.across.map(function (m, i) {
-    return snapN(m, "grid line " + F.acrossNames[i]);
+    return snapN(gridSnap(m, "line " + F.acrossNames[i]), "grid line " + F.acrossNames[i]);
+  });
+  // the angled lines' traced points, as the grid's own
+  F.angled.forEach(function (l, i) {
+    (l.pick || []).forEach(function (p) {
+      var f = F.toFrame(p);
+      var nm = "angled " + (l.name || "S" + (i + 1));
+      gridSnap(f.x, nm);
+      gridSnap(f.y, nm);
+    });
   });
   var dup = F.alongNames.concat(F.acrossNames).filter(function (n, i, a) {
     return a.indexOf(n) !== i;
@@ -497,6 +515,7 @@ export function toDescription(project, opts) {
       largest: function () {
         return largest;
       },
+      gridLargest: gridLargest,
       asm: asm,
       missing: missing,
       asmRows: asmRows,
@@ -1298,8 +1317,16 @@ export function toDescription(project, opts) {
     w("");
   });
 
-  var text = finishText(out, asmAt, asmRows, warnings, largest, qu);
-  return { text: text, warnings: warnings, largest: largest, quantum: qu, refused: null, plans: plans.length };
+  var text = finishText(out, asmAt, asmRows, warnings, largest, qu, gridLargest);
+  return {
+    text: text,
+    warnings: warnings,
+    largest: largest,
+    gridLargest: gridLargest,
+    quantum: qu,
+    refused: null,
+    plans: plans.length
+  };
 }
 
 /* ── ZONES: floors off the grid (building_gen.py's G2 vocabulary) ── */
@@ -1929,11 +1956,12 @@ function zonesDescription(c) {
   });
 
   var largest = c.largest();
-  var text = finishText(out, asmAt, c.asmRows, c.warnings, largest, qu);
+  var text = finishText(out, asmAt, c.asmRows, c.warnings, largest, qu, c.gridLargest);
   return {
     text: text,
     warnings: c.warnings,
     largest: largest,
+    gridLargest: c.gridLargest,
     quantum: qu,
     refused: null,
     plans: plans.length,
@@ -2281,7 +2309,7 @@ function viewOf(page, upm, wall) {
 }
 
 /** The [assemblies] table spliced in at asmAt, the largest snap and the warnings filled in. */
-function finishText(out, asmAt, asmRows, warnings, largest, qu) {
+function finishText(out, asmAt, asmRows, warnings, largest, qu, gridLargest) {
   // the assemblies table, now every name is known
   var asmLines = ["[assemblies]"];
   asmRows.forEach(function (r) {
@@ -2297,7 +2325,15 @@ function finishText(out, asmAt, asmRows, warnings, largest, qu) {
   out.splice.apply(out, [asmAt, 0].concat(asmLines));
 
   var text = out.join("\n") + "\n";
-  text = text.replace("{LARGEST}", sayFine(largest.snap, qu) + (largest.what ? " (" + largest.what + ")" : ""));
+  text = text.replace(
+    "{LARGEST}",
+    sayFine(largest.snap, qu) +
+      (largest.what ? " (" + largest.what + ")" : "") +
+      "; the grid's, " +
+      sayFine(gridLargest.snap, qu) +
+      (gridLargest.what ? " (" + gridLargest.what + ")" : "") +
+      (gridLargest.snap > 0.4 * qu.m ? ": near half the quantum, check the scale" : "")
+  );
   text = text.replace(
     "{WARNINGS}\n",
     warnings.length

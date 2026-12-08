@@ -29,7 +29,7 @@ import * as IDBStore from "./shared/indexed-db-store.mjs";
 import { exportDxf } from "./dxf-export.mjs";
 import * as GridTool from "./grid-tool.mjs";
 import { wireMenubar } from "./menubar.mjs";
-import { toDescription } from "./description-export.mjs";
+import { toDescription, sayFine } from "./description-export.mjs";
 import { snapWallPoint, latticeOf } from "./wall-snap.mjs";
 import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDoor, dragNode } from "./door-plan.mjs";
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
@@ -4288,37 +4288,6 @@ function exportDXF() {
     });
 }
 
-// The page's grid as the building description's [building] and [grid]
-// sections (ABCD G1): positions from 1/A on the quantum, written as said.
-function exportGridToml() {
-  var pageNum = _currentPage;
-  if (!pageNum) {
-    setStatus("Open a drawing first", "error");
-    return;
-  }
-  var fileName = ProjectStore.getProject().fileName || "drawing.pdf";
-  var r = GridTool.toToml(pageNum, { fileName: fileName });
-  if (r.refused) {
-    setStatus(r.refused, "error");
-    return;
-  }
-  var base = fileName.replace(/\.pdf$/i, "");
-  ProjectStore.download(r.text, base + "-p" + pageNum + "-grid.toml", "application/toml");
-  // Snaps near half the quantum everywhere would mean the scale is off.
-  var half = r.largest.snap > 0.4 * r.quantum.m;
-  setStatus(
-    "Grid written on the " +
-      r.quantum.label +
-      " quantum; largest snap " +
-      (r.quantum.imperial
-        ? Math.round((r.largest.snap / 0.0254) * 64) + '/64"'
-        : (r.largest.snap * 1000).toFixed(2) + " mm") +
-      (r.largest.what ? " (" + r.largest.what + ")" : "") +
-      (half ? ": near half the quantum, check the scale" : ""),
-    half ? "error" : "ready"
-  );
-}
-
 // The whole trace as the building description (ABCD G1 TOML, building_gen.py's
 // input): the grid, the storeys, each plan's ring and ring openings, the roof
 // and the frost walls (js/description-export.mjs).
@@ -4346,12 +4315,21 @@ function exportDescription() {
     }
     var base = (project.fileName || "drawing.pdf").replace(/\.pdf$/i, "");
     ProjectStore.download(r.text, base + "-description.toml", "application/toml");
+    // the grid's largest snap onto the quantum, and a snap near half the
+    // quantum flagged: the scale is off (said by the page-grid export, retired)
+    var g = r.gridLargest;
+    var half = g.snap > 0.4 * r.quantum.m;
     setStatus(
-      "Description written: " +
+      "Description written on the " +
+        r.quantum.label +
+        " quantum: " +
         r.plans +
-        " plan(s)" +
+        " plan(s); the grid's largest snap " +
+        sayFine(g.snap, r.quantum) +
+        (g.what ? " (" + g.what + ")" : "") +
+        (half ? ": near half the quantum, check the scale" : "") +
         (r.warnings.length ? "; " + r.warnings.length + " \u26a0 at the top of the file (" + r.warnings[0] + ")" : ""),
-      r.warnings.length ? "error" : "ready"
+      r.warnings.length || half ? "error" : "ready"
     );
   });
 }
@@ -4493,7 +4471,6 @@ window.PP = {
   exportCSV: exportCSV,
   exportJSON: exportJSON,
   exportDXF: exportDXF,
-  exportGridToml: exportGridToml,
   exportDescription: exportDescription,
   undo: undo,
   redo: redo,
