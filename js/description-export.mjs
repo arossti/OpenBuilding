@@ -199,7 +199,7 @@ function layerDepths(a) {
 /**
  * @param project  the project JSON (pages, polygons, grid, calibration, params)
  * @param opts     { library: [assembly], imperial?: boolean, fallbackImperial?: boolean, fileName?: string }
- * @returns        { text, warnings, largest, quantum, refused }
+ * @returns        { text, warnings, largest, gridLargest, quantum, refused, plans }
  */
 export function toDescription(project, opts) {
   opts = opts || {};
@@ -241,6 +241,15 @@ export function toDescription(project, opts) {
   function say(m, what) {
     return sayQ(snapN(m, what), qu);
   }
+  // The grid's own largest snap: its lines are dimensioned on the drawings, so
+  // on a true scale they land near the quantum; one near half of it everywhere
+  // means the scale is off (the retired page-grid export's check).
+  var gridLargest = { snap: 0, what: "" };
+  function gridSnap(m, what) {
+    var s = Math.abs(m - Math.round(m / qu.m) * qu.m);
+    if (s > gridLargest.snap) gridLargest = { snap: s, what: what };
+    return m;
+  }
 
   /* ── the floors: the storeys, bottom up ── */
   var floors = [];
@@ -251,7 +260,7 @@ export function toDescription(project, opts) {
       floors.push({ page: page, poly: p });
     });
   });
-  if (!floors.length) return { refused: "Trace the floors first: a slab polygon on each floor sheet" };
+  // no floors yet: the grid alone (Andy 2026-12-08), written below once read
   floors.sort(function (a, b) {
     var ga = a.poly.component === "slab_foundation" ? 0 : 1;
     var gb = b.poly.component === "slab_foundation" ? 0 : 1;
@@ -335,21 +344,50 @@ export function toDescription(project, opts) {
       if (!gridPage && p.grid && p.grid.lines && p.grid.lines.length) gridPage = p;
     });
   }
-  if (!gridPage) return { refused: "Pull the grid on a floor plan first: the ring is written by grid corners" };
+  if (!gridPage)
+    return {
+      refused: floors.length
+        ? "Pull the grid on a floor plan first: the ring is written by grid corners"
+        : "Pull a grid or trace the floors first: there is nothing to describe"
+    };
 
   var F = frameOf(gridPage);
   if (!F) return { refused: "The grid's page needs a scale, and the grid a square line 1 and line A" };
   // the grid, on the quantum: these positions ARE the description's
   var alongN = F.along.map(function (m, i) {
-    return snapN(m, "grid line " + F.alongNames[i]);
+    return snapN(gridSnap(m, "line " + F.alongNames[i]), "grid line " + F.alongNames[i]);
   });
   var acrossN = F.across.map(function (m, i) {
-    return snapN(m, "grid line " + F.acrossNames[i]);
+    return snapN(gridSnap(m, "line " + F.acrossNames[i]), "grid line " + F.acrossNames[i]);
+  });
+  // the angled lines' traced points, as the grid's own
+  F.angled.forEach(function (l, i) {
+    (l.pick || []).forEach(function (p) {
+      var f = F.toFrame(p);
+      var nm = "angled " + (l.name || "S" + (i + 1));
+      gridSnap(f.x, nm);
+      gridSnap(f.y, nm);
+    });
   });
   var dup = F.alongNames.concat(F.acrossNames).filter(function (n, i, a) {
     return a.indexOf(n) !== i;
   })[0];
   if (dup) return { refused: "Two grid lines on page " + gridPage.pageNum + " are named " + dup };
+  if (!floors.length)
+    return gridAlone(project, opts, {
+      qu: qu,
+      F: F,
+      gridPage: gridPage,
+      alongN: alongN,
+      acrossN: acrossN,
+      say: say,
+      warn: warn,
+      warnings: warnings,
+      largest: function () {
+        return largest;
+      },
+      gridLargest: gridLargest
+    });
   var alongM = alongN.map(function (n) {
     return n * qu.m;
   });
@@ -497,6 +535,7 @@ export function toDescription(project, opts) {
       largest: function () {
         return largest;
       },
+      gridLargest: gridLargest,
       asm: asm,
       missing: missing,
       asmRows: asmRows,
@@ -1298,8 +1337,16 @@ export function toDescription(project, opts) {
     w("");
   });
 
-  var text = finishText(out, asmAt, asmRows, warnings, largest, qu);
-  return { text: text, warnings: warnings, largest: largest, quantum: qu, refused: null, plans: plans.length };
+  var text = finishText(out, asmAt, asmRows, warnings, largest, qu, gridLargest);
+  return {
+    text: text,
+    warnings: warnings,
+    largest: largest,
+    gridLargest: gridLargest,
+    quantum: qu,
+    refused: null,
+    plans: plans.length
+  };
 }
 
 /* ── ZONES: floors off the grid (building_gen.py's G2 vocabulary) ── */
@@ -1929,11 +1976,12 @@ function zonesDescription(c) {
   });
 
   var largest = c.largest();
-  var text = finishText(out, asmAt, c.asmRows, c.warnings, largest, qu);
+  var text = finishText(out, asmAt, c.asmRows, c.warnings, largest, qu, c.gridLargest);
   return {
     text: text,
     warnings: c.warnings,
     largest: largest,
+    gridLargest: c.gridLargest,
     quantum: qu,
     refused: null,
     plans: plans.length,
@@ -2281,7 +2329,7 @@ function viewOf(page, upm, wall) {
 }
 
 /** The [assemblies] table spliced in at asmAt, the largest snap and the warnings filled in. */
-function finishText(out, asmAt, asmRows, warnings, largest, qu) {
+function finishText(out, asmAt, asmRows, warnings, largest, qu, gridLargest) {
   // the assemblies table, now every name is known
   var asmLines = ["[assemblies]"];
   asmRows.forEach(function (r) {
@@ -2297,7 +2345,15 @@ function finishText(out, asmAt, asmRows, warnings, largest, qu) {
   out.splice.apply(out, [asmAt, 0].concat(asmLines));
 
   var text = out.join("\n") + "\n";
-  text = text.replace("{LARGEST}", sayFine(largest.snap, qu) + (largest.what ? " (" + largest.what + ")" : ""));
+  text = text.replace(
+    "{LARGEST}",
+    sayFine(largest.snap, qu) +
+      (largest.what ? " (" + largest.what + ")" : "") +
+      "; the grid's, " +
+      sayFine(gridLargest.snap, qu) +
+      (gridLargest.what ? " (" + gridLargest.what + ")" : "") +
+      (gridLargest.snap > 0.4 * qu.m ? ": near half the quantum, check the scale" : "")
+  );
   text = text.replace(
     "{WARNINGS}\n",
     warnings.length
@@ -2309,6 +2365,44 @@ function finishText(out, asmAt, asmRows, warnings, largest, qu) {
       : ""
   );
   return text;
+}
+
+/**
+ * No floors traced yet: the description is the grid alone, [building] and
+ * [grid] (Andy 2026-12-08: the grid's one way to ABCD, areas or not).
+ */
+function gridAlone(project, opts, c) {
+  var out = [];
+  var w = function (s) {
+    out.push(s);
+  };
+  var qu = c.qu;
+  var name = (opts.fileName || project.fileName || "building").replace(/\.pdf$/i, "");
+  w(
+    "# " +
+      name +
+      ": the building's DESCRIPTION (ABCD G1), traced in Take Off, Eh!: the grid alone, no floors traced yet."
+  );
+  w("# Every traced length is on the " + qu.label + " quantum; the largest snap is {LARGEST}.");
+  w("{WARNINGS}");
+  w("");
+  w("[building]");
+  w("name = " + q(name));
+  w("quantum = " + q(qu.label));
+  w("");
+  writeGrid(w, c);
+  var largest = c.largest();
+  var text = finishText(out, out.length, [], c.warnings, largest, qu, c.gridLargest).replace("[assemblies]\n", "");
+  return {
+    text: text,
+    warnings: c.warnings,
+    largest: largest,
+    gridLargest: c.gridLargest,
+    quantum: qu,
+    refused: null,
+    plans: 0,
+    gridAlone: true
+  };
 }
 
 /** The [grid] table: line positions from 1/A, and the angled lines. */
