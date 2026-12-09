@@ -439,7 +439,7 @@ function _drawPoly(ctx, poly) {
     return;
   }
   if (poly.type === "stair_hole") {
-    drawStairHole(ctx, verts[0], verts[1], { label: poly.label, nodes: true });
+    drawStairHole(ctx, verts[0], verts[1], { label: poly.label, size: _stairSize(poly), nodes: true });
     return;
   }
 
@@ -669,6 +669,17 @@ export function setStairHole(pageNum, polyIdx, settings) {
   p.stair = Object.assign({ regime: null, run_m: null, width_m: null }, p.stair || {}, settings);
 }
 
+// A stair hole's sides, long × short in mm, for its label (null without a scale)
+function _stairSize(poly) {
+  var a = poly.vertices[0];
+  var b = poly.vertices[1];
+  if (!a || !b || poly._pageNum == null) return null;
+  var x = ScaleManager.pdfToMetres(poly._pageNum, Math.abs(b.x - a.x));
+  var y = ScaleManager.pdfToMetres(poly._pageNum, Math.abs(b.y - a.y));
+  if (x === null || y === null) return null;
+  return Math.round(Math.max(x, y) * 1000) + " \u00D7 " + Math.round(Math.min(x, y) * 1000) + " mm";
+}
+
 /**
  * A stair hole: its rectangle, and an arrow from the foot's corner up the
  * longer side (ABCD lays the first run along it; a square: along x), on the
@@ -687,8 +698,8 @@ export function drawStairHole(ctx, foot, far, o) {
   ctx.fillStyle = STAIR_FILL;
   ctx.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(w), Math.abs(h));
   ctx.strokeStyle = STAIR_EDGE;
-  ctx.lineWidth = 2;
-  ctx.setLineDash([6, 4]);
+  ctx.lineWidth = 3;
+  if (o.preview) ctx.setLineDash([8, 5]);
   ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(w), Math.abs(h));
   ctx.setLineDash([]);
   // the run's arrow: from the foot, along the longer side, a quarter in
@@ -697,19 +708,19 @@ export function drawStairHole(ctx, foot, far, o) {
   var s = alongX ? { x: a.x, y: a.y + h * inset } : { x: a.x + w * inset, y: a.y };
   var e = alongX ? { x: a.x + w * 0.85, y: s.y } : { x: s.x, y: a.y + h * 0.85 };
   var ang = Math.atan2(e.y - s.y, e.x - s.x);
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(s.x, s.y);
   ctx.lineTo(e.x, e.y);
-  ctx.moveTo(e.x - 10 * Math.cos(ang - 0.45), e.y - 10 * Math.sin(ang - 0.45));
+  ctx.moveTo(e.x - 16 * Math.cos(ang - 0.45), e.y - 16 * Math.sin(ang - 0.45));
   ctx.lineTo(e.x, e.y);
-  ctx.lineTo(e.x - 10 * Math.cos(ang + 0.45), e.y - 10 * Math.sin(ang + 0.45));
+  ctx.lineTo(e.x - 16 * Math.cos(ang + 0.45), e.y - 16 * Math.sin(ang + 0.45));
   ctx.stroke();
   if (o.nodes) {
     // the foot's node filled, the far corner's white (as a door's hinge and strike)
     [a, b].forEach(function (p, i) {
       ctx.beginPath();
-      ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+      ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
       ctx.fillStyle = i === 0 ? STAIR_EDGE : "#fff";
       ctx.fill();
       ctx.strokeStyle = "#000";
@@ -718,16 +729,17 @@ export function drawStairHole(ctx, foot, far, o) {
     });
   }
   if (o.label) {
+    var text = o.size ? o.label + " \u00B7 " + o.size : o.label;
     var mx = (a.x + b.x) / 2;
     var my = (a.y + b.y) / 2;
-    ctx.font = "bold 12px Helvetica Neue, sans-serif";
+    ctx.font = "bold 18px Helvetica Neue, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    var tw = ctx.measureText(o.label).width;
-    ctx.fillStyle = "rgba(0,0,0,0.7)";
-    ctx.fillRect(mx - tw / 2 - 4, my - 9, tw + 8, 18);
+    var tw = ctx.measureText(text).width;
+    ctx.fillStyle = "rgba(0,0,0,0.75)";
+    ctx.fillRect(mx - tw / 2 - 6, my - 13, tw + 12, 26);
     ctx.fillStyle = STAIR_EDGE;
-    ctx.fillText(o.label, mx, my);
+    ctx.fillText(text, mx, my);
   }
   ctx.restore();
 }
