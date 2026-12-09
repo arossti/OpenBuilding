@@ -1447,8 +1447,14 @@ function roofOf(c, top, warn) {
     shape = "gable";
     if (params.param_roof_shape === "hip")
       warn("a gable is traced, so the roof is a gable (the hip answered earlier is set aside)");
-  } else if (params.param_roof_shape === "hip") shape = "hip";
-  else {
+  } else if (params.param_roof_shape === "hip") {
+    // held (the desktop, 2026-12-08): ABCD's roof verb takes "hip", but what its
+    // `eave` does on a hip is not yet checked in the app
+    warn(
+      "the hip roof (Roof Pitch " + label + ", as answered) is not written yet: ABCD has still to check a hip's eave"
+    );
+    return null;
+  } else {
     warn(
       "the roof is not written: Roof Pitch " +
         label +

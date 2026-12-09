@@ -113,8 +113,8 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   is never converted, it is refused and named). No pitch: `shape = "flat"`. A pitch and a gable traced on the
   elevation that shows it (tag Roof — gable end, its facing set): `shape = "gable"`, `pitch`, and `eave` = the index
   of the top ring's longest face square to the gable (the ring is never turned); each gable's own rise:run is
-  checked against the pitch. A pitch and no gable: the export asks whether it is a hip (`param_roof_shape`), else
-  the roof is not written. Roof Overhang is typed, a horizontal length from the wall's outside face
+  checked against the pitch. A pitch and no gable: the export asks whether it is a hip (`param_roof_shape`); a hip
+  is held, not written, until ABCD has checked a hip's eave (the desktop, 2026-12-08); unanswered, the roof is not written. Roof Overhang is typed, a horizontal length from the wall's outside face
   (`overhang = "16\""`). The roof's storey is never in a tagged run. The roof area (polygon-map) is the plan × √(rise² + 12²) / 12.
   Take Off's Storeys block (the Geometry Parameters panel, ABCD's Settings ▸ Project order, Andy 2026-12-08) adds
   `ground_floor` (0 | 1), `datum_asl` and `average_grade` (BFF, positive down) to `[building]`, keys agreed with ABCD's
