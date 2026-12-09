@@ -575,6 +575,83 @@ button.sheet-class-chip.by-hand {
   color: var(--text-dim);
   text-align: left;
 }
+/* the units pill, the Storeys and Building sub-heads, the wide rows (Andy 2026-12-08) */
+.pdf-params-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pdf-params-units {
+  display: inline-flex;
+  text-transform: none;
+  letter-spacing: 0;
+}
+.pdf-params-units button {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--text-dim);
+  font-size: 10px;
+  font-family: var(--font);
+  cursor: pointer;
+}
+.pdf-params-units button:first-child {
+  border-radius: 4px 0 0 4px;
+}
+.pdf-params-units button:last-child {
+  border-radius: 0 4px 4px 0;
+  border-left: 0;
+}
+.pdf-params-units button.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.pdf-params-sub {
+  font-size: 10px;
+  color: var(--text-dim);
+  margin: 6px 0 3px;
+  border-bottom: 1px solid var(--border);
+}
+/* a length in feet and inches needs the room (200'-11 3/8") */
+.pdf-params-row:has(input[data-kind="length"]),
+.pdf-params-row:has(.pdf-params-grade) {
+  grid-template-columns: 1fr 102px 16px;
+}
+.pdf-params-row:has(.pdf-params-grade) {
+  grid-template-columns: 1fr 120px 16px;
+}
+/* the atypical floors: the label over a full-width list */
+.pdf-params-row-wide {
+  grid-template-columns: 1fr;
+  gap: 2px;
+}
+.pdf-params-row-wide .pdf-params-input {
+  text-align: left;
+}
+.pdf-params-row-wide .pdf-params-unit:empty {
+  display: none;
+}
+.pdf-params-row-said {
+  grid-template-columns: auto 1fr;
+}
+.pdf-params-grade {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.pdf-params-tick {
+  margin: 0;
+}
+.pdf-params-said {
+  font-size: 11px;
+  color: var(--text-dim);
+  text-align: right;
+  white-space: nowrap;
+}
+.pdf-params-bad {
+  outline: 1px solid var(--danger, #e5484d);
+}
 .measure-header {
   font-size: 10px;
   color: var(--text-dim);

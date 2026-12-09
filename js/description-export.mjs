@@ -334,6 +334,21 @@ export function toDescription(project, opts) {
     if (byLevel && i && f.level === floors[i - 1].level) sharedLevel = true;
   });
 
+  // the Storeys block says a count: the floors traced govern, and say so
+  var block = storeyFields(params);
+  if (floors.length && block.above + block.below > 0 && block.above + block.below !== floors.length)
+    warn(
+      "the Storeys block says " +
+        (block.above + block.below) +
+        " storeys (" +
+        block.above +
+        " above grade, " +
+        block.below +
+        " below); the floors traced make " +
+        floors.length +
+        ": the floors govern"
+    );
+
   /* ── the grid ── */
   var gridPage = null;
   floors.forEach(function (f) {
@@ -375,6 +390,8 @@ export function toDescription(project, opts) {
   if (dup) return { refused: "Two grid lines on page " + gridPage.pageNum + " are named " + dup };
   if (!floors.length)
     return gridAlone(project, opts, {
+      params: params,
+      snapN: snapN,
       qu: qu,
       F: F,
       gridPage: gridPage,
@@ -1068,6 +1085,7 @@ export function toDescription(project, opts) {
     );
   }
   w("top_wall_height = " + q(sayQ(Math.round(storeyH / qu.m), qu)) + "   # the top storey's walls carry the roof");
+  storeyKeys(w, params, say);
   w('grid_extension = "10\'"');
   w("save_to = " + q("~/Documents/" + slug + ".art"));
   w("notes = '''");
@@ -1855,6 +1873,7 @@ function zonesDescription(c) {
         storeys[ground].sheet +
         "), the storeys under it on the ground's slab"
     );
+  storeyKeys(w, c.params, c.say);
   w('grid_extension = "' + (qu.imperial ? "10'" : "3000mm") + '"');
   // a plan on consecutive storeys of one height is built once and tagged to
   // the rest (building_gen's `typical = "tag"`, ABCD #1143); the roof's storey
@@ -2368,6 +2387,80 @@ function finishText(out, asmAt, asmRows, warnings, largest, qu, gridLargest) {
 }
 
 /**
+ * Take Off's Storeys block (Andy 2026-12-08: ABCD's Settings > Project), read
+ * from the project's params: counts, and lengths in metres (Floor-to-floor is
+ * the Wall Height).
+ */
+export function storeyFields(params) {
+  params = params || {};
+  function num(v) {
+    var n = Number(v);
+    return v === null || v === undefined || v === "" || !isFinite(n) ? null : n;
+  }
+  return {
+    groundFloor: num(params.param_ground_floor),
+    above: Math.max(0, Math.round(num(params.param_storeys_above) || 0)),
+    below: Math.max(0, Math.round(num(params.param_storeys_below) || 0)),
+    asl: num(params.param_datum_asl_m),
+    f2f: num(params.param_wall_height_m),
+    groundLevel: num(params.param_ground_level_m),
+    grade: params.param_average_grade_on ? num(params.param_average_grade_m) : null,
+    atypical: params.param_atypical && typeof params.param_atypical === "object" ? params.param_atypical : {}
+  };
+}
+
+/**
+ * [building]'s keys from the Storeys block that ABCD's project settings take
+ * and the description had no word for (agreed with the ABCD reader,
+ * 2026-12-08): the ground storey's number, the datum above sea level, the
+ * average grade below the ground storey's finished floor (positive down).
+ */
+function storeyKeys(w, params, say) {
+  var f = storeyFields(params);
+  if (f.groundFloor === 0 || f.groundFloor === 1)
+    w("ground_floor = " + f.groundFloor + "   # the ground storey's number");
+  if (f.asl !== null) w("datum_asl = " + q(say(f.asl, "the datum above sea level")) + "   # Level 0 above sea level");
+  if (f.grade !== null)
+    w("average_grade = " + q(say(f.grade, "the average grade")) + "   # below the ground storey's floor, down");
+}
+
+/**
+ * The storeys the Storeys block makes, when no floor is traced: Below Grade
+ * under the ground storey, Above Grade from it up, each Floor-to-floor high
+ * unless it is atypical; the ground storey at Ground Level. Levels and heights
+ * on the quantum, each height the next level less its own. → { rows, groundAt,
+ * storeyN } (rows: [{ num, levelN, heightN }]) or null.
+ */
+function blockStoreys(params, snapN, warn) {
+  var f = storeyFields(params);
+  var n = f.above + f.below;
+  if (!n) return null;
+  if (!(f.f2f > 0)) {
+    warn("the Storeys block's storeys need a Floor-to-floor: not written");
+    return null;
+  }
+  if (f.above < 1) {
+    warn("Above Grade Storeys counts the ground storey, so at least 1: the storeys are not written");
+    return null;
+  }
+  var gf = f.groundFloor === 1 ? 1 : 0;
+  var rows = [];
+  for (var j = 0; j < n; j++) {
+    var number = j - f.below + gf;
+    var h = f.atypical[String(number)] > 0 ? Number(f.atypical[String(number)]) : f.f2f;
+    rows.push({ num: number, heightN: snapN(h, "storey " + number + "'s height"), atypical: h !== f.f2f });
+  }
+  Object.keys(f.atypical).forEach(function (k) {
+    var kn = Number(k);
+    if (kn < rows[0].num || kn > rows[n - 1].num) warn("atypical floor " + k + " is not one of the storeys: left out");
+  });
+  rows[f.below].levelN = snapN(f.groundLevel || 0, "the ground level");
+  for (j = f.below + 1; j < n; j++) rows[j].levelN = rows[j - 1].levelN + rows[j - 1].heightN;
+  for (j = f.below - 1; j >= 0; j--) rows[j].levelN = rows[j + 1].levelN - rows[j].heightN;
+  return { rows: rows, groundAt: f.below, storeyN: snapN(f.f2f, "the storey height") };
+}
+
+/**
  * No floors traced yet: the description is the grid alone, [building] and
  * [grid] (Andy 2026-12-08: the grid's one way to ABCD, areas or not).
  */
@@ -2381,16 +2474,36 @@ function gridAlone(project, opts, c) {
   w(
     "# " +
       name +
-      ": the building's DESCRIPTION (ABCD G1), traced in Take Off, Eh!: the grid alone, no floors traced yet."
+      ": the building's DESCRIPTION (ABCD G1), traced in Take Off, Eh!: the grid" +
+      (storeyFields(c.params).above + storeyFields(c.params).below ? " and the Storeys block's storeys" : " alone") +
+      ", no floors traced yet."
   );
   w("# Every traced length is on the " + qu.label + " quantum; the largest snap is {LARGEST}.");
   w("{WARNINGS}");
   w("");
+  var st = blockStoreys(c.params, c.snapN, c.warn);
+  var f = storeyFields(c.params);
   w("[building]");
   w("name = " + q(name));
   w("quantum = " + q(qu.label));
+  if (st) {
+    w("storey_height = " + q(sayQ(st.storeyN, qu)) + "   # the Storeys block's Floor-to-floor");
+    w("datum = " + q(sayQ(st.rows[st.groundAt].levelN, qu)) + "   # z = 0: the ground storey's level");
+  } else if (f.f2f > 0) {
+    w("storey_height = " + q(c.say(f.f2f, "the storey height")) + "   # the Storeys block's Floor-to-floor");
+  }
+  storeyKeys(w, c.params, c.say);
   w("");
   writeGrid(w, c);
+  if (st) {
+    w("");
+    w("# ── the storeys, bottom up, from the Storeys block (no floors traced yet) ──");
+    st.rows.forEach(function (r) {
+      w("[[storeys]]");
+      w("level = " + q(sayQ(r.levelN, qu)) + "   # storey " + r.num + (r.atypical ? ", atypical" : ""));
+      w("height = " + q(sayQ(r.heightN, qu)));
+    });
+  }
   var largest = c.largest();
   var text = finishText(out, out.length, [], c.warnings, largest, qu, c.gridLargest).replace("[assemblies]\n", "");
   return {
@@ -2401,6 +2514,7 @@ function gridAlone(project, opts, c) {
     quantum: qu,
     refused: null,
     plans: 0,
+    storeys: st ? st.rows.length : 0,
     gridAlone: true
   };
 }
