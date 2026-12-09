@@ -136,8 +136,7 @@ const STATES = [
   { name: "obc", url: "/obcmatrix.html", wait: 3000, run: expandAll },
   { name: "obc-menus", url: "/obcmatrix.html", wait: 3000, run: openMenus },
   { name: "f280", url: "/f280-summary.html" },
-  { name: "deps", url: "/dependencies.html", wait: 4000 },
-  { name: "database", url: "/database.html", wait: 3000 }
+  { name: "deps", url: "/dependencies.html", wait: 4000 }
 ];
 
 // The PC pass: every family the pages name, as Windows would draw it (its faces' metrics, as near as a Mac has them)
