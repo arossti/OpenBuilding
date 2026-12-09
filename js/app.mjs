@@ -13,7 +13,8 @@ import {
   WIN_EDGE,
   DOOR_EDGE,
   DOOR_FILL,
-  WIN_FILL
+  WIN_FILL,
+  STAIR_EDGE
 } from "./config.mjs";
 import * as Loader from "./pdf-loader.mjs";
 import * as SheetClassifier from "./sheet-classifier.mjs";
@@ -29,7 +30,14 @@ import * as IDBStore from "./shared/indexed-db-store.mjs";
 import { exportDxf } from "./dxf-export.mjs";
 import * as GridTool from "./grid-tool.mjs";
 import { wireMenubar } from "./menubar.mjs";
-import { toDescription, sayFine, roofQuestion } from "./description-export.mjs";
+import {
+  toDescription,
+  sayFine,
+  roofQuestion,
+  floorUnder,
+  stairHoleRefusal,
+  regimeOfPart
+} from "./description-export.mjs";
 import { snapWallPoint, latticeOf } from "./wall-snap.mjs";
 import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDoor, dragNode } from "./door-plan.mjs";
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
@@ -180,6 +188,7 @@ function init() {
   _bindJsonImport();
   _bindToolbar();
   _bindKeyboard();
+  _wireObcPart();
 
   // Sync the component-tag select with the starting tool (navigate ⇒ hidden).
   _rebuildComponentTagSelect();
@@ -758,7 +767,11 @@ function _handleOverlayClick(e) {
   // polygon. Calibrate for the same reason — a user who calibrates after
   // areas have been drawn (rare but real) shouldn't modify geometry.
   var skipsPolygonEdit =
-    _currentTool === "polyline" || _currentTool === "ruler" || _currentTool === "calibrate" || _currentTool === "stamp";
+    _currentTool === "polyline" ||
+    _currentTool === "ruler" ||
+    _currentTool === "calibrate" ||
+    _currentTool === "stamp" ||
+    _currentTool === "stair";
 
   // Priority 1: Click near an existing vertex — start drag
   // (the door tool leaves the runs alone: a door sits on them)
@@ -828,6 +841,7 @@ function _handleOverlayClick(e) {
   else if (_currentTool === "measure") _handleMeasureClick(pt);
   else if (_currentTool === "window") _handleWindowClick(pt);
   else if (_currentTool === "door") _handleDoorClick(pt);
+  else if (_currentTool === "stair") _handleStairClick(pt);
   else if (_currentTool === "polyline") _handlePolylineClick(pt);
   else if (_currentTool === "calibrate") _handleCalibrateClick(pt);
   else if (_currentTool === "ruler") _handleRulerClick(pt);
@@ -875,6 +889,7 @@ function _bindDragEnd() {
       calibrate: "crosshair",
       ruler: "crosshair",
       gridangle: "crosshair",
+      stair: "crosshair",
       stamp: "copy",
       navigate: "default"
     };
@@ -1141,7 +1156,62 @@ function _gridSaid() {
 // Render the Geometry Parameters panel in the sidebar. Values persist via
 // ProjectStore.setParam → project.params → IndexedDB (where BEAMweb picks
 // them up as a fallback when its own StateManager param_* are blank).
+/* ── The OBC Part: the OBC Matrix's Part menu, mirrored (Andy 2026-12-09) ──
+ * One Part in this browser for both apps (OBC_Current_Part, as the matrix and
+ * V3 keep it), copied into the project (param_obc_part) so its description
+ * carries it: a stair hole's regime by default (regimeOfPart). A project
+ * opened with its own Part sets the browser's; a project without one takes
+ * the browser's; a change in the matrix's tab reaches this one. */
+var OBC_PART_KEY = "OBC_Current_Part";
+var OBC_PART_SHORT = { 2: "Part 2", 3: "Part 3", 9: "Part 9", 10: "Part 10", 11: "Part 11" };
+function _showObcPart() {
+  var p = ProjectStore.getParam("param_obc_part");
+  var btn = document.getElementById("to-menu-part");
+  if (btn) btn.textContent = OBC_PART_SHORT[p] || "Part";
+  document.querySelectorAll("[data-part]").forEach(function (item) {
+    item.classList.toggle("active", parseInt(item.getAttribute("data-part"), 10) === p);
+  });
+}
+function setObcPart(n, fromBrowser) {
+  n = parseInt(n, 10);
+  if (!OBC_PART_SHORT[n]) return;
+  ProjectStore.setParam("param_obc_part", n);
+  if (!fromBrowser) {
+    try {
+      localStorage.setItem(OBC_PART_KEY, String(n));
+    } catch {
+      /* private mode: the project still keeps it */
+    }
+  }
+  _showObcPart();
+  _refreshMeasurements();
+  var r = regimeOfPart(n);
+  setStatus(
+    OBC_PART_SHORT[n] + (r ? ": stair holes are " + r + " unless set" : ": stair holes say their own regime"),
+    "ready"
+  );
+}
+function _syncObcPart() {
+  var p = ProjectStore.getParam("param_obc_part");
+  var b = parseInt(localStorage.getItem(OBC_PART_KEY), 10);
+  if (OBC_PART_SHORT[p]) {
+    if (b !== p) localStorage.setItem(OBC_PART_KEY, String(p));
+  } else if (OBC_PART_SHORT[b]) ProjectStore.setParam("param_obc_part", b);
+  _showObcPart();
+}
+function _wireObcPart() {
+  document.querySelectorAll("[data-part]").forEach(function (item) {
+    item.addEventListener("click", function () {
+      setObcPart(item.getAttribute("data-part"));
+    });
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === OBC_PART_KEY && OBC_PART_SHORT[parseInt(e.newValue, 10)]) setObcPart(e.newValue, true);
+  });
+}
+
 function _renderParamsPanel() {
+  _syncObcPart();
   if (!els.paramsPanel) return;
   var imp = _panelImperial();
   var lu = imp ? "ft" : "m";
@@ -1607,6 +1677,51 @@ function _handleDoorClick(pt) {
   }
 }
 
+// The Stair tool (Andy 2026-12-09, ABCD BUILDING-GENERATION §9.13): a stair is
+// said by the HOLE it fits in. Two clicks: the first corner is the foot of
+// the first run, the second its opposite; ABCD chooses the stair (straight,
+// U, L) from the storey's floor-to-floor. The hole stands in a traced floor,
+// and is refused while that storey has no height.
+var _rectTool = null;
+function _handleStairClick(pt) {
+  if (!_rectStart) {
+    if (!ScaleManager.isCalibrated(_currentPage)) {
+      setStatus("No confirmed scale. Press S to set scale first: a stair hole is a length on the plan.", "error");
+      return;
+    }
+    var upm = ScaleManager.pdfToMetres(_currentPage, 1);
+    var floor = floorUnder(PolygonTool.getPolygons(_currentPage), pt, upm ? 0.05 / upm : 0);
+    if (!floor) {
+      setStatus("A stair hole stands in a traced floor: click inside a floor slab on this plan", "error");
+      return;
+    }
+    ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
+    var refusal = stairHoleRefusal(ProjectStore.getProject(), floor);
+    if (refusal) {
+      setStatus(refusal, "error");
+      return;
+    }
+    _rectStart = pt;
+    _rectTool = "stair";
+    setStatus("Now the opposite corner of the hole (the foot is the corner you clicked)", "busy");
+  } else {
+    var foot = _rectStart;
+    _rectStart = null;
+    _rectCurrent = null;
+    _rectTool = null;
+    if (Math.abs(pt.x - foot.x) < 1 || Math.abs(pt.y - foot.y) < 1) {
+      setStatus("A stair hole needs a width and a length: click the foot again, then the opposite corner", "error");
+      Viewer.requestRedraw();
+      return;
+    }
+    PolygonTool.addStairHole(_currentPage, foot, pt);
+    _refreshMeasurements();
+    ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
+    setStatus("Stair hole placed: ABCD fits the stair to it. Click the next hole's foot.", "ready");
+  }
+  Viewer.requestRedraw();
+}
+
 function _handlePolylineClick(pt) {
   if (!ScaleManager.isCalibrated(_currentPage) && !PolygonTool.isDrawing()) {
     setStatus("No confirmed scale. Press S to set scale first, or measurements will be uncalibrated.", "error");
@@ -1932,6 +2047,7 @@ function _handleOverlayMouseMove(e) {
     _currentTool === "measure" ||
     _currentTool === "window" ||
     _currentTool === "door" ||
+    _currentTool === "stair" ||
     _currentTool === "calibrate" ||
     _currentTool === "ruler" ||
     _currentTool === "stamp"
@@ -1956,8 +2072,9 @@ function _handleOverlayMouseMove(e) {
   // Rubber-band rectangle preview
   if (
     _rectStart &&
-    (_currentTool === "measure" || _currentTool === "window" || _currentTool === "door") &&
-    _measureMethod === "rectangle"
+    (_currentTool === "stair" ||
+      ((_currentTool === "measure" || _currentTool === "window" || _currentTool === "door") &&
+        _measureMethod === "rectangle"))
   ) {
     _rectCurrent = _snapTarget ? { x: _snapTarget.x, y: _snapTarget.y } : pt;
     Viewer.requestRedraw();
@@ -2007,6 +2124,7 @@ function _handleOverlayMouseMove(e) {
     calibrate: "crosshair",
     ruler: "crosshair",
     gridangle: "crosshair",
+    stair: "crosshair",
     stamp: "copy",
     navigate: "default"
   };
@@ -2422,6 +2540,10 @@ function _drawSnapIndicator(ctx) {
 
 function _drawRectPreview(ctx) {
   if (!_rectStart || !_rectCurrent) return;
+  if (_currentTool === "stair") {
+    PolygonTool.drawStairHole(ctx, _rectStart, _rectCurrent, { preview: true, nodes: true });
+    return;
+  }
   var p1 = Viewer.pdfToCanvas(_rectStart);
   var p2 = Viewer.pdfToCanvas(_rectCurrent);
   var x = Math.min(p1.x, p2.x);
@@ -2488,6 +2610,16 @@ function setTool(tool) {
   _doorHinge = null;
   _gridAngleP1 = null;
   if (tool === "gridangle") setStatus("Angled gridline: click two points along it, a vertex to a vertex", "busy");
+  if (tool !== "stair" && _rectStart && _rectTool === "stair") {
+    _rectStart = null;
+    _rectCurrent = null;
+    _rectTool = null;
+  }
+  if (tool === "stair")
+    setStatus(
+      "Stair hole: click the FOOT of the first run (a corner, inside a traced floor), then the opposite corner",
+      "busy"
+    );
   _doorCursor = null;
   var dp = document.getElementById("door-product");
   if (dp) dp.style.display = tool === "door" ? "" : "none";
@@ -2503,6 +2635,7 @@ function setTool(tool) {
     calibrate: "crosshair",
     ruler: "crosshair",
     gridangle: "crosshair",
+    stair: "crosshair",
     stamp: "copy",
     navigate: "default"
   };
@@ -2713,6 +2846,9 @@ function _bindKeyboard() {
         break;
       case "g":
         setTool("gridangle");
+        break;
+      case "t":
+        setTool("stair");
         break;
       case "k":
         setTool("stamp");
@@ -2980,9 +3116,11 @@ function _updateMeasurements() {
   var allMeas = PolygonTool.getAllMeasurements(_currentPage);
   var polylines = [];
   var planDoors = [];
+  var stairHoles = [];
   var allPolys = PolygonTool.getPolygons(_currentPage);
   allPolys.forEach(function (p, i) {
     if (p.type === "plan_door") planDoors.push({ poly: p, polyIdx: i });
+    if (p.type === "stair_hole") stairHoles.push({ poly: p, polyIdx: i });
   });
   for (var pi = 0; pi < allMeas.length; pi++) {
     if (allMeas[pi].type === "polyline") {
@@ -2996,7 +3134,13 @@ function _updateMeasurements() {
     }
   }
 
-  if (walls.length === 0 && orphans.length === 0 && polylines.length === 0 && planDoors.length === 0) {
+  if (
+    walls.length === 0 &&
+    orphans.length === 0 &&
+    polylines.length === 0 &&
+    planDoors.length === 0 &&
+    stairHoles.length === 0
+  ) {
     els.measurePanel.innerHTML =
       "<p class='empty'>No measurements on this page.<br><span style='font-size:10px;color:var(--text-dim);'>Press <b>M</b> to measure areas, <b>W</b> for windows, <b>P</b> for polylines.</span></p>";
     return;
@@ -3194,6 +3338,50 @@ function _updateMeasurements() {
     html += "</tbody></table>";
   }
 
+  // ── Stair holes: the rectangle each stair fits in (no area: ABCD fills it) ──
+  if (stairHoles.length > 0) {
+    html += "<div class='measure-header' style='margin-top:8px;color:" + STAIR_EDGE + ";'>Stair holes</div>";
+    var partRegime = regimeOfPart(ProjectStore.getParam("param_obc_part"));
+    html +=
+      "<table><thead><tr><th>Label</th><th>Long \u00D7 short</th><th title='By Part: Part 3 Public, Parts 2, 9, 10 and 11 Private. A new stair the code makes Public (in a change of use or a renovation) says Public here'>Regime</th><th title='A tread\u2019s run, mm (blank: the regime\u2019s)'>Run</th><th title='The stair\u2019s width, mm (blank: the regime\u2019s)'>Width</th><th></th></tr></thead><tbody>";
+    stairHoles.forEach(function (d) {
+      var st = d.poly.stair || {};
+      var v = d.poly.vertices;
+      var xM = ScaleManager.pdfToMetres(_currentPage, Math.abs(v[1].x - v[0].x));
+      var yM = ScaleManager.pdfToMetres(_currentPage, Math.abs(v[1].y - v[0].y));
+      var sides =
+        xM !== null && yM !== null
+          ? Math.round(Math.max(xM, yM) * 1000) + " \u00D7 " + Math.round(Math.min(xM, yM) * 1000) + " mm"
+          : "\u2014";
+      html += "<tr style='color:" + STAIR_EDGE + ";'>";
+      html +=
+        "<td class='label-cell' data-poly-idx='" + d.polyIdx + "' title='Click to rename'>" + d.poly.label + "</td>";
+      html += "<td class='num'>" + sides + "</td>";
+      html += "<td><select class='stair-cell' data-key='regime' data-poly-idx='" + d.polyIdx + "'>";
+      [
+        ["", "By Part" + (partRegime ? " (" + partRegime + ")" : ": none")],
+        ["Private", "Private"],
+        ["Public", "Public"]
+      ].forEach(function (o) {
+        html +=
+          "<option value='" + o[0] + "'" + ((st.regime || "") === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
+      });
+      html += "</select></td>";
+      ["run_m", "width_m"].forEach(function (k) {
+        html +=
+          "<td><input class='stair-cell' data-key='" +
+          k +
+          "' data-poly-idx='" +
+          d.polyIdx +
+          "' size='5' placeholder='\u2014' value='" +
+          (st[k] > 0 ? Math.round(st[k] * 1000) : "") +
+          "'></td>";
+      });
+      html += "<td class='del-cell' data-poly-idx='" + d.polyIdx + "' title='Delete'>\u00D7</td></tr>";
+    });
+    html += "</tbody></table>";
+  }
+
   // Undo hint
   html += "<div class='measure-hint'>";
   html += "<span class='key-hint'>\u2318Z</span> Undo &nbsp;";
@@ -3236,6 +3424,37 @@ function _updateMeasurements() {
       PolygonTool.setDoorProduct(_currentPage, parseInt(this.dataset.polyIdx, 10), prod.id, prod.height_m);
       ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
       setStatus("Door: " + prod.label, "ready");
+    });
+  }
+
+  // A stair hole's regime, run and width (blank: unsaid)
+  var stairCells = els.measurePanel.querySelectorAll(".stair-cell");
+  for (var sc = 0; sc < stairCells.length; sc++) {
+    stairCells[sc].addEventListener("change", function () {
+      var key = this.dataset.key;
+      var idx = parseInt(this.dataset.polyIdx, 10);
+      var set = {};
+      if (key === "regime") set.regime = this.value || null;
+      else {
+        var text = this.value.trim();
+        if (!text) set[key] = null;
+        else {
+          var parsed = parseLevels(text, false);
+          if (parsed.error || parsed.levels.length !== 1 || !(parsed.levels[0] > 0)) {
+            setStatus(
+              "A stair's " + (key === "run_m" ? "run" : "width") + " is a length: say 280 (mm) or 0.280 (m)",
+              "error"
+            );
+            _refreshMeasurements();
+            return;
+          }
+          set[key] = parsed.levels[0];
+        }
+      }
+      PolygonTool.setStairHole(_currentPage, idx, set);
+      ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
+      _refreshMeasurements();
+      setStatus("Stair hole: " + (key === "regime" ? "regime" : key === "run_m" ? "run" : "width") + " set", "ready");
     });
   }
 

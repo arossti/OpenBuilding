@@ -3898,7 +3898,8 @@ body.reference-mode .op-v3 input:disabled {
   color: var(--text);
   white-space: nowrap;
 }
-html.app-obc .op-menu .dropdown-item.active {
+html.app-obc .op-menu .dropdown-item.active,
+html.app-takeoffeh .op-menu .dropdown-item[data-part].active {
   background: transparent;
   color: var(--accent-lit);
 }

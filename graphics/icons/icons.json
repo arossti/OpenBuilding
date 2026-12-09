@@ -67,6 +67,6 @@
     "flame",
     "cloud"
   ],
-  "abcd": ["polygons", "polylines", "openings.windows", "openings.doors"],
+  "abcd": ["polygons", "polylines", "openings.windows", "openings.doors", "stair"],
   "brand": ["github"]
 }

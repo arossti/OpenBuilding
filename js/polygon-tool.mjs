@@ -14,7 +14,9 @@ import {
   DOOR_EDGE,
   DOOR_FILL,
   WIN_FILL,
-  POLYLINE_EDGE
+  POLYLINE_EDGE,
+  STAIR_EDGE,
+  STAIR_FILL
 } from "./config.mjs";
 import { leafEnd } from "./door-plan.mjs";
 
@@ -25,7 +27,8 @@ var _colorIdx = 0,
   _nextId = 1,
   _nextWinId = 1,
   _nextDoorId = 1,
-  _nextLineId = 1;
+  _nextLineId = 1,
+  _nextStairId = 1;
 // Ids are the time plus a counter: two polygons made in one millisecond (a
 // script, or a stamp of copies) must not share one.
 var _idSeq = 0;
@@ -244,7 +247,7 @@ export function buildAssociationMap(pageNum) {
   // wall/window association.
   for (var i = 0; i < polys.length; i++) {
     if (!polys[i].closed) continue;
-    if (polys[i].type === "polyline" || polys[i].type === "plan_door") continue;
+    if (polys[i].type === "polyline" || polys[i].type === "plan_door" || polys[i].type === "stair_hole") continue;
     var m = getMeasurement(pageNum, i);
     if (!m) continue;
     var entry = { measurement: m, polyIdx: i, vertices: polys[i].vertices };
@@ -314,6 +317,24 @@ export function getMeasurement(pageNum, polyIdx) {
       widthM: wM,
       calibrated: calibrated,
       door: poly.door || null,
+      component: null,
+      scope: bridge.scope
+    };
+  }
+
+  if (poly.type === "stair_hole") {
+    // A stair hole: the rectangle a stair must fit in, [foot's corner, far
+    // corner]. Its sides, never an area: it is no floor and no opening.
+    var pa = poly.vertices[0];
+    var pb = poly.vertices[1] || pa;
+    return {
+      id: poly.id,
+      label: poly.label,
+      type: "stair_hole",
+      mode: "net",
+      xM: ScaleManager.pdfToMetres(pageNum, Math.abs(pb.x - pa.x)),
+      yM: ScaleManager.pdfToMetres(pageNum, Math.abs(pb.y - pa.y)),
+      calibrated: calibrated,
       component: null,
       scope: bridge.scope
     };
@@ -415,6 +436,10 @@ function _drawPoly(ctx, poly) {
   if (verts.length === 0) return;
   if (poly.type === "plan_door") {
     drawPlanDoor(ctx, verts[0], verts[1], (poly.door && poly.door.toward) || null, { label: poly.label, nodes: true });
+    return;
+  }
+  if (poly.type === "stair_hole") {
+    drawStairHole(ctx, verts[0], verts[1], { label: poly.label, nodes: true });
     return;
   }
 
@@ -596,6 +621,112 @@ export function drawPlanDoor(ctx, hinge, strike, toward, o) {
     ctx.fillStyle = "rgba(0,0,0,0.7)";
     ctx.fillRect(mx - tw / 2 - 4, my - 9, tw + 8, 18);
     ctx.fillStyle = DOOR_EDGE;
+    ctx.fillText(o.label, mx, my);
+  }
+  ctx.restore();
+}
+
+/**
+ * Add a stair hole (the Stair tool, Andy 2026-12-09: a stair is said by the
+ * hole it fits in, ABCD chooses the stair): [foot, far], the FIRST corner
+ * clicked the foot of the first run, the second its opposite. The order is the
+ * meaning, so the two points are kept as clicked. Returns its index.
+ */
+export function addStairHole(pageNum, foot, far) {
+  if (!_polygons[pageNum]) _polygons[pageNum] = [];
+  _pushUndo(pageNum);
+  _polygons[pageNum].push({
+    id: _newId("stair_"),
+    label: "Stair " + _nextStairId++,
+    vertices: [
+      { x: foot.x, y: foot.y },
+      { x: far.x, y: far.y }
+    ],
+    closed: true,
+    type: "stair_hole",
+    mode: "net",
+    color: STAIR_EDGE,
+    component: null,
+    depth_m: null,
+    sheet_id: null,
+    sheet_class: null,
+    assembly_preset: null,
+    scope: "building",
+    same_as: null,
+    // its own settings, each null for unsaid: regime "Private" | "Public" (null: by the OBC Part), run_m, width_m
+    stair: { regime: null, run_m: null, width_m: null },
+    _shrinkCandidates: null,
+    _pageNum: pageNum
+  });
+  return _polygons[pageNum].length - 1;
+}
+
+/** A stair hole's settings: { regime, run_m, width_m } merged in (null clears one). */
+export function setStairHole(pageNum, polyIdx, settings) {
+  var p = (_polygons[pageNum] || [])[polyIdx];
+  if (!p || p.type !== "stair_hole") return;
+  _pushUndo(pageNum);
+  p.stair = Object.assign({ regime: null, run_m: null, width_m: null }, p.stair || {}, settings);
+}
+
+/**
+ * A stair hole: its rectangle, and an arrow from the foot's corner up the
+ * longer side (ABCD lays the first run along it; a square: along x), on the
+ * side the far corner is. Page points in; `o` = { label, nodes, preview }.
+ */
+export function drawStairHole(ctx, foot, far, o) {
+  o = o || {};
+  if (!foot || !far) return;
+  var a = Viewer.pdfToCanvas(foot);
+  var b = Viewer.pdfToCanvas(far);
+  var w = b.x - a.x;
+  var h = b.y - a.y;
+  if (Math.abs(w) < 1 && Math.abs(h) < 1) return;
+  ctx.save();
+  ctx.globalAlpha = o.preview ? 0.75 : 1;
+  ctx.fillStyle = STAIR_FILL;
+  ctx.fillRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(w), Math.abs(h));
+  ctx.strokeStyle = STAIR_EDGE;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(w), Math.abs(h));
+  ctx.setLineDash([]);
+  // the run's arrow: from the foot, along the longer side, a quarter in
+  var alongX = Math.abs(far.x - foot.x) >= Math.abs(far.y - foot.y);
+  var inset = 0.25;
+  var s = alongX ? { x: a.x, y: a.y + h * inset } : { x: a.x + w * inset, y: a.y };
+  var e = alongX ? { x: a.x + w * 0.85, y: s.y } : { x: s.x, y: a.y + h * 0.85 };
+  var ang = Math.atan2(e.y - s.y, e.x - s.x);
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(s.x, s.y);
+  ctx.lineTo(e.x, e.y);
+  ctx.moveTo(e.x - 10 * Math.cos(ang - 0.45), e.y - 10 * Math.sin(ang - 0.45));
+  ctx.lineTo(e.x, e.y);
+  ctx.lineTo(e.x - 10 * Math.cos(ang + 0.45), e.y - 10 * Math.sin(ang + 0.45));
+  ctx.stroke();
+  if (o.nodes) {
+    // the foot's node filled, the far corner's white (as a door's hinge and strike)
+    [a, b].forEach(function (p, i) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = i === 0 ? STAIR_EDGE : "#fff";
+      ctx.fill();
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+    });
+  }
+  if (o.label) {
+    var mx = (a.x + b.x) / 2;
+    var my = (a.y + b.y) / 2;
+    ctx.font = "bold 12px Helvetica Neue, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    var tw = ctx.measureText(o.label).width;
+    ctx.fillStyle = "rgba(0,0,0,0.7)";
+    ctx.fillRect(mx - tw / 2 - 4, my - 9, tw + 8, 18);
+    ctx.fillStyle = STAIR_EDGE;
     ctx.fillText(o.label, mx, my);
   }
   ctx.restore();
@@ -842,7 +973,8 @@ export function hitTestEdge(pageNum, pt, radiusPdf, opts) {
   var bestDist = radiusPdf;
 
   for (var i = 0; i < polys.length; i++) {
-    if (!polys[i].closed || polys[i].type === "plan_door") continue;
+    // a door's or a stair hole's two points are no edges to insert a vertex on
+    if (!polys[i].closed || polys[i].type === "plan_door" || polys[i].type === "stair_hole") continue;
     if (opts && opts.skipPolylines && polys[i].type === "polyline") continue;
     var verts = polys[i].vertices;
     var n = verts.length;
@@ -1256,6 +1388,7 @@ export function reset() {
   _nextWinId = 1;
   _nextDoorId = 1;
   _nextLineId = 1;
+  _nextStairId = 1;
   _undoStack = [];
   _redoStack = [];
 }
@@ -1286,6 +1419,7 @@ export function loadPolygons(pageNum, polygons) {
       same_as: p.same_as || null,
       foundation_preset: p.foundation_preset || null,
       door: p.door || null,
+      stair: p.stair || null,
       _shrinkCandidates: p._shrinkCandidates || null,
       _pageNum: pageNum
     };
@@ -1294,16 +1428,19 @@ export function loadPolygons(pageNum, polygons) {
   var areaCount = 0,
     winCount = 0,
     doorCount = 0,
-    lineCount = 0;
+    lineCount = 0,
+    stairCount = 0;
   for (var i = 0; i < _polygons[pageNum].length; i++) {
     var t = _polygons[pageNum][i].type;
     if (t === "window") winCount++;
     else if (t === "door" || t === "plan_door") doorCount++;
     else if (t === "polyline") lineCount++;
+    else if (t === "stair_hole") stairCount++;
     else areaCount++;
   }
   if (areaCount >= _nextId) _nextId = areaCount + 1;
   if (winCount >= _nextWinId) _nextWinId = winCount + 1;
   if (doorCount >= _nextDoorId) _nextDoorId = doorCount + 1;
   if (lineCount >= _nextLineId) _nextLineId = lineCount + 1;
+  if (stairCount >= _nextStairId) _nextStairId = stairCount + 1;
 }

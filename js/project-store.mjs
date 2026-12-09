@@ -114,7 +114,9 @@ export function savePolygons(pageNum, polygons) {
         // a basement slab's foundation walls' assembly (the slab's is assembly_preset)
         foundation_preset: p.foundation_preset || null,
         // a door in a run (js/door-plan.mjs): { host, toward, product, height_m }
-        door: p.door || null
+        door: p.door || null,
+        // a stair hole's own settings (the Stair tool): { regime, run_m, width_m }, each null for unsaid
+        stair: p.stair || null
       };
     });
     _touch();
