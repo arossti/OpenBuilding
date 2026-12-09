@@ -2714,6 +2714,104 @@ function setTool(tool) {
 /* ── Undo / Redo — one order across polygons, rulers and the grid (⌘Z / ⇧⌘Z, Edit menu) ── */
 
 // A grid step on another page is undone there, and said so.
+// Edit ▸ Copy Grids (Andy 2026-12-09): the nearest earlier page's grid pasted
+// onto this page where it stands on the sheet (GridTool.copyGrid), so grid A is
+// one line on every sheet, each family moved whole to this sheet's own lines
+// when the sheets do not register. From a page of this page's class (plan,
+// elevation …) and scale; refused when the sheets differ in size.
+function _sheetName(pg) {
+  var d = ProjectStore.getPage(pg) || {};
+  var id = d.sheetId;
+  return "page " + pg + (id ? " (" + id + ")" : "");
+}
+
+function copyGrids() {
+  var to = _currentPage;
+  if (!to) return;
+  var kind = (ProjectStore.getPage(to) || {}).classification || null;
+  var ratio = ScaleManager.getRatio(to);
+  var from = 0;
+  var skipped = [];
+  for (var p = to - 1; p >= 1 && !from; p--) {
+    if (!GridTool.getGrid(p)) continue;
+    var pk = (ProjectStore.getPage(p) || {}).classification || null;
+    var pr = ScaleManager.getRatio(p);
+    if (kind && pk && pk !== kind) continue; // a plan's grid on plans, an elevation's on elevations
+    if (ratio && pr && Math.abs(pr - ratio) > 1e-6 * ratio) {
+      skipped.push(_sheetName(p) + " is " + ScaleManager.getRatioLabel(p));
+      continue;
+    }
+    from = p;
+  }
+  if (!from) {
+    setStatus(
+      "Copy Grids: no earlier " +
+        (kind ? kind + " " : "") +
+        "page" +
+        (ratio ? " at " + ScaleManager.getRatioLabel(to) : "") +
+        " has grid lines" +
+        (skipped.length ? " (" + skipped.join("; ") + ")" : ""),
+      "error"
+    );
+    return;
+  }
+  Promise.all([Loader.getPageSize(from), Loader.getPageSize(to)]).then(function (s) {
+    if (_currentPage !== to) return;
+    if (Math.abs(s[0].width - s[1].width) > 1 || Math.abs(s[0].height - s[1].height) > 1) {
+      var sz = function (z) {
+        return Math.round(z.width) + " \u00D7 " + Math.round(z.height) + " pt";
+      };
+      setStatus(
+        "Copy Grids: " +
+          _sheetName(from) +
+          " is " +
+          sz(s[0]) +
+          ", this page " +
+          sz(s[1]) +
+          ": the sheets differ in size",
+        "error"
+      );
+      return;
+    }
+    var had = GridTool.getGrid(to);
+    var r = GridTool.copyGrid(from, to);
+    if (!r) return;
+    var moved = function (d, ways) {
+      if (!d) return null;
+      var m = ScaleManager.pdfToMetres(to, Math.abs(d));
+      var mm = m !== null ? Math.round(m * 1000) : null;
+      return (
+        (mm === null ? Math.abs(d).toFixed(2) + " pt" : mm < 1 ? "under 1 mm" : mm + " mm") + " " + ways[d > 0 ? 1 : 0]
+      );
+    };
+    var said = [];
+    var off = false;
+    if (r.shift) {
+      var a = moved(r.shift.num, ["left", "right"]);
+      var b = moved(r.shift.let, ["up", "down"]);
+      if (a) said.push("numbers moved " + a);
+      if (b) said.push("letters moved " + b);
+      if (!a && !b) said.push("where it stood on the sheet");
+      said.push(r.on + " of " + r.of + " square lines on this sheet's lines");
+      off = r.of > 0 && r.on * 2 < r.of;
+    } else said.push("where it stood on the sheet (this sheet's lines not read yet)");
+    if (off) said.push("most do not stand on this sheet's lines: check it, or \u2318Z");
+    setStatus(
+      "Grid copied from " +
+        _sheetName(from) +
+        ": " +
+        r.lines +
+        " line" +
+        (r.lines > 1 ? "s" : "") +
+        (had ? ", replacing this page's " + had.lines.length : "") +
+        " \u00B7 " +
+        said.join(" \u00B7 ") +
+        (off ? "" : " \u00B7 \u2318Z undoes it"),
+      off ? "error" : "ready"
+    );
+  });
+}
+
 function _gridStep(pg, what) {
   if (pg == null) return;
   setStatus(what + " grid" + (pg !== _currentPage ? " (page " + pg + ")" : ""), "ready");
@@ -5342,6 +5440,7 @@ window.PP = {
   exportDescription: exportDescription,
   undo: undo,
   redo: redo,
+  copyGrids: copyGrids,
   openPdf: function () {
     els.fileInput.click();
   },

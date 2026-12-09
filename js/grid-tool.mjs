@@ -189,6 +189,111 @@ function restore(pageNum, state) {
   _hooks.redraw();
 }
 
+/**
+ * Edit ▸ Copy Grids (Andy 2026-12-09): one page's grid pasted onto another, its
+ * typed names and 1/A corner with it, so a line is the same line on every sheet
+ * (no redraw, no drift between lines). A set's sheets need not register (Christin's
+ * A101 plan sits 2.79 pt right of A100's on the paper): each family is moved
+ * whole, never a line alone, by the one offset that sets the most of its square
+ * lines on this sheet's own lines (its drawn grid, ICF cores, wall centres and
+ * faces), when at least half of them and two agree; else it stands where it was.
+ * Replaces the page's grid; one undo step.
+ * → null (nothing to copy), or { lines, shift: { num, let } (page points; null:
+ *   this sheet's lines not read yet), on, of (square lines on this sheet's lines) }.
+ */
+var REG_REACH = 6; // page points: the furthest a family is moved to its sheet (2 mm on paper)
+var REG_TOL = 0.25; // page points: a line on a sheet's line
+
+export function copyGrid(fromPage, toPage) {
+  var src = _grids[fromPage];
+  if (!src || !src.lines.length || fromPage === toPage) return null;
+  closeCard();
+  _anglePick = null;
+  _drag = null;
+  _loadRaw(toPage, JSON.parse(rawGrid(fromPage)));
+  var t = _targets[toPage];
+  var shift = null;
+  if (t && t !== "pending") {
+    shift = { num: _register(_grids[toPage].lines, "num", t.v), let: _register(_grids[toPage].lines, "let", t.h) };
+    _shiftGrid(_grids[toPage].lines, shift.num, shift.let);
+  }
+  if (toPage === _page) _syncCornerChip();
+  commit(toPage);
+  _hooks.redraw();
+  var on = linesOnSheet(toPage, REG_TOL);
+  return { lines: src.lines.length, shift: shift, on: on ? on.on : null, of: on ? on.of : null };
+}
+
+// The one offset that sets the most of a family's square lines on the sheet's
+// lines; of offsets setting as many, the one leaving them nearest their lines.
+function _register(lines, fam, targets) {
+  var sq = lines.filter(function (l) {
+    return l.fam === fam && !l.dir;
+  });
+  if (!sq.length || !targets || !targets.length) return 0;
+  function fit(off) {
+    var n = 0;
+    var res = 0;
+    sq.forEach(function (l) {
+      var d = Infinity;
+      targets.forEach(function (c) {
+        d = Math.min(d, Math.abs(c.pos - (l.pos + off)));
+      });
+      if (d <= REG_TOL) {
+        n++;
+        res += d;
+      }
+    });
+    return { off: off, n: n, res: res };
+  }
+  var best = fit(0);
+  sq.forEach(function (l) {
+    targets.forEach(function (c) {
+      var off = c.pos - l.pos;
+      if (Math.abs(off) > REG_REACH) return;
+      var f = fit(off);
+      if (f.n > best.n || (f.n === best.n && f.res < best.res - 1e-6)) best = f;
+    });
+  });
+  return best.n >= Math.max(2, Math.ceil(sq.length / 2)) ? best.off : 0;
+}
+
+// Move a page's grid by dx (its numbered lines) and dy (its lettered lines). An
+// angled line moves by both: its picks with them, its anchor along its centre line.
+function _shiftGrid(lines, dx, dy) {
+  if (!dx && !dy) return;
+  lines.forEach(function (l) {
+    if (!l.dir) {
+      l.pos += l.fam === "num" ? dx : dy;
+      return;
+    }
+    l.pos += l.fam === "num" ? dx - (dy * l.dir.x) / l.dir.y : dy - (dx * l.dir.y) / l.dir.x;
+    if (l.pick)
+      l.pick = l.pick.map(function (q) {
+        return { x: q.x + dx, y: q.y + dy };
+      });
+  });
+}
+
+/**
+ * How many of a page's square lines lie on a line the sheet draws (its grid,
+ * ICF cores, wall centres and faces: the snap targets), within `tol` page
+ * points: { on, of }, or null while the targets are prepared.
+ */
+export function linesOnSheet(pageNum, tol) {
+  var t = _targets[pageNum];
+  if (!t || t === "pending") return null;
+  var square = ((_grids[pageNum] || {}).lines || []).filter(function (l) {
+    return !l.dir;
+  });
+  var on = square.filter(function (l) {
+    return (l.fam === "num" ? t.v : t.h).some(function (c) {
+      return Math.abs(c.pos - l.pos) <= tol;
+    });
+  }).length;
+  return { on: on, of: square.length };
+}
+
 /** Undo the last grid change: its page number, or null when there is none. */
 export function undo() {
   var h = _undo.pop();
