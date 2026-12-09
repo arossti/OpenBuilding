@@ -14,7 +14,9 @@ import {
   DOOR_EDGE,
   DOOR_FILL,
   WIN_FILL,
-  STAIR_EDGE
+  STAIR_EDGE,
+  STAIR_REFUSED,
+  POLYLINE_EDGE
 } from "./config.mjs";
 import * as Loader from "./pdf-loader.mjs";
 import * as SheetClassifier from "./sheet-classifier.mjs";
@@ -193,6 +195,16 @@ function init() {
   _bindKeyboard();
   _wireObcPart();
   PolygonTool.setStairFitter(_stairFit);
+  // the canvas's colours (js/config.mjs), one source for the panels' CSS (obstyles.css §5: var(--to-win) …)
+  [
+    ["--to-win", WIN_EDGE],
+    ["--to-door", DOOR_EDGE],
+    ["--to-stair", STAIR_EDGE],
+    ["--to-stair-refused", STAIR_REFUSED],
+    ["--to-polyline", POLYLINE_EDGE]
+  ].forEach(function (c) {
+    document.documentElement.style.setProperty(c[0], c[1]);
+  });
 
   // Sync the component-tag select with the starting tool (navigate ⇒ hidden).
   _rebuildComponentTagSelect();
@@ -1069,9 +1081,9 @@ var STOREY_PARAMS = [
   {
     id: "param_atypical",
     // Andy 2026-12-08: "phrase it like a question"
-    label: "Any atypical floors? List each as storey: height",
+    label: "Any atypical floors?",
     kind: "atypical",
-    tip: "A storey whose height is not Floor-to-floor, by its number: 3: 4.2, 7: 3.6 (metres) or 3: 13'-9\", 7: 12' (imperial)"
+    tip: "List each storey whose height is not Floor-to-floor as storey: height, by its number: 3: 4.2, 7: 3.6 (metres) or 3: 13'-9\", 7: 12' (imperial)"
   }
 ];
 
@@ -1157,7 +1169,7 @@ function _gridSaid() {
   );
 }
 
-// Render the Geometry Parameters panel in the sidebar. Values persist via
+// Render the Project Data panel in the sidebar. Values persist via
 // ProjectStore.setParam → project.params → IndexedDB (where BEAMweb picks
 // them up as a fallback when its own StateManager param_* are blank).
 /* ── The OBC Part: the OBC Matrix's Part menu, mirrored (Andy 2026-12-09) ──
@@ -1215,13 +1227,56 @@ function _wireObcPart() {
   });
 }
 
+// Project Data (Andy 2026-12-09): the panel folds under its header, as OBJECTIVE's
+// section cards do (.bw-asm-toggle), so the sheets keep the sidebar; kept in this
+// browser. What the panel feeds, once a hint under the header, is its tooltip.
+var PROJECT_DATA_KEY = "takeoffProjectDataOpen";
+var PROJECT_DATA_TIP =
+  "The project's storeys and building dimensions. OBJECTIVE takes them on import (perimeters \u2192 areas, areas \u2192 volumes); the storeys go to ABCD in the building description.";
+
+function _projectDataIsOpen() {
+  try {
+    return localStorage.getItem(PROJECT_DATA_KEY) !== "0";
+  } catch {
+    return true;
+  }
+}
+
+function _setProjectDataOpen(open) {
+  try {
+    localStorage.setItem(PROJECT_DATA_KEY, open ? "1" : "0");
+  } catch {
+    /* private mode: open for this page only */
+  }
+  _renderParamsPanel();
+}
+
+// Open Project Data at a field (a refusal that names it: the Stair tool's Floor-to-floor).
+function _openProjectData(paramId) {
+  if (!_projectDataIsOpen()) _setProjectDataOpen(true);
+  // after the click that asked: the canvas takes the focus back on its own click
+  setTimeout(function () {
+    var f = document.getElementById("pdf-param-" + paramId);
+    if (f) {
+      f.scrollIntoView({ block: "nearest" });
+      f.focus();
+    }
+  }, 0);
+}
+
 function _renderParamsPanel() {
   _syncObcPart();
   if (!els.paramsPanel) return;
   var imp = _panelImperial();
   var lu = imp ? "ft" : "m";
+  var open = _projectDataIsOpen();
   var html =
-    '<div class="pdf-params-header pdf-params-header-row">Geometry Parameters' +
+    '<div class="pdf-params-header pdf-params-header-row" title="' +
+    _esc(PROJECT_DATA_TIP) +
+    '"><button type="button" class="bw-asm-toggle pdf-params-fold" aria-expanded="' +
+    open +
+    '" aria-label="Fold Project Data"><svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-chevron-right"></use></svg></button>' +
+    '<span class="pdf-params-title">Project Data</span>' +
     '<span class="pdf-params-units" role="group" aria-label="Units">' +
     '<button type="button" data-units="metric" class="' +
     (imp ? "" : "active") +
@@ -1229,8 +1284,7 @@ function _renderParamsPanel() {
     '<button type="button" data-units="imperial" class="' +
     (imp ? "active" : "") +
     '" title="Lengths in feet and inches">Imperial</button></span></div>';
-  html +=
-    '<div class="pdf-params-hint">Fed to OBJECTIVE on import \u2014 lifts perimeters \u2192 areas + areas \u2192 volumes. The storeys go to ABCD in the building description.</div>';
+  html += '<div class="pdf-params-body"' + (open ? "" : " hidden") + ">";
   html += '<div class="pdf-params-sub">Storeys</div><div class="pdf-params-rows">';
   STOREY_PARAMS.forEach(function (p) {
     var v = ProjectStore.getParam(p.id);
@@ -1240,7 +1294,7 @@ function _renderParamsPanel() {
     if (p.kind === "numbering") {
       var gf = String(v == null ? "" : v);
       input =
-        '<select class="pdf-params-input" id="' +
+        '<select class="pdf-params-input pdf-params-short" id="' +
         id +
         '" data-param-key="' +
         p.id +
@@ -1260,7 +1314,7 @@ function _renderParamsPanel() {
       for (var c = p.min; c <= p.max; c++) opts.push(String(c));
       if (cn !== "" && opts.indexOf(cn) < 0) opts.push(cn);
       input =
-        '<select class="pdf-params-input" id="' +
+        '<select class="pdf-params-input pdf-params-short" id="' +
         id +
         '" data-param-key="' +
         p.id +
@@ -1293,25 +1347,26 @@ function _renderParamsPanel() {
         '" data-kind="length" />';
       unit = lu;
     }
+    var tick = "";
     if (p.kind === "grade") {
+      // the tick beside its label, so the input stands in the column with the others
       var on = !!ProjectStore.getParam("param_average_grade_on");
-      input =
-        '<span class="pdf-params-grade"><input type="checkbox" class="pdf-params-tick" title="Average Grade, ticked"' +
-        (on ? " checked" : "") +
-        " />" +
-        input.replace('class="pdf-params-input"', 'class="pdf-params-input"' + (on ? "" : " disabled")) +
-        "</span>";
+      tick =
+        '<input type="checkbox" class="pdf-params-tick" title="Average Grade, ticked"' + (on ? " checked" : "") + " />";
+      if (!on) input = input.replace('class="pdf-params-input"', 'class="pdf-params-input" disabled');
     }
     html +=
       '<div class="pdf-params-row' +
       (p.kind === "atypical" ? " pdf-params-row-wide" : "") +
       '" title="' +
       _esc(p.tip) +
-      '"><label class="pdf-params-label" for="' +
+      '"><span class="pdf-params-label">' +
+      tick +
+      '<label for="' +
       id +
       '">' +
       p.label +
-      "</label>" +
+      "</label></span>" +
       input +
       '<span class="pdf-params-unit">' +
       unit +
@@ -1344,7 +1399,9 @@ function _renderParamsPanel() {
       '">' +
       p.label +
       "</label>" +
-      '<input class="pdf-params-input" id="pdf-param-' +
+      '<input class="pdf-params-input' +
+      (len ? "" : " pdf-params-short") +
+      '" id="pdf-param-' +
       p.id +
       '" type="' +
       (len ? "text" : "number") +
@@ -1362,8 +1419,13 @@ function _renderParamsPanel() {
       "</span>" +
       "</div>";
   }
-  html += "</div>";
+  html += "</div></div>";
   els.paramsPanel.innerHTML = html;
+
+  els.paramsPanel.querySelector(".pdf-params-header").addEventListener("click", function (e) {
+    if (e.target.closest(".pdf-params-units")) return;
+    _setProjectDataOpen(!_projectDataIsOpen());
+  });
 
   els.paramsPanel.querySelectorAll(".pdf-params-units button").forEach(function (btn) {
     btn.addEventListener("click", function () {
@@ -1483,7 +1545,13 @@ function _pitchRow(p) {
     id +
     '">' +
     p.label +
-    '</label><input class="pdf-params-input' +
+    '</label><span class="pdf-params-pair"><span class="pdf-params-readout" title="The angle, a readout only">' +
+    (pt.rise2 !== undefined
+      ? pitchDegrees(pt.rise2).toFixed(1) + "°"
+      : old
+        ? "was " + pt.degrees.toFixed(1) + "°"
+        : "") +
+    '</span><input class="pdf-params-input pdf-params-short' +
     (old ? " pdf-params-bad" : "") +
     '" id="' +
     id +
@@ -1491,13 +1559,7 @@ function _pitchRow(p) {
     (pt.rise2 !== undefined ? pt.rise2 / 2 : "") +
     '" data-param-key="' +
     p.id +
-    '" data-kind="pitch" /><span class="pdf-params-unit">in 12 <span class="pdf-params-readout" title="The angle, a readout only">' +
-    (pt.rise2 !== undefined
-      ? pitchDegrees(pt.rise2).toFixed(1) + "°"
-      : old
-        ? "was " + pt.degrees.toFixed(1) + "°"
-        : "") +
-    "</span></span></div>"
+    '" data-kind="pitch" /></span><span class="pdf-params-unit">in 12</span></div>'
   );
 }
 
@@ -1520,7 +1582,7 @@ function _northRow(p) {
     id +
     '">' +
     p.label +
-    '</label><input class="pdf-params-input" id="' +
+    '</label><input class="pdf-params-input pdf-params-short" id="' +
     id +
     '" type="number" step="1" min="-179" max="360" value="' +
     shown +
@@ -1760,6 +1822,7 @@ function _handleStairClick(pt) {
     var refusal = stairHoleRefusal(ProjectStore.getProject(), floor);
     if (refusal) {
       setStatus(refusal, "error");
+      _openProjectData("param_wall_height_m");
       return;
     }
     _rectStart = pt;
@@ -3149,10 +3212,10 @@ function _updateSheetInfo(pageData) {
     html += "<br><span class='scale-badge scale-verified'>" + ratioLabel + " \u2713</span>";
   } else if (scaleState === "accepted") {
     html += "<br><span class='scale-badge scale-accepted'>" + ratioLabel + " \u2713</span>";
-    html += " <span style='font-size:10px;color:var(--text-dim);'>C to verify</span>";
+    html += " <span class='to-hint'>C to verify</span>";
   } else if (scaleState === "pending") {
     html += "<br><span class='scale-badge scale-pending'>" + ratioLabel + " ?</span>";
-    html += " <span style='font-size:10px;color:var(--text-dim);'>Press S</span>";
+    html += " <span class='to-hint'>Press S</span>";
   } else {
     html += "<br><span class='scale-badge scale-none'>No scale</span>";
   }
@@ -3305,7 +3368,7 @@ function _updateMeasurements() {
     stairHoles.length === 0
   ) {
     els.measurePanel.innerHTML =
-      "<p class='empty'>No measurements on this page.<br><span style='font-size:10px;color:var(--text-dim);'>Press <b>M</b> to measure areas, <b>W</b> for windows, <b>P</b> for polylines.</span></p>";
+      "<p class='empty'>No measurements on this page.<br><span class='to-hint'>Press <b>M</b> to measure areas, <b>W</b> for windows, <b>P</b> for polylines.</span></p>";
     return;
   }
 
@@ -3324,7 +3387,7 @@ function _updateMeasurements() {
     if (hasScale) {
       html += "<th>m\u00B2</th><th>ft\u00B2</th>";
     } else {
-      html += "<th colspan='2' style='color:var(--gold);font-size:10px;'>No scale \u2014 press S</th>";
+      html += "<th colspan='2' class='to-no-scale'>No scale \u2014 press S</th>";
     }
     html += "<th></th></tr></thead><tbody>";
 
@@ -3376,13 +3439,10 @@ function _updateMeasurements() {
 
       // Detail rows (hidden by default): gross + child windows
       if (hasChildren) {
-        html +=
-          "<tr class='detail-row' data-parent='" +
-          a +
-          "'><td style='padding-left:18px;font-size:10px;color:var(--text-dim);'>Gross</td>";
+        html += "<tr class='detail-row detail-gross' data-parent='" + a + "'><td>Gross</td>";
         if (hasScale && wm.areaM2 !== null) {
-          html += "<td class='num' style='font-size:10px;color:var(--text-dim);'>" + wm.areaM2.toFixed(2) + "</td>";
-          html += "<td class='num' style='font-size:10px;color:var(--text-dim);'>" + wm.areaFt2.toFixed(2) + "</td>";
+          html += "<td class='num'>" + wm.areaM2.toFixed(2) + "</td>";
+          html += "<td class='num'>" + wm.areaFt2.toFixed(2) + "</td>";
         } else {
           html += "<td colspan='2'></td>";
         }
@@ -3392,25 +3452,22 @@ function _updateMeasurements() {
           var child = wall.children[cj];
           var cm = child.measurement;
           var cPrefix = cm.mode !== "add" ? "\u2212" : "+";
-          html += "<tr class='detail-row' data-parent='" + a + "' style='color:" + WIN_EDGE + ";'>";
+          html += "<tr class='detail-row to-win' data-parent='" + a + "'>";
           html +=
             "<td class='label-cell' data-poly-idx='" +
             child.polyIdx +
-            "' style='padding-left:18px;font-size:10px;' title='Click to rename'>" +
+            "' title='Click to rename'>" +
             cPrefix +
             " " +
             cm.label +
             "</td>";
           if (hasScale && cm.areaM2 !== null) {
-            html += "<td class='num' style='font-size:10px;'>" + cPrefix + cm.areaM2.toFixed(2) + "</td>";
-            html += "<td class='num' style='font-size:10px;'>" + cPrefix + cm.areaFt2.toFixed(2) + "</td>";
+            html += "<td class='num'>" + cPrefix + cm.areaM2.toFixed(2) + "</td>";
+            html += "<td class='num'>" + cPrefix + cm.areaFt2.toFixed(2) + "</td>";
           } else {
             html += "<td colspan='2'></td>";
           }
-          html +=
-            "<td class='del-cell' data-poly-idx='" +
-            child.polyIdx +
-            "' title='Delete' style='font-size:10px;'>\u00D7</td></tr>";
+          html += "<td class='del-cell' data-poly-idx='" + child.polyIdx + "' title='Delete'>\u00D7</td></tr>";
         }
       }
     }
@@ -3426,12 +3483,12 @@ function _updateMeasurements() {
 
   // ── Orphan windows (not inside any wall) ──
   if (orphans.length > 0) {
-    html += "<div class='measure-header' style='margin-top:8px;color:" + WIN_EDGE + ";'>Unassociated Windows</div>";
+    html += "<div class='measure-header to-win'>Unassociated Windows</div>";
     html += "<table><tbody>";
     for (var o = 0; o < orphans.length; o++) {
       var om = orphans[o].measurement;
       var oPrefix = om.mode !== "add" ? "\u2212" : "+";
-      html += "<tr style='color:" + WIN_EDGE + ";'>";
+      html += "<tr class='to-win'>";
       html +=
         "<td class='label-cell' data-poly-idx='" +
         orphans[o].polyIdx +
@@ -3451,17 +3508,17 @@ function _updateMeasurements() {
 
   // ── Polylines (linear features — interior walls, interior footings) ──
   if (polylines.length > 0) {
-    html += "<div class='measure-header' style='margin-top:8px;color:#e63946;'>Polylines</div>";
+    html += "<div class='measure-header to-polyline'>Polylines</div>";
     html += "<table><thead><tr><th>Label</th>";
     if (hasScale) {
       html += "<th>m</th><th>ft</th>";
     } else {
-      html += "<th colspan='2' style='color:var(--gold);font-size:10px;'>No scale</th>";
+      html += "<th colspan='2' class='to-no-scale'>No scale</th>";
     }
     html += "<th></th></tr></thead><tbody>";
     for (var pk = 0; pk < polylines.length; pk++) {
       var pm = polylines[pk].measurement;
-      html += "<tr style='color:#e63946;'>";
+      html += "<tr class='to-polyline'>";
       html +=
         "<td class='label-cell' data-poly-idx='" +
         polylines[pk].polyIdx +
@@ -3481,13 +3538,13 @@ function _updateMeasurements() {
 
   // ── Doors in runs (js/door-plan.mjs): width as traced, the product sets the height ──
   if (planDoors.length > 0) {
-    html += "<div class='measure-header' style='margin-top:8px;color:" + DOOR_EDGE + ";'>Doors in runs</div>";
+    html += "<div class='measure-header to-door'>Doors in runs</div>";
     html += "<table><thead><tr><th>Label</th><th>Width</th><th>Product</th><th></th></tr></thead><tbody>";
     planDoors.forEach(function (d) {
       var v = d.poly.vertices;
       var wM = ScaleManager.pdfToMetres(_currentPage, Math.hypot(v[1].x - v[0].x, v[1].y - v[0].y));
       var prod = (d.poly.door && d.poly.door.product) || "";
-      html += "<tr style='color:" + DOOR_EDGE + ";'>";
+      html += "<tr class='to-door'>";
       html +=
         "<td class='label-cell' data-poly-idx='" + d.polyIdx + "' title='Click to rename'>" + d.poly.label + "</td>";
       html += "<td class='num'>" + (wM !== null ? _doorWidthSaid(wM) : "\u2014") + "</td>";
@@ -3503,7 +3560,7 @@ function _updateMeasurements() {
 
   // ── Stair holes: the rectangle each stair fits in (no area: ABCD fills it) ──
   if (stairHoles.length > 0) {
-    html += "<div class='measure-header' style='margin-top:8px;color:" + STAIR_EDGE + ";'>Stair holes</div>";
+    html += "<div class='measure-header to-stair'>Stair holes</div>";
     var partRegime = regimeOfPart(ProjectStore.getParam("param_obc_part"));
     html +=
       "<table><thead><tr><th>Label</th><th>Long \u00D7 short</th><th title='By Part: Part 3 Public, Parts 2, 9, 10 and 11 Private. A new stair the code makes Public (in a change of use or a renovation) says Public here'>Regime</th><th title='A tread\u2019s run, mm (blank: the regime\u2019s)'>Run</th><th title='The stair\u2019s width, mm (blank: the regime\u2019s)'>Width</th><th></th></tr></thead><tbody>";
@@ -3516,7 +3573,7 @@ function _updateMeasurements() {
         xM !== null && yM !== null
           ? Math.round(Math.max(xM, yM) * 1000) + " \u00D7 " + Math.round(Math.min(xM, yM) * 1000) + " mm"
           : "\u2014";
-      html += "<tr style='color:" + STAIR_EDGE + ";'>";
+      html += "<tr class='to-stair'>";
       html +=
         "<td class='label-cell' data-poly-idx='" + d.polyIdx + "' title='Click to rename'>" + d.poly.label + "</td>";
       html += "<td class='num'>" + sides + "</td>";
@@ -3555,9 +3612,9 @@ function _updateMeasurements() {
                   .join(", ")
               : "");
         html +=
-          "<tr><td colspan='6' class='stair-fit' style='color:" +
-          (fit.error ? "#ff6b6b" : STAIR_EDGE) +
-          ";white-space:normal;font-size:11px;'>" +
+          "<tr><td colspan='6' class='stair-fit" +
+          (fit.error ? " stair-fit-refused" : "") +
+          "'>" +
           _esc(fitSaid) +
           "</td></tr>";
       }
@@ -4333,15 +4390,14 @@ function _capitalize(s) {
   return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
-function _renderTagSelect(polyType, polyIdx, pageNum, currentValue, small) {
+function _renderTagSelect(polyType, polyIdx, pageNum, currentValue) {
   if (polyType === "window" || polyType === "door") {
     // Openings are auto-tagged; keep static.
-    var sizeAttr = small ? " style='font-size:10px;'" : "";
-    return "<td class='tag-cell'" + sizeAttr + ">" + (currentValue || polyType + "_opening") + "</td>";
+    return "<td class='tag-cell'>" + (currentValue || polyType + "_opening") + "</td>";
   }
   var toolKey = polyType === "polyline" ? "polyline" : "measure";
   var opts = COMPONENT_OPTIONS[toolKey] || [];
-  var html = "<td class='tag-cell'" + (small ? " style='font-size:10px;'" : "") + ">";
+  var html = "<td class='tag-cell'>";
   html +=
     "<select class='summary-tag-select bw-inline-select' data-poly-idx='" +
     polyIdx +
@@ -4360,9 +4416,8 @@ function _renderTagSelect(polyType, polyIdx, pageNum, currentValue, small) {
 // component tag — a slab_foundation polygon with scope="garage" flows to
 // garage_slab_area while the same tag with scope="building" flows to
 // dim_foundation_slab_floor_area. See polygon-map.mjs targetDimsForScope.
-function _renderScopeSelect(polyIdx, pageNum, currentScope, small) {
-  var sizeAttr = small ? " style='font-size:10px;'" : "";
-  var html = "<td class='scope-cell'" + sizeAttr + ">";
+function _renderScopeSelect(polyIdx, pageNum, currentScope) {
+  var html = "<td class='scope-cell'>";
   html +=
     "<select class='summary-scope-select bw-inline-select' data-poly-idx='" +
     polyIdx +
@@ -4379,13 +4434,12 @@ function _renderScopeSelect(polyIdx, pageNum, currentScope, small) {
 // Per-polygon depth input, rendered only for components whose aggregator
 // consumes depth (today: pad_pier plan-area * depth -> volume). Other tags
 // render an em-dash so the column reads as "not applicable" rather than "zero".
-function _renderDepthInput(component, polyIdx, pageNum, currentDepth, small) {
-  var sizeAttr = small ? " style='font-size:10px;'" : "";
+function _renderDepthInput(component, polyIdx, pageNum, currentDepth) {
   if (!PolygonTool.componentCarriesDepth(component)) {
-    return "<td class='depth-cell'" + sizeAttr + ">—</td>";
+    return "<td class='depth-cell'>—</td>";
   }
   var val = currentDepth != null && isFinite(Number(currentDepth)) ? String(currentDepth) : "";
-  var html = "<td class='depth-cell'" + sizeAttr + ">";
+  var html = "<td class='depth-cell'>";
   html +=
     "<input type='number' step='0.01' min='0' class='summary-depth-input bw-inline-input' " +
     "data-poly-idx='" +
@@ -4508,15 +4562,14 @@ function _renderFoundationSelect(polyIdx, pageNum, current) {
   return html + "</select>";
 }
 
-function _renderPresetSelect(component, polyIdx, pageNum, currentPreset, small, poly) {
-  var sizeAttr = small ? " style='font-size:10px;'" : "";
-  if (poly && poly.type === "window") return _renderCurtainSelect(polyIdx, pageNum, currentPreset, sizeAttr);
+function _renderPresetSelect(component, polyIdx, pageNum, currentPreset, poly) {
+  if (poly && poly.type === "window") return _renderCurtainSelect(polyIdx, pageNum, currentPreset);
   if (!PolygonTool.componentCarriesPreset(component)) {
-    return "<td class='preset-cell'" + sizeAttr + ">\u2014</td>";
+    return "<td class='preset-cell'>\u2014</td>";
   }
   var opts = _presetOptionsFor(component);
   var cur = currentPreset || "";
-  var html = "<td class='preset-cell'" + sizeAttr + ">";
+  var html = "<td class='preset-cell'>";
   html +=
     "<select class='summary-preset-select bw-inline-select' data-poly-idx='" +
     polyIdx +
@@ -4545,15 +4598,13 @@ function _renderPresetSelect(component, polyIdx, pageNum, currentPreset, small, 
 // whole-wall window, its glazed wall assembly (Andy 2026-12-05: Christin's
 // terrace and courtyard curtain walls, until ABCD builds curtain walls). The
 // description names it as the opening's product; OBJECTIVE counts it as glazing.
-function _renderCurtainSelect(polyIdx, pageNum, current, sizeAttr) {
+function _renderCurtainSelect(polyIdx, pageNum, current) {
   var opts = (_assemblyLib || []).filter(function (a) {
     return a.cls === "Wall" && /curtain/i.test(a.id + " " + a.name);
   });
   var cur = current || "";
   var html =
-    "<td class='preset-cell'" +
-    sizeAttr +
-    "><select class='summary-preset-select bw-inline-select' title='A punched window, or a curtain wall traced as one window: its glazed wall assembly' data-poly-idx='" +
+    "<td class='preset-cell'><select class='summary-preset-select bw-inline-select' title='A punched window, or a curtain wall traced as one window: its glazed wall assembly' data-poly-idx='" +
     polyIdx +
     "' data-page-num='" +
     pageNum +
@@ -4717,22 +4768,15 @@ function _renderSummaryTable() {
         netSuffix +
         "</td>";
       html += "<td class='type-cell'>area</td>";
-      html += _renderTagSelect("area", wall.polyIdx, pageNum, wm.component, false);
-      html += _renderScopeSelect(wall.polyIdx, pageNum, wm.scope, false);
+      html += _renderTagSelect("area", wall.polyIdx, pageNum, wm.component);
+      html += _renderScopeSelect(wall.polyIdx, pageNum, wm.scope);
       // Facing is offered on any sheet (Andy 2026-12-03: a wall traced on a
       // wall SECTION must take a facing too). Only a polygon tagged as
       // something other than an exterior wall (a slab, a roof...) has none.
       var takesFacing = !wm.component || wm.component === "wall_exterior" || wm.component === "roof_gable";
       if (isFloor(allPolys[wall.polyIdx])) html += _renderTopFloorCell(wall.polyIdx, pageNum, top);
       else html += _renderFacingSelect(wall.polyIdx, pageNum, wm.facing, takesFacing);
-      html += _renderPresetSelect(
-        wm.component,
-        wall.polyIdx,
-        pageNum,
-        wm.assembly_preset,
-        false,
-        allPolys[wall.polyIdx]
-      );
+      html += _renderPresetSelect(wm.component, wall.polyIdx, pageNum, wm.assembly_preset, allPolys[wall.polyIdx]);
       if (wm.areaM2 !== null) {
         html += "<td class='num'>" + wm.areaM2.toFixed(2) + "</td>";
         html += "<td class='num'>" + wallNetM2.toFixed(2) + "</td>";
@@ -4745,7 +4789,7 @@ function _renderSummaryTable() {
       var wallLevel = takesFacing && (page.classification === "elevation" || page.classification === "section");
       if (isFloor(allPolys[wall.polyIdx]) || wm.component === "roof_plan" || wallLevel)
         html += _renderLevelsInput(allPolys[wall.polyIdx], wall.polyIdx, pageNum);
-      else html += _renderDepthInput(wm.component, wall.polyIdx, pageNum, wm.depth_m, false);
+      else html += _renderDepthInput(wm.component, wall.polyIdx, pageNum, wm.depth_m);
       html += "<td class='num'>" + (wm.perimeterM !== null ? wm.perimeterM.toFixed(2) : "") + "</td>";
       html +=
         "<td class='del-cell' data-poly-idx='" +
@@ -4761,54 +4805,45 @@ function _renderSummaryTable() {
           var child = wall.children[cj];
           var cm = child.measurement;
           var cPrefix = cm.mode !== "add" ? "\u2212" : "+";
-          html += "<tr class='detail-row' data-parent='st" + toggleIdx + "' style='color:" + WIN_EDGE + ";'>";
+          html += "<tr class='detail-row to-win' data-parent='st" + toggleIdx + "'>";
           html += "<td></td>";
           html +=
             "<td class='label-cell' data-poly-idx='" +
             child.polyIdx +
             "' data-page-num='" +
             pageNum +
-            "' style='padding-left:24px;font-size:10px;' title='Click to rename'>" +
+            "' title='Click to rename'>" +
             cPrefix +
             " " +
             cm.label +
             "</td>";
-          html +=
-            "<td class='type-cell' style='font-size:10px;'>" +
-            (cm.type || "window") +
-            _sameAsMark(allPolys[child.polyIdx]) +
-            "</td>";
-          html += _renderTagSelect(cm.type || "window", child.polyIdx, pageNum, cm.component, true);
-          html += _renderScopeSelect(child.polyIdx, pageNum, cm.scope, true);
-          html +=
-            "<td class='facing-cell' style='font-size:10px;'>" + (wm.facing ? "\u21b3 " + wm.facing : "") + "</td>";
+          html += "<td class='type-cell'>" + (cm.type || "window") + _sameAsMark(allPolys[child.polyIdx]) + "</td>";
+          html += _renderTagSelect(cm.type || "window", child.polyIdx, pageNum, cm.component);
+          html += _renderScopeSelect(child.polyIdx, pageNum, cm.scope);
+          html += "<td class='facing-cell'>" + (wm.facing ? "\u21b3 " + wm.facing : "") + "</td>";
           html += _renderPresetSelect(
             cm.component,
             child.polyIdx,
             pageNum,
             cm.assembly_preset,
-            true,
             allPolys[child.polyIdx]
           );
           if (cm.areaM2 !== null) {
-            html += "<td class='num' style='font-size:10px;'>" + cPrefix + cm.areaM2.toFixed(2) + "</td>";
-            html += "<td class='num' style='font-size:10px;'></td>";
-            html += "<td class='num' style='font-size:10px;'>" + cPrefix + cm.areaFt2.toFixed(2) + "</td>";
-            html += "<td class='num' style='font-size:10px;'></td>";
+            html += "<td class='num'>" + cPrefix + cm.areaM2.toFixed(2) + "</td>";
+            html += "<td class='num'></td>";
+            html += "<td class='num'>" + cPrefix + cm.areaFt2.toFixed(2) + "</td>";
+            html += "<td class='num'></td>";
           } else {
             html += "<td colspan='4'></td>";
           }
-          html += _renderDepthInput(cm.component, child.polyIdx, pageNum, cm.depth_m, true);
-          html +=
-            "<td class='num' style='font-size:10px;'>" +
-            (cm.perimeterM !== null ? cm.perimeterM.toFixed(2) : "") +
-            "</td>";
+          html += _renderDepthInput(cm.component, child.polyIdx, pageNum, cm.depth_m);
+          html += "<td class='num'>" + (cm.perimeterM !== null ? cm.perimeterM.toFixed(2) : "") + "</td>";
           html +=
             "<td class='del-cell' data-poly-idx='" +
             child.polyIdx +
             "' data-page-num='" +
             pageNum +
-            "' title='Delete' style='font-size:10px;'>\u00D7</td>";
+            "' title='Delete'>\u00D7</td>";
           html += "</tr>";
         }
         toggleIdx++;
@@ -4819,7 +4854,7 @@ function _renderSummaryTable() {
     for (var o = 0; o < assoc.orphanWindows.length; o++) {
       var om = assoc.orphanWindows[o].measurement;
       var oPrefix = om.mode !== "add" ? "\u2212" : "+";
-      html += "<tr style='color:" + WIN_EDGE + ";'>";
+      html += "<tr class='to-win'>";
       html += "<td></td>";
       html +=
         "<td class='label-cell' data-poly-idx='" +
@@ -4834,15 +4869,14 @@ function _renderSummaryTable() {
         (om.type || "window") +
         _sameAsMark(allPolys[assoc.orphanWindows[o].polyIdx]) +
         "</td>";
-      html += _renderTagSelect(om.type || "window", assoc.orphanWindows[o].polyIdx, pageNum, om.component, false);
-      html += _renderScopeSelect(assoc.orphanWindows[o].polyIdx, pageNum, om.scope, false);
+      html += _renderTagSelect(om.type || "window", assoc.orphanWindows[o].polyIdx, pageNum, om.component);
+      html += _renderScopeSelect(assoc.orphanWindows[o].polyIdx, pageNum, om.scope);
       html += "<td class='facing-cell'></td>";
       html += _renderPresetSelect(
         om.component,
         assoc.orphanWindows[o].polyIdx,
         pageNum,
         om.assembly_preset,
-        false,
         allPolys[assoc.orphanWindows[o].polyIdx]
       );
       if (om.areaM2 !== null) {
@@ -4851,7 +4885,7 @@ function _renderSummaryTable() {
       } else {
         html += "<td colspan='4'>\u2014</td>";
       }
-      html += _renderDepthInput(om.component, assoc.orphanWindows[o].polyIdx, pageNum, om.depth_m, false);
+      html += _renderDepthInput(om.component, assoc.orphanWindows[o].polyIdx, pageNum, om.depth_m);
       html += "<td class='num'>" + (om.perimeterM !== null ? om.perimeterM.toFixed(2) : "") + "</td>";
       html +=
         "<td class='del-cell' data-poly-idx='" +
@@ -4867,7 +4901,7 @@ function _renderSummaryTable() {
     for (var pk = 0; pk < polylines.length; pk++) {
       var ple = polylines[pk];
       var pm = ple.measurement;
-      html += "<tr style='color:#e63946;'>";
+      html += "<tr class='to-polyline'>";
       html += "<td></td>";
       html +=
         "<td class='label-cell' data-poly-idx='" +
@@ -4878,12 +4912,12 @@ function _renderSummaryTable() {
         pm.label +
         "</td>";
       html += "<td class='type-cell'>polyline</td>";
-      html += _renderTagSelect("polyline", ple.polyIdx, pageNum, pm.component, false);
-      html += _renderScopeSelect(ple.polyIdx, pageNum, pm.scope, false);
+      html += _renderTagSelect("polyline", ple.polyIdx, pageNum, pm.component);
+      html += _renderScopeSelect(ple.polyIdx, pageNum, pm.scope);
       html += "<td class='facing-cell'></td>";
-      html += _renderPresetSelect(pm.component, ple.polyIdx, pageNum, pm.assembly_preset, false);
+      html += _renderPresetSelect(pm.component, ple.polyIdx, pageNum, pm.assembly_preset);
       html += "<td class='num' colspan='4'>\u2014</td>";
-      html += _renderDepthInput(pm.component, ple.polyIdx, pageNum, pm.depth_m, false);
+      html += _renderDepthInput(pm.component, ple.polyIdx, pageNum, pm.depth_m);
       html += "<td class='num'>" + (pm.lengthM !== null ? pm.lengthM.toFixed(2) : "") + "</td>";
       html +=
         "<td class='del-cell' data-poly-idx='" +
@@ -4925,8 +4959,7 @@ function _renderSummaryTable() {
   html += "</tbody></table>";
 
   if (!hasAnyData) {
-    html =
-      "<p class='empty' style='padding:2rem;text-align:center;'>No measurements yet. Press <b>M</b> to measure areas.</p>";
+    html = "<p class='empty summary-empty'>No measurements yet. Press <b>M</b> to measure areas.</p>";
   }
 
   document.getElementById("summary-content").innerHTML = html;

@@ -98,6 +98,7 @@ export var POLYLINE_EDGE = "#e63946";
 // A stair hole (the Stair tool): the rectangle a stair must fit in, ABCD's to fill
 export var STAIR_EDGE = "#b388ff";
 export var STAIR_FILL = "rgba(179, 136, 255, 0.35)";
+export var STAIR_REFUSED = "#ff6b6b"; // a hole no stair fits: its label and its panel row
 export var POLYLINE_FILL = "rgba(230, 57, 70, 0.08)"; // unused — polylines do not close
 
 /* ── Unit conversion ──────────────────────────────────── */
