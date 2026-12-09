@@ -2128,7 +2128,8 @@ function _drawGridAnglePreview(ctx) {
 
 function _quantumPt(pageNum) {
   var units = _pageUnits(pageNum);
-  return units ? (units.imperial ? 0.0254 / 8 : 0.001) * units.pdfUnitsPerMetre : null;
+  // whole mm on every sheet, the description's quantum (Andy 2026-12-08)
+  return units ? 0.001 * units.pdfUnitsPerMetre : null;
 }
 
 function _doorLattice() {

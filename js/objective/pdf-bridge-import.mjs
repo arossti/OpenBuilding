@@ -71,8 +71,8 @@ const sfx = (base, n) =>
   );
 const WALL_ROWS = ["86", ...sfx("87", 9)];
 
-// a sheet's quantum in metres: 1/8" on an imperial scale, else 1 mm (the description's)
-const quantumM = (page) => (page.scale && page.scale.type === "imperial" ? 0.0254 / 8 : 0.001);
+// the description's quantum in metres: whole mm on every sheet (Andy 2026-12-08)
+const quantumM = () => 0.001;
 
 function shoelace(v) {
   let a = 0;
@@ -152,7 +152,7 @@ export function envelopeByFacing(projectJson, st = null) {
         // face (2 quanta: the building description's `fills = "face"`)
         if (o.assembly_preset && placed) {
           const len = faceUnder(shown.st, { key, page, poly: w, upm }, o);
-          if (len != null && width + 2 * quantumM(page) >= len) width = len;
+          if (len != null && width + 2 * quantumM() >= len) width = len;
         }
         f.openings.push({
           kind: o.type,

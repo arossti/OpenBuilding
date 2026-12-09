@@ -15,7 +15,7 @@
  *      reads a T or an L (building_gen's junction rule); the sheet's own
  *      drawn grid, a poché core or a wall's centre (js/grid-tool.mjs's
  *      snapTargets), rounded onto the quantum;
- *   3. otherwise the quantum lattice from line 1 / A (1/8" or 1 mm).
+ *   3. otherwise the quantum lattice from line 1 / A (whole mm).
  * Without a grid on the sheet there is no lattice: steps 1 and 2 only.
  *
  * Pure: page points in, page points out (y down).

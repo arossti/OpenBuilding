@@ -24,7 +24,7 @@
 import { onLattice } from "./wall-snap.mjs";
 
 // ABCD's standard products (its seed openings.json), so a traced door imports
-// as the same product: 914 mm lands on 3'-0" at 1/8", 2032 on 6'-8", 2134 on 7'.
+// as the same product: 914 mm (3'-0"), 2032 (6'-8"), 2134 (7'), on the whole-mm lattice.
 export var DOOR_PRODUCTS = [
   {
     id: "generic_interior_door_wood",
