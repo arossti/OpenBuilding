@@ -219,6 +219,13 @@
         >
           <option value="">(no assembly)</option>
         </select>
+        <button
+          class="tool-btn"
+          data-tool="gridangle"
+          data-tip="Angled Gridline [G] — click two points, a vertex to a vertex: a grid line through them (S1…, or 2.1 when wholly between 2 and 3)"
+        >
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-frame" /></svg>
+        </button>
         <button class="tool-btn" data-tool="ruler" data-tip="Ruler [L] — measure a linear distance">
           <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-ruler" /></svg>
         </button>
@@ -411,6 +418,6 @@
     <!-- ── Application ───────────────────────────────── -->
     <!-- Single ESM entry point — imports all modules, including PDF.js 4.x -->
     <!-- Requires: python3 -m http.server 8000 (or ./serve.sh) -->
-    <script type="module" src="js/app.mjs?v=2026-12-08"></script>
+    <script type="module" src="js/app.mjs?v=2026-12-08b"></script>
   </body>
 </html>

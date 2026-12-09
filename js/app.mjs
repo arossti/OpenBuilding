@@ -58,6 +58,11 @@ var _snapTarget = null; // current snap indicator {x, y, type}
 // Shift releases the lock for one click. _wallCursor is where the next vertex lands.
 var _orthoLock = true;
 var _wallCursor = null;
+// The Angled Gridline tool (Andy 2026-12-08): its first point, and where the
+// second would land (snapped like the first: a drawing's vertex, else the grid
+// and the quantum).
+var _gridAngleP1 = null;
+var _gridAngleCursor = null;
 // A door in a run (js/door-plan.mjs), placed in two clicks: _doorHinge is the
 // first ({ host, a, b, hinge }), _doorCursor where the pointer is (its preview).
 var _doorHinge = null;
@@ -158,6 +163,7 @@ function init() {
     _drawStampPreview(ctx);
     _drawSnapIndicator(ctx);
     _drawWallPreview(ctx);
+    _drawGridAnglePreview(ctx);
     _drawDoorPreview(ctx);
   });
   Viewer.onOverlayClick(_handleOverlayClick);
@@ -734,6 +740,12 @@ function _handleOverlayClick(e) {
   var gridSnap = VectorSnap.findSnap(_currentPage, pt, 12 / (Viewer.getZoom() * (150 / 72)));
   if (GridTool.handleMouseDown(e, pt, gridSnap ? { x: gridSnap.x, y: gridSnap.y } : null)) return;
 
+  // The Angled Gridline tool: two snapped points, a new grid line through them
+  if (_currentTool === "gridangle") {
+    _handleGridAngleClick(pt);
+    return;
+  }
+
   // The door tool on a run: the door's two clicks (its own nodes stay draggable)
   if (_currentTool === "door" && _handlePlanDoorClick(e, pt, hitRadius)) return;
 
@@ -860,6 +872,7 @@ function _bindDragEnd() {
       window: "crosshair",
       calibrate: "crosshair",
       ruler: "crosshair",
+      gridangle: "crosshair",
       stamp: "copy",
       navigate: "default"
     };
@@ -1466,6 +1479,14 @@ function _handleOverlayMouseMove(e) {
     Viewer.requestRedraw();
   }
 
+  if (_currentTool === "gridangle") {
+    _gridAngleCursor = _gridAngleSnap(pt);
+    Viewer.requestRedraw();
+  } else if (_gridAngleCursor) {
+    _gridAngleCursor = null;
+    Viewer.requestRedraw();
+  }
+
   if (_currentTool === "door") {
     var hadDoor = !!_doorCursor;
     _doorCursor = _doorHinge ? { pointer: pt } : _doorHingeAt(pt);
@@ -1557,6 +1578,7 @@ function _handleOverlayMouseMove(e) {
     polyline: "crosshair",
     calibrate: "crosshair",
     ruler: "crosshair",
+    gridangle: "crosshair",
     stamp: "copy",
     navigate: "default"
   };
@@ -1736,6 +1758,91 @@ function _drawWallPreview(ctx) {
     ctx.font = "bold 12px system-ui, sans-serif";
     ctx.fillStyle = "#0f0";
     ctx.fillText(label.join(" \u00b7 "), c.x + 10, c.y - 10);
+  }
+  ctx.restore();
+}
+
+/* ── The Angled Gridline tool ────────────────────────── */
+
+// A point of the angled line: a vertex of the drawing first (Andy: "from one
+// vertex to another"), else the walls' rules without ortho (the grid, the
+// sheet's wall centres, the quantum).
+function _gridAngleSnap(pt) {
+  var reach = 12 / (Viewer.getZoom() * (150 / 72));
+  var v = VectorSnap.findSnap(_currentPage, pt, reach);
+  if (v) return { x: v.x, y: v.y, how: "vertex" };
+  var w = snapWallPoint(pt, {
+    prev: null,
+    ortho: false,
+    reach: reach,
+    grid: GridTool.getGrid(_currentPage),
+    runs: [],
+    sheet: GridTool.sheetTargets(_currentPage),
+    quantumPt: _quantumPt(_currentPage)
+  });
+  var how = [];
+  if (w.how.x !== "free" && w.how.x !== "quantum") how.push("x " + w.how.x);
+  if (w.how.y !== "free" && w.how.y !== "quantum") how.push("y " + w.how.y);
+  return { x: w.x, y: w.y, how: how.join(" \u00b7 ") };
+}
+
+function _handleGridAngleClick(pt) {
+  if (!_currentPage) return;
+  var p = _gridAngleSnap(pt);
+  if (!_gridAngleP1) {
+    _gridAngleP1 = { x: p.x, y: p.y };
+    setStatus("Angled gridline: click its second point (Esc cancels)", "busy");
+    Viewer.requestRedraw();
+    return;
+  }
+  var p1 = _gridAngleP1;
+  _gridAngleP1 = null;
+  var r = GridTool.addAngledLine(_currentPage, p1, { x: p.x, y: p.y });
+  if (r.error) setStatus(r.error, "error");
+  Viewer.requestRedraw();
+}
+
+function _drawGridAnglePreview(ctx) {
+  if (_currentTool !== "gridangle" || !_gridAngleCursor) return;
+  var c = Viewer.pdfToCanvas(_gridAngleCursor);
+  ctx.save();
+  if (_gridAngleP1) {
+    var a = Viewer.pdfToCanvas(_gridAngleP1);
+    ctx.strokeStyle = "#e040fb"; // the angled line's colour (js/grid-tool.mjs)
+    ctx.lineWidth = 2;
+    ctx.setLineDash([12, 4, 3, 4]);
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(c.x, c.y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "#e040fb";
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, 4, 0, Math.PI * 2);
+    ctx.fill();
+    // its angle off square, as the line will be said
+    var dx = Math.abs(_gridAngleCursor.x - _gridAngleP1.x);
+    var dy = Math.abs(_gridAngleCursor.y - _gridAngleP1.y);
+    if (dx || dy) {
+      var off = (Math.atan2(Math.min(dx, dy), Math.max(dx, dy)) * 180) / Math.PI;
+      ctx.font = "bold 12px system-ui, sans-serif";
+      ctx.fillStyle = "#e040fb";
+      ctx.fillText(off.toFixed(2) + "\u00b0 off square", c.x + 10, c.y + 18);
+    }
+  }
+  var held = !!_gridAngleCursor.how;
+  ctx.strokeStyle = held ? "#0f0" : "#e040fb";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(c.x - 7, c.y);
+  ctx.lineTo(c.x + 7, c.y);
+  ctx.moveTo(c.x, c.y - 7);
+  ctx.lineTo(c.x, c.y + 7);
+  ctx.stroke();
+  if (held) {
+    ctx.font = "bold 12px system-ui, sans-serif";
+    ctx.fillStyle = "#0f0";
+    ctx.fillText(_gridAngleCursor.how, c.x + 10, c.y - 10);
   }
   ctx.restore();
 }
@@ -1950,6 +2057,8 @@ function setTool(tool) {
   }
   _currentTool = tool;
   _doorHinge = null;
+  _gridAngleP1 = null;
+  if (tool === "gridangle") setStatus("Angled gridline: click two points along it, a vertex to a vertex", "busy");
   _doorCursor = null;
   var dp = document.getElementById("door-product");
   if (dp) dp.style.display = tool === "door" ? "" : "none";
@@ -1964,6 +2073,7 @@ function setTool(tool) {
     polyline: "crosshair",
     calibrate: "crosshair",
     ruler: "crosshair",
+    gridangle: "crosshair",
     stamp: "copy",
     navigate: "default"
   };
@@ -2045,6 +2155,12 @@ function _bindKeyboard() {
         break;
       case "Escape":
         if (GridTool.cancel()) break;
+        if (_gridAngleP1) {
+          _gridAngleP1 = null;
+          Viewer.requestRedraw();
+          setStatus("Angled gridline cancelled", "ready");
+          break;
+        }
         if (_doorHinge) {
           _doorHinge = null;
           _doorCursor = null;
@@ -2165,6 +2281,9 @@ function _bindKeyboard() {
         break;
       case "p":
         setTool("polyline");
+        break;
+      case "g":
+        setTool("gridangle");
         break;
       case "k":
         setTool("stamp");
