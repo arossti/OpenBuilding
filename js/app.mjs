@@ -4841,9 +4841,9 @@ function exportDXF() {
     });
 }
 
-// The whole trace as the building description (ABCD G1 TOML, building_gen.py's
-// input): the grid, the storeys, each plan's ring and ring openings, the roof
-// and the frost walls (js/description-export.mjs).
+// The whole trace as the building description (ABCD G1 TOML, opened in ABCD by
+// File ▸ Open…): the grid, the storeys, each plan's zones and openings, and the
+// roof (js/description-export.mjs).
 function exportDescription() {
   if (!Loader.isLoaded()) {
     setStatus("Open a drawing first", "error");

@@ -1,13 +1,13 @@
 /**
  * TakeOffEh — the trace as a BUILDING DESCRIPTION (ABCD G1 TOML)
  *
- * ABCD's `artex-osx/tools/building_gen.py` turns a description into a Becky
- * script; its header is the schema and `artex-osx/docs/becky/GREYSTONE.toml`
- * the worked example. This writes one from a Take Off project, the
+ * ABCD opens a description itself (File ▸ Open…, `artex-osx/src/description.rs`);
+ * ABCD-BUILDING-GENERATION.md §9 is the schema and
+ * `artex-osx/docs/becky/GREYSTONE.toml` the worked example. This writes one from a Take Off project, the
  * project JSON's shape (ProjectStore.getProject(), or a saved JSON), with no DOM, so
  * the page's button and `npm run trace-to-description` share it.
  *
- * Every building is written as ZONES (building_gen's G2), Christin's way; the
+ * Every building is written as ZONES, Christin's way; the
  * ring style ("1/A" corners, ring_openings, a gable [roof], [foundation]
  * walls, interior runs) was retired 2026-12-08 (Andy: "whatever works for
  * Christin we match with Greystone"). What the trace gives:
@@ -420,8 +420,7 @@ export function toDescription(project, opts) {
   });
 
   /* ── the plans, as ZONES ── */
-  // Every building is written as ZONES, each floor its corners (building_gen's
-  // G2): Christin leads and Greystone follows; the ring style is retired
+  // Every building is written as ZONES, each floor its corners: Christin leads and Greystone follows; the ring style is retired
   // (Andy 2026-12-08: "whatever works for Christin we match with Greystone").
   return zonesDescription({
     project: project,
@@ -458,7 +457,7 @@ export function toDescription(project, opts) {
   });
 }
 
-/* ── ZONES: every building's plans (building_gen.py's G2 vocabulary) ── */
+/* ── ZONES: every building's plans (the ZONES form) ── */
 
 // an edge this close to square is squared (Christin's real skews are 0.46° and
 // more; a trace snapped to the sheet's vectors is square to well under this)
@@ -751,7 +750,7 @@ function zonesDescription(c) {
   };
   var storeys = groups.map(function (g, k) {
     var zones = g.map(function (f, i) {
-      // building_gen puts the storey's floor number (k + 1) for {floor}: 101, 201, …
+      // the reader puts the storey's floor number (k + 1) for {floor}: 101, 201, …
       return {
         f: f,
         fl: read[f.poly.id],
@@ -922,7 +921,7 @@ function zonesDescription(c) {
       if (p.component === "roof_plan" && !roofPoly) roofPoly = p;
     });
   });
-  // the roof, on the top storey's rings (building_gen's `[roof]` on a ZONES plan)
+  // the roof, on the top storey's rings (`[roof]` on a ZONES plan)
   var roof = roofPoly ? roofOf(c, storeys[storeys.length - 1], warn) : null;
   var laterList = Object.keys(later);
   if (laterList.length)
@@ -936,10 +935,9 @@ function zonesDescription(c) {
   var project = c.project;
   var name = (c.opts.fileName || project.fileName || "building").replace(/\.pdf$/i, "");
   var slug = name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") || "building";
-  w("# " + name + ": the building's DESCRIPTION (ABCD G1), traced in Take Off, Eh!. Turn it into a Becky script with");
-  w("#     python3 artex-osx/tools/building_gen.py <this file>");
+  w("# " + name + ": the building's DESCRIPTION (ABCD G1), traced in Take Off, Eh!. Open it in ABCD: File ▸ Open…");
   w("# Every traced length is on the " + qu.label + " quantum; the largest snap is {LARGEST}.");
-  w("# The plans are said as ZONES (building_gen's G2): " + c.why + ".");
+  w("# The plans are said as ZONES: " + c.why + ".");
   w(
     "# Each zone's floor is its traced polygon, counter-clockwise: x to the right from line " +
       c.F.alongNames[0] +
@@ -989,8 +987,8 @@ function zonesDescription(c) {
   storeyKeys(w, c.params, c.say, c.units);
   w('grid_extension = "' + (qu.imperial ? "10'" : "3000mm") + '"');
   // a plan on consecutive storeys of one height is built once and tagged to
-  // the rest (building_gen's `typical = "tag"`, ABCD #1143); the roof's storey
-  // stands on its own, as building_gen reads it
+  // the rest (`typical = "tag"`, ABCD #1143); the roof's storey
+  // stands on its own, as ABCD reads it
   var tagged = [];
   for (var tk = 0; tk < storeys.length; tk++) {
     var tl = tk;
@@ -1371,13 +1369,13 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
       } else if (over > 2) warn(what + ": its head is " + sayFine(over * qu.m, qu) + " over its storey's top");
       // a curtain wall is a window with NO product (the glazed rows are wall
       // assemblies, not Opening-library products: ABCD §8.3); one traced as
-      // wide as its inside face or wider FILLS it (building_gen's `fills`)
+      // wide as its inside face or wider FILLS it (the `fills` key)
       if (o.assembly_preset) rec.note = "curtain wall: " + rec.note + " (" + o.assembly_preset + ")";
       if (o.assembly_preset && rec.width * qu.m + 2 * qu.m >= best.len) {
         rec.fills = true;
         rec.note += ", fills its face (" + sayFine(best.len, qu) + " inside)";
       } else if (best.square && (mid - (rec.width * qu.m) / 2 <= best.lo || mid + (rec.width * qu.m) / 2 >= best.hi)) {
-        // inside its face: said, never moved (§8.3); building_gen refuses it
+        // inside its face: said, never moved (§8.3); ABCD refuses it
         warn(
           what +
             ": " +
@@ -2229,7 +2227,7 @@ function writeGrid(w, c) {
     w("");
     w("[[grid.angled]]");
     w("name = " + q(nm));
-    // a coordinate on a square line is said by the line's name (building_gen reads "E", "B.6")
+    // a coordinate on a square line is said by the line's name (ABCD reads "E", "B.6")
     var at = function (v, ns, names) {
       var n = Math.round(v / qu.m);
       var i = ns.indexOf(n);

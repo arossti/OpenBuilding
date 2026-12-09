@@ -1393,7 +1393,7 @@ export function cancel() {
   return true;
 }
 
-/* ── The description's grid section (ABCD G1, building_gen.py) ── */
+/* ── The description's grid section (ABCD G1) ── */
 
 /** `along_names` / `across_names` lines, when a family's names are not its positions' own. */
 export function namesLines(nums, lets) {

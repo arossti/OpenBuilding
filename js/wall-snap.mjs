@@ -6,13 +6,13 @@
  * tool is not exact, and so since we're translating to a model in ABCD that
  * IS topologically exact, we might need ... the drawing of polylines to snap
  * into some discrete grid". So a wall run is drawn on CENTRELINES, as the
- * building description writes it (ABCD `building_gen.py`), and each vertex is
+ * building description writes it (ABCD G1), and each vertex is
  * placed, axis by axis:
  *   1. ortho: the axis across the segment keeps the previous vertex's value
  *      (Shift releases it for one click);
  *   2. otherwise, within reach, the best of: a grid line on this sheet;
  *      another run's centreline, so an end lands ON it and the description
- *      reads a T or an L (building_gen's junction rule); the sheet's own
+ *      reads a T or an L (ABCD's junction rule); the sheet's own
  *      drawn grid, a poché core or a wall's centre (js/grid-tool.mjs's
  *      snapTargets), rounded onto the quantum;
  *   3. otherwise the quantum lattice from line 1 / A (whole mm).
