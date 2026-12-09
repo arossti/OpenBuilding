@@ -154,6 +154,9 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   a new stair the code makes Public says Public on its hole). The Part menu left of File mirrors the OBC
   Matrix's (Andy 2026-12-09): one Part in the browser (`OBC_Current_Part`), copied into the project as
   `param_obc_part`; a project's own Part sets the browser's, and a change in the matrix's tab reaches Take Off.
+  The hole draws the stair ABCD will make, in 2-D (`js/shared/stair-fit.mjs`, a port of ABCD's `stair::fit`,
+  checked against its witnesses): treads, landings and the walking line, the layout and risers in its label and
+  the measure panel, or ABCD's refusal word for word in red. It is a preview: the description still writes the hole.
 - `js/menubar.mjs` — Take Off, Eh!'s File / Edit / View menus (Andy 2026-12-04): O4's markup and classes without
   Bootstrap (`obstyles.css` "#toolbar .op-menu"); File holds open, save and the three exports, Edit undo / redo, View
   zoom, fit, the pages and the summary table. Zoom, fit and the drawing tools stay on the bar as well.

@@ -439,7 +439,12 @@ function _drawPoly(ctx, poly) {
     return;
   }
   if (poly.type === "stair_hole") {
-    drawStairHole(ctx, verts[0], verts[1], { label: poly.label, size: _stairSize(poly), nodes: true });
+    drawStairHole(ctx, verts[0], verts[1], {
+      label: poly.label,
+      size: _stairSize(poly),
+      nodes: true,
+      fit: _stairFitter ? _stairFitter(poly, poly._pageNum, verts[0], verts[1]) : null
+    });
     return;
   }
 
@@ -669,6 +674,13 @@ export function setStairHole(pageNum, polyIdx, settings) {
   p.stair = Object.assign({ regime: null, run_m: null, width_m: null }, p.stair || {}, settings);
 }
 
+// The page's stair fitter (app.mjs): (poly, pageNum, foot, far) → the stair a
+// hole takes, in page points ({ treads, landings, walk, text } or { error }), or null
+var _stairFitter = null;
+export function setStairFitter(fn) {
+  _stairFitter = fn;
+}
+
 // A stair hole's sides, long × short in mm, for its label (null without a scale)
 function _stairSize(poly) {
   var a = poly.vertices[0];
@@ -702,20 +714,62 @@ export function drawStairHole(ctx, foot, far, o) {
   if (o.preview) ctx.setLineDash([8, 5]);
   ctx.strokeRect(Math.min(a.x, b.x), Math.min(a.y, b.y), Math.abs(w), Math.abs(h));
   ctx.setLineDash([]);
-  // the run's arrow: from the foot, along the longer side, a quarter in
+  var fit = o.fit && !o.fit.error ? o.fit : null;
+  if (fit) {
+    // the stair ABCD will make (js/shared/stair-fit.mjs, its fit in 2-D): treads, landings, the way up
+    var box = function (r) {
+      var p = Viewer.pdfToCanvas(r[0]);
+      var q = Viewer.pdfToCanvas(r[1]);
+      return [Math.min(p.x, q.x), Math.min(p.y, q.y), Math.abs(q.x - p.x), Math.abs(q.y - p.y)];
+    };
+    ctx.lineWidth = 1.5;
+    fit.landings.forEach(function (r) {
+      var bx = box(r);
+      ctx.fillStyle = STAIR_FILL;
+      ctx.fillRect(bx[0], bx[1], bx[2], bx[3]);
+      ctx.strokeRect(bx[0], bx[1], bx[2], bx[3]);
+    });
+    fit.treads.forEach(function (r) {
+      var bx = box(r);
+      ctx.strokeRect(bx[0], bx[1], bx[2], bx[3]);
+    });
+    var wk = fit.walk.map(function (p) {
+      return Viewer.pdfToCanvas(p);
+    });
+    if (wk.length > 1) {
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(wk[0].x, wk[0].y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = STAIR_EDGE;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(wk[0].x, wk[0].y);
+      for (var wi = 1; wi < wk.length; wi++) ctx.lineTo(wk[wi].x, wk[wi].y);
+      var we = wk[wk.length - 1];
+      var wp = wk[wk.length - 2];
+      var wa = Math.atan2(we.y - wp.y, we.x - wp.x);
+      ctx.moveTo(we.x - 14 * Math.cos(wa - 0.45), we.y - 14 * Math.sin(wa - 0.45));
+      ctx.lineTo(we.x, we.y);
+      ctx.lineTo(we.x - 14 * Math.cos(wa + 0.45), we.y - 14 * Math.sin(wa + 0.45));
+      ctx.stroke();
+    }
+  }
+  // no stair yet (no fit): the run's arrow, from the foot along the longer side, a quarter in
   var alongX = Math.abs(far.x - foot.x) >= Math.abs(far.y - foot.y);
   var inset = 0.25;
   var s = alongX ? { x: a.x, y: a.y + h * inset } : { x: a.x + w * inset, y: a.y };
   var e = alongX ? { x: a.x + w * 0.85, y: s.y } : { x: s.x, y: a.y + h * 0.85 };
   var ang = Math.atan2(e.y - s.y, e.x - s.x);
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(s.x, s.y);
-  ctx.lineTo(e.x, e.y);
-  ctx.moveTo(e.x - 16 * Math.cos(ang - 0.45), e.y - 16 * Math.sin(ang - 0.45));
-  ctx.lineTo(e.x, e.y);
-  ctx.lineTo(e.x - 16 * Math.cos(ang + 0.45), e.y - 16 * Math.sin(ang + 0.45));
-  ctx.stroke();
+  if (!fit) {
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(e.x, e.y);
+    ctx.moveTo(e.x - 16 * Math.cos(ang - 0.45), e.y - 16 * Math.sin(ang - 0.45));
+    ctx.lineTo(e.x, e.y);
+    ctx.lineTo(e.x - 16 * Math.cos(ang + 0.45), e.y - 16 * Math.sin(ang + 0.45));
+    ctx.stroke();
+  }
   if (o.nodes) {
     // the foot's node filled, the far corner's white (as a door's hinge and strike)
     [a, b].forEach(function (p, i) {
@@ -728,8 +782,9 @@ export function drawStairHole(ctx, foot, far, o) {
       ctx.stroke();
     });
   }
-  if (o.label) {
-    var text = o.size ? o.label + " \u00B7 " + o.size : o.label;
+  if (o.label || o.fit) {
+    var said = o.fit ? (o.fit.error ? "no stair fits" : o.fit.text) : o.size;
+    var text = [o.label, said].filter(Boolean).join(" \u00B7 ");
     var mx = (a.x + b.x) / 2;
     var my = (a.y + b.y) / 2;
     ctx.font = "bold 18px Helvetica Neue, sans-serif";
@@ -738,7 +793,7 @@ export function drawStairHole(ctx, foot, far, o) {
     var tw = ctx.measureText(text).width;
     ctx.fillStyle = "rgba(0,0,0,0.75)";
     ctx.fillRect(mx - tw / 2 - 6, my - 13, tw + 12, 26);
-    ctx.fillStyle = STAIR_EDGE;
+    ctx.fillStyle = o.fit && o.fit.error ? "#ff6b6b" : STAIR_EDGE;
     ctx.fillText(text, mx, my);
   }
   ctx.restore();

@@ -155,6 +155,33 @@ export function stairHoleRefusal(project, floor) {
   return STAIR_NO_HEIGHT;
 }
 
+/**
+ * The storey height a stair hole on `floor` climbs, in metres, as the
+ * description finds it: with levels, from the floor's (lowest) level to the
+ * next level above it, another floor's or the roof plan's, else Take Off's
+ * Floor-to-floor; without levels, Floor-to-floor. null: none (the Stair tool
+ * refuses the hole with STAIR_NO_HEIGHT).
+ */
+export function stairStoreyHeight(project, floor) {
+  var params = (project && project.params) || {};
+  var f2f = params.param_wall_height_m > 0 ? params.param_wall_height_m : null;
+  var lv = floor && floor.levels_m && floor.levels_m.length ? floor.levels_m : null;
+  if (!lv) return f2f;
+  var base = Math.min.apply(null, lv);
+  var next = null;
+  var take = function (l) {
+    if (l > base && (next === null || l < next)) next = l;
+  };
+  ((project && project.pages) || []).forEach(function (page) {
+    (page.polygons || []).forEach(function (p) {
+      if (FLOORS.indexOf(p.component) >= 0 && p.levels_m) p.levels_m.forEach(take);
+    });
+  });
+  var roof = roofLevelOf((project && project.pages) || []);
+  if (roof !== null) take(roof);
+  return next !== null ? next - base : f2f;
+}
+
 function esc(s) {
   return String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 }
