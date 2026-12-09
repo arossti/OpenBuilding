@@ -36,8 +36,11 @@ import {
   roofQuestion,
   floorUnder,
   stairHoleRefusal,
-  regimeOfPart
+  regimeOfPart,
+  stairStoreyHeight,
+  STAIR_NO_HEIGHT
 } from "./description-export.mjs";
+import { fitHole } from "./shared/stair-fit.mjs";
 import { snapWallPoint, latticeOf } from "./wall-snap.mjs";
 import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDoor, dragNode } from "./door-plan.mjs";
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
@@ -189,6 +192,7 @@ function init() {
   _bindToolbar();
   _bindKeyboard();
   _wireObcPart();
+  PolygonTool.setStairFitter(_stairFit);
 
   // Sync the component-tag select with the starting tool (navigate ⇒ hidden).
   _rebuildComponentTagSelect();
@@ -1185,6 +1189,7 @@ function setObcPart(n, fromBrowser) {
   }
   _showObcPart();
   _refreshMeasurements();
+  Viewer.requestRedraw();
   var r = regimeOfPart(n);
   setStatus(
     OBC_PART_SHORT[n] + (r ? ": stair holes are " + r + " unless set" : ": stair holes say their own regime"),
@@ -1452,6 +1457,11 @@ function _renderParamsPanel() {
       }
       ProjectStore.setParam(key, v);
     });
+    // a stair takes its storey's height: the holes on the sheet are fitted again
+    inputs[j].addEventListener("change", function () {
+      _refreshMeasurements();
+      Viewer.requestRedraw();
+    });
   }
 }
 
@@ -1683,6 +1693,57 @@ function _handleDoorClick(pt) {
 // U, L) from the storey's floor-to-floor. The hole stands in a traced floor,
 // and is refused while that storey has no height.
 var _rectTool = null;
+
+// A stair hole's sheet, as its row will say it: its own regime, else its Part's,
+// else ABCD's built-in (Private); its run and width, else the built-in sheet's.
+function _stairSheetOf(poly) {
+  var st = (poly && poly.stair) || {};
+  var sheet = { regime: st.regime || regimeOfPart(ProjectStore.getParam("param_obc_part")) || "Private" };
+  if (st.run_m > 0) sheet.run = Math.round(st.run_m * 1000);
+  if (st.width_m > 0) sheet.width = Math.round(st.width_m * 1000);
+  return sheet;
+}
+
+// The stair a hole takes (js/shared/stair-fit.mjs, ABCD's fit in 2-D), in page
+// points for the drawing: { treads, landings, walk, text } or { error }; null
+// without a scale. The hole in plan mm from its foot, y up the sheet.
+function _stairFit(poly, pageNum, foot, far) {
+  var mPer = ScaleManager.pdfToMetres(pageNum, 1);
+  if (!mPer || !foot || !far) return null;
+  var floor = floorUnder(PolygonTool.getPolygons(pageNum), foot, 0.05 / mPer);
+  if (!floor) return { error: "its foot is in no traced floor" };
+  var hgt = stairStoreyHeight(ProjectStore.getProject(), floor);
+  if (!hgt) return { error: STAIR_NO_HEIGHT };
+  var k = 1000 * mPer;
+  var hole = [
+    [0, 0],
+    [Math.round((far.x - foot.x) * k), Math.round(-(far.y - foot.y) * k)]
+  ];
+  var r = fitHole(hole, _stairSheetOf(poly), Math.round(hgt * 1000));
+  if (r.error) return r;
+  var toPage = function (p) {
+    return { x: foot.x + p[0] / k, y: foot.y - p[1] / k };
+  };
+  var rectOf = function (q) {
+    return [toPage(q.min), toPage(q.max)];
+  };
+  return {
+    treads: r.treads.map(rectOf),
+    landings: r.landings.map(rectOf),
+    walk: r.walk.map(toPage),
+    text:
+      r.layout +
+      (r.flights.length > 1 ? " " + r.flights.join(" + ") : "") +
+      " \u00B7 " +
+      r.risers +
+      " R @ " +
+      (Math.round(r.rise * 10) / 10).toFixed(1) +
+      " mm" +
+      (r.flags.length ? " \u00B7 " + r.flags.length + " flag" + (r.flags.length > 1 ? "s" : "") : ""),
+    flags: r.flags
+  };
+}
+
 function _handleStairClick(pt) {
   if (!_rectStart) {
     if (!ScaleManager.isCalibrated(_currentPage)) {
@@ -2541,7 +2602,11 @@ function _drawSnapIndicator(ctx) {
 function _drawRectPreview(ctx) {
   if (!_rectStart || !_rectCurrent) return;
   if (_currentTool === "stair") {
-    PolygonTool.drawStairHole(ctx, _rectStart, _rectCurrent, { preview: true, nodes: true });
+    PolygonTool.drawStairHole(ctx, _rectStart, _rectCurrent, {
+      preview: true,
+      nodes: true,
+      fit: _stairFit(null, _currentPage, _rectStart, _rectCurrent)
+    });
     return;
   }
   var p1 = Viewer.pdfToCanvas(_rectStart);
@@ -3378,6 +3443,26 @@ function _updateMeasurements() {
           "'></td>";
       });
       html += "<td class='del-cell' data-poly-idx='" + d.polyIdx + "' title='Delete'>\u00D7</td></tr>";
+      var fit = _stairFit(d.poly, _currentPage, v[0], v[1]);
+      if (fit) {
+        var fitSaid = fit.error
+          ? fit.error
+          : fit.text +
+            (fit.flags.length
+              ? ": " +
+                fit.flags
+                  .map(function (f) {
+                    return f.what + " " + f.value + " [" + f.clause + "]";
+                  })
+                  .join(", ")
+              : "");
+        html +=
+          "<tr><td colspan='6' class='stair-fit' style='color:" +
+          (fit.error ? "#ff6b6b" : STAIR_EDGE) +
+          ";white-space:normal;font-size:11px;'>" +
+          _esc(fitSaid) +
+          "</td></tr>";
+      }
     });
     html += "</tbody></table>";
   }
@@ -3454,6 +3539,7 @@ function _updateMeasurements() {
       PolygonTool.setStairHole(_currentPage, idx, set);
       ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
       _refreshMeasurements();
+      Viewer.requestRedraw();
       setStatus("Stair hole: " + (key === "regime" ? "regime" : key === "run_m" ? "run" : "width") + " set", "ready");
     });
   }
