@@ -979,7 +979,7 @@ var GEOMETRY_PARAMS = [
   // the wall face below the roof": a horizontal length, typed
   {
     id: "param_roof_overhang_m",
-    label: "Roof Overhang",
+    label: "Overhang Width",
     unit: "m",
     step: 0.01,
     length: true,
@@ -988,7 +988,15 @@ var GEOMETRY_PARAMS = [
   // Andy 2026-12-07: the drawing's north arrow, its angle clockwise from the
   // sheet's up (Christin 45: the sheet's up is NorthWest). OBJECTIVE's import
   // turns each facing by it; the building description stays square to the sheet.
-  { id: "param_north_arrow_deg", label: "North Arrow", unit: "\u00b0", step: 1 },
+  // Andy 2026-12-08: shown as CAD measures an angle, counter-clockwise from the
+  // sheet's right, so the default reads 90 (north up the sheet); kept as before
+  // (clockwise from the sheet's up) for OBJECTIVE's import: kept = 90 - shown
+  {
+    id: "param_north_arrow_deg",
+    label: "North Arrow",
+    kind: "north",
+    tip: "The north arrow as drawn, counter-clockwise from the sheet's right, as CAD measures it: 90\u00b0 is north straight up the sheet (the default), 45\u00b0 up and to the right"
+  },
   { id: "param_footing_height_m", label: "Footing Height", unit: "m", step: 0.01, length: true },
   { id: "param_footing_width_m", label: "Footing Width", unit: "m", step: 0.01, length: true }
 ];
@@ -1003,12 +1011,16 @@ var STOREY_PARAMS = [
     id: "param_storeys_above",
     label: "Above Grade Storeys",
     kind: "count",
+    min: 1,
+    max: 60, // Andy 2026-12-08: "We don't expect to need more than 60 stories"
     tip: "The ground storey up to the roof, the roof's level counted, as ABCD counts them: 8 storeys under a roof are 9"
   },
   {
     id: "param_storeys_below",
     label: "Below Grade Storeys",
     kind: "count",
+    min: 0,
+    max: 6, // Andy 2026-12-08: "Not more than 6 below grade stories"
     tip: "The storeys under the ground storey"
   },
   {
@@ -1037,9 +1049,10 @@ var STOREY_PARAMS = [
   },
   {
     id: "param_atypical",
-    label: "Atypical Floors",
+    // Andy 2026-12-08: "phrase it like a question"
+    label: "Any atypical floors? List each as storey: height",
     kind: "atypical",
-    tip: "A storey's own height, by its number: 3: 4.2, 7: 3.6 (metres) or 3: 13'-9\" (imperial)"
+    tip: "A storey whose height is not Floor-to-floor, by its number: 3: 4.2, 7: 3.6 (metres) or 3: 13'-9\", 7: 12' (imperial)"
   }
 ];
 
@@ -1166,20 +1179,29 @@ function _renderParamsPanel() {
           .join("") +
         "</select>";
     } else if (p.kind === "count") {
+      // a dropdown with its limits (Andy 2026-12-08); a count kept past them still shows
+      var cn = v == null || v === "" ? "" : String(v);
+      var opts = [""];
+      for (var c = p.min; c <= p.max; c++) opts.push(String(c));
+      if (cn !== "" && opts.indexOf(cn) < 0) opts.push(cn);
       input =
-        '<input class="pdf-params-input" id="' +
+        '<select class="pdf-params-input" id="' +
         id +
-        '" type="number" min="0" step="1" value="' +
-        (v == null ? "" : v) +
         '" data-param-key="' +
         p.id +
-        '" data-kind="count" />';
+        '" data-kind="count">' +
+        opts
+          .map(function (o) {
+            return '<option value="' + o + '"' + (o === cn ? " selected" : "") + ">" + o + "</option>";
+          })
+          .join("") +
+        "</select>";
     } else if (p.kind === "atypical") {
       input =
         '<input class="pdf-params-input pdf-params-wide" id="' +
         id +
         '" type="text" placeholder="3: ' +
-        (imp ? "13'-9\"" : "4.2") +
+        (imp ? "13'-9\", 7: 12'" : "4.2, 7: 3.6") +
         '" value="' +
         _esc(_sayAtypical(v, imp)) +
         '" data-param-key="' +
@@ -1232,6 +1254,10 @@ function _renderParamsPanel() {
     var len = p.length;
     if (p.kind === "pitch") {
       html += _pitchRow(p);
+      continue;
+    }
+    if (p.kind === "north") {
+      html += _northRow(p);
       continue;
     }
     html +=
@@ -1312,6 +1338,18 @@ function _renderParamsPanel() {
         this.value = _sayAtypical(a.atypical, _panelImperial());
         return;
       }
+      if (kind === "north") {
+        var nd = Number(v);
+        if (v.trim() === "" || !isFinite(nd)) {
+          ProjectStore.setParam(key, null);
+          _renderParamsPanel();
+          return;
+        }
+        var kept = _angle180(90 - nd);
+        ProjectStore.setParam(key, kept === 0 ? null : kept);
+        _renderParamsPanel();
+        return;
+      }
       if (kind === "pitch") {
         var r2 = parsePitch2(v);
         if (v.trim() !== "" && (r2 === null || r2 < 0)) {
@@ -1321,7 +1359,7 @@ function _renderParamsPanel() {
               "\u201d " +
               (r2 !== null
                 ? "is an inverted pitch: a roof here rises from its eaves"
-                : "is not a pitch ABCD takes: say the rise in 12 on the half-step (4:12, 6\u00bd:12, 6.5), at most 48:12"),
+                : "is not a pitch ABCD takes: the rise in 12 on the half-step (4, 6.5), at most 48"),
             "error"
           );
           this.classList.add("pdf-params-bad");
@@ -1357,6 +1395,7 @@ function _pitchRow(p) {
   });
   var old = pt.rise2 === undefined && pt.degrees !== undefined;
   var id = "pdf-param-" + p.id;
+  // the rise typed, "in 12" fixed beside it (Andy 2026-12-08), the angle a readout
   return (
     '<div class="pdf-params-row pdf-params-row-pitch" title="' +
     _esc(old ? degreesRefusal(pt.degrees) + ". " + p.tip : p.tip) +
@@ -1368,17 +1407,46 @@ function _pitchRow(p) {
     (old ? " pdf-params-bad" : "") +
     '" id="' +
     id +
-    '" type="text" placeholder="4:12" value="' +
-    _esc(pt.rise2 !== undefined ? pitchLabel(pt.rise2) : "") +
+    '" type="number" min="0" max="48" step="0.5" placeholder="4" value="' +
+    (pt.rise2 !== undefined ? pt.rise2 / 2 : "") +
     '" data-param-key="' +
     p.id +
-    '" data-kind="pitch" /><span class="pdf-params-unit" title="The angle, a readout only">' +
+    '" data-kind="pitch" /><span class="pdf-params-unit">in 12 <span class="pdf-params-readout" title="The angle, a readout only">' +
     (pt.rise2 !== undefined
-      ? pitchDegrees(pt.rise2).toFixed(1) + "\u00b0"
+      ? pitchDegrees(pt.rise2).toFixed(1) + "°"
       : old
-        ? "was " + pt.degrees.toFixed(1) + "\u00b0"
+        ? "was " + pt.degrees.toFixed(1) + "°"
         : "") +
-    "</span></div>"
+    "</span></span></div>"
+  );
+}
+
+// An angle in (-180, 180].
+function _angle180(d) {
+  var a = ((d % 360) + 360) % 360;
+  return a > 180 ? a - 360 : a;
+}
+
+// North Arrow's row: the angle as CAD measures it (90 = north up the sheet, the
+// default shown when none is kept), kept clockwise from the sheet's up.
+function _northRow(p) {
+  var kept = ProjectStore.getParam(p.id);
+  var shown = _angle180(90 - (kept == null || kept === "" ? 0 : Number(kept)));
+  var id = "pdf-param-" + p.id;
+  return (
+    '<div class="pdf-params-row" title="' +
+    _esc(p.tip) +
+    '"><label class="pdf-params-label" for="' +
+    id +
+    '">' +
+    p.label +
+    '</label><input class="pdf-params-input" id="' +
+    id +
+    '" type="number" step="1" min="-179" max="360" value="' +
+    shown +
+    '" data-param-key="' +
+    p.id +
+    '" data-kind="north" /><span class="pdf-params-unit">°</span></div>'
   );
 }
 

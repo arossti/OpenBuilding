@@ -361,6 +361,13 @@ function readParams(project) {
   return params;
 }
 
+// The North Arrow as Take Off's panel shows it (Andy 2026-12-08: CAD's angle,
+// 90 = north up the sheet); the kept value is clockwise from the sheet's up.
+function northShown(kept) {
+  const a = (((90 - Number(kept)) % 360) + 360) % 360;
+  return a > 180 ? a - 360 : a;
+}
+
 function num(v) {
   const n = Number(String(v ?? "").replace(/,/g, ""));
   return Number.isFinite(n) ? n : null;
@@ -512,7 +519,7 @@ export async function buildPreview(projectUuid, choices = {}) {
     summary:
       envelopeSummary(env, plan) +
       (Number(params.param_north_arrow_deg)
-        ? ` Facings turned by the North Arrow (${params.param_north_arrow_deg}°): ` +
+        ? ` Facings turned by the North Arrow (${northShown(params.param_north_arrow_deg)}°, as Take Off shows it): ` +
           env.facings
             .map((f) => `${f.facing} \u2192 ${compassFacing(f.facing, params.param_north_arrow_deg)}`)
             .join(", ") +
