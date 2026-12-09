@@ -106,7 +106,9 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   Take Off's Storeys block (the Geometry Parameters panel, ABCD's Settings ▸ Project order, Andy 2026-12-08) adds
   `ground_floor` (0 | 1), `datum_asl` and `average_grade` (BFF, positive down) to `[building]`, keys agreed with ABCD's
   reader; Floor-to-floor is the Wall Height (`storey_height`), Ground Level the `datum`. Its storey counts are never
-  written: the floors traced govern (a count that differs is said). The panel's lengths show and take the project's
+  written: the floors traced govern (a count that differs is said); Above Grade counts the roof's level, as ABCD
+  does (8 storeys under a roof are 9). The storey height is Floor-to-floor or the floors' levels, never an
+  elevation's wall (Andy 2026-12-08: "fallbacks quietly mask error"). The panel's lengths show and take the project's
   units (its Metric / Imperial pill, `param_units`; else the sheet's), kept in metres.
   With no floors traced it writes the grid alone (`[building]` + `[grid]`), and the block's `[[storeys]]` (level and
   height, Floor-to-floor or atypical, the ground storey at Ground Level) when it has counts; its status line names the quantum and the

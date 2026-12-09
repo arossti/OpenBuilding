@@ -987,7 +987,7 @@ var STOREY_PARAMS = [
     id: "param_storeys_above",
     label: "Above Grade Storeys",
     kind: "count",
-    tip: "The ground storey and those above it"
+    tip: "The ground storey up to the roof, the roof's level counted, as ABCD counts them: 8 storeys under a roof are 9"
   },
   {
     id: "param_storeys_below",
