@@ -1460,8 +1460,9 @@ function clusterOf(cells, get, reach) {
 /**
  * The openings as a MATRIX per unit and wall line (Andy 2026-12-08, "yes to
  * both"; the form ABCD BUILDING-GENERATION §9.9 gives, the desktop's reader on
- * Description-Import-Openings): one `[[openings]]` entry per unit (its tag,
- * width, kind) on one square wall line (`line = { x | y }`, the zone's inside
+ * Description-Import-Openings): one `[[openings]]` entry per unit (its width,
+ * kind and curtain-wall preset; its tags, as many as were traced, ride the
+ * note: Greystone's are serials, "Window 7 S2") on one square wall line (`line = { x | y }`, the zone's inside
  * face), its COLUMNS the units' centres along the line, its ROWS a sill (and a
  * height where the unit's differs) per set of storeys, numbered 0 the ground,
  * -1 the first below, `skip` the columns a row has no unit in.
@@ -1490,7 +1491,7 @@ function openingsMatrix(storeys, groundK, heightN, reach) {
         if (others) return void stay.shared++;
         o.matrix = true;
         var line = o.at[1 - o.ax];
-        var key = JSON.stringify([o.ax, line, o.kind || "window", o.width, o.unit, o.facing, o.sheet, o.preset]);
+        var key = JSON.stringify([o.ax, line, o.kind || "window", o.width, o.facing, o.sheet, o.preset]);
         var e = byKey[key];
         if (!e) {
           e = byKey[key] = {
@@ -1498,7 +1499,7 @@ function openingsMatrix(storeys, groundK, heightN, reach) {
             line: line,
             kind: o.kind || "window",
             width: o.width,
-            unit: o.unit,
+            tags: [],
             facing: o.facing,
             sheet: o.sheet,
             preset: o.preset,
@@ -1506,9 +1507,15 @@ function openingsMatrix(storeys, groundK, heightN, reach) {
           };
           entries.push(e);
         }
+        if (e.tags.indexOf(o.unit) < 0) e.tags.push(o.unit);
         e.cells.push({ k: k, along: o.at[o.ax], sill: o.sill, height: o.height, ends: o.ends });
       });
     });
+  });
+  // the unit as the note says it: its tag, or its tags (a few named, more counted)
+  entries.forEach(function (e) {
+    var t = e.tags;
+    e.unit = t.length <= 3 ? t.join(" / ") : t[0] + " … " + t[t.length - 1] + " (" + t.length + " tags)";
   });
 
   var cellsN = 0;

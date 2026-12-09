@@ -101,7 +101,8 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   own view's grid lines (a sheet of several views repeats names), and one line the plan disagrees with is left
   out and said. Openings on square faces are written as a MATRIX per unit and wall line (Andy 2026-12-08, ABCD
   BUILDING-GENERATION §9.9): top-level `[[openings]]` with `line = { x | y }`, `columns` (centres; a stack traced
-  within 2 quanta is one column), `rows` (`storeys` 0 the ground, `sill`, a `height` that differs, `skip`), `note`;
+  within 2 quanta is one column), `rows` (`storeys` 0 the ground, `sill`, a `height` that differs, `skip`), `note`; a unit is its width,
+  kind and curtain-wall preset, its tags (the architect's F1.A, or Greystone's serials) in the note;
   a curtain wall that fills its face, one on a face off square, or on a line two zones share stays a zone row.
   Storeys whose windows differ by 2 quanta or less are one plan; a plan on consecutive storeys of one
   height (not the roof's) writes `[building] typical = "tag"`, built once and tagged to each (ABCD #1143).
