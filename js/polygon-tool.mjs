@@ -16,6 +16,7 @@ import {
   WIN_FILL,
   POLYLINE_EDGE,
   STAIR_EDGE,
+  STAIR_REFUSED,
   STAIR_FILL
 } from "./config.mjs";
 import { leafEnd } from "./door-plan.mjs";
@@ -793,7 +794,7 @@ export function drawStairHole(ctx, foot, far, o) {
     var tw = ctx.measureText(text).width;
     ctx.fillStyle = "rgba(0,0,0,0.75)";
     ctx.fillRect(mx - tw / 2 - 6, my - 13, tw + 12, 26);
-    ctx.fillStyle = o.fit && o.fit.error ? "#ff6b6b" : STAIR_EDGE;
+    ctx.fillStyle = o.fit && o.fit.error ? STAIR_REFUSED : STAIR_EDGE;
     ctx.fillText(text, mx, my);
   }
   ctx.restore();

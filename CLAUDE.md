@@ -60,6 +60,10 @@ banners, in the order its file map lists; §6 holds the controls more than one p
 `.css` files, but one: `database.css`, the never-deployed Database's (`app-database`). The consolidation run is
 `docs/workplans/CSS-CONSOLIDATION.md`; `test/witness/css-guard.cjs` proves a change looks the same.
 
+Take Off's sidebar panels write no inline styles: their kinds take the canvas's colours through CSS variables
+(`--to-win`, `--to-door`, `--to-stair`, `--to-polyline`), which `js/app.mjs` sets once from `js/config.mjs`. Project
+Data folds under its header with OBJECTIVE's chevron (`.bw-asm-toggle`), its state kept in the browser.
+
 ### Icons — one sprite
 
 `graphics/icons.svg`, every page's (no page loads Bootstrap Icons since #109): Lucide icons, vendored in
@@ -121,7 +125,7 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   checked against the pitch. A pitch and no gable: the export asks whether it is a hip (`param_roof_shape`); a hip
   is held, not written, until ABCD has checked a hip's eave (the desktop, 2026-12-08); unanswered, the roof is not written. Roof Overhang is typed, a horizontal length from the wall's outside face
   (`overhang = "16\""`). The roof's storey is never in a tagged run. The roof area (polygon-map) is the plan × √(rise² + 12²) / 12.
-  Take Off's Storeys block (the Geometry Parameters panel, ABCD's Settings ▸ Project order, Andy 2026-12-08) adds
+  Take Off's Storeys block (the Project Data panel, ABCD's Settings ▸ Project order, Andy 2026-12-08) adds
   `ground_floor` (0 | 1), `datum_asl` and `average_grade` (BFF, positive down) to `[building]`, keys agreed with ABCD's
   reader; Floor-to-floor is the Wall Height (`storey_height`), Ground Level the `datum`. Its storey counts are never
   written: the floors traced govern (a count that differs is said); Above Grade counts the roof's level, as ABCD
