@@ -27,6 +27,7 @@
  */
 
 import { namesLines } from "./grid-tool.mjs";
+import { pitchOf, pitchLabel, degreesRefusal } from "./shared/pitch.mjs";
 
 var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var INCH = 0.0254;
@@ -921,11 +922,8 @@ function zonesDescription(c) {
       if (p.component === "roof_plan" && !roofPoly) roofPoly = p;
     });
   });
-  // the roof: flat on the top storey's rings (building_gen's `[roof]` on a ZONES
-  // plan); a pitched one is not said in zones yet
-  var pitch = params.param_roof_pitch_deg;
-  if (roofPoly && pitch > 0) later["the roof (Roof Pitch " + pitch + "°: zones take a flat roof only, so far)"] = true;
-  var flatRoof = roofPoly && !(pitch > 0);
+  // the roof, on the top storey's rings (building_gen's `[roof]` on a ZONES plan)
+  var roof = roofPoly ? roofOf(c, storeys[storeys.length - 1], warn) : null;
   var laterList = Object.keys(later);
   if (laterList.length)
     warn("zones are written as floors and windows, so far: not yet written: " + laterList.join(", "));
@@ -951,7 +949,7 @@ function zonesDescription(c) {
   );
   w(
     "# FLOORS, each ringed by its walls (`x{floor}`), " +
-      (flatRoof ? "a flat roof, " : "") +
+      (roof ? "a " + roof.shape + " roof, " : "") +
       "and " +
       (nOpen ? nOpen + " OPENING(S)" : "no openings (none traced in a faced elevation wall)") +
       (mx.entries.length
@@ -997,7 +995,7 @@ function zonesDescription(c) {
   for (var tk = 0; tk < storeys.length; tk++) {
     var tl = tk;
     while (
-      tl + 1 < storeys.length - (flatRoof ? 1 : 0) &&
+      tl + 1 < storeys.length - (roof ? 1 : 0) &&
       storeys[tl + 1].plan === storeys[tk].plan &&
       heightN[tl + 1] === heightN[tk]
     )
@@ -1020,11 +1018,20 @@ function zonesDescription(c) {
   if (c.extId) w("assembly = " + q(c.asm("exterior", c.extId)) + "   # the faced walls' Preset");
   else w('note = "the exterior walls, undressed: no assembly picked in Take Off\'s Preset column"');
   w("");
-  if (flatRoof) {
-    w("# the roof: a flat lid on the top storey's rings, at the roof plan's level (its area the top floor's");
-    w("# inside area, as Take Off, Eh! and OBJECTIVE count a ceiling)");
+  if (roof) {
+    if (roof.shape === "flat") {
+      w("# the roof: a flat lid on the top storey's rings, at the roof plan's level (its area the top floor's");
+      w("# inside area, as Take Off, Eh! and OBJECTIVE count a ceiling)");
+    } else {
+      w("# the roof: " + roof.why);
+    }
     w("[roof]");
-    w('shape = "flat"');
+    w("shape = " + q(roof.shape));
+    if (roof.rise2) {
+      w("pitch = " + q(pitchLabel(roof.rise2)) + "              # Roof Pitch as typed: rise in 12");
+      w("eave = " + roof.eave + "                    # " + roof.eaveSaid);
+    }
+    if (roof.overhang) w("overhang = " + q(roof.overhang) + "   # typed: horizontal, from the wall's outside face");
     if (roofPoly.assembly_preset) w("assembly = " + q(c.asm("roof_asm", roofPoly.assembly_preset)));
     w("");
   }
@@ -1395,6 +1402,205 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
         ")"
     );
   return n;
+}
+
+/**
+ * The roof over the top storey (Andy 2026-12-08): flat with no pitch; with a
+ * pitch (rise:run as typed, `pitch.mjs`), a GABLE when one is traced on an
+ * elevation (`roof_gable`, its facing set), its eave the longest face of the
+ * top ring square to the gable's facing (`eave` = that face's index, as the
+ * floor is written: the ring is never turned); a HIP when no gable is traced
+ * and Take Off asked and was told so (`param_roof_shape = "hip"`). Each
+ * gable's own rise:run is checked against the pitch. A pitch kept only in
+ * degrees, a pitched roof with neither, gables on both axes, or a pitched roof
+ * over several rings: not written, and said. Returns null or
+ * { shape, rise2?, eave?, eaveSaid?, why?, overhang? }.
+ */
+function roofOf(c, top, warn) {
+  var params = c.params;
+  var pt = pitchOf(params);
+  var overhang = params.param_roof_overhang_m > 0 ? sayTyped(params.param_roof_overhang_m, c.units) : null;
+  if (pt.rise2 === undefined && pt.degrees !== undefined) {
+    warn("the roof is not written: " + degreesRefusal(pt.degrees));
+    return null;
+  }
+  if (!(pt.rise2 > 0)) return { shape: "flat" };
+  var rise2 = pt.rise2;
+  var NORMAL = { North: [0, 1], South: [0, -1], East: [1, 0], West: [-1, 0] };
+  var gables = [];
+  c.pages.forEach(function (page) {
+    (page.polygons || []).forEach(function (p) {
+      if (p.component !== "roof_gable" || !p.vertices || p.vertices.length < 3) return;
+      var where = (p.label || "a gable") + " (" + (page.sheetId || "page " + page.pageNum) + ")";
+      if (!NORMAL[p.facing]) {
+        warn(
+          where + ": " + (p.facing ? "facing " + p.facing + " is not a plan direction" : "no facing") + ": not read"
+        );
+        return;
+      }
+      gables.push({ p: p, where: where });
+    });
+  });
+  var label = pitchLabel(rise2);
+  var shape;
+  if (gables.length) {
+    shape = "gable";
+    if (params.param_roof_shape === "hip")
+      warn("a gable is traced, so the roof is a gable (the hip answered earlier is set aside)");
+  } else if (params.param_roof_shape === "hip") shape = "hip";
+  else {
+    warn(
+      "the roof is not written: Roof Pitch " +
+        label +
+        " and no gable traced. Trace the gable on the elevation that shows it (tag it Roof \u2014 gable end, set its facing), or answer Take Off's question: a hip roof?"
+    );
+    return null;
+  }
+  if (top.zones.length !== 1) {
+    warn(
+      "the " +
+        shape +
+        " roof is not written: the top storey has " +
+        top.zones.length +
+        " rings (one eave is said for one ring)"
+    );
+    return null;
+  }
+  // the gables' axis: their facings' normal (East / West: x)
+  var axes = gables
+    .map(function (g) {
+      return NORMAL[g.p.facing][0] !== 0 ? 0 : 1;
+    })
+    .filter(function (v, i, a) {
+      return a.indexOf(v) === i;
+    });
+  if (axes.length > 1) {
+    warn(
+      "the gable roof is not written: gables face both ways (" +
+        gables
+          .map(function (g) {
+            return g.where + " " + g.p.facing;
+          })
+          .join("; ") +
+        ")"
+    );
+    return null;
+  }
+  // each gable's own rise:run, against the typed pitch (a check, never a value)
+  gables.forEach(function (g) {
+    var b = bbox(g.p.vertices);
+    var traced = (24 * (b.maxy - b.miny)) / (b.maxx - b.minx); // rise in 12, the triangle's
+    if (Math.abs(traced - rise2 / 2) > 0.25)
+      warn(g.where + " rises " + traced.toFixed(2) + ":12 as traced, against Roof Pitch " + label);
+  });
+  // the eave: the longest face of the top ring square to the gables' facing
+  // (a hip: its longest face); the face as the floor is written, k to k + 1
+  var pts = top.zones[0].fl.pts;
+  var best = -1;
+  var bestLen = -1;
+  var FACE = function (dx, dy) {
+    return Math.abs(dy) > Math.abs(dx) ? (dy > 0 ? "East" : "West") : dx > 0 ? "South" : "North";
+  };
+  pts.forEach(function (p, i) {
+    var q2 = pts[(i + 1) % pts.length];
+    var dx = q2[0] - p[0];
+    var dy = q2[1] - p[1];
+    if (dx !== 0 && dy !== 0) return;
+    var normalAxis = dx === 0 ? 0 : 1; // an edge along y faces along x
+    if (shape === "gable" && normalAxis === axes[0]) return;
+    var len = Math.abs(dx) + Math.abs(dy);
+    if (len > bestLen) {
+      best = i;
+      bestLen = len;
+    }
+  });
+  if (best < 0) {
+    warn("the " + shape + " roof is not written: the top ring has no square face to be its eave");
+    return null;
+  }
+  var a = pts[best];
+  var b2 = pts[(best + 1) % pts.length];
+  var said = function (pt2) {
+    return "(" + c.coordSaid(pt2[0], 0) + ", " + c.coordSaid(pt2[1], 1) + ")";
+  };
+  return {
+    shape: shape,
+    rise2: rise2,
+    eave: best,
+    eaveSaid:
+      "face " +
+      best +
+      ", " +
+      said(a) +
+      " to " +
+      said(b2) +
+      ", the " +
+      FACE(b2[0] - a[0], b2[1] - a[1]) +
+      " wall" +
+      (shape === "gable"
+        ? ": square to the gable" +
+          (gables.length > 1 ? "s" : "") +
+          " (" +
+          gables
+            .map(function (g) {
+              return g.where + ", " + g.p.facing;
+            })
+            .join("; ") +
+          ")"
+        : ": the longest face (no gable traced: a hip, as answered)"),
+    why:
+      shape === "gable"
+        ? "a gable on the top storey's ring, " + label + ", rising from the eave below and its opposite face"
+        : "a hip on the top storey's ring, " + label + " on every side",
+    overhang: overhang
+  };
+}
+
+/** A typed length as typed: inches on the sixteenth in an imperial project (16"), else mm to a tenth. */
+function sayTyped(m, units) {
+  if (units === "imperial") {
+    var sixteenths = (m / 0.0254) * 16;
+    var n = Math.round(sixteenths);
+    if (Math.abs(sixteenths - n) < 1e-6) {
+      var whole = Math.floor(n / 16);
+      var f = n % 16;
+      var g = 16;
+      while (f && f % 2 === 0) {
+        f /= 2;
+        g /= 2;
+      }
+      return (whole ? whole : "") + (f ? (whole ? " " : "") + f + "/" + g : "") + '"';
+    }
+  }
+  var mm = Math.round(m * 10000) / 10;
+  return mm + "mm";
+}
+
+/**
+ * The question the export asks first (Andy 2026-12-08: "Take Off, Eh! could
+ * logically surmise a Hip roof is wanted, but can ask"): a roof plan, a typed
+ * pitch, no gable traced and nothing answered yet. Null when there is nothing to ask.
+ */
+export function roofQuestion(project) {
+  var params = (project && project.params) || {};
+  var pt = pitchOf(params);
+  if (!(pt.rise2 > 0) || params.param_roof_shape) return null;
+  var roofPlan = false;
+  var gable = false;
+  ((project && project.pages) || []).forEach(function (page) {
+    (page.polygons || []).forEach(function (p) {
+      if (p.component === "roof_plan") roofPlan = true;
+      if (p.component === "roof_gable") gable = true;
+    });
+  });
+  if (!roofPlan || gable) return null;
+  return (
+    "Roof Pitch is " +
+    pitchLabel(pt.rise2) +
+    " and no gable is traced on an elevation.\n\nIs the roof a HIP (" +
+    pitchLabel(pt.rise2) +
+    " on every side)?\n\nOK: a hip roof (kept in the project).\nCancel: not yet; trace the gable on the elevation that shows it (the roof is not written until then)."
+  );
 }
 
 /** Whether the lattice point `at` lies on one of the ring's edges, corners included. */

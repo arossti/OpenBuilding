@@ -95,7 +95,7 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   grid, storeys, and every building's plans as ZONES (building_gen's G2; the ring style, with its gable roof,
   foundation walls and interior runs, retired 2026-12-08: "whatever works for Christin we match with Greystone"):
   each floor its corners `[x, y]` on the quantum, ringed by its walls
-  (`ring = { name = "x{floor}" }`), a flat `[roof]` from a roof plan, and the elevations' windows and doors as POINTS
+  (`ring = { name = "x{floor}" }`), the roof plan's `[roof]` (below), and the elevations' windows and doors as POINTS
   on the inside face (a building elevation shows the outermost face; a court's view the face its extent matches;
   a curtain wall has no product and `fills = "face"` when traced as wide as its face). An elevation reads only its
   own view's grid lines (a sheet of several views repeats names), and one line the plan disagrees with is left
@@ -108,6 +108,14 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   height (not the roof's) writes `[building] typical = "tag"`, built once and tagged to each (ABCD #1143).
   A floor's Level (the summary table, `js/shared/levels.mjs`) stacks it: one storey per level, each writing `level`
   and `height`; a roof plan's level is the top storey's ceiling.
+  The roof (Andy 2026-12-08): Roof Pitch is rise:run as ABCD's protractor takes it (`js/shared/pitch.mjs`: X:12 on
+  the half-step, kept as `param_roof_rise2`; degrees only a read-only readout; a project's old `param_roof_pitch_deg`
+  is never converted, it is refused and named). No pitch: `shape = "flat"`. A pitch and a gable traced on the
+  elevation that shows it (tag Roof — gable end, its facing set): `shape = "gable"`, `pitch`, and `eave` = the index
+  of the top ring's longest face square to the gable (the ring is never turned); each gable's own rise:run is
+  checked against the pitch. A pitch and no gable: the export asks whether it is a hip (`param_roof_shape`), else
+  the roof is not written. Roof Overhang is typed, a horizontal length from the wall's outside face
+  (`overhang = "16\""`). The roof's storey is never in a tagged run. The roof area (polygon-map) is the plan × √(rise² + 12²) / 12.
   Take Off's Storeys block (the Geometry Parameters panel, ABCD's Settings ▸ Project order, Andy 2026-12-08) adds
   `ground_floor` (0 | 1), `datum_asl` and `average_grade` (BFF, positive down) to `[building]`, keys agreed with ABCD's
   reader; Floor-to-floor is the Wall Height (`storey_height`), Ground Level the `datum`. Its storey counts are never

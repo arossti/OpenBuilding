@@ -24,7 +24,8 @@ import {
 
 // The geometry parameters the aggregator lifts polygons with, as entered in
 // Take Off, Eh!'s sidebar (the project's params).
-const PARAM_FIELDS = ["param_wall_height_m", "param_basement_height_m", "param_roof_pitch_deg"];
+// (the roof pitch as rise:run, param_roof_rise2: Andy 2026-12-08, degrees replaced)
+const PARAM_FIELDS = ["param_wall_height_m", "param_basement_height_m", "param_roof_rise2"];
 // read too, but never required: most buildings have no frost walls
 const OPTIONAL_PARAMS = ["param_frost_wall_depth_m", "param_north_arrow_deg"];
 

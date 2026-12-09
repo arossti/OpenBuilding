@@ -29,11 +29,12 @@ import * as IDBStore from "./shared/indexed-db-store.mjs";
 import { exportDxf } from "./dxf-export.mjs";
 import * as GridTool from "./grid-tool.mjs";
 import { wireMenubar } from "./menubar.mjs";
-import { toDescription, sayFine } from "./description-export.mjs";
+import { toDescription, sayFine, roofQuestion } from "./description-export.mjs";
 import { snapWallPoint, latticeOf } from "./wall-snap.mjs";
 import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDoor, dragNode } from "./door-plan.mjs";
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
 import { parseLevels, sayLevels } from "./shared/levels.mjs";
+import { parsePitch2, pitchLabel, pitchDegrees, pitchOf, degreesRefusal, PITCH_TIP } from "./shared/pitch.mjs";
 
 /* ── DOM refs ─────────────────────────────────────────── */
 
@@ -936,6 +937,9 @@ var COMPONENT_OPTIONS = {
     { value: "pad_pier", label: "Pad / pier (plan)" },
     { value: "roof_plan", label: "Roof — plan area" },
     { value: "roof_cavity", label: "Roof cavity insulation (plan)" },
+    // Andy 2026-12-08: the eave is taken from the gable a user traces on the
+    // elevation that shows it (its facing set): the eaves are the faces square to it
+    { value: "roof_gable", label: "Roof — gable end (elevation)" },
     // Informational — not mapped to a BEAMweb dim
     { value: "footprint", label: "Building footprint (reference)" },
     { value: "site_area", label: "Site area (reference)" },
@@ -968,7 +972,19 @@ var GEOMETRY_PARAMS = [
   // Andy 2026-12-04: a slab on grade's frost walls, slab to footing. In the
   // building description (ABCD models the soil), never in OBJECTIVE's d_94.
   { id: "param_frost_wall_depth_m", label: "Frost Wall Depth", unit: "m", step: 0.01, length: true },
-  { id: "param_roof_pitch_deg", label: "Roof Pitch", unit: "\u00b0", step: 0.5 },
+  // Andy 2026-12-08: rise:run as ABCD's protractor takes it (X:12 on the half-step,
+  // kept as rise2), degrees a read-only readout; replaced param_roof_pitch_deg
+  { id: "param_roof_rise2", label: "Roof Pitch", kind: "pitch", tip: PITCH_TIP },
+  // Andy 2026-12-08: "16\" on any pitch is the extension that projects 16\" from
+  // the wall face below the roof": a horizontal length, typed
+  {
+    id: "param_roof_overhang_m",
+    label: "Roof Overhang",
+    unit: "m",
+    step: 0.01,
+    length: true,
+    tip: 'Typed, a horizontal length from the wall\'s outside face, whatever the pitch (16" on any pitch projects 16")'
+  },
   // Andy 2026-12-07: the drawing's north arrow, its angle clockwise from the
   // sheet's up (Christin 45: the sheet's up is NorthWest). OBJECTIVE's import
   // turns each facing by it; the building description stays square to the sheet.
@@ -1214,8 +1230,14 @@ function _renderParamsPanel() {
     var current = ProjectStore.getParam(p.id);
     var val = current != null ? current : "";
     var len = p.length;
+    if (p.kind === "pitch") {
+      html += _pitchRow(p);
+      continue;
+    }
     html +=
-      '<div class="pdf-params-row">' +
+      '<div class="pdf-params-row"' +
+      (p.tip ? ' title="' + _esc(p.tip) + '"' : "") +
+      ">" +
       '<label class="pdf-params-label" for="pdf-param-' +
       p.id +
       '">' +
@@ -1290,6 +1312,32 @@ function _renderParamsPanel() {
         this.value = _sayAtypical(a.atypical, _panelImperial());
         return;
       }
+      if (kind === "pitch") {
+        var r2 = parsePitch2(v);
+        if (v.trim() !== "" && (r2 === null || r2 < 0)) {
+          setStatus(
+            "\u201c" +
+              v +
+              "\u201d " +
+              (r2 !== null
+                ? "is an inverted pitch: a roof here rises from its eaves"
+                : "is not a pitch ABCD takes: say the rise in 12 on the half-step (4:12, 6\u00bd:12, 6.5), at most 48:12"),
+            "error"
+          );
+          this.classList.add("pdf-params-bad");
+          return;
+        }
+        ProjectStore.setParam(key, v.trim() === "" ? null : r2);
+        ProjectStore.setParam("param_roof_pitch_deg", null);
+        setStatus(
+          r2 === null
+            ? "Roof Pitch cleared"
+            : "Roof Pitch " + pitchLabel(r2) + " (" + pitchDegrees(r2).toFixed(1) + "°)",
+          "ready"
+        );
+        _renderParamsPanel();
+        return;
+      }
       if (kind === "count" || kind === "numbering") {
         ProjectStore.setParam(key, v === "" ? null : Math.max(0, Math.round(Number(v))));
         return;
@@ -1297,6 +1345,41 @@ function _renderParamsPanel() {
       ProjectStore.setParam(key, v);
     });
   }
+}
+
+// Roof Pitch's row: rise:run typed as ABCD's protractor takes it, its angle a
+// read-only readout beside it. An old project's degrees are not converted: the
+// field asks for its rise (Andy 2026-12-08: "fallbacks quietly mask error").
+function _pitchRow(p) {
+  var pt = pitchOf({
+    param_roof_rise2: ProjectStore.getParam(p.id),
+    param_roof_pitch_deg: ProjectStore.getParam("param_roof_pitch_deg")
+  });
+  var old = pt.rise2 === undefined && pt.degrees !== undefined;
+  var id = "pdf-param-" + p.id;
+  return (
+    '<div class="pdf-params-row pdf-params-row-pitch" title="' +
+    _esc(old ? degreesRefusal(pt.degrees) + ". " + p.tip : p.tip) +
+    '"><label class="pdf-params-label" for="' +
+    id +
+    '">' +
+    p.label +
+    '</label><input class="pdf-params-input' +
+    (old ? " pdf-params-bad" : "") +
+    '" id="' +
+    id +
+    '" type="text" placeholder="4:12" value="' +
+    _esc(pt.rise2 !== undefined ? pitchLabel(pt.rise2) : "") +
+    '" data-param-key="' +
+    p.id +
+    '" data-kind="pitch" /><span class="pdf-params-unit" title="The angle, a readout only">' +
+    (pt.rise2 !== undefined
+      ? pitchDegrees(pt.rise2).toFixed(1) + "\u00b0"
+      : old
+        ? "was " + pt.degrees.toFixed(1) + "\u00b0"
+        : "") +
+    "</span></div>"
+  );
 }
 
 function _rebuildComponentTagSelect() {
@@ -4168,7 +4251,7 @@ function _renderSummaryTable() {
       // Facing is offered on any sheet (Andy 2026-12-03: a wall traced on a
       // wall SECTION must take a facing too). Only a polygon tagged as
       // something other than an exterior wall (a slab, a roof...) has none.
-      var takesFacing = !wm.component || wm.component === "wall_exterior";
+      var takesFacing = !wm.component || wm.component === "wall_exterior" || wm.component === "roof_gable";
       if (isFloor(allPolys[wall.polyIdx])) html += _renderTopFloorCell(wall.polyIdx, pageNum, top);
       else html += _renderFacingSelect(wall.polyIdx, pageNum, wm.facing, takesFacing);
       html += _renderPresetSelect(
@@ -4699,6 +4782,12 @@ function exportDescription() {
     return;
   }
   var project = ProjectStore.getProject();
+  // a pitch with no gable traced: a hip, Take Off surmises, but asks (Andy 2026-12-08)
+  var ask = roofQuestion(project);
+  if (ask && window.confirm(ask)) {
+    ProjectStore.setParam("param_roof_shape", "hip");
+    project = ProjectStore.getProject();
+  }
   var gridPage = (project.pages || []).filter(function (p) {
     return p.grid && p.grid.lines && p.grid.lines.length;
   })[0];
