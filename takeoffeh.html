@@ -20,6 +20,60 @@
              right — open, save, the exports, the summary — and the page arrows. js/menubar.mjs gives them a menu
              bar's behaviour; zoom, fit and the drawing tools stay on the bar as well. -->
         <div class="op-menubar" role="group" aria-label="Menus">
+          <!-- Part: the OBC Matrix's Part menu, mirrored (Andy 2026-12-09); one Part in this browser for both -->
+          <div class="dropdown">
+            <button
+              class="op-menu-btn"
+              id="to-menu-part"
+              type="button"
+              title="The Ontario Building Code Part, as the OBC Matrix holds it: a stair hole's regime by default"
+            >
+              Part
+            </button>
+            <ul class="op-menu" aria-labelledby="to-menu-part">
+              <li>
+                <button class="dropdown-item" type="button" data-part="2">
+                  <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                    <use href="graphics/icons.svg#lucide-house" />
+                  </svg>
+                  Part 2 - Farm Buildings
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item" type="button" data-part="3">
+                  <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                    <use href="graphics/icons.svg#lucide-building" />
+                  </svg>
+                  Part 3 - Large Buildings
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item" type="button" data-part="9">
+                  <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                    <use href="graphics/icons.svg#lucide-house" />
+                  </svg>
+                  Part 9 - Housing &amp; Small Buildings
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item" type="button" data-part="10">
+                  <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                    <use href="graphics/icons.svg#lucide-refresh-cw" />
+                  </svg>
+                  Part 10 - Change of Use
+                </button>
+              </li>
+              <li>
+                <button class="dropdown-item" type="button" data-part="11">
+                  <svg class="ob-icon ob-icon-em" aria-hidden="true">
+                    <use href="graphics/icons.svg#lucide-history" />
+                  </svg>
+                  Part 11 - Heritage &amp; Renovation
+                </button>
+              </li>
+            </ul>
+          </div>
+
           <!-- File -->
           <div class="dropdown">
             <button class="op-menu-btn" id="to-menu-file" type="button">File</button>
@@ -425,6 +479,6 @@
     <!-- ── Application ───────────────────────────────── -->
     <!-- Single ESM entry point — imports all modules, including PDF.js 4.x -->
     <!-- Requires: python3 -m http.server 8000 (or ./serve.sh) -->
-    <script type="module" src="js/app.mjs?v=2026-12-09a"></script>
+    <script type="module" src="js/app.mjs?v=2026-12-09b"></script>
   </body>
 </html>

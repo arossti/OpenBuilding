@@ -91,6 +91,17 @@ function insideOrOn(pt, v, tol) {
 
 /* ── stair holes (the Stair tool; ABCD BUILDING-GENERATION §9.13) ── */
 
+/**
+ * The stair regime a Part of the Code gives (Andy 2026-12-09: the OBC Part is
+ * the regime's default, mirrored from the OBC Matrix's Part menu; "Part 11 can
+ * inherit Private stairs even in a commercial building"). Part 3 Public, Parts
+ * 9 and 11 Private; Parts 2 and 10 give none (a stair there says its own).
+ */
+export function regimeOfPart(part) {
+  part = parseInt(part, 10);
+  return part === 3 ? "Public" : part === 9 || part === 11 ? "Private" : null;
+}
+
 /** Andy's words (2026-12-09), the Stair tool's refusal while its storey has no height. */
 export var STAIR_NO_HEIGHT = "You must set a Floor-to-Floor Height first";
 
@@ -984,14 +995,39 @@ function zonesDescription(c) {
         warn(what + ": no width on the quantum: not written");
         return;
       }
-      (holes[f.poly.id] = holes[f.poly.id] || []).push({ id: p.id, label: p.label || "Stair", pts: pts });
+      var st = p.stair || {};
+      var regime = st.regime === "Private" || st.regime === "Public" ? st.regime : null;
+      var how = regime ? "its own" : null;
+      if (!regime) {
+        regime = regimeOfPart(params.param_obc_part);
+        how = regime ? "Part " + params.param_obc_part + "'s" : null;
+        if (!regime)
+          warn(
+            what +
+              ": no regime (" +
+              (params.param_obc_part ? "Part " + params.param_obc_part + " gives none" : "no OBC Part set") +
+              "): set it on the stair, else ABCD's built-in sheet"
+          );
+      }
+      var dial = function (m, key) {
+        return m > 0 ? sayQ(snapN(m, what + "'s " + key), qu) : null;
+      };
+      (holes[f.poly.id] = holes[f.poly.id] || []).push({
+        id: p.id,
+        label: p.label || "Stair",
+        pts: pts,
+        regime: regime,
+        how: how,
+        run: dial(st.run_m, "run"),
+        width: dial(st.width_m, "width")
+      });
       nHoles++;
     });
   });
   if (nHoles)
     warn(
       nHoles +
-        " stair hole(s): ABCD chooses each stair (straight, U, L) from its storey's floor-to-floor; regime, run and width unsaid (ABCD's built-in sheet)"
+        " stair hole(s): ABCD chooses each stair (straight, U, L) from its storey's floor-to-floor; a run or width unsaid is the regime's from ABCD's sheet"
     );
   // a name stands once in a script: `{floor}` makes a typical plan's one per storey
   var stairName = {};
@@ -1248,6 +1284,9 @@ function zonesDescription(c) {
             q(sayQ(h.pts[1][1], qu)) +
             "]]   # the foot's corner, then the opposite corner"
         );
+        if (h.regime) w("regime = " + q(h.regime) + "   # " + h.how);
+        if (h.run) w("run = " + q(h.run));
+        if (h.width) w("width = " + q(h.width));
         w("");
       });
     });

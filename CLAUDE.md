@@ -148,7 +148,11 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   clicks inside a traced floor, the FIRST the foot of the first run; kept as a `stair_hole` polygon [foot, far], no
   component, so in no area sum. Refused with "You must set a Floor-to-Floor Height first" while the floor has no
   storey height (`stairHoleRefusal`: Floor-to-floor, or a level above its own). The description writes
-  `[[plans.<plan>.stairs]]` (`name` with `{floor}`, `hole` foot first, whole mm); ABCD chooses the stair.
+  `[[plans.<plan>.stairs]]` (`name` with `{floor}`, `hole` foot first, whole mm, then `regime`, `run`, `width`
+  when said); ABCD chooses the stair. Each hole's regime is its own (the measure panel), else its Part's
+  (`regimeOfPart`: 3 Public, 9 and 11 Private, 2 and 10 none, said). The Part menu left of File mirrors the OBC
+  Matrix's (Andy 2026-12-09): one Part in the browser (`OBC_Current_Part`), copied into the project as
+  `param_obc_part`; a project's own Part sets the browser's, and a change in the matrix's tab reaches Take Off.
 - `js/menubar.mjs` — Take Off, Eh!'s File / Edit / View menus (Andy 2026-12-04): O4's markup and classes without
   Bootstrap (`obstyles.css` "#toolbar .op-menu"); File holds open, save and the three exports, Edit undo / redo, View
   zoom, fit, the pages and the summary table. Zoom, fit and the drawing tools stay on the bar as well.

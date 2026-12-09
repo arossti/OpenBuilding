@@ -30,7 +30,14 @@ import * as IDBStore from "./shared/indexed-db-store.mjs";
 import { exportDxf } from "./dxf-export.mjs";
 import * as GridTool from "./grid-tool.mjs";
 import { wireMenubar } from "./menubar.mjs";
-import { toDescription, sayFine, roofQuestion, floorUnder, stairHoleRefusal } from "./description-export.mjs";
+import {
+  toDescription,
+  sayFine,
+  roofQuestion,
+  floorUnder,
+  stairHoleRefusal,
+  regimeOfPart
+} from "./description-export.mjs";
 import { snapWallPoint, latticeOf } from "./wall-snap.mjs";
 import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDoor, dragNode } from "./door-plan.mjs";
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
@@ -181,6 +188,7 @@ function init() {
   _bindJsonImport();
   _bindToolbar();
   _bindKeyboard();
+  _wireObcPart();
 
   // Sync the component-tag select with the starting tool (navigate ⇒ hidden).
   _rebuildComponentTagSelect();
@@ -1148,7 +1156,62 @@ function _gridSaid() {
 // Render the Geometry Parameters panel in the sidebar. Values persist via
 // ProjectStore.setParam → project.params → IndexedDB (where BEAMweb picks
 // them up as a fallback when its own StateManager param_* are blank).
+/* ── The OBC Part: the OBC Matrix's Part menu, mirrored (Andy 2026-12-09) ──
+ * One Part in this browser for both apps (OBC_Current_Part, as the matrix and
+ * V3 keep it), copied into the project (param_obc_part) so its description
+ * carries it: a stair hole's regime by default (regimeOfPart). A project
+ * opened with its own Part sets the browser's; a project without one takes
+ * the browser's; a change in the matrix's tab reaches this one. */
+var OBC_PART_KEY = "OBC_Current_Part";
+var OBC_PART_SHORT = { 2: "Part 2", 3: "Part 3", 9: "Part 9", 10: "Part 10", 11: "Part 11" };
+function _showObcPart() {
+  var p = ProjectStore.getParam("param_obc_part");
+  var btn = document.getElementById("to-menu-part");
+  if (btn) btn.textContent = OBC_PART_SHORT[p] || "Part";
+  document.querySelectorAll("[data-part]").forEach(function (item) {
+    item.classList.toggle("active", parseInt(item.getAttribute("data-part"), 10) === p);
+  });
+}
+function setObcPart(n, fromBrowser) {
+  n = parseInt(n, 10);
+  if (!OBC_PART_SHORT[n]) return;
+  ProjectStore.setParam("param_obc_part", n);
+  if (!fromBrowser) {
+    try {
+      localStorage.setItem(OBC_PART_KEY, String(n));
+    } catch {
+      /* private mode: the project still keeps it */
+    }
+  }
+  _showObcPart();
+  _refreshMeasurements();
+  var r = regimeOfPart(n);
+  setStatus(
+    OBC_PART_SHORT[n] + (r ? ": stair holes are " + r + " unless set" : ": stair holes say their own regime"),
+    "ready"
+  );
+}
+function _syncObcPart() {
+  var p = ProjectStore.getParam("param_obc_part");
+  var b = parseInt(localStorage.getItem(OBC_PART_KEY), 10);
+  if (OBC_PART_SHORT[p]) {
+    if (b !== p) localStorage.setItem(OBC_PART_KEY, String(p));
+  } else if (OBC_PART_SHORT[b]) ProjectStore.setParam("param_obc_part", b);
+  _showObcPart();
+}
+function _wireObcPart() {
+  document.querySelectorAll("[data-part]").forEach(function (item) {
+    item.addEventListener("click", function () {
+      setObcPart(item.getAttribute("data-part"));
+    });
+  });
+  window.addEventListener("storage", function (e) {
+    if (e.key === OBC_PART_KEY && OBC_PART_SHORT[parseInt(e.newValue, 10)]) setObcPart(e.newValue, true);
+  });
+}
+
 function _renderParamsPanel() {
+  _syncObcPart();
   if (!els.paramsPanel) return;
   var imp = _panelImperial();
   var lu = imp ? "ft" : "m";
@@ -3278,8 +3341,11 @@ function _updateMeasurements() {
   // ── Stair holes: the rectangle each stair fits in (no area: ABCD fills it) ──
   if (stairHoles.length > 0) {
     html += "<div class='measure-header' style='margin-top:8px;color:" + STAIR_EDGE + ";'>Stair holes</div>";
-    html += "<table><thead><tr><th>Label</th><th>Long \u00D7 short</th><th></th></tr></thead><tbody>";
+    var partRegime = regimeOfPart(ProjectStore.getParam("param_obc_part"));
+    html +=
+      "<table><thead><tr><th>Label</th><th>Long \u00D7 short</th><th>Regime</th><th title='A tread\u2019s run, mm (blank: the regime\u2019s)'>Run</th><th title='The stair\u2019s width, mm (blank: the regime\u2019s)'>Width</th><th></th></tr></thead><tbody>";
     stairHoles.forEach(function (d) {
+      var st = d.poly.stair || {};
       var v = d.poly.vertices;
       var xM = ScaleManager.pdfToMetres(_currentPage, Math.abs(v[1].x - v[0].x));
       var yM = ScaleManager.pdfToMetres(_currentPage, Math.abs(v[1].y - v[0].y));
@@ -3291,6 +3357,26 @@ function _updateMeasurements() {
       html +=
         "<td class='label-cell' data-poly-idx='" + d.polyIdx + "' title='Click to rename'>" + d.poly.label + "</td>";
       html += "<td class='num'>" + sides + "</td>";
+      html += "<td><select class='stair-cell' data-key='regime' data-poly-idx='" + d.polyIdx + "'>";
+      [
+        ["", "By Part" + (partRegime ? " (" + partRegime + ")" : ": none")],
+        ["Private", "Private"],
+        ["Public", "Public"]
+      ].forEach(function (o) {
+        html +=
+          "<option value='" + o[0] + "'" + ((st.regime || "") === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
+      });
+      html += "</select></td>";
+      ["run_m", "width_m"].forEach(function (k) {
+        html +=
+          "<td><input class='stair-cell' data-key='" +
+          k +
+          "' data-poly-idx='" +
+          d.polyIdx +
+          "' size='5' placeholder='\u2014' value='" +
+          (st[k] > 0 ? Math.round(st[k] * 1000) : "") +
+          "'></td>";
+      });
       html += "<td class='del-cell' data-poly-idx='" + d.polyIdx + "' title='Delete'>\u00D7</td></tr>";
     });
     html += "</tbody></table>";
@@ -3338,6 +3424,37 @@ function _updateMeasurements() {
       PolygonTool.setDoorProduct(_currentPage, parseInt(this.dataset.polyIdx, 10), prod.id, prod.height_m);
       ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
       setStatus("Door: " + prod.label, "ready");
+    });
+  }
+
+  // A stair hole's regime, run and width (blank: unsaid)
+  var stairCells = els.measurePanel.querySelectorAll(".stair-cell");
+  for (var sc = 0; sc < stairCells.length; sc++) {
+    stairCells[sc].addEventListener("change", function () {
+      var key = this.dataset.key;
+      var idx = parseInt(this.dataset.polyIdx, 10);
+      var set = {};
+      if (key === "regime") set.regime = this.value || null;
+      else {
+        var text = this.value.trim();
+        if (!text) set[key] = null;
+        else {
+          var parsed = parseLevels(text, false);
+          if (parsed.error || parsed.levels.length !== 1 || !(parsed.levels[0] > 0)) {
+            setStatus(
+              "A stair's " + (key === "run_m" ? "run" : "width") + " is a length: say 280 (mm) or 0.280 (m)",
+              "error"
+            );
+            _refreshMeasurements();
+            return;
+          }
+          set[key] = parsed.levels[0];
+        }
+      }
+      PolygonTool.setStairHole(_currentPage, idx, set);
+      ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
+      _refreshMeasurements();
+      setStatus("Stair hole: " + (key === "regime" ? "regime" : key === "run_m" ? "run" : "width") + " set", "ready");
     });
   }
 

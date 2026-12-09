@@ -653,10 +653,20 @@ export function addStairHole(pageNum, foot, far) {
     assembly_preset: null,
     scope: "building",
     same_as: null,
+    // its own settings, each null for unsaid: regime "Private" | "Public" (null: by the OBC Part), run_m, width_m
+    stair: { regime: null, run_m: null, width_m: null },
     _shrinkCandidates: null,
     _pageNum: pageNum
   });
   return _polygons[pageNum].length - 1;
+}
+
+/** A stair hole's settings: { regime, run_m, width_m } merged in (null clears one). */
+export function setStairHole(pageNum, polyIdx, settings) {
+  var p = (_polygons[pageNum] || [])[polyIdx];
+  if (!p || p.type !== "stair_hole") return;
+  _pushUndo(pageNum);
+  p.stair = Object.assign({ regime: null, run_m: null, width_m: null }, p.stair || {}, settings);
 }
 
 /**
@@ -1409,6 +1419,7 @@ export function loadPolygons(pageNum, polygons) {
       same_as: p.same_as || null,
       foundation_preset: p.foundation_preset || null,
       door: p.door || null,
+      stair: p.stair || null,
       _shrinkCandidates: p._shrinkCandidates || null,
       _pageNum: pageNum
     };
