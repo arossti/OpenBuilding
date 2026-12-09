@@ -20,7 +20,7 @@
 //   this list are flagged in warnings but still counted for now
 //   (validation is non-blocking per spec §3.4).
 // multiplyByParam: scale by a param_* value from StateManager.
-// multiplyByPitchFactor: scale by 1/cos(param_roof_pitch_deg).
+// multiplyByPitchFactor: scale by √(rise² + 12²) / 12, the pitch as rise:run (param_roof_rise2, pitch.mjs).
 // fallback: secondary path when the primary produces zero polygons.
 // Cross-feeds let one polygon drive multiple dims via different geometric
 // interpretations (area + perimeter). A slab polygon's area feeds the slab
@@ -30,6 +30,8 @@
 // the project, preempt the implicit path so explicit traces (e.g. a user
 // deliberately tagging `exterior_perimeter` or drawing elevation walls)
 // remain the authoritative source.
+import { pitchFactor2, pitchOf, pitchLabel, degreesRefusal, PITCH_CAP2 } from "./pitch.mjs";
+
 export const COMPONENT_TO_DIMENSION = {
   slab_foundation: {
     type: "area",
@@ -130,7 +132,7 @@ export const COMPONENT_TO_DIMENSION = {
     garageTargetDim: "garage_roof_surface_area",
     aggregate: "sumArea",
     requiredSheetClass: ["plan"],
-    multiplyByPitchFactor: "param_roof_pitch_deg"
+    multiplyByPitchFactor: "param_roof_rise2"
   },
   roof_cavity: {
     type: "area",
@@ -229,12 +231,11 @@ function parseParam(params, key, fallback = null) {
   return isNaN(n) ? fallback : n;
 }
 
-function pitchFactor(pitchDeg) {
-  // 1/cos(θ) lifts a plan area to a surface area. 0° = flat roof = 1.0.
-  const rad = (pitchDeg * Math.PI) / 180;
-  const cos = Math.cos(rad);
-  if (cos <= 0.01) return null; // absurd pitch
-  return 1 / cos;
+function pitchFactor(rise2) {
+  // √(rise² + run²) / run lifts a plan area to a surface area (0:12, flat, is 1.0);
+  // the pitch is rise:run as ABCD holds it (Andy 2026-12-08), never degrees
+  if (!(rise2 >= 0) || rise2 > PITCH_CAP2) return null;
+  return pitchFactor2(rise2);
 }
 
 // ── Polygon flattening ──────────────────────────────────
@@ -468,26 +469,31 @@ export function aggregateOne({ flatPolygons, params, component, scope }) {
   if (spec.multiplyByPitchFactor) {
     const pitch = parseParam(params, spec.multiplyByPitchFactor);
     if (pitch == null) {
+      const old = pitchOf(params);
       return {
         value: null,
-        summary: `needs ${spec.multiplyByPitchFactor}`,
+        summary: old.degrees !== undefined ? degreesRefusal(old.degrees) : `needs ${spec.multiplyByPitchFactor}`,
         polygons,
         sheets: uniqueSheets(polygons),
-        warnings: warnings.concat([`required param missing: ${spec.multiplyByPitchFactor}`])
+        warnings: warnings.concat([
+          old.degrees !== undefined
+            ? degreesRefusal(old.degrees)
+            : `required param missing: ${spec.multiplyByPitchFactor} (Roof Pitch, rise:run)`
+        ])
       };
     }
     const pf = pitchFactor(pitch);
     if (pf == null) {
       return {
         value: null,
-        summary: `invalid pitch ${pitch}°`,
+        summary: `invalid pitch ${pitch} (rise2): not a pitch ABCD takes`,
         polygons,
         sheets: uniqueSheets(polygons),
         warnings
       };
     }
     raw *= pf;
-    paramUsed = { name: spec.multiplyByPitchFactor, value: pitch, pitchFactor: pf };
+    paramUsed = { name: spec.multiplyByPitchFactor, value: pitchLabel(pitch), pitchFactor: pf };
   }
 
   const summary = describeSummary(component, polygons, aggregate, paramUsed, usedFallback);
@@ -767,7 +773,7 @@ function computeContribution(dimId, spec, agg, params, component) {
 
   if (component === "roof_plan" && dimId === "dim_roof_cavity_insulation_area") {
     // Cavity insulation = plan area (no pitch factor). Back out the pitch.
-    const pitch = parseParam(params, "param_roof_pitch_deg");
+    const pitch = parseParam(params, "param_roof_rise2");
     const pf = pitch != null ? pitchFactor(pitch) : null;
     if (!pf) return { value: null };
     return { value: agg.value / pf, summary: "roof plan area (no pitch lift)" };

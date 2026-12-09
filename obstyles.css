@@ -575,6 +575,10 @@ button.sheet-class-chip.by-hand {
   color: var(--text-dim);
   text-align: left;
 }
+/* Roof Pitch: rise:run typed, its angle a read-only readout (18.4°) wider than a unit */
+.pdf-params-row-pitch {
+  grid-template-columns: 1fr 64px 30px;
+}
 /* the units pill, the Storeys and Building sub-heads, the wide rows (Andy 2026-12-08) */
 .pdf-params-header-row {
   display: flex;
