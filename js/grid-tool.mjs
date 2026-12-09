@@ -554,8 +554,8 @@ function readout(ctx, drag) {
 /* ── Distances, written as the sheet says them ────────── */
 
 /**
- * A length in page points, snapped once to the quantum (1/8" or 1 mm) and
- * written in the sheet's units: 16'-5", 23'-2 1/2", 4250 mm.
+ * A length in page points, for the eye: to 1/8" or 1 mm, in the sheet's
+ * units (the description itself is whole mm), written: 16'-5", 23'-2 1/2", 4250 mm.
  */
 export function said(pdfLength, cal) {
   if (!cal || !cal.pdfUnitsPerMetre) return null;

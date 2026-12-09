@@ -36,7 +36,7 @@
  *   assembly (Andy 2026-12-04: frost walls are foundation walls, and ABCD
  *   models the soil). ⚠ building_gen.py has no word for it yet.
  *
- * Every length is snapped ONCE onto the quantum (1/8" or 1 mm), where it is
+ * Every length is snapped ONCE onto the quantum (whole mm, imperial sheets too), where it is
  * written, and the largest snap is reported. Nothing is guessed silently:
  * what the trace lacks is written as a ❓ comment and listed in `warnings`.
  */
@@ -111,36 +111,15 @@ function q(s) {
 
 /* ── lengths, on the quantum ──────────────────────────── */
 
-function quantumOf(imperial) {
-  return imperial ? { m: INCH / 8, label: '1/8"', imperial: true } : { m: 0.001, label: "1 mm", imperial: false };
+// Whole millimetres, every sheet (Andy 2026-12-08: "whole mm as our back of
+// house rule, Imperial is display"): `[building] units` tells ABCD which to show.
+function quantumOf() {
+  return { m: 0.001, label: "1 mm", imperial: false };
 }
 
-/** n quanta, said: 16'-5", 29'-5 1/2", 4250mm, 0 (grid-tool.mjs's words). */
-function sayQ(n, qu) {
-  if (n === 0) return "0";
-  var neg = n < 0;
-  n = Math.abs(n);
-  var s;
-  if (!qu.imperial) {
-    s = n + "mm";
-  } else {
-    var ft = Math.floor(n / 96);
-    var rem = n - ft * 96;
-    var inch = Math.floor(rem / 8);
-    var frac = rem - inch * 8;
-    var f = "";
-    if (frac) {
-      var num = frac;
-      var den = 8;
-      while (num % 2 === 0) {
-        num /= 2;
-        den /= 2;
-      }
-      f = " " + num + "/" + den;
-    }
-    s = ft + "'-" + inch + f + '"';
-  }
-  return neg ? "-" + s : s;
+/** n quanta, said: 4250mm, -300mm, 0. */
+function sayQ(n) {
+  return n === 0 ? "0" : n + "mm";
 }
 
 /** Exact millimetres (a library thickness), written as building_gen reads them. */
@@ -148,20 +127,9 @@ function sayMm(m) {
   return String(Number((m * 1000).toFixed(4))) + "mm";
 }
 
-/** A small length, finer than the quantum: 3/64", 1 21/32", or tenths of a mm. */
-export function sayFine(m, qu) {
-  if (!qu.imperial) return (m * 1000).toFixed(2) + " mm";
-  var n = Math.round((Math.abs(m) / INCH) * 64);
-  if (!n) return m ? 'under 1/64"' : '0"';
-  var whole = Math.floor(n / 64);
-  var num = n - whole * 64;
-  var den = 64;
-  while (num && num % 2 === 0) {
-    num /= 2;
-    den /= 2;
-  }
-  var frac = num ? num + "/" + den : "";
-  return (whole ? whole + (frac ? " " + frac : "") : frac || "0") + '"';
+/** A small length, finer than the quantum: tenths of a mm. */
+export function sayFine(m) {
+  return (m * 1000).toFixed(2) + " mm";
 }
 
 /* ── the assembly library ─────────────────────────────── */
@@ -230,7 +198,14 @@ export function toDescription(project, opts) {
       });
     imperial = said.length ? said.indexOf(true) >= 0 : !!opts.fallbackImperial;
   }
-  var qu = quantumOf(imperial);
+  var qu = quantumOf();
+  // the units ABCD shows: the project's choice (Take Off's units pill), else the sheets'
+  var units =
+    params.param_units === "imperial" || params.param_units === "metric"
+      ? params.param_units
+      : imperial
+        ? "imperial"
+        : "metric";
   var largest = { snap: 0, what: "" };
   function snapN(m, what) {
     var n = Math.round(m / qu.m);
@@ -390,6 +365,7 @@ export function toDescription(project, opts) {
   if (dup) return { refused: "Two grid lines on page " + gridPage.pageNum + " are named " + dup };
   if (!floors.length)
     return gridAlone(project, opts, {
+      units: units,
       params: params,
       snapN: snapN,
       qu: qu,
@@ -528,6 +504,7 @@ export function toDescription(project, opts) {
     return zonesDescription({
       project: project,
       opts: opts,
+      units: units,
       params: params,
       pages: pages,
       floors: floors,
@@ -1080,7 +1057,7 @@ export function toDescription(project, opts) {
     );
   }
   w("top_wall_height = " + q(sayQ(Math.round(storeyH / qu.m), qu)) + "   # the top storey's walls carry the roof");
-  storeyKeys(w, params, say);
+  storeyKeys(w, params, say, units);
   w('grid_extension = "10\'"');
   w("save_to = " + q("~/Documents/" + slug + ".art"));
   w("notes = '''");
@@ -1868,7 +1845,7 @@ function zonesDescription(c) {
         storeys[ground].sheet +
         "), the storeys under it on the ground's slab"
     );
-  storeyKeys(w, c.params, c.say);
+  storeyKeys(w, c.params, c.say, c.units);
   w('grid_extension = "' + (qu.imperial ? "10'" : "3000mm") + '"');
   // a plan on consecutive storeys of one height is built once and tagged to
   // the rest (building_gen's `typical = "tag"`, ABCD #1143); the roof's storey
@@ -2415,8 +2392,9 @@ export function storeyFields(params) {
  * 2026-12-08): the ground storey's number, the datum above sea level, the
  * average grade below the ground storey's finished floor (positive down).
  */
-function storeyKeys(w, params, say) {
+function storeyKeys(w, params, say, units) {
   var f = storeyFields(params);
+  if (units) w("units = " + q(units) + "   # display only: every length here is whole mm");
   if (f.groundFloor === 0 || f.groundFloor === 1)
     w("ground_floor = " + f.groundFloor + "   # the ground storey's number");
   if (f.asl !== null) w("datum_asl = " + q(say(f.asl, "the datum above sea level")) + "   # Level 0 above sea level");
@@ -2494,7 +2472,7 @@ function gridAlone(project, opts, c) {
   } else if (f.f2f > 0) {
     w("storey_height = " + q(c.say(f.f2f, "the storey height")) + "   # the Storeys block's Floor-to-floor");
   }
-  storeyKeys(w, c.params, c.say);
+  storeyKeys(w, c.params, c.say, c.units);
   w("");
   writeGrid(w, c);
   if (st) {

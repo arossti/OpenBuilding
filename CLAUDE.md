@@ -90,7 +90,7 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   (2.1 between 2 and 3, B.1; after the lower of two consecutive names), else S1….
   Typed names are written as `along_names` / `across_names`. Every grid change is one step in ⌘Z's order (`undo` / `redo`). `nameGridLine` / `angleGridLine` script the same.
   Kept per page in the project JSON (`page.grid`). The Building Description writes the grid (`[building] quantum` +
-  `[grid]`, ABCD G1): positions from 1/A on 1/8" or 1 mm, never bays.
+  `[grid]`, ABCD G1): positions from 1/A in whole mm, never bays.
 - `js/description-export.mjs` — Take Off, Eh!'s building description for ABCD (G1 TOML, `building_gen.py`'s input):
   grid, storeys, each plan's ring and ring openings (from faced wall sections or elevations, on the sheet's own grid
   when it has one), roof, foundation walls. A floor off the grid (skewed, sawtooth, notched), or two floors at one level,
@@ -109,7 +109,9 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   written: the floors traced govern (a count that differs is said); Above Grade counts the roof's level, as ABCD
   does (8 storeys under a roof are 9). The storey height is Floor-to-floor or the floors' levels, never an
   elevation's wall (Andy 2026-12-08: "fallbacks quietly mask error"). The panel's lengths show and take the project's
-  units (its Metric / Imperial pill, `param_units`; else the sheet's), kept in metres.
+  units (its Metric / Imperial pill, `param_units`; else the sheet's), kept in metres. Back of house is whole
+  mm (Andy 2026-12-08: "whole mm as our back of house rule, Imperial is display"): the description's quantum is 1 mm
+  on every sheet, and `[building] units = "metric" | "imperial"` says which ABCD should show.
   With no floors traced it writes the grid alone (`[building]` + `[grid]`), and the block's `[[storeys]]` (level and
   height, Floor-to-floor or atypical, the ground storey at Ground Level) when it has counts; its status line names the quantum and the
   grid's largest snap, "check the scale" near half the quantum (the page-grid export's, retired 2026-12-08).
