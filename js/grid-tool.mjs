@@ -282,14 +282,73 @@ function named(pageNum, extra) {
     out.push({ line: l, name: l.label || seq[i] || next(rowDesignation), index: i, first: sqLets[0] });
   });
   k = 0;
+  // every name given so far is taken: an in-between name never repeats one
+  out.forEach(function (n) {
+    typed[n.name] = true;
+  });
   lines
     .filter(function (l) {
       return l.dir;
     })
     .forEach(function (l) {
-      out.push({ line: l, name: l.label || next(ang), index: -1, first: null });
+      var nm = l.label || between(l, out, typed) || next(ang);
+      typed[nm] = true;
+      out.push({ line: l, name: nm, index: -1, first: null });
     });
   return out;
+}
+
+/**
+ * An angled line wholly between two neighbouring square lines of its family,
+ * across the grid's span (from the other family's first square line to its
+ * last), takes the in-between name: 2.1 between 2 and 3, B.1 between B and C
+ * (Andy 2026-12-08); else null, and it is S1, S2 … A line that crosses one of
+ * its family, or a grid with too few lines to say, gets no in-between name.
+ */
+function between(l, named, taken) {
+  var own = named.filter(function (n) {
+    return n.index >= 0 && n.line.fam === l.fam;
+  });
+  var other = named.filter(function (n) {
+    return n.index >= 0 && n.line.fam !== l.fam;
+  });
+  if (own.length < 2 || other.length < 2) return null;
+  var p = l.pick ? l.pick[0] : _size ? anchor(l) : null;
+  if (!p) return null;
+  var d = l.dir;
+  var span = other.map(function (n) {
+    return n.line.pos;
+  });
+  var lo = Math.min.apply(null, span);
+  var hi = Math.max.apply(null, span);
+  // where the line stands on its family's axis at either end of the span
+  function at(v) {
+    return l.fam === "num" ? p.x + ((v - p.y) * d.x) / d.y : p.y + ((v - p.x) * d.y) / d.x;
+  }
+  var c0 = Math.min(at(lo), at(hi));
+  var c1 = Math.max(at(lo), at(hi));
+  var sorted = own.slice().sort(function (a, b) {
+    return a.line.pos - b.line.pos;
+  });
+  for (var i = 0; i + 1 < sorted.length; i++) {
+    if (!(sorted[i].line.pos < c0 && c1 < sorted[i + 1].line.pos)) continue;
+    var a = sorted[i];
+    var b = sorted[i + 1];
+    var base;
+    // after the lower of two consecutive numbers or letters (6.1 between 7 and
+    // 6 on a sheet numbered 7 6 5), else after the earlier in the naming order
+    var na = stepOf(a.name);
+    var nb = stepOf(b.name);
+    if (na && nb && na.kind === nb.kind && Math.abs(na.v - nb.v) === 1) base = na.v < nb.v ? a.name : b.name;
+    else base = a.index < b.index ? a.name : b.name;
+    if (base.indexOf(".") >= 0) return null; // 1.7.1 is no name
+    for (var k = 1; k <= 9; k++) {
+      var nm = base + "." + k;
+      if (!taken[nm] && NAME_RE.test(nm)) return nm;
+    }
+    return null;
+  }
+  return null;
 }
 
 // A typed name in a sequence: a whole number (7) or one letter (C); dotted
@@ -1099,50 +1158,84 @@ function _pickAngle(p) {
     _hooks.redraw();
     return;
   }
-  var dx = p.x - ap.p1.x;
-  var dy = p.y - ap.p1.y;
-  var len = Math.hypot(dx, dy);
   _anglePick = null;
-  if (len < 1) {
-    _hooks.status("The two points are the same: angle cancelled", "error");
+  var err = angleThrough(ap.line, ap.p1, p);
+  if (err) {
+    _hooks.status(err, "error");
     _hooks.redraw();
     return;
   }
-  var d = { x: dx / len, y: dy / len };
-  var line = ap.line;
-  // Keep each family on its side of the diagonal: a numbered line runs more
-  // up-and-down than across, a lettered line the reverse.
-  if (line.fam === "num" ? Math.abs(d.y) < Math.abs(d.x) : Math.abs(d.x) < Math.abs(d.y)) {
-    _hooks.status(
-      "That direction belongs to the other family: pull a " +
-        (line.fam === "num" ? "lettered" : "numbered") +
-        " line for it",
-      "error"
-    );
-    _hooks.redraw();
-    return;
-  }
-  if (line.fam === "num" && d.y < 0) d = { x: -d.x, y: -d.y };
-  if (line.fam === "let" && d.x < 0) d = { x: -d.x, y: -d.y };
-  // The line passes through the first point: pos is where it crosses the
-  // page's centre line across its family.
-  if (line.fam === "num") line.pos = ap.p1.x + ((_size.height / 2 - ap.p1.y) * d.x) / d.y;
-  else line.pos = ap.p1.y + ((_size.width / 2 - ap.p1.x) * d.y) / d.x;
-  line.dir = d;
-  line.pick = [ap.p1, p]; // the two snapped points the description writes
-  var deg = (Math.atan2(line.fam === "num" ? d.x : d.y, line.fam === "num" ? d.y : d.x) * 180) / Math.PI;
-  _hooks.status(
-    "Grid " +
-      nameOf(_page, line) +
-      " angled " +
-      Math.abs(deg).toFixed(2) +
-      "° off square, outside the " +
-      (line.fam === "num" ? "numbering" : "lettering") +
-      " (ABCD sets its exact spread)",
-    "ready"
-  );
+  _hooks.status(sayAngled(ap.line), "ready");
   commit(_page);
   _hooks.redraw();
+}
+
+/** The family a direction belongs to: a numbered line runs more up-and-down than across. */
+function famOf(dx, dy) {
+  return Math.abs(dy) >= Math.abs(dx) ? "num" : "let";
+}
+
+/**
+ * Angle `line` through two page points (snapped), or say why not → error | null.
+ * Its pos is where it crosses the page's centre line across its family.
+ */
+function angleThrough(line, p1, p2) {
+  var dx = p2.x - p1.x;
+  var dy = p2.y - p1.y;
+  var len = Math.hypot(dx, dy);
+  if (len < 1) return "The two points are the same: angle cancelled";
+  var d = { x: dx / len, y: dy / len };
+  // Keep each family on its side of the diagonal
+  if (famOf(d.x, d.y) !== line.fam)
+    return (
+      "That direction belongs to the other family: pull a " +
+      (line.fam === "num" ? "lettered" : "numbered") +
+      " line for it"
+    );
+  if (line.fam === "num" && d.y < 0) d = { x: -d.x, y: -d.y };
+  if (line.fam === "let" && d.x < 0) d = { x: -d.x, y: -d.y };
+  if (line.fam === "num") line.pos = p1.x + ((_size.height / 2 - p1.y) * d.x) / d.y;
+  else line.pos = p1.y + ((_size.width / 2 - p1.x) * d.y) / d.x;
+  line.dir = d;
+  line.pick = [p1, p2]; // the two snapped points the description writes
+  return null;
+}
+
+function sayAngled(line) {
+  var d = line.dir;
+  var deg = (Math.atan2(line.fam === "num" ? d.x : d.y, line.fam === "num" ? d.y : d.x) * 180) / Math.PI;
+  return (
+    "Grid " +
+    nameOf(_page, line) +
+    " angled " +
+    Math.abs(deg).toFixed(2) +
+    "° off square, outside the " +
+    (line.fam === "num" ? "numbering" : "lettering") +
+    " (ABCD sets its exact spread)"
+  );
+}
+
+/**
+ * The Angled Gridline tool (Andy 2026-12-08): a new grid line through two
+ * snapped points, its family by its direction. A square pair of points makes
+ * a square line. One undo step. → { ok, name } or { error }.
+ */
+export function addAngledLine(pageNum, p1, p2) {
+  if (pageNum !== _page || !_size) return { error: "Open page " + pageNum + " first" };
+  var dx = p2.x - p1.x;
+  var dy = p2.y - p1.y;
+  if (Math.hypot(dx, dy) < 1) return { error: "The two points are the same: no line drawn" };
+  var line = { id: _nextId++, fam: famOf(dx, dy), pos: 0, dir: null, pick: null, label: null };
+  var square = line.fam === "num" ? Math.abs(dx) < 1e-6 : Math.abs(dy) < 1e-6;
+  if (square) line.pos = line.fam === "num" ? p1.x : p1.y;
+  else angleThrough(line, p1, p2);
+  grid(pageNum).lines.push(line);
+  commit(pageNum);
+  _syncCornerChip();
+  var name = nameOf(pageNum, line);
+  _hooks.status(square ? "Grid " + name + " drawn square to the sheet" : sayAngled(line), "ready");
+  _hooks.redraw();
+  return { ok: true, name: name };
 }
 
 /* ── A line's name, typed (B.6, 1.7) ─────────────────── */
