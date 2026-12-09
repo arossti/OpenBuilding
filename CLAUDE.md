@@ -91,8 +91,8 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   Typed names are written as `along_names` / `across_names`. Every grid change is one step in ⌘Z's order (`undo` / `redo`). `nameGridLine` / `angleGridLine` script the same.
   Kept per page in the project JSON (`page.grid`). The Building Description writes the grid (`[building] quantum` +
   `[grid]`, ABCD G1): positions from 1/A in whole mm, never bays.
-- `js/description-export.mjs` — Take Off, Eh!'s building description for ABCD (G1 TOML, `building_gen.py`'s input):
-  grid, storeys, and every building's plans as ZONES (building_gen's G2; the ring style, with its gable roof,
+- `js/description-export.mjs` — Take Off, Eh!'s building description for ABCD (G1 TOML, opened in ABCD by File ▸ Open…):
+  grid, storeys, and every building's plans as ZONES (the ring style, with its gable roof,
   foundation walls and interior runs, retired 2026-12-08: "whatever works for Christin we match with Greystone"):
   each floor its corners `[x, y]` on the quantum, ringed by its walls
   (`ring = { name = "x{floor}" }`), the roof plan's `[roof]` (below), and the elevations' windows and doors as POINTS
