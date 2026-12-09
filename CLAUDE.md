@@ -99,7 +99,11 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   on the inside face (a building elevation shows the outermost face; a court's view the face its extent matches;
   a curtain wall has no product and `fills = "face"` when traced as wide as its face). An elevation reads only its
   own view's grid lines (a sheet of several views repeats names), and one line the plan disagrees with is left
-  out and said. Storeys whose windows differ by 2 quanta or less are one plan; a plan on consecutive storeys of one
+  out and said. Openings on square faces are written as a MATRIX per unit and wall line (Andy 2026-12-08, ABCD
+  BUILDING-GENERATION §9.9): top-level `[[openings]]` with `line = { x | y }`, `columns` (centres; a stack traced
+  within 2 quanta is one column), `rows` (`storeys` 0 the ground, `sill`, a `height` that differs, `skip`), `note`;
+  a curtain wall that fills its face, one on a face off square, or on a line two zones share stays a zone row.
+  Storeys whose windows differ by 2 quanta or less are one plan; a plan on consecutive storeys of one
   height (not the roof's) writes `[building] typical = "tag"`, built once and tagged to each (ABCD #1143).
   A floor's Level (the summary table, `js/shared/levels.mjs`) stacks it: one storey per level, each writing `level`
   and `height`; a roof plan's level is the top storey's ceiling.

@@ -888,6 +888,29 @@ function zonesDescription(c) {
     else p.name = "level_" + k;
   });
 
+  // the openings on square faces as a matrix per unit and wall line; the rest stay the zones' rows
+  var mx = openingsMatrix(storeys, groundK < 0 ? 0 : groundK, heightN, known.reach);
+  if (mx.entries.length) {
+    var stays = [];
+    if (mx.stay.fills) stays.push(mx.stay.fills + " fill their face");
+    if (mx.stay.skewed) stays.push(mx.stay.skewed + " on a face off square");
+    if (mx.stay.shared) stays.push(mx.stay.shared + " on a line two zones share");
+    warn(
+      mx.cells +
+        " opening(s) in " +
+        mx.entries.length +
+        " matrix entries ([[openings]])" +
+        (mx.colsMerged ? "; " + mx.colsMerged + " centre(s) one column with their stack's" : "") +
+        (mx.sillsMerged ? "; " + mx.sillsMerged + " sill(s) one with their unit's" : "") +
+        " (within " +
+        sayFine(known.reach * qu.m, qu) +
+        ")" +
+        (stays.length ? "; the zones' rows keep " + stays.join(", ") : "")
+    );
+  }
+  if (mx.twice.length)
+    warn("two rows of one entry name one storey (its cells differ in sill or height): " + mx.twice.join("; "));
+
   // what the zones form does not write yet
   var later = {};
   var roofPoly = null;
@@ -931,7 +954,9 @@ function zonesDescription(c) {
       (flatRoof ? "a flat roof, " : "") +
       "and " +
       (nOpen ? nOpen + " OPENING(S)" : "no openings (none traced in a faced elevation wall)") +
-      ": each window or door a point on its zone's inside face."
+      (mx.entries.length
+        ? ": on a square face, a cell of a matrix on its wall line ([[openings]], at the end); else a point on its zone's inside face."
+        : ": each window or door a point on its zone's inside face.")
   );
   w("{WARNINGS}");
   w("");
@@ -1063,9 +1088,12 @@ function zonesDescription(c) {
           q(z.ring) +
           " }           # the exterior walls: a ring on the floor's edge, its storey's height"
       );
-      if (z.openings.length) {
+      var rowsLeft = z.openings.filter(function (o) {
+        return !o.matrix;
+      });
+      if (rowsLeft.length) {
         w("openings = [");
-        z.openings.forEach(function (o) {
+        rowsLeft.forEach(function (o) {
           var parts = [
             "wall = " + q(z.ring),
             "at = [" + q(sayQ(o.at[0], qu)) + ", " + q(sayQ(o.at[1], qu)) + "]",
@@ -1084,6 +1112,55 @@ function zonesDescription(c) {
     });
   });
 
+  if (mx.entries.length) {
+    w("# ═══ the openings: a matrix per unit and wall line (" + mx.cells + " on square faces) ═══");
+    w("# `line` is the wall's line in plan (the zone's inside face); each column a unit's centre along it;");
+    w("# each row a sill on its storeys (0 the ground, -1 the first below); `skip`: columns with no unit there.");
+    mx.entries.forEach(function (e) {
+      var saidCols = e.columns.map(function (v) {
+        return q(sayQ(v, qu));
+      });
+      w("[[openings]]");
+      w("line = { " + (e.ax === 0 ? "y" : "x") + " = " + q(sayQ(e.line, qu)) + " }");
+      w("kind = " + q(e.kind));
+      w("width = " + q(sayQ(e.width, qu)));
+      w("height = " + q(sayQ(e.height, qu)));
+      var cl = [];
+      for (var i = 0; i < saidCols.length; i += 8) cl.push(saidCols.slice(i, i + 8).join(", "));
+      w("columns = [" + (cl.length > 1 ? "\n  " + cl.join(",\n  ") + ",\n]" : cl[0] + "]"));
+      w("rows = [");
+      e.rows.forEach(function (r) {
+        var parts = ["storeys = [" + r.storeys.join(", ") + "]", "sill = " + q(sayQ(r.sill, qu))];
+        if (r.height !== e.height) parts.push("height = " + q(sayQ(r.height, qu)));
+        if (r.skip.length)
+          parts.push(
+            "skip = [" +
+              r.skip
+                .map(function (v) {
+                  return q(sayQ(v, qu));
+                })
+                .join(", ") +
+              "]"
+          );
+        w("  { " + parts.join(", ") + " },");
+      });
+      w("]");
+      w(
+        "note = " +
+          q(
+            (e.preset ? "curtain wall: " : "") +
+              e.unit +
+              ", " +
+              e.facing +
+              ", " +
+              e.sheet +
+              (e.preset ? " (" + e.preset + ")" : "")
+          )
+      );
+      w("");
+    });
+  }
+
   var largest = c.largest();
   var text = finishText(out, asmAt, c.asmRows, c.warnings, largest, qu, c.gridLargest);
   return {
@@ -1094,7 +1171,8 @@ function zonesDescription(c) {
     quantum: qu,
     refused: null,
     plans: plans.length,
-    zones: true
+    zones: true,
+    matrix: { entries: mx.entries.length, cells: mx.cells }
   };
 }
 
@@ -1267,6 +1345,15 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
           (w.page.sheetId || "page " + w.page.pageNum)
       };
       if (door) rec.kind = "door";
+      // for the matrix: the unit's name (the tag less its storey), its face
+      // (square or not, and its ends along the line, in quanta), where it was read
+      rec.unit = (o.label || (door ? "door" : "window")).replace(/\s*\([^)]*\)\s*$/, "") || (door ? "door" : "window");
+      rec.ax = ax;
+      rec.square = best.square;
+      rec.ends = [Math.round(best.lo / qu.m), Math.round(best.hi / qu.m)];
+      rec.facing = w.poly.facing;
+      rec.sheet = w.page.sheetId || "page " + w.page.pageNum;
+      rec.preset = o.assembly_preset || "";
       // a door's threshold within 2 quanta of its floor is on it
       if (door && rec.sill !== 0 && Math.abs(rec.sill) <= 2) rec.sill = 0;
       // a head within 2 quanta over its storey's top is at the top (the floors' rule)
@@ -1308,6 +1395,250 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
         ")"
     );
   return n;
+}
+
+/** Whether the lattice point `at` lies on one of the ring's edges, corners included. */
+function onRing(pts, at) {
+  return pts.some(function (p, i) {
+    var q2 = pts[(i + 1) % pts.length];
+    var cross = (q2[0] - p[0]) * (at[1] - p[1]) - (q2[1] - p[1]) * (at[0] - p[0]);
+    return (
+      cross === 0 &&
+      at[0] >= Math.min(p[0], q2[0]) &&
+      at[0] <= Math.max(p[0], q2[0]) &&
+      at[1] >= Math.min(p[1], q2[1]) &&
+      at[1] <= Math.max(p[1], q2[1])
+    );
+  });
+}
+
+/** The most common value of a cluster, a tie going to the lowest storey's. */
+function clusterRep(cl) {
+  return cl.slice().sort(function (a, b) {
+    return b.n - a.n || a.k - b.k || a.v - b.v;
+  })[0].v;
+}
+
+/**
+ * Values within `reach` of their neighbours, as clusters (each value with its
+ * count `n` and lowest storey `k`), and the map from each value to its
+ * cluster's representative (`clusterRep`).
+ */
+function clusterOf(cells, get, reach) {
+  var vals = {};
+  cells.forEach(function (c) {
+    var v = get(c);
+    var e = vals[v] || (vals[v] = { v: v, n: 0, k: c.k });
+    e.n++;
+    e.k = Math.min(e.k, c.k);
+  });
+  var sorted = Object.keys(vals)
+    .map(function (x) {
+      return vals[x];
+    })
+    .sort(function (a, b) {
+      return a.v - b.v;
+    });
+  var clusters = [];
+  sorted.forEach(function (v) {
+    var cl = clusters[clusters.length - 1];
+    if (cl && v.v - cl[0].v <= reach) cl.push(v);
+    else clusters.push([v]);
+  });
+  var rep = {};
+  var merged = 0;
+  clusters.forEach(function (cl) {
+    var r = clusterRep(cl);
+    cl.forEach(function (v) {
+      rep[v.v] = r;
+      if (v.v !== r) merged += v.n;
+    });
+  });
+  return { rep: rep, merged: merged };
+}
+
+/**
+ * The openings as a MATRIX per unit and wall line (Andy 2026-12-08, "yes to
+ * both"; the form ABCD BUILDING-GENERATION §9.9 gives, the desktop's reader on
+ * Description-Import-Openings): one `[[openings]]` entry per unit (its tag,
+ * width, kind) on one square wall line (`line = { x | y }`, the zone's inside
+ * face), its COLUMNS the units' centres along the line, its ROWS a sill (and a
+ * height where the unit's differs) per set of storeys, numbered 0 the ground,
+ * -1 the first below, `skip` the columns a row has no unit in.
+ * - One column per window stack: centres traced within `reach` quanta on
+ *   different storeys are one number, the commonest (a tie: the lowest
+ *   storey's), unless that would take a jamb to its face's end.
+ * - Sills likewise (the 7e's 249 against the 3e's 250), unless the head would
+ *   pass the storey's top. Widths and heights are never merged: the areas stand.
+ * - Left as the zone's rows (the reader takes both): a curtain wall that fills
+ *   its face, an opening on a face off square (ruling 2: the reader names them,
+ *   it does not place them yet), and one on a line two zones' rings share.
+ * Marks each opening it takes (`o.matrix`); returns { entries, cells, … }.
+ */
+function openingsMatrix(storeys, groundK, heightN, reach) {
+  var byKey = {};
+  var entries = [];
+  var stay = { fills: 0, skewed: 0, shared: 0 };
+  storeys.forEach(function (s, k) {
+    s.zones.forEach(function (z) {
+      z.openings.forEach(function (o) {
+        if (o.fills) return void stay.fills++;
+        if (!o.square) return void stay.skewed++;
+        var others = s.zones.some(function (zn) {
+          return zn !== z && onRing(zn.fl.pts, o.at);
+        });
+        if (others) return void stay.shared++;
+        o.matrix = true;
+        var line = o.at[1 - o.ax];
+        var key = JSON.stringify([o.ax, line, o.kind || "window", o.width, o.unit, o.facing, o.sheet, o.preset]);
+        var e = byKey[key];
+        if (!e) {
+          e = byKey[key] = {
+            ax: o.ax,
+            line: line,
+            kind: o.kind || "window",
+            width: o.width,
+            unit: o.unit,
+            facing: o.facing,
+            sheet: o.sheet,
+            preset: o.preset,
+            cells: []
+          };
+          entries.push(e);
+        }
+        e.cells.push({ k: k, along: o.at[o.ax], sill: o.sill, height: o.height, ends: o.ends });
+      });
+    });
+  });
+
+  var cellsN = 0;
+  var colsMerged = 0;
+  var sillsMerged = 0;
+  var twice = [];
+  entries.forEach(function (e) {
+    var w = e.width;
+    // the jambs leave the wall at each end of the face (twice the centre, so an odd width stays whole)
+    var fits = function (col, c) {
+      return 2 * col - w > 2 * c.ends[0] && 2 * col + w < 2 * c.ends[1];
+    };
+    var cols = clusterOf(
+      e.cells,
+      function (c) {
+        return c.along;
+      },
+      reach
+    );
+    e.cells.forEach(function (c) {
+      var r = cols.rep[c.along];
+      c.col = r !== c.along && !fits(r, c) && fits(c.along, c) ? c.along : r;
+    });
+    // two units of one storey in one column: each keeps its own
+    var seen = {};
+    e.cells.forEach(function (c) {
+      var id = c.k + "@" + c.col;
+      if (seen[id]) seen[id].push(c);
+      else seen[id] = [c];
+    });
+    Object.keys(seen).forEach(function (id) {
+      if (seen[id].length > 1)
+        seen[id].forEach(function (c) {
+          c.col = c.along;
+        });
+    });
+    e.cells.forEach(function (c) {
+      if (c.col !== c.along) colsMerged++;
+    });
+    var sills = clusterOf(
+      e.cells,
+      function (c) {
+        return c.sill;
+      },
+      reach
+    );
+    e.cells.forEach(function (c) {
+      var r = sills.rep[c.sill];
+      c.sillW = r + c.height <= heightN[c.k] ? r : c.sill;
+      if (c.sillW !== c.sill) sillsMerged++;
+    });
+    // the unit's height: the commonest; a row of another height says its own
+    e.height = clusterRep(
+      Object.values(
+        e.cells.reduce(function (m, c) {
+          var x = m[c.height] || (m[c.height] = { v: c.height, n: 0, k: c.k });
+          x.n++;
+          x.k = Math.min(x.k, c.k);
+          return m;
+        }, {})
+      )
+    );
+    e.columns = e.cells
+      .map(function (c) {
+        return c.col;
+      })
+      .filter(function (v, i, a) {
+        return a.indexOf(v) === i;
+      })
+      .sort(function (a, b) {
+        return a - b;
+      });
+    // a row: one sill and height, the same columns, on each of its storeys
+    var perStorey = {};
+    e.cells.forEach(function (c) {
+      var g = (perStorey[c.k] = perStorey[c.k] || {});
+      var hk = c.sillW + "|" + c.height;
+      (g[hk] = g[hk] || { sill: c.sillW, height: c.height, cols: [] }).cols.push(c.col);
+    });
+    var rows = {};
+    e.rows = [];
+    Object.keys(perStorey)
+      .map(Number)
+      .sort(function (a, b) {
+        return a - b;
+      })
+      .forEach(function (k) {
+        var groups = Object.keys(perStorey[k]).map(function (hk) {
+          return perStorey[k][hk];
+        });
+        if (groups.length > 1) twice.push(e.unit + " on storey " + (k - groundK));
+        groups.forEach(function (g) {
+          g.cols.sort(function (a, b) {
+            return a - b;
+          });
+          var rk = g.sill + "|" + g.height + "|" + g.cols.join(",");
+          var row = rows[rk];
+          if (!row) {
+            row = rows[rk] = {
+              storeys: [],
+              sill: g.sill,
+              height: g.height,
+              skip: e.columns.filter(function (v) {
+                return g.cols.indexOf(v) < 0;
+              })
+            };
+            e.rows.push(row);
+          }
+          row.storeys.push(k - groundK);
+        });
+      });
+    cellsN += e.cells.length;
+  });
+  entries.sort(function (a, b) {
+    return (
+      a.facing.localeCompare(b.facing) ||
+      a.line - b.line ||
+      a.unit.localeCompare(b.unit) ||
+      a.columns[0] - b.columns[0] ||
+      a.width - b.width
+    );
+  });
+  return {
+    entries: entries,
+    cells: cellsN,
+    colsMerged: colsMerged,
+    sillsMerged: sillsMerged,
+    stay: stay,
+    twice: twice
+  };
 }
 
 /** Whether storey b's openings are storey a's, each within `reach` quanta (matched one to one). */
