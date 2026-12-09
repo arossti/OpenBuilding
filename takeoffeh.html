@@ -188,6 +188,13 @@
         </select>
         <button
           class="tool-btn"
+          data-tool="stair"
+          data-tip="Stair hole [T] — on a floor plan, inside a traced floor: click the FOOT of the first run, then the opposite corner; ABCD chooses the stair that fits (straight, U, L). Refused until the storey has a height (Floor-to-floor, or the floors' Levels)"
+        >
+          <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#abcd-stair" /></svg>
+        </button>
+        <button
+          class="tool-btn"
           data-tool="stamp"
           data-tip="Same size as… [K] — click a window or door, then click to place copies of it (top-left corner)"
         >
@@ -418,6 +425,6 @@
     <!-- ── Application ───────────────────────────────── -->
     <!-- Single ESM entry point — imports all modules, including PDF.js 4.x -->
     <!-- Requires: python3 -m http.server 8000 (or ./serve.sh) -->
-    <script type="module" src="js/app.mjs?v=2026-12-08e"></script>
+    <script type="module" src="js/app.mjs?v=2026-12-09a"></script>
   </body>
 </html>

@@ -76,6 +76,72 @@ function inside(pt, v) {
   return c;
 }
 
+// inside, or within `tol` (page units) of an edge: a stair hole's corner on its floor's face is in it
+function insideOrOn(pt, v, tol) {
+  if (inside(pt, v)) return true;
+  for (var i = 0, j = v.length - 1; i < v.length; j = i++) {
+    var dx = v[i].x - v[j].x;
+    var dy = v[i].y - v[j].y;
+    var l2 = dx * dx + dy * dy;
+    var t = l2 ? Math.max(0, Math.min(1, ((pt.x - v[j].x) * dx + (pt.y - v[j].y) * dy) / l2)) : 0;
+    if (Math.hypot(pt.x - v[j].x - t * dx, pt.y - v[j].y - t * dy) <= tol) return true;
+  }
+  return false;
+}
+
+/* ── stair holes (the Stair tool; ABCD BUILDING-GENERATION §9.13) ── */
+
+/** Andy's words (2026-12-09), the Stair tool's refusal while its storey has no height. */
+export var STAIR_NO_HEIGHT = "You must set a Floor-to-Floor Height first";
+
+/**
+ * The traced floor a stair hole's point stands in, on its page's polygons
+ * (a floor slab, building scope), or null. `tol` in page units.
+ */
+export function floorUnder(polygons, pt, tol) {
+  return (
+    (polygons || []).filter(function (p) {
+      return (
+        p.closed !== false &&
+        FLOORS.indexOf(p.component) >= 0 &&
+        p.scope !== "garage" &&
+        p.vertices &&
+        p.vertices.length >= 3 &&
+        insideOrOn(pt, p.vertices, tol || 0)
+      );
+    })[0] || null
+  );
+}
+
+/**
+ * Whether a stair hole on `floor` has its storey's height, as the description
+ * finds one: Take Off's Floor-to-floor, or (the floors given levels) a level
+ * above each of the floor's, another floor's or the roof plan's. Andy
+ * 2026-12-09: the drag is refused with STAIR_NO_HEIGHT while it has none
+ * (ABCD builds on its own storey's height, so the refusal is Take Off's).
+ * → null, or the refusal.
+ */
+export function stairHoleRefusal(project, floor) {
+  var params = (project && project.params) || {};
+  if (params.param_wall_height_m > 0) return null;
+  var lv = floor && floor.levels_m && floor.levels_m.length ? floor.levels_m : null;
+  if (lv) {
+    var top = Math.max.apply(null, lv);
+    var roof = roofLevelOf((project && project.pages) || []);
+    var above = roof !== null && roof > top;
+    ((project && project.pages) || []).forEach(function (page) {
+      (page.polygons || []).forEach(function (p) {
+        if (FLOORS.indexOf(p.component) < 0 || !p.levels_m) return;
+        p.levels_m.forEach(function (l) {
+          if (l > top) above = true;
+        });
+      });
+    });
+    if (above) return null;
+  }
+  return STAIR_NO_HEIGHT;
+}
+
 function esc(s) {
   return String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 }
@@ -888,6 +954,58 @@ function zonesDescription(c) {
     else p.name = "level_" + k;
   });
 
+  // the stair holes, each under the plan of the floor its foot stands in, its
+  // two corners as clicked: the foot's, then the opposite (ABCD §9.13)
+  var holes = {};
+  var nHoles = 0;
+  c.pages.forEach(function (page) {
+    (page.polygons || []).forEach(function (p) {
+      if (p.type !== "stair_hole" || !p.vertices || p.vertices.length < 2) return;
+      var what = (p.label || "a stair") + " (" + (page.sheetId || "page " + page.pageNum) + ")";
+      var upm = page.calibration && page.calibration.pdfUnitsPerMetre;
+      var tol = upm ? upm * 0.05 : 0;
+      var under = floorUnder(page.polygons, p.vertices[0], tol);
+      var f = under
+        ? floors.filter(function (g) {
+            return g.poly === under && g.toF;
+          })[0]
+        : null;
+      if (!f) {
+        warn(what + ": its foot is in no traced floor of the description on its sheet: not written");
+        return;
+      }
+      if (!insideOrOn(p.vertices[1], f.poly.vertices, tol))
+        warn(what + ": its far corner is outside " + (f.poly.label || "its floor") + ": written as traced");
+      var pts = p.vertices.slice(0, 2).map(function (v) {
+        var g = f.toF(v);
+        return [snapN(g.x, what), snapN(g.y, what)];
+      });
+      if (pts[0][0] === pts[1][0] || pts[0][1] === pts[1][1]) {
+        warn(what + ": no width on the quantum: not written");
+        return;
+      }
+      (holes[f.poly.id] = holes[f.poly.id] || []).push({ id: p.id, label: p.label || "Stair", pts: pts });
+      nHoles++;
+    });
+  });
+  if (nHoles)
+    warn(
+      nHoles +
+        " stair hole(s): ABCD chooses each stair (straight, U, L) from its storey's floor-to-floor; regime, run and width unsaid (ABCD's built-in sheet)"
+    );
+  // a name stands once in a script: `{floor}` makes a typical plan's one per storey
+  var stairName = {};
+  var stairNames = {};
+  Object.keys(holes).forEach(function (k) {
+    holes[k].forEach(function (h) {
+      var nm = h.label;
+      var n = 2;
+      while (stairNames[nm]) nm = h.label + " (" + n++ + ")";
+      stairNames[nm] = true;
+      stairName[h.id] = nm + " · {floor}";
+    });
+  });
+
   // the openings on square faces as a matrix per unit and wall line; the rest stay the zones' rows
   var mx = openingsMatrix(storeys, groundK < 0 ? 0 : groundK, heightN, known.reach);
   if (mx.entries.length) {
@@ -1114,6 +1232,24 @@ function zonesDescription(c) {
         w("]");
       }
       w("");
+    });
+    p.first.zones.forEach(function (z) {
+      (holes[z.f.poly.id] || []).forEach(function (h) {
+        w("[[plans." + p.name + ".stairs]]");
+        w("name = " + q(stairName[h.id]));
+        w(
+          "hole = [[" +
+            q(sayQ(h.pts[0][0], qu)) +
+            ", " +
+            q(sayQ(h.pts[0][1], qu)) +
+            "], [" +
+            q(sayQ(h.pts[1][0], qu)) +
+            ", " +
+            q(sayQ(h.pts[1][1], qu)) +
+            "]]   # the foot's corner, then the opposite corner"
+        );
+        w("");
+      });
     });
   });
 
