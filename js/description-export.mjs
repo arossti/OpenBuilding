@@ -94,12 +94,14 @@ function insideOrOn(pt, v, tol) {
 /**
  * The stair regime a Part of the Code gives (Andy 2026-12-09: the OBC Part is
  * the regime's default, mirrored from the OBC Matrix's Part menu; "Part 11 can
- * inherit Private stairs even in a commercial building"). Part 3 Public, Parts
- * 9 and 11 Private; Parts 2 and 10 give none (a stair there says its own).
+ * inherit Private stairs even in a commercial building"; Parts 2 and 10 "both
+ * private, a change of use inherits whatever was there before like Part 11").
+ * Part 3 Public; Parts 2, 9, 10 and 11 Private. A NEW stair the code makes
+ * Public in a Part 10 or 11 building says Public on the hole itself.
  */
 export function regimeOfPart(part) {
   part = parseInt(part, 10);
-  return part === 3 ? "Public" : part === 9 || part === 11 ? "Private" : null;
+  return part === 3 ? "Public" : part === 2 || part === 9 || part === 10 || part === 11 ? "Private" : null;
 }
 
 /** Andy's words (2026-12-09), the Stair tool's refusal while its storey has no height. */

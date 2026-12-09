@@ -3343,7 +3343,7 @@ function _updateMeasurements() {
     html += "<div class='measure-header' style='margin-top:8px;color:" + STAIR_EDGE + ";'>Stair holes</div>";
     var partRegime = regimeOfPart(ProjectStore.getParam("param_obc_part"));
     html +=
-      "<table><thead><tr><th>Label</th><th>Long \u00D7 short</th><th>Regime</th><th title='A tread\u2019s run, mm (blank: the regime\u2019s)'>Run</th><th title='The stair\u2019s width, mm (blank: the regime\u2019s)'>Width</th><th></th></tr></thead><tbody>";
+      "<table><thead><tr><th>Label</th><th>Long \u00D7 short</th><th title='By Part: Part 3 Public, Parts 2, 9, 10 and 11 Private. A new stair the code makes Public (in a change of use or a renovation) says Public here'>Regime</th><th title='A tread\u2019s run, mm (blank: the regime\u2019s)'>Run</th><th title='The stair\u2019s width, mm (blank: the regime\u2019s)'>Width</th><th></th></tr></thead><tbody>";
     stairHoles.forEach(function (d) {
       var st = d.poly.stair || {};
       var v = d.poly.vertices;
