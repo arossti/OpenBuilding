@@ -154,6 +154,17 @@
                   <span class="op-menu-key">⇧⌘Z</span>
                 </button>
               </li>
+              <li><hr class="dropdown-divider" /></li>
+              <li>
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  onclick="PP.copyGrids()"
+                  title="Paste the grid of the nearest earlier page of this kind and scale onto this page, every line where it stands on the sheet"
+                >
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-copy" /></svg> Copy Grids
+                </button>
+              </li>
             </ul>
           </div>
 
@@ -479,6 +490,6 @@
     <!-- ── Application ───────────────────────────────── -->
     <!-- Single ESM entry point — imports all modules, including PDF.js 4.x -->
     <!-- Requires: python3 -m http.server 8000 (or ./serve.sh) -->
-    <script type="module" src="js/app.mjs?v=2026-12-09e"></script>
+    <script type="module" src="js/app.mjs?v=2026-12-09g"></script>
   </body>
 </html>

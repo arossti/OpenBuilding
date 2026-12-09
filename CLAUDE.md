@@ -89,6 +89,11 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   line wholly between two neighbouring lines of its family, across the other family's span, is named in between
   (2.1 between 2 and 3, B.1; after the lower of two consecutive names), else S1….
   Typed names are written as `along_names` / `across_names`. Every grid change is one step in ⌘Z's order (`undo` / `redo`). `nameGridLine` / `angleGridLine` script the same.
+  Edit ▸ Copy Grids (Andy 2026-12-09, `copyGrid`): the nearest earlier page's grid of this page's class and scale,
+  pasted with its names and corner, so a line is one line on every sheet; refused when the sheets differ in size.
+  A set's sheets need not register (Christin's A101 plan sits 49 mm right of A100's on the paper), so each family
+  is moved whole, never a line alone, to the offset that sets the most of its lines on this sheet's own lines;
+  the status says the move and how many lines stand on the sheet's lines, and warns when most do not.
   Kept per page in the project JSON (`page.grid`). The Building Description writes the grid (`[building] quantum` +
   `[grid]`, ABCD G1): positions from 1/A in whole mm, never bays.
 - `js/description-export.mjs` — Take Off, Eh!'s building description for ABCD (G1 TOML, opened in ABCD by File ▸ Open…):
