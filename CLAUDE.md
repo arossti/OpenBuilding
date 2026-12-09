@@ -103,7 +103,15 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   height (not the roof's) writes `[building] typical = "tag"`, built once and tagged to each (ABCD #1143).
   A floor's Level (the summary table, `js/shared/levels.mjs`) stacks it: one storey per level, each writing `level`
   and `height`; a roof plan's level is the top storey's ceiling.
-  With no floors traced it writes the grid alone (`[building]` + `[grid]`); its status line names the quantum and the
+  Take Off's Storeys block (the Geometry Parameters panel, ABCD's Settings ▸ Project order, Andy 2026-12-08) adds
+  `ground_floor` (0 | 1), `datum_asl` and `average_grade` (BFF, positive down) to `[building]`, keys agreed with ABCD's
+  reader; Floor-to-floor is the Wall Height (`storey_height`), Ground Level the `datum`. Its storey counts are never
+  written: the floors traced govern (a count that differs is said); Above Grade counts the roof's level, as ABCD
+  does (8 storeys under a roof are 9). The storey height is Floor-to-floor or the floors' levels, never an
+  elevation's wall (Andy 2026-12-08: "fallbacks quietly mask error"). The panel's lengths show and take the project's
+  units (its Metric / Imperial pill, `param_units`; else the sheet's), kept in metres.
+  With no floors traced it writes the grid alone (`[building]` + `[grid]`), and the block's `[[storeys]]` (level and
+  height, Floor-to-floor or atypical, the ground storey at Ground Level) when it has counts; its status line names the quantum and the
   grid's largest snap, "check the scale" near half the quantum (the page-grid export's, retired 2026-12-08).
   Pure; the toolbar's buildings button, or `npm run trace-to-description -- <project.json>` in node.
 - `js/sheet-classifier.mjs` — Take Off, Eh!'s sheet number, title and class per page. The number is the largest

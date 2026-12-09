@@ -624,6 +624,7 @@ function setScaleSystem(system) {
 
   var cal = ScaleManager.getCalibration(_currentPage);
   _populateScaleDropdown(cal ? cal.ratio : null);
+  _renderParamsPanel(); // its lengths follow the units
 }
 
 /**
@@ -963,33 +964,256 @@ var ASSEMBLY_COMPONENTS = {
 // param_* names on BEAMweb's PROJECT tab so the values round-trip via the
 // bridge. Stored on the Parser's project.params in IndexedDB.
 var GEOMETRY_PARAMS = [
-  { id: "param_wall_height_m", label: "Wall Height", unit: "m", step: 0.01 },
-  { id: "param_basement_height_m", label: "Basement Height", unit: "m", step: 0.01 },
+  { id: "param_basement_height_m", label: "Basement Height", unit: "m", step: 0.01, length: true },
   // Andy 2026-12-04: a slab on grade's frost walls, slab to footing. In the
   // building description (ABCD models the soil), never in OBJECTIVE's d_94.
-  { id: "param_frost_wall_depth_m", label: "Frost Wall Depth", unit: "m", step: 0.01 },
+  { id: "param_frost_wall_depth_m", label: "Frost Wall Depth", unit: "m", step: 0.01, length: true },
   { id: "param_roof_pitch_deg", label: "Roof Pitch", unit: "\u00b0", step: 0.5 },
   // Andy 2026-12-07: the drawing's north arrow, its angle clockwise from the
   // sheet's up (Christin 45: the sheet's up is NorthWest). OBJECTIVE's import
   // turns each facing by it; the building description stays square to the sheet.
   { id: "param_north_arrow_deg", label: "North Arrow", unit: "\u00b0", step: 1 },
-  { id: "param_footing_height_m", label: "Footing Height", unit: "m", step: 0.01 },
-  { id: "param_footing_width_m", label: "Footing Width", unit: "m", step: 0.01 }
+  { id: "param_footing_height_m", label: "Footing Height", unit: "m", step: 0.01, length: true },
+  { id: "param_footing_width_m", label: "Footing Width", unit: "m", step: 0.01, length: true }
 ];
+
+// The Storeys block (Andy 2026-12-08): ABCD's Settings > Project > XYZ
+// Structural Grid & Storeys, in its order, so the description carries them and
+// ABCD's import writes those fields. Floor-to-floor IS the Wall Height
+// (param_wall_height_m: OBJECTIVE's, and the description's storey_height).
+var STOREY_PARAMS = [
+  { id: "param_ground_floor", label: "Ground Floor", kind: "numbering", tip: "The ground storey's number: 0 or 1" },
+  {
+    id: "param_storeys_above",
+    label: "Above Grade Storeys",
+    kind: "count",
+    tip: "The ground storey up to the roof, the roof's level counted, as ABCD counts them: 8 storeys under a roof are 9"
+  },
+  {
+    id: "param_storeys_below",
+    label: "Below Grade Storeys",
+    kind: "count",
+    tip: "The storeys under the ground storey"
+  },
+  {
+    id: "param_datum_asl_m",
+    label: "Datum ASL",
+    kind: "length",
+    tip: "Level 0's finished floor above sea level"
+  },
+  {
+    id: "param_wall_height_m",
+    label: "Floor-to-floor",
+    kind: "length",
+    tip: "A storey's height, finished floor to finished floor (OBJECTIVE's wall height)"
+  },
+  {
+    id: "param_ground_level_m",
+    label: "Ground Level",
+    kind: "length",
+    tip: "The ground storey's level above the project's zero: the description's datum"
+  },
+  {
+    id: "param_average_grade_m",
+    label: "Average Grade BFF",
+    kind: "grade",
+    tip: "Tick, then the average grade below the ground storey's finished floor (BFF), positive down"
+  },
+  {
+    id: "param_atypical",
+    label: "Atypical Floors",
+    kind: "atypical",
+    tip: "A storey's own height, by its number: 3: 4.2, 7: 3.6 (metres) or 3: 13'-9\" (imperial)"
+  }
+];
+
+// The panel's units (Andy 2026-12-08: "a metric/imperial units toggle"): the
+// project's choice (param_units), else the sheet's units as the description
+// reads them, else the app's toggle. Lengths are kept in metres.
+function _panelImperial() {
+  var u = ProjectStore.getParam("param_units");
+  if (u === "imperial" || u === "metric") return u === "imperial";
+  var pu = _currentPage ? _pageUnits(_currentPage) : null;
+  return pu ? pu.imperial : _scaleSystem === "imperial";
+}
+
+/** A length typed in the panel → metres, or NaN; "" → null. */
+function _parseLength(text, imperial) {
+  var t = String(text == null ? "" : text).trim();
+  if (!t) return null;
+  if (imperial) {
+    if (/['"]/.test(t)) {
+      var r = parseLevels(t, true);
+      return r.error || r.levels.length !== 1 ? NaN : r.levels[0];
+    }
+    return /^-?\d+(\.\d+)?$/.test(t) ? Number(t) * 0.3048 : NaN; // a bare number: feet
+  }
+  var mm = t.match(/^(-?[\d\s]+(?:\.\d+)?)\s*mm$/i);
+  if (mm) return Number(mm[1].replace(/\s+/g, "")) / 1000;
+  var m = t.match(/^(-?\d+(?:\.\d+)?)\s*m?$/i);
+  return m ? Number(m[1]) : NaN; // a bare number: metres, as the panel always took it
+}
+
+function _sayLength(m, imperial) {
+  if (m == null || m === "" || !isFinite(Number(m))) return "";
+  return imperial ? sayLevels([Number(m)], true) : String(Number(Number(m).toFixed(4)));
+}
+
+/** "3: 4.2, 7: 3.6" → { "3": 4.2, "7": 3.6 } metres, or { error }. */
+function _parseAtypical(text, imperial) {
+  var out = {};
+  var parts = String(text || "")
+    .split(/[,;]/)
+    .map(function (x) {
+      return x.trim();
+    })
+    .filter(Boolean);
+  for (var i = 0; i < parts.length; i++) {
+    var m = parts[i].match(/^(-?\d+)\s*[:=]\s*(.+)$/);
+    var h = m ? _parseLength(m[2], imperial) : NaN;
+    if (!m || !(h > 0)) return { error: "“" + parts[i] + "”: say a storey's number and its height, 3: 4.2" };
+    out[m[1]] = h;
+  }
+  return { atypical: out };
+}
+
+function _sayAtypical(obj, imperial) {
+  return Object.keys(obj || {})
+    .sort(function (a, b) {
+      return a - b;
+    })
+    .map(function (k) {
+      return k + ": " + _sayLength(obj[k], imperial);
+    })
+    .join(", ");
+}
+
+// The grid the description writes: the lowest floor sheet's, else the first page's (read-only)
+function _gridSaid() {
+  var pages = ProjectStore.getProject().pages || [];
+  var withGrid = pages.filter(function (p) {
+    return p.grid && p.grid.lines && p.grid.lines.length;
+  });
+  if (!withGrid.length) return "none drawn";
+  var g = withGrid[0];
+  var sq = g.grid.lines.filter(function (l) {
+    return !l.dir;
+  });
+  var cols = sq.filter(function (l) {
+    return l.fam === "num";
+  }).length;
+  var rows = sq.length - cols;
+  var ang = g.grid.lines.length - sq.length;
+  return (
+    cols + " \u00d7 " + rows + (ang ? " + " + ang + " angled" : "") + " (" + (g.sheetId || "page " + g.pageNum) + ")"
+  );
+}
 
 // Render the Geometry Parameters panel in the sidebar. Values persist via
 // ProjectStore.setParam → project.params → IndexedDB (where BEAMweb picks
 // them up as a fallback when its own StateManager param_* are blank).
 function _renderParamsPanel() {
   if (!els.paramsPanel) return;
-  var html = '<div class="pdf-params-header">Geometry Parameters</div>';
+  var imp = _panelImperial();
+  var lu = imp ? "ft" : "m";
+  var html =
+    '<div class="pdf-params-header pdf-params-header-row">Geometry Parameters' +
+    '<span class="pdf-params-units" role="group" aria-label="Units">' +
+    '<button type="button" data-units="metric" class="' +
+    (imp ? "" : "active") +
+    '" title="Lengths in metres">Metric</button>' +
+    '<button type="button" data-units="imperial" class="' +
+    (imp ? "active" : "") +
+    '" title="Lengths in feet and inches">Imperial</button></span></div>';
   html +=
-    '<div class="pdf-params-hint">Fed to OBJECTIVE on import \u2014 lifts perimeters \u2192 areas + areas \u2192 volumes.</div>';
-  html += '<div class="pdf-params-rows">';
+    '<div class="pdf-params-hint">Fed to OBJECTIVE on import \u2014 lifts perimeters \u2192 areas + areas \u2192 volumes. The storeys go to ABCD in the building description.</div>';
+  html += '<div class="pdf-params-sub">Storeys</div><div class="pdf-params-rows">';
+  STOREY_PARAMS.forEach(function (p) {
+    var v = ProjectStore.getParam(p.id);
+    var input;
+    var unit = "";
+    var id = "pdf-param-" + p.id;
+    if (p.kind === "numbering") {
+      var gf = String(v == null ? "" : v);
+      input =
+        '<select class="pdf-params-input" id="' +
+        id +
+        '" data-param-key="' +
+        p.id +
+        '" data-kind="numbering"><option value=""' +
+        (gf === "" ? " selected" : "") +
+        "></option>" +
+        ["0", "1"]
+          .map(function (o) {
+            return '<option value="' + o + '"' + (gf === o ? " selected" : "") + ">" + o + "</option>";
+          })
+          .join("") +
+        "</select>";
+    } else if (p.kind === "count") {
+      input =
+        '<input class="pdf-params-input" id="' +
+        id +
+        '" type="number" min="0" step="1" value="' +
+        (v == null ? "" : v) +
+        '" data-param-key="' +
+        p.id +
+        '" data-kind="count" />';
+    } else if (p.kind === "atypical") {
+      input =
+        '<input class="pdf-params-input pdf-params-wide" id="' +
+        id +
+        '" type="text" placeholder="3: ' +
+        (imp ? "13'-9\"" : "4.2") +
+        '" value="' +
+        _esc(_sayAtypical(v, imp)) +
+        '" data-param-key="' +
+        p.id +
+        '" data-kind="atypical" />';
+    } else {
+      input =
+        '<input class="pdf-params-input" id="' +
+        id +
+        '" type="text" value="' +
+        _esc(_sayLength(v, imp)) +
+        '" data-param-key="' +
+        p.id +
+        '" data-kind="length" />';
+      unit = lu;
+    }
+    if (p.kind === "grade") {
+      var on = !!ProjectStore.getParam("param_average_grade_on");
+      input =
+        '<span class="pdf-params-grade"><input type="checkbox" class="pdf-params-tick" title="Average Grade, ticked"' +
+        (on ? " checked" : "") +
+        " />" +
+        input.replace('class="pdf-params-input"', 'class="pdf-params-input"' + (on ? "" : " disabled")) +
+        "</span>";
+    }
+    html +=
+      '<div class="pdf-params-row' +
+      (p.kind === "atypical" ? " pdf-params-row-wide" : "") +
+      '" title="' +
+      _esc(p.tip) +
+      '"><label class="pdf-params-label" for="' +
+      id +
+      '">' +
+      p.label +
+      "</label>" +
+      input +
+      '<span class="pdf-params-unit">' +
+      unit +
+      "</span></div>";
+  });
+  html +=
+    '<div class="pdf-params-row pdf-params-row-said" title="The grid the description writes: drawn with the grid tool"><span class="pdf-params-label">Grid</span><span class="pdf-params-said">' +
+    _esc(_gridSaid()) +
+    "</span><span></span></div>";
+  html += '</div><div class="pdf-params-sub">Building</div><div class="pdf-params-rows">';
   for (var i = 0; i < GEOMETRY_PARAMS.length; i++) {
     var p = GEOMETRY_PARAMS[i];
     var current = ProjectStore.getParam(p.id);
     var val = current != null ? current : "";
+    var len = p.length;
     html +=
       '<div class="pdf-params-row">' +
       '<label class="pdf-params-label" for="pdf-param-' +
@@ -999,25 +1223,78 @@ function _renderParamsPanel() {
       "</label>" +
       '<input class="pdf-params-input" id="pdf-param-' +
       p.id +
-      '" type="number" step="' +
+      '" type="' +
+      (len ? "text" : "number") +
+      '" step="' +
       p.step +
       '" value="' +
-      val +
+      _esc(len ? _sayLength(val, imp) : val) +
       '" data-param-key="' +
       p.id +
+      '" data-kind="' +
+      (len ? "length" : "plain") +
       '" />' +
       '<span class="pdf-params-unit">' +
-      p.unit +
+      (len ? lu : p.unit) +
       "</span>" +
       "</div>";
   }
   html += "</div>";
   els.paramsPanel.innerHTML = html;
 
+  els.paramsPanel.querySelectorAll(".pdf-params-units button").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      ProjectStore.setParam("param_units", this.dataset.units);
+      _renderParamsPanel();
+    });
+  });
+  var tick = els.paramsPanel.querySelector(".pdf-params-tick");
+  if (tick)
+    tick.addEventListener("change", function () {
+      ProjectStore.setParam("param_average_grade_on", this.checked ? true : null);
+      _renderParamsPanel();
+    });
   var inputs = els.paramsPanel.querySelectorAll(".pdf-params-input");
   for (var j = 0; j < inputs.length; j++) {
     inputs[j].addEventListener("change", function () {
-      ProjectStore.setParam(this.dataset.paramKey, this.value);
+      var key = this.dataset.paramKey;
+      var kind = this.dataset.kind;
+      var v = this.value;
+      if (kind === "length") {
+        var m = _parseLength(v, _panelImperial());
+        if (m !== null && !isFinite(m)) {
+          setStatus(
+            "“" +
+              v +
+              "” is not a length: " +
+              (_panelImperial() ? "say 9'-1 1/2\" or 9 (feet)" : "say 3.2 (m) or 3200 mm"),
+            "error"
+          );
+          this.classList.add("pdf-params-bad");
+          return;
+        }
+        this.classList.remove("pdf-params-bad");
+        ProjectStore.setParam(key, m);
+        this.value = _sayLength(m, _panelImperial());
+        return;
+      }
+      if (kind === "atypical") {
+        var a = _parseAtypical(v, _panelImperial());
+        if (a.error) {
+          setStatus(a.error, "error");
+          this.classList.add("pdf-params-bad");
+          return;
+        }
+        this.classList.remove("pdf-params-bad");
+        ProjectStore.setParam(key, Object.keys(a.atypical).length ? a.atypical : null);
+        this.value = _sayAtypical(a.atypical, _panelImperial());
+        return;
+      }
+      if (kind === "count" || kind === "numbering") {
+        ProjectStore.setParam(key, v === "" ? null : Math.max(0, Math.round(Number(v))));
+        return;
+      }
+      ProjectStore.setParam(key, v);
     });
   }
 }
@@ -2835,7 +3112,12 @@ function _doorWidthSaid(m) {
 }
 
 function _esc(s) {
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/'/g, "&#39;");
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/'/g, "&#39;")
+    .replace(/"/g, "&quot;");
 }
 
 function _startLabelEdit(cell, polyIdx) {
@@ -4442,7 +4724,11 @@ function exportDescription() {
       "Description written on the " +
         r.quantum.label +
         " quantum: " +
-        (r.gridAlone ? "the grid alone (no floors traced yet)" : r.plans + " plan(s)") +
+        (r.gridAlone
+          ? "the grid" +
+            (r.storeys ? " and the Storeys block's " + r.storeys + " storeys" : " alone") +
+            " (no floors traced yet)"
+          : r.plans + " plan(s)") +
         "; the grid's largest snap " +
         sayFine(g.snap, r.quantum) +
         (g.what ? " (" + g.what + ")" : "") +
