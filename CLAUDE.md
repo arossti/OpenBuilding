@@ -92,9 +92,9 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   Kept per page in the project JSON (`page.grid`). The Building Description writes the grid (`[building] quantum` +
   `[grid]`, ABCD G1): positions from 1/A in whole mm, never bays.
 - `js/description-export.mjs` — Take Off, Eh!'s building description for ABCD (G1 TOML, `building_gen.py`'s input):
-  grid, storeys, each plan's ring and ring openings (from faced wall sections or elevations, on the sheet's own grid
-  when it has one), roof, foundation walls. A floor off the grid (skewed, sawtooth, notched), or two floors at one level,
-  turns the plans into ZONES (building_gen's G2): each floor its corners `[x, y]` on the quantum, ringed by its walls
+  grid, storeys, and every building's plans as ZONES (building_gen's G2; the ring style, with its gable roof,
+  foundation walls and interior runs, retired 2026-12-08: "whatever works for Christin we match with Greystone"):
+  each floor its corners `[x, y]` on the quantum, ringed by its walls
   (`ring = { name = "x{floor}" }`), a flat `[roof]` from a roof plan, and the elevations' windows and doors as POINTS
   on the inside face (a building elevation shows the outermost face; a court's view the face its extent matches;
   a curtain wall has no product and `fills = "face"` when traced as wide as its face). An elevation reads only its
@@ -125,11 +125,12 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   its "From the sheet" reads the page again.
 - `js/wall-snap.mjs` — Take Off, Eh!'s polyline vertices for interior walls: drawn on centrelines, ortho by default
   (Shift releases), snapped to the sheet's grid, other runs' centrelines, the sheet's wall centres, else the quantum
-  from line 1/A, so the description's walls meet as T and L joints in ABCD.
+  from line 1/A. ⚠ Not written in the description since the ring style retired (2026-12-08): zones take interior
+  walls when a demo file needs them.
 - `js/door-plan.mjs` — Take Off, Eh!'s doors in interior runs (`plan_door`): the door tool on a run takes the hinge,
   then a point in the quarter it swings into; drawn as a leaf at 90° and a quarter arc; its nodes stretch it along the
-  run, on the quantum. ABCD's standard products (interior wood 36" × 6'-8", exterior hollow metal 36" × 7'). The
-  description writes them as `doors` with `swing` (0 = the run's right) and `hinge` ("start" | "end").
+  run, on the quantum. ABCD's standard products (interior wood 36" × 6'-8", exterior hollow metal 36" × 7'). ⚠ Not
+  written in the description since the ring style retired (2026-12-08), with the interior runs.
 - `js/menubar.mjs` — Take Off, Eh!'s File / Edit / View menus (Andy 2026-12-04): O4's markup and classes without
   Bootstrap (`obstyles.css` "#toolbar .op-menu"); File holds open, save and the three exports, Edit undo / redo, View
   zoom, fit, the pages and the summary table. Zoom, fit and the drawing tools stay on the bar as well.
