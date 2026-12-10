@@ -1058,16 +1058,76 @@ function zonesDescription(c) {
       nHoles +
         " stair hole(s): ABCD chooses each stair (straight, U, L) from its storey's floor-to-floor; a run or width unsaid is the regime's from ABCD's sheet"
     );
-  // a name stands once in a script: `{floor}` makes a typical plan's one per storey
+  // a name stands once in a script, and `{floor}` makes it one per storey: the architect's
+  // ESC. 001 on every plan stays ESC. 001; only two holes on floors sharing a storey (a
+  // level) are told apart, (2), (3) … A floor with no levels shares every storey.
   var stairName = {};
-  var stairNames = {};
+  var named = [];
+  var levelsOf = function (k) {
+    var g = floors.filter(function (f) {
+      return f.poly.id === k;
+    })[0];
+    return g && g.poly.levels_m && g.poly.levels_m.length ? g.poly.levels_m : null;
+  };
+  var share = function (a, b) {
+    return (
+      !a ||
+      !b ||
+      a.some(function (l) {
+        return b.some(function (m) {
+          return Math.abs(l - m) < 1e-6;
+        });
+      })
+    );
+  };
   Object.keys(holes).forEach(function (k) {
+    var lv = levelsOf(k);
     holes[k].forEach(function (h) {
+      var taken = function (nm) {
+        return named.some(function (x) {
+          return x.nm === nm && share(x.lv, lv);
+        });
+      };
       var nm = h.label;
       var n = 2;
-      while (stairNames[nm]) nm = h.label + " (" + n++ + ")";
-      stairNames[nm] = true;
+      while (taken(nm)) nm = h.label + " (" + n++ + ")";
+      named.push({ lv: lv, nm: nm });
       stairName[h.id] = nm + " · {floor}";
+    });
+  });
+
+  // a hole drawn once on a floor that stands at several levels is a stair from each to the
+  // next: nothing stands over the top storey, so its own plan carries none (the architect's
+  // "3e au 7e" plan: one stair for the 3e to the 6e). A hole on the top storey's own floor
+  // is said there, and written. Where the top storey shares its plan, the plan's stairs are
+  // its stairs too, and the warning says how to leave them out.
+  var noStairs = {};
+  plans.forEach(function (p) {
+    if (p.storeys.indexOf(storeys.length - 1) < 0) return;
+    p.first.zones.forEach(function (z) {
+      var hs = holes[z.f.poly.id];
+      var lv = z.f.poly.levels_m;
+      if (!hs || !lv || lv.length < 2) return;
+      var names = hs
+        .map(function (h) {
+          return h.label;
+        })
+        .join(", ");
+      if (p.storeys.length === 1) {
+        noStairs[p.name + "|" + z.f.poly.id] = true;
+        warn(
+          names +
+            ": not written on the top storey: drawn once on a floor at " +
+            lv.length +
+            " levels, a hole is a stair from each level to the next, and no storey stands over the top (a stair to the roof: trace its hole on the top storey's own floor)"
+        );
+      } else
+        warn(
+          names +
+            ": the top storey shares the plan " +
+            p.name +
+            ", so ABCD builds a stair there too, up to the roof: give the top storey its own floor to leave it out"
+        );
     });
   });
 
@@ -1307,6 +1367,7 @@ function zonesDescription(c) {
       w("");
     });
     p.first.zones.forEach(function (z) {
+      if (noStairs[p.name + "|" + z.f.poly.id]) return;
       (holes[z.f.poly.id] || []).forEach(function (h) {
         w("[[plans." + p.name + ".stairs]]");
         w("name = " + q(stairName[h.id]));

@@ -5444,6 +5444,9 @@ function _importJsonFile(file) {
     var pageData = ProjectStore.getPage(_currentPage);
     _updateSheetInfo(pageData);
     _updateScaleLabel();
+    // the prompt the PDF's opening raised asks nothing once the project has said this page's scale
+    var scaleNow = ScaleManager.getState(_currentPage);
+    if (scaleNow !== "none" && scaleNow !== "pending") closeScalePanel();
     _refreshMeasurements();
     Viewer.requestRedraw();
 
