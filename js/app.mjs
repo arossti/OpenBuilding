@@ -1016,6 +1016,16 @@ var GEOMETRY_PARAMS = [
     length: true,
     tip: 'Typed, a horizontal length from the wall\'s outside face, whatever the pitch (16" on any pitch projects 16")'
   },
+  // Andy 2026-12-09: a flat roof's parapet, written as [roof] parapet (ABCD builds it on one ring
+  // under a flat roof, outside the envelope: no cell, no take-off area)
+  {
+    id: "param_parapet_height_m",
+    label: "Parapet Height",
+    unit: "m",
+    step: 0.01,
+    length: true,
+    tip: "A flat roof's parapet: the top storey's walls continued above the roof, from the roof's level to the parapet's top (Christin: 670 mm, detail 4/A408). Written under a flat roof on one ring; outside the envelope, so no cell and no take-off area"
+  },
   // Andy 2026-12-07: the drawing's north arrow, its angle clockwise from the
   // sheet's up (Christin 45: the sheet's up is NorthWest). OBJECTIVE's import
   // turns each facing by it; the building description stays square to the sheet.
