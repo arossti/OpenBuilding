@@ -1106,6 +1106,8 @@ function zonesDescription(c) {
   });
   // the roof, on the top storey's rings (`[roof]` on a ZONES plan)
   var roof = roofPoly ? roofOf(c, storeys[storeys.length - 1], warn) : null;
+  if (!roofPoly && c.params.param_parapet_height_m > 0)
+    warn("Parapet Height: not written: no roof plan is traced (a parapet stands on a flat roof's ring)");
   var laterList = Object.keys(later);
   if (laterList.length)
     warn("zones are written as floors and windows, so far: not yet written: " + laterList.join(", "));
@@ -1213,6 +1215,12 @@ function zonesDescription(c) {
       w("eave = " + roof.eave + "                    # " + roof.eaveSaid);
     }
     if (roof.overhang) w("overhang = " + q(roof.overhang) + "   # typed: horizontal, from the wall's outside face");
+    if (roof.parapet)
+      w(
+        "parapet = " +
+          q(roof.parapet) +
+          "   # Parapet Height: the ring's walls above the roof, outside the envelope (no cell, no take-off area)"
+      );
     if (roofPoly.assembly_preset) w("assembly = " + q(c.asm("roof_asm", roofPoly.assembly_preset)));
     w("");
   }
@@ -1616,7 +1624,7 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
  * gable's own rise:run is checked against the pitch. A pitch kept only in
  * degrees, a pitched roof with neither, gables on both axes, or a pitched roof
  * over several rings: not written, and said. Returns null or
- * { shape, rise2?, eave?, eaveSaid?, why?, overhang? }.
+ * { shape, rise2?, eave?, eaveSaid?, why?, overhang?, parapet? } (a parapet: a flat roof's, on one ring).
  */
 function roofOf(c, top, warn) {
   var params = c.params;
@@ -1626,7 +1634,21 @@ function roofOf(c, top, warn) {
     warn("the roof is not written: " + degreesRefusal(pt.degrees));
     return null;
   }
-  if (!(pt.rise2 > 0)) return { shape: "flat" };
+  // Parapet Height (Andy 2026-12-09): ABCD builds it on one ring under a flat roof, and refuses it elsewhere
+  var parapetM = params.param_parapet_height_m > 0 ? params.param_parapet_height_m : null;
+  if (!(pt.rise2 > 0)) {
+    if (parapetM && top.zones.length !== 1) {
+      warn(
+        "Parapet Height: not written: a parapet stands on one ring under a flat roof, and the top storey has " +
+          top.zones.length +
+          " rings"
+      );
+      parapetM = null;
+    }
+    return parapetM ? { shape: "flat", parapet: sayQ(Math.round(parapetM * 1000)) } : { shape: "flat" };
+  }
+  if (parapetM)
+    warn("Parapet Height: not written: a parapet stands on a flat roof, and Roof Pitch makes this one pitched");
   var rise2 = pt.rise2;
   var NORMAL = { North: [0, 1], South: [0, -1], East: [1, 0], West: [-1, 0] };
   var gables = [];

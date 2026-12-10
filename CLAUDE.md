@@ -124,7 +124,9 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   of the top ring's longest face square to the gable (the ring is never turned); each gable's own rise:run is
   checked against the pitch. A pitch and no gable: the export asks whether it is a hip (`param_roof_shape`); a hip
   is held, not written, until ABCD has checked a hip's eave (the desktop, 2026-12-08); unanswered, the roof is not written. Roof Overhang is typed, a horizontal length from the wall's outside face
-  (`overhang = "16\""`). The roof's storey is never in a tagged run. The roof area (polygon-map) is the plan × √(rise² + 12²) / 12.
+  (`overhang = "16\""`). Parapet Height (Andy 2026-12-09) is written as `parapet` under a flat roof on one ring, whole mm
+  (Christin: `parapet = "670mm"`); ABCD builds it outside the envelope. Under a pitched roof, or over several rings,
+  or with no roof plan, it is not written, and said. The roof's storey is never in a tagged run. The roof area (polygon-map) is the plan × √(rise² + 12²) / 12.
   Take Off's Storeys block (the Project Data panel, ABCD's Settings ▸ Project order, Andy 2026-12-08) adds
   `ground_floor` (0 | 1), `datum_asl` and `average_grade` (BFF, positive down) to `[building]`, keys agreed with ABCD's
   reader; Floor-to-floor is the Wall Height (`storey_height`), Ground Level the `datum`. Its storey counts are never
