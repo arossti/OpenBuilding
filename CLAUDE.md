@@ -168,6 +168,11 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   The hole draws the stair ABCD will make, in 2-D (`js/shared/stair-fit.mjs`, a port of ABCD's `stair::fit`,
   checked against its witnesses): treads, landings and the walking line, the layout and risers in its label and
   the measure panel, or ABCD's refusal word for word in red. It is a preview: the description still writes the hole.
+  The hole holds the WHOLE stair: its foot corner stands the first tread's nosing (25 mm) before the first riser.
+  A name stands once per storey: the architect's ESC. 001 on every plan stays ESC. 001, and only two holes on floors
+  sharing a level are told apart, (2), (3). A hole drawn once on a floor at several levels is a stair from each to
+  the next: the top storey's own plan carries none (a stair to the roof: its hole on the top storey's own floor);
+  where the top storey shares its plan, a ⚠ says ABCD builds them there too.
 - `js/menubar.mjs` — Take Off, Eh!'s File / Edit / View menus (Andy 2026-12-04): O4's markup and classes without
   Bootstrap (`obstyles.css` "#toolbar .op-menu"); File holds open, save and the three exports, Edit undo / redo, View
   zoom, fit, the pages and the summary table. Zoom, fit and the drawing tools stay on the bar as well.
