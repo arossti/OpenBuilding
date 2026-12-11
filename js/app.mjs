@@ -4505,7 +4505,29 @@ function _renderLevelsInput(poly, polyIdx, pageNum) {
     (roof ? "roof level" : wall ? "bottom level" : "level(s)") +
     "' title=\"" +
     tip +
-    '" /></td>'
+    '" />' +
+    (roof || wall ? "" : _renderStepInput(poly, polyIdx, pageNum, imperial)) +
+    "</td>"
+  );
+}
+
+// A floor's STEP (Andy 2026-12-11, ABCD BUILDING-GENERATION §9.19): a stepped area of a storey (Florence's lower
+// lobby, -1400; its west zone, +600) is a zone of that storey, its floor at the storey's level + the step. Said
+// here, signed, never inferred from a level near the storey's; the floor keeps its storey's level.
+function _renderStepInput(poly, polyIdx, pageNum, imperial) {
+  var step = poly && poly.step_m != null ? poly.step_m : null;
+  return (
+    "<input type='text' class='summary-step-input bw-inline-input' data-poly-idx='" +
+    polyIdx +
+    "' data-page-num='" +
+    pageNum +
+    "' value='" +
+    _escAttr(step === null ? "" : (step > 0 ? "+" : "") + sayLevels([step], imperial)) +
+    "' placeholder='step' title=\"" +
+    "A stepped area of its storey: its floor stands this far from the storey's level, + up or - down (" +
+    (imperial ? "-4'-7\"" : "-1 400 mm, or -1.400 m") +
+    "). It stays a zone of the storey; blank or 0: none." +
+    '" />'
   );
 }
 
@@ -5146,6 +5168,40 @@ function _renderSummaryTable() {
         r.levels.length
           ? "Level" + (r.levels.length > 1 ? "s " : " ") + this.value + (r.levels.length > 1 ? ": one storey each" : "")
           : "Level cleared",
+        "ready"
+      );
+    });
+  }
+
+  var stepInputs = panel.querySelectorAll(".summary-step-input");
+  for (var si = 0; si < stepInputs.length; si++) {
+    stepInputs[si].addEventListener("change", function () {
+      var idx = parseInt(this.dataset.polyIdx, 10);
+      var pg = parseInt(this.dataset.pageNum, 10);
+      var imperial = _levelsImperial(pg);
+      var poly = PolygonTool.getPolygons(pg)[idx];
+      var was = poly && poly.step_m != null ? poly.step_m : null;
+      var say = function (v) {
+        return v === null ? "" : (v > 0 ? "+" : "") + sayLevels([v], imperial);
+      };
+      var r = parseLevels(this.value, imperial);
+      if (r.error || r.levels.length > 1) {
+        setStatus(r.error ? r.error.replace("is not a level", "is not a step") : "A floor has one step", "error");
+        this.value = say(was);
+        return;
+      }
+      var step = r.levels.length && r.levels[0] !== 0 ? r.levels[0] : null;
+      PolygonTool.setStep(pg, idx, step);
+      ProjectStore.savePolygons(pg, PolygonTool.getPolygons(pg));
+      this.value = say(step);
+      setStatus(
+        step === null
+          ? "Step cleared: " + ((poly && poly.label) || "the floor") + " stands at its storey's level"
+          : "Step " +
+              this.value +
+              ": " +
+              ((poly && poly.label) || "the floor") +
+              " is a zone of its storey, its floor that far from the storey's level",
         "ready"
       );
     });

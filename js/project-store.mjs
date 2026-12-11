@@ -109,6 +109,9 @@ export function savePolygons(pageNum, polygons) {
         top_floor: p.top_floor === true,
         // a floor's levels, one storey each (a roof plan's: the top storey's ceiling): js/shared/levels.mjs
         levels_m: Array.isArray(p.levels_m) && p.levels_m.length ? p.levels_m.slice() : null,
+        // a floor's step from its storey's level, signed metres, as said (ABCD §9.19): kept as it stands, the
+        // description refuses one that is not a number
+        step_m: p.step_m != null ? p.step_m : null,
         // "same size as…": a stamped copy's source (polygon-tool startPolygon)
         same_as: p.same_as || null,
         // a basement slab's foundation walls' assembly (the slab's is assembly_preset)

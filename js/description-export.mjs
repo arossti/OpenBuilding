@@ -854,12 +854,24 @@ function zonesDescription(c) {
       : c.asmNames[mk] ||
           (c.asmNames[mk] = c.missing(base, "the " + (base === "slab_ground" ? "ground" : "upper") + " slab"));
   };
+  // a floor's STEP (Andy 2026-12-11, ABCD §9.19): a stepped area of its storey, a zone whose floor stands
+  // `step` from the storey's level, signed; said on the floor, never inferred from a level near the storey's
+  for (var fi = 0; fi < floors.length; fi++) {
+    var sp = floors[fi].poly.step_m;
+    if (sp == null) continue;
+    var fname = (floors[fi].poly.label || "a floor") + " (page " + floors[fi].page.pageNum + ")";
+    if (typeof sp !== "number" || !isFinite(sp)) return { refused: fname + ": its step (step_m) is not a number" };
+    if (sp !== 0 && !c.byLevel)
+      return { refused: fname + ": a step is measured from its storey's level: give the floors their levels" };
+  }
   var storeys = groups.map(function (g, k) {
     var zones = g.map(function (f, i) {
+      var what = (f.poly.label || "floor") + " (" + (f.page.sheetId || "page " + f.page.pageNum) + ")";
       // the reader puts the storey's floor number (k + 1) for {floor}: 101, 201, …
       return {
         f: f,
         fl: read[f.poly.id],
+        step: f.poly.step_m ? snapN(f.poly.step_m, what + "'s step") : 0,
         slab: slabOfFloor(f, k),
         number: "{floor}" + (i < 9 ? "0" : "") + (i + 1),
         ring: i ? "x{floor}_" + (i + 1) : "x{floor}",
@@ -895,6 +907,27 @@ function zonesDescription(c) {
         params.param_basement_height_m
       )
     : -1;
+  // a step up stays under its storey's top; a step down stays over the storey below's level (ABCD refuses both)
+  for (var sk = 0; sk < storeys.length; sk++) {
+    for (var zi = 0; zi < storeys[sk].zones.length; zi++) {
+      var zs = storeys[sk].zones[zi];
+      var zname = (zs.f.poly.label || "a floor") + " (" + storeys[sk].sheet + ")";
+      if (zs.step >= heightN[sk])
+        return {
+          refused:
+            zname +
+            ": its step " +
+            sayFine(zs.step * qu.m, qu) +
+            " reaches its storey's top (" +
+            sayFine(heightN[sk] * qu.m, qu) +
+            " high)"
+        };
+      if (zs.step < 0 && sk > 0 && base[sk] + zs.step <= base[sk - 1])
+        return {
+          refused: zname + ": its step " + sayFine(zs.step * qu.m, qu) + " reaches the level of the storey below"
+        };
+    }
+  }
   var nOpen = zoneOpenings(c, storeys, base, heightN, groundK < 0 ? 0 : groundK);
   storeys.forEach(function (s) {
     s.zones.forEach(function (z) {
@@ -904,7 +937,7 @@ function zonesDescription(c) {
     });
     s.geomKey = JSON.stringify(
       s.zones.map(function (z) {
-        return [z.fl.pts, z.slab, z.f.poly.label || ""];
+        return [z.fl.pts, z.slab, z.f.poly.label || "", z.step];
       })
     );
   });
@@ -1138,6 +1171,7 @@ function zonesDescription(c) {
     if (mx.stay.fills) stays.push(mx.stay.fills + " fill their face");
     if (mx.stay.skewed) stays.push(mx.stay.skewed + " on a face off square");
     if (mx.stay.shared) stays.push(mx.stay.shared + " on a line two zones share");
+    if (mx.stay.stepped) stays.push(mx.stay.stepped + " on a stepped zone");
     warn(
       mx.cells +
         " opening(s) in " +
@@ -1338,6 +1372,10 @@ function zonesDescription(c) {
       var lines = [];
       for (var i = 0; i < said.length; i += 4) lines.push(said.slice(i, i + 4).join(", "));
       w("floor = [" + (lines.length > 1 ? "\n  " + lines.join(",\n  ") + ",\n]" : lines[0] + "]"));
+      if (z.step)
+        w(
+          "step = " + q(sayQ(z.step, qu)) + "   # its floor from the storey's level; its walls rise to the storey's top"
+        );
       w("slab = " + q(z.slab));
       w(
         "ring = { name = " +
@@ -1490,6 +1528,15 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
   var n = 0;
   var hosted = {};
   var clamped = [];
+  // a storey reaches down to its lowest zone's floor (a step down: Florence's lower lobby)
+  var low = base.map(function (lv, j) {
+    return (
+      lv +
+      storeys[j].zones.reduce(function (m, zn) {
+        return Math.min(m, zn.step || 0);
+      }, 0)
+    );
+  });
   (c.walls || []).forEach(function (w) {
     var wlabel = (w.poly.label || "a wall") + " (" + (w.page.sheetId || "page " + w.page.pageNum) + ")";
     var nrm = NORMAL[w.poly.facing];
@@ -1546,7 +1593,7 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
       var ob = bbox(o.vertices);
       var z = bottom + (b.maxy - ob.maxy) / w.upm;
       var k = -1;
-      base.forEach(function (lv, j) {
+      low.forEach(function (lv, j) {
         if (lv * qu.m <= z + qu.m) k = j;
       });
       if (k < 0 || z >= (base[k] + heightN[k]) * qu.m) {
@@ -1569,6 +1616,8 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
       var out = nrm[1 - ax]; // + or −: which way along the across axis is outward
       var best = null;
       storeys[k].zones.forEach(function (zn) {
+        // a zone stepped up holds no opening under its floor
+        if ((base[k] + (zn.step || 0)) * qu.m > z + 2 * qu.m) return;
         var pts = zn.fl.pts;
         pts.forEach(function (p, i) {
           var q2 = pts[(i + 1) % pts.length];
@@ -1614,7 +1663,7 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
         at: at,
         width: snapN((ob.maxx - ob.minx) / w.upm, what),
         height: snapN((ob.maxy - ob.miny) / w.upm, what),
-        sill: snapN(z - base[k] * qu.m, what),
+        sill: snapN(z - (base[k] + best.zone.step) * qu.m, what),
         note:
           (o.label || (door ? "door" : "window")) +
           ", " +
@@ -1635,7 +1684,9 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
       // a door's threshold within 2 quanta of its floor is on it
       if (door && rec.sill !== 0 && Math.abs(rec.sill) <= 2) rec.sill = 0;
       // a head within 2 quanta over its storey's top is at the top (the floors' rule)
-      var over = rec.sill + rec.height - heightN[k];
+      // a stepped zone's walls rise from its floor to the storey's top
+      if (best.zone.step) rec.stepped = true;
+      var over = rec.sill + rec.height - (heightN[k] - best.zone.step);
       if (over > 0 && over <= 2) {
         rec.height -= over;
         clamped.push(what);
@@ -1976,12 +2027,13 @@ function clusterOf(cells, get, reach) {
 function openingsMatrix(storeys, groundK, heightN, reach) {
   var byKey = {};
   var entries = [];
-  var stay = { fills: 0, skewed: 0, shared: 0 };
+  var stay = { fills: 0, skewed: 0, shared: 0, stepped: 0 };
   storeys.forEach(function (s, k) {
     s.zones.forEach(function (z) {
       z.openings.forEach(function (o) {
         if (o.fills) return void stay.fills++;
         if (!o.square) return void stay.skewed++;
+        if (o.stepped) return void stay.stepped++;
         var others = s.zones.some(function (zn) {
           return zn !== z && onRing(zn.fl.pts, o.at);
         });
