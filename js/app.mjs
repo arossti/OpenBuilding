@@ -35,6 +35,7 @@ import { wireMenubar } from "./menubar.mjs";
 import { fillToolsMenu } from "./ob-apps.mjs";
 import { fillDisclaimers } from "./ob-disclaimer.mjs";
 import { renderEcosystemMap } from "./ecosystem-map.mjs";
+import { renderStandards } from "./ob-standards.mjs";
 import {
   toDescription,
   sayFine,
@@ -130,6 +131,7 @@ function init() {
   fillToolsMenu(document.getElementById("to-view-menu"), "takeoff");
   fillDisclaimers();
   wireMenubar(document.querySelector("#toolbar .op-menubar"));
+  renderStandards(document.getElementById("eco-standards")); // before the map, which lights its chips too
   renderEcosystemMap(document.getElementById("eco-map"), document.getElementById("eco-notes"), {
     onOpenPdf: () => document.getElementById("file-input").click()
   });
