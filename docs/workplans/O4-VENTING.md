@@ -12,7 +12,29 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### ▶ START HERE (handoff for session 6: Phase 3, the runs; main `77b8d51`, #186 and #187 merged)
+### ▶ START HERE (handoff for session 7: Phase 3b, the 140 heating cases; Phase 3a measured, §4.8)
+
+**Phase 3a is done** (branch `O4-venting-phase3a`): `test/witness/hourly-phase3.cjs` runs the hourly balance in the
+page on all 17 case-study files, with no change to `src/`, and the result is §4.8. **The finding, plainly:** venting
+to S03's cooling set point (V5) raises the hourly TED by 0–4 % (06: 12 %, 03: +62 kWh), and the bill ratios do not
+move from the monthly ISO option's (02: 0.74 → 0.73, 03: 0.77 → 0.75; today 1.00 and 1.01). Venting off, the hourly TED lands within −17 % to +11 % of the monthly ISO need where that need is sizeable, and far below it where it is small (03, 06, 12). The gap is the heating-season sun through the glass: the
+station's hourly year gives 4–5× S10's heating gain (§4.8). Nothing was tuned to close it (principle 1).
+**❓ V15 is open (§7)**; Andy rules on §4.8's table.
+
+**Session 7 = 3b** (the recipe of session 6's step 8, below): the 21 Class II heating cases from the private kit
+(`~/Documents/OpenBuilding/ASHRAE140-private/`, `README.md`, `make-cases.cjs`), venting OFF, against the example ranges;
+the figures stay in the kit's `out/`. `hourly-phase3.cjs` reads the case studies only: 3b adds a `--cases <dir>`
+mode with ashrae140.cjs's import + site placing (`PLACE`, the A140 province; the held local `ClimateTestSites.js`
+and `objectivepro.html` line must be in the working tree, and the a140 stations carry their `.sol`). Then **3c**:
+PHPP's heating demand for 03 and 12 beside the hourly TED, at PHPP's own set points (Andy, 2026-12-11: the set points
+follow S02's occupancy and the project's standard, and PHPP has its own; O4 holds 03 and 12 at 20 °C).
+
+**Learned in 3a, for the script:** model ids are generated: find them by `state.getAllModels()` `modelType`
+(`"target"`, `"reference"`), never by name. `SolarISO52010.js` is NOT in the page: add it with `addScriptTag` before
+`HourlyISO52016.js` and `HourlyBalance.js`. Setting `d_80` by its select and `Calculator.calculateAll()` carries the
+wrap's hourly TED through to `d_127` exactly (checked on every case), so `h_10` is the page's own, not an estimate.
+
+### Session 6 recipe (2026-12-11, written before 3a; main `77b8d51`, #186 and #187 merged)
 
 **Phase 2 is done and merged**: `HourlyISO52016.js` (witnessed ALL MATCH against the EPB workbook),
 `runIdeal` (the fast run, ~30 ms a year), `HourlyBalance.js` (V13's mapping of `b`). No page loads them. Phase 3 is
@@ -226,7 +248,7 @@ it one stated input: **above a set temperature the occupants open the windows, a
 
 ### Where to pick up next (cold-start one-liner)
 
-Read ▶ START HERE above. NEXT: Phase 2.
+Read ▶ START HERE above. NEXT: V15, then Phase 3b.
 
 ---
 
@@ -530,6 +552,79 @@ house with 2.5 m² of opaque envelope per m² of floor, Light gives 75 × 2.5 �
 method takes 110. That is the standard's own pairing of the two tables, not a choice here; it is said so the
 reading of Phase 3's table starts from it.
 
+### 4.8 Phase 3a: the hourly balance on the case studies (measured 2026-12-11, no change to `src/`)
+
+**How it was run:** `node test/witness/hourly-phase3.cjs [--only <regex>] [--json <file>]` against the page served on
+8831 (main `f98550d` plus the script). Per case, a fresh WebKit context: `SolarISO52010.js`, `HourlyISO52016.js` and
+`HourlyBalance.js` added by `addScriptTag`; `CoolingISO52016.annual` wrapped in the page so the year carries its `b`;
+the case CSV opened by `FileHandler.processImportedCSV`; the station's `.sol` fetched and turned to hourly sun on
+each facing. Per model, `HourlyBalance.year(b)` venting off, on, and on with no ventilation (`d_128`'s twin).
+
+**The bill ratio, the page's own:** S10 `d_80` is set to "ISO 52016-1", so TED takes `heating.iso52016.ted`
+(`EnergyNodes` `isoHeating`). The wrap passes the monthly year through (column "monthly ISO"), then replaces its
+`ted` and `tedEnvelope` with the hourly year's, off then on, and `Calculator.calculateAll()` carries each to `d_127`
+and `h_10`. `d_127` equalled the hourly TED on every case. Nothing else in `heating.iso52016` changes (its
+utilisation and months stay the monthly balance's, which TED does not read under this method).
+
+**Utilisation, stated in the NRC's own terms:** today's form is TED = TEL − η × `e_80` (TEL = `i_97 + i_98 + i_103 +
+m_121`, `e_80` = S10's heating-season gains). The table reads each TED back as the η that form would need: (TEL −
+TED) ÷ `e_80`. Today's column returns each case's own `d_80` (60, 50, 40 %; the PH Method's 77–100 %), which checks the
+reading. A per-month hourly η (usable = heat with no gains − heat, over the months the hourly run heats) was also
+measured and is in the JSON; it is not used here, because the hourly run heats in fewer months than the monthly one,
+so the two η count different months and cannot be compared.
+
+The Target, all 13 base cases (the four F280 variants gave the same figures as their base cases; set points as the
+page derives them from S02's occupancy and the project's standard):
+
+| Case                         | S05                    | Set points h_23 / h_24 | `d_80`    | `h_10` ÷ `k_10`: today → monthly ISO → hourly off → hourly on | TED today (`d_127`) | Monthly ISO | Hourly off | Hourly on | Vented, year (Oct–Apr) | Implied NRC η: today / monthly ISO / hourly on |
+| ---------------------------- | ---------------------- | ---------------------- | --------- | ------------------------------------------------------------- | ------------------: | ----------: | ---------: | --------: | ---------------------: | ---------------------------------------------- |
+| 01-assembly-obc-sb10         | Pt.3 Mass Timber       | 18 / 24 °C             | NRC 60%   | 0.99 → 0.86 → 0.85 → 0.85                                     |              97,557 |      35,481 |     29,374 |    29,531 |         67,129 (6,838) | 60 / 123 / 129 %                               |
+| 02-residence-sb12-net-zero   | Pt.3 Steel             | 20 / 24 °C             | NRC 60%   | 1.00 → 0.74 → 0.72 → 0.73                                     |              13,157 |       5,117 |      4,797 |     4,856 |            6,334 (617) | 60 / 131 / 133 %                               |
+| 03-residence-phi-classic     | Modelled Value         | 20 / 24 °C             | PH Method | 1.01 → 0.77 → 0.74 → 0.75                                     |               2,336 |         260 |         22 |        84 |         21,000 (7,768) | 90 / 118 / 121 %                               |
+| 04-apartment-necb-small      | Pt.3 Concrete          | 22 / 24 °C             | NRC 50%   | 0.94 → 0.92 → 0.92 → 0.92                                     |              18,124 |      10,228 |     10,226 |    10,290 |         22,282 (1,847) | 50 / 64 / 64 %                                 |
+| 05-apartment-necb-large      | Pt.3 Concrete          | 22 / 24 °C             | PH Method | 1.02 → 1.03 → 1.03 → 1.03                                     |              30,723 |      55,970 |     56,641 |    56,926 |       140,213 (11,963) | 77 / 69 / 69 %                                 |
+| 06-apartment-necb-mid-rise   | Pt.3 Mass Timber       | 22 / 24 °C             | NRC 40%   | 1.01 → 0.96 → 0.95 → 0.95                                     |              44,882 |       7,497 |      1,699 |     1,903 |        78,760 (17,854) | 40 / 64 / 68 %                                 |
+| 07-murb-necb-low-rise        | Pt.3 Mass Timber       | 22 / 24 °C             | NRC 40%   | 1.01 → 0.94 → 0.93 → 0.93                                     |             143,844 |      71,024 |     61,700 |    62,496 |         69,613 (5,123) | 40 / 73 / 76 %                                 |
+| 08-murb-necb-mid-rise        | Pt.3 Concrete          | 22 / 24 °C             | NRC 60%   | 1.04 → 1.00 → 1.00 → 1.00                                     |              96,018 |      46,777 |     47,459 |    48,094 |       154,465 (21,357) | 60 / 77 / 77 %                                 |
+| 09-assembly-necb-recreation  | Pt.3 Mass Timber       | 18 / 26 °C             | NRC 60%   | — (TEUI nets renewables)                                      |              44,985 |      23,288 |     20,048 |    20,395 |         57,599 (8,380) | 60 / 101 / 107 %                               |
+| 10-residence-sb12-duplex     | Pt.9 Small Mass Timber | 20 / 24 °C             | NRC 40%   | — (TEUI nets renewables)                                      |              20,850 |       5,717 |      5,167 |     5,267 |         16,001 (1,886) | 40 / 125 / 127 %                               |
+| 11-assembly-community-centre | Pt.3 Steel             | 18 / 24 °C             | PH Method | 0.99 → 1.03 → 1.01 → 1.01                                     |           3,333,278 |   3,560,972 |  3,456,136 | 3,456,411 |            90,076 (75) | 100 / 87 / 93 %                                |
+| 12-residence-phi-low-energy  | Pt.9 Res. Stick Frame  | 20 / 24 °C             | PH Method | 1.08 → 1.02 → 0.99 → 0.99                                     |               2,781 |       1,395 |        867 |       903 |          7,900 (1,683) | 94 / 118 / 126 %                               |
+| 13-murb-nbc-montreal         | Pt.3 Concrete          | 20 / 24 °C             | NRC 60%   | — (no bills)                                                  |             275,771 |     214,834 |    238,367 |   238,464 |           52,986 (135) | 60 / 83 / 74 %                                 |
+
+TED in kWh/yr. Vented = heat taken out by venting, venting on, over the year and over October–April.
+
+**What the table says:**
+
+1. **Venting, as ruled (V4, V5: unlimited, to `h_24`), does not close the bill gap.** It raises TED by 0–4 % (06:
+   12 %; 03: +62 kWh on 22). The residences stay at 0.73–0.75 of their bills against 1.00–1.01 today; no bill ratio
+   moves more than 0.01 between hourly off and on. Most vented heat is summer surplus; what is vented October–April
+   (02: 617 of 6,334 kWh) is surplus the mass would otherwise have carried, and only a little of it reaches a later
+   heating hour.
+2. **Hourly, venting off, lands near the monthly ISO option where the need is sizeable** (−17 % to +11 % of it: 01, 02, 04, 05, 07–11, 13); where the need is small it falls much further (03: 260 → 22, 06: 7,497 → 1,699, 12: 1,395 → 867 kWh), as an hourly zone carries a sunny day's heat into the night. The monthly η curve is not the cause of the gap.
+3. **The gap is in the gains, not the losses.** The whole-year losses of the monthly and hourly balances run from 15 % below TEL (11) to 44 % above it (07), above it in every case but 11 and 01's monthly figure, which pushes TED up, not down. The implied η runs past 100 % for every residence: even
+   every heating-season gain S10 counts, fully used, does not bring today's TEL down to the hourly TED. The sun
+   through the glass, October–April:
+
+   | Case | S10 solar heating gain | Station's hourly sun through the glass, Oct–Apr | S09 `i_71` | Hourly internal, Oct–Apr |
+   | ---- | ---------------------: | ----------------------------------------------: | ---------: | -----------------------: |
+   | 02   |                  2,139 |                                           9,051 |      9,178 |                    7,666 |
+   | 03   |                  3,193 |                                          15,587 |      4,214 |                    3,233 |
+   | 12   |                  1,269 |                                           6,623 |      4,637 |                    3,736 |
+   | 06   |                  7,822 |                                          28,805 |    146,740 |                  110,698 |
+   | 07   |                 12,871 |                                          47,394 |    210,616 |                  163,488 |
+
+   4–5× in every case, with the same SHGC and winter shading. This is the junction's term (O4-140 §0, "usable solar
+   rises 7–12×"), now seen on the hourly balance too: the hourly method does not remove it, and venting at `h_24`
+   does not lose it. The internal gains differ by S09's latent share (V6, sensible only) and the days split.
+
+4. **The multi-unit cases** (04–08, 13) carry most of their TEUI outside TED, so their ratios move little while TED moves a long way from today's: 1.2× lower (13) to 24× lower (06), and 1.9× higher in 05 (PH Method).
+
+**Not concluded here:** whether S10's table or the station's sun is right for these buildings (the bills favour the
+table's result, 140 the station's); whether occupants vent below `h_24` in the heating season, or shade the glass
+more than S10's winter shading. Each is a ruling, and none is tuned in (principle 1). The 140 cases (3b) and PHPP
+(3c) come next.
+
 ## 5. Architecture sketch
 
 ### 5.1 File / data shape
@@ -553,7 +648,7 @@ reading of Phase 3's table starts from it.
 | 0     | Andy rules §7 (V1–V9)                                                                                                                                                                                                                                                                                                                                                                   |            —            | open                                                                                                                                                                               |
 | 1     | **Hourly solar in the station files:** the builder into `tools/climate/`; every station rebuilt with hourly solar (V3); the check against the `.json`'s monthly `sol_*` at every station; the two test sites too (local, Q13)                                                                                                                                                           |           no            | **built**                                                                                                                                                                          |
 | 2     | **`HourlyBalance.js`**, pure and tested in node: energy closes every hour (gains − losses − heating + vented = Δ stored); with no solar and no gains, the year's loss equals Σ U·A × (set point − dry bulb); venting off never vents; a heavier mass never vents more; warm-up settled. A witness for 5R1C itself is to be found (an open implementation or the standard's own example) |           no            | **solver built** (`HourlyISO52016.js`, witnessed ALL MATCH against the EPB workbook, §4.7); V13/V14 ruled; adapter + fast run built (`HourlyBalance.js`, `runIdeal`); NEXT Phase 3 |
-| 3     | **Measurement, no UI:** the module run in the page on every case study (venting on) and the 21 Class II heating cases (venting off), by the measuring tools of O4-140 §0 (in-page, no edit). Tabulated: `h_10` ÷ `k_10`, TED, vented heat, effective utilisation, by S05 typology; 140 figures private. **Andy rules on this table**                                                    |      no (measured)      | not started                                                                                                                                                                        |
+| 3     | **Measurement, no UI:** the module run in the page on every case study (venting on) and the 21 Class II heating cases (venting off), by the measuring tools of O4-140 §0 (in-page, no edit). Tabulated: `h_10` ÷ `k_10`, TED, vented heat, effective utilisation, by S05 typology; 140 figures private. **Andy rules on this table**                                                    |      no (measured)      | **3a measured** (§4.8: venting does not close the gap); 3b (140) and 3c (PHPP) next                                                                                                |
 | 4     | **The station factors** (§4.5): the NRC path on station factors, measured in the page beside Phase 3; the table retires per V10                                                                                                                                                                                                                                                         |      no (measured)      | not started                                                                                                                                                                        |
 | 5     | **Surfacing,** as Andy rules (V8): the S10 option and inputs, the nodes wired, parity re-recorded with a key per cause (`node test/witness/parity.cjs changes <key> "<why>"`)                                                                                                                                                                                                           |       per ruling        | not started                                                                                                                                                                        |
 | 6     | O4-140's Q6: if it becomes the default, Kieran's formal run tests it                                                                                                                                                                                                                                                                                                                    |            —            | after 5                                                                                                                                                                            |
@@ -570,7 +665,11 @@ reading of Phase 3's table starts from it.
 
 ### Still open
 
-None.
+- **❓ V15** (Phase 3a, §4.8): venting to `h_24` raises TED 0–4 % and leaves the residences at 0.73–0.75 of their
+  bills; the gap is the heating-season sun through the glass, 4–5× S10's heating gain. Carry on with 3b (the 140
+  heating cases, venting off) and 3c (PHPP for 03 and 12) as planned, the venting rule left as V4 and V5 ruled, and
+  bring the three results to you together before anything is changed? **Recommendation: yes.** The 140 and PHPP runs
+  say which side of the solar term each reference stands on, which a ruling on the term needs.
 
 ### Answered
 
@@ -640,3 +739,4 @@ harness only (1 MBtu = 293.07107 kWh).
 | 2026-12-11 | —      | Phase 2 solver: HourlyISO52016.js, ALL MATCH vs EPB; §4.7; V13, V14    |
 | 2026-12-11 | —      | V13, V14 ruled; HourlyBalance.js adapter + runIdeal; switch = S10 only |
 | 2026-12-11 | —      | #187 merged; Phase 3 recipe written for the next session               |
+| 2026-12-11 | —      | Phase 3a measured: hourly-phase3.cjs; §4.8 (venting ≠ the gap); V15    |
