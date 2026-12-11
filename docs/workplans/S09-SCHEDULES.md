@@ -14,10 +14,43 @@
 > centre), a gym or arena would take Schedule B, a church I, a theatre C at 1 W/m² rather than the convention
 > centre's 2.5. Today S09 reads the occupancy alone (`NECB_BY_OCCUPANCY`). Not built; to be planned.
 
+### Status as of 2026-12-11 (session 11: case 13's occupants back to 138; care designs to January 1 %)
+
+**Andy, 2026-12-11:** _"windows and occupants are merely coincidental. The Occupants number came from the Architect.
+There are staff, occupants and some suites are larger so keep occupant numbers as they were (138) but NECB gains
+relate to suites which is why I supplied the number."_ Case 13 states 138 occupants (the architect's) and 75
+dwelling units (Andy's count from the plans), in Target and Reference. As loaded: Target TEUI 188.5, Reference 215.2
+(session 10's 160.5 / 186.5 came from 75 occupants, now undone).
+
+**Reference and Target stay independent (Andy):** _"the Reference and Target models MUST always allow for
+independence. Some cases will model different scenarios between target and reference, so we do not wish to
+automatically or reflexively match Target and Reference values. It really depends on the type of scenario."_ That
+case 13's occupancy is the same in both is the case's own scenario, not a rule. Nothing in O4 copies one model's
+occupancy into the other.
+
+**Care designs peak heating to January 1 %** (Andy: _"Care should design peak heating to 1%, check the excel we have
+(3046) I believe that's what it originally did"_). It did: v3.046 REPORT!D23 =
+`IF(ISNUMBER(SEARCH("Care", D12)), CANADA col. 4 [January 1 %], CANADA col. 3 [January 2.5 %])`, and REFERENCE!D23 =
+REPORT!D23. O4's S03 `d_23` (`climate.temperature.coldest`, ClimateNodes.js) tested `occupancy === "Care"`, which
+no option is, so care took 2.5 %. It now tests `includes("Care")`, as SEARCH does: B2-Care and Treatment and
+B3-Detention Care & Treatment take January 1 % (Montréal −26 °C against −23 °C). Each model reads its own major
+occupancy (Target B2 with a C Reference: −26 / −23 °C on the page). `d_23` feeds S15's peak heating, S21 / F280's
+design loss and heat-loss rates, the volume metrics and S11's transmission at design (EnergyNodes, F280ComplianceNodes,
+VolumeMetricsNodes, TransmissionLossNodes). No case study is care: parity ALL MATCH, nothing moves.
+
+**What the codes say** (an agent's reading, 2026-12-11): NBC 2025 Div. B 1.1.3.1.(3) and OBC 1.1.3.1.(2) take the
+January 2.5 % value for every occupancy, and allow the 1 % value as above the minimum ("In special cases, when the
+control of inside temperature is more critical, the 1% value may be used", NBC Appendix C, OBC SB-1). The NECB
+sizes by good engineering practice (5.2.1.1). The 1 % rule for care is CSA Z317.2:24 clause 6.1.3 (health care
+facilities of Classes A-1, A-2, B-1, B-2 and C-1: hospitals, complex continuing care, long-term care homes, as read
+through a chapter presentation; the codes cite Z317.2-15 as good practice at 6.2.1.1), and owners' guides (Alberta's
+Blue Book, 3.2.1.4). So O4's 1 % is practice per Z317.2, not a code minimum. OBC 6.2.1.1A.(1) asks 22 °C indoors at
+the outside design temperature for B2, B3 and C alike.
+
 ### Status as of 2026-12-11 (session 10: case 13's 75 suites; S11's quantity takes any whole number)
 
 **Andy, 2026-12-11:** _"Le Christin has 75 suites, I just counted form the plans. Reference and Target occupancy
-values must match."_ With one occupant per suite (T4.3), case 13 now states 75 dwelling units and 75 occupants in
+values must match."_ (Session 11 restored the 138 occupants.) With one occupant per suite (T4.3), case 13 now states 75 dwelling units and 75 occupants in
 Target and Reference (it said 138 occupants, and #206 had made the units 138 to match). Every case file's occupancy
 fields (major occupancy, space type, occupants, hours, dwelling units, bedrooms, activity) are the same in Target and
 Reference. As loaded: Target TEUI 188.5 → 160.5, Reference 215.2 → 186.5, all of it the occupants' (DHW 232 → 126
@@ -38,7 +71,7 @@ the bills.
 **Corrected (Andy):** _"Part 3 residential is NOT critical but it is 22ºC"_: S03's comments say so (`ClimateNodes.js`);
 nothing computed changes. Peak heating (S03 `d_23`, the coldest day) takes the January 2.5 % design temperature for
 every occupancy: the 1 % branch for care tests `occupancy === "Care"`, which no O4 occupancy is ("B2-Care and
-Treatment", "B3-…"), so it never runs (❓ below).
+Treatment", "B3-…"), so it never runs (fixed in session 11).
 
 ### Status as of 2026-12-11 (session 9: T4.1 and T4.3 answered; case 13 re-stated under the NECB)
 
@@ -491,14 +524,17 @@ and S7 yes (built, session 5)._
 
 ## Appendix — Changelog
 
-| Date       | Commit | Change                                                                                            |
-| ---------- | ------ | ------------------------------------------------------------------------------------------------- |
-| 2026-12-11 | #198   | Written after Andy's ruling on Q26; the trial (A, B) measured; S1–S4 asked                        |
-| 2026-12-11 | —      | S1–S4 ruled yes; the overall goal recorded; tranche 1 (seasonal lighting) built and measured      |
-| 2026-12-11 | #200   | Tranche 2 (hourly profiles) built; tranche 1 confined to dwelling units; S5, S6 asked             |
-| 2026-12-11 | #201   | S5, S6 ruled yes; S6 built (`g_68`); S5's mapping drafted (§4.4); S5.1–S5.8 and S7 asked          |
-| 2026-12-11 | #202   | S5.1–S5.8, S7 ruled yes; schedules A, C, H, J built beside G; every occupancy mapped              |
-| 2026-12-11 | #203   | Tranche 3: row 72, the NECB 2020 basis beside S09's own; the equipment hover (S2)                 |
-| 2026-12-11 | #204   | Tranche 4: row 72 by the governing code (NBC per dwelling, Part 9 houses); S02 note pinned        |
-| 2026-12-11 | #205   | T4.2, T4.4 ruled yes; a Part 9 house on the NBC\'s day (hourly), the lighting keeping G\'s season |
-| 2026-12-11 | —      | T4.1, T4.3 answered; case 13 re-stated under the NECB (138 units), renamed                        |
+| Date       | Commit | Change                                                                                                   |
+| ---------- | ------ | -------------------------------------------------------------------------------------------------------- |
+| 2026-12-11 | #198   | Written after Andy's ruling on Q26; the trial (A, B) measured; S1–S4 asked                               |
+| 2026-12-11 | —      | S1–S4 ruled yes; the overall goal recorded; tranche 1 (seasonal lighting) built and measured             |
+| 2026-12-11 | #200   | Tranche 2 (hourly profiles) built; tranche 1 confined to dwelling units; S5, S6 asked                    |
+| 2026-12-11 | #201   | S5, S6 ruled yes; S6 built (`g_68`); S5's mapping drafted (§4.4); S5.1–S5.8 and S7 asked                 |
+| 2026-12-11 | #202   | S5.1–S5.8, S7 ruled yes; schedules A, C, H, J built beside G; every occupancy mapped                     |
+| 2026-12-11 | #203   | Tranche 3: row 72, the NECB 2020 basis beside S09's own; the equipment hover (S2)                        |
+| 2026-12-11 | #204   | Tranche 4: row 72 by the governing code (NBC per dwelling, Part 9 houses); S02 note pinned               |
+| 2026-12-11 | #205   | T4.2, T4.4 ruled yes; a Part 9 house on the NBC\'s day (hourly), the lighting keeping G\'s season        |
+| 2026-12-11 | —      | T4.1, T4.3 answered; case 13 re-stated under the NECB (138 units), renamed                               |
+| 2026-12-11 | #206   | Case 13 under the NECB T1 (Z6); the Reference on its Set Values                                          |
+| 2026-12-11 | #207   | S11's quantity takes any whole number; case 13 = 75 suites (and 75 occupants)                            |
+| 2026-12-11 | —      | Case 13's occupants back to 138 (the architect's), units 75; care designs to January 1 % (v3.046's rule) |
