@@ -127,9 +127,10 @@
 
   // The schedule S09's gains follow: G for dwelling units (C-Residential), F280 Mode Off. Any other occupancy has
   // no NECB schedule mapped yet (S09-SCHEDULES S5) and keeps the split by days it had before; F280 Mode On keeps
-  // CSA F280's own gains, unscheduled.
-  function scheduleFor(occupancy, f280Mode) {
+  // CSA F280's own gains, unscheduled; g_68 "Flat" states every hour alike (S6), split by days.
+  function scheduleFor(occupancy, f280Mode, choice) {
     if (f280Mode === "On") return null;
+    if (choice === "Flat") return null;
     return /C ?- ?Residential/.test(String(occupancy || "")) ? "G" : null;
   }
 
@@ -279,6 +280,9 @@
       // d_67 is now COMPUTED (see below)
       { id: "internal.efficiencySpec", legacyId: "g_67", section: "S09", classification: "C", label: "Equipment Efficiency Spec", defaultValue: "Regular" },
       { id: "internal.elevators", legacyId: "d_68", section: "S09", classification: "C", label: "Elevator Presence", defaultValue: "No Elevators" },
+      // g_68: the hours S09's gains follow (S09-SCHEDULES S6): the occupancy's NECB schedule, or Flat (every hour
+      // alike, by days through the year), as ASHRAE 140's cases and other test buildings state them
+      { id: "internal.schedule", legacyId: "g_68", section: "S09", classification: "C", label: "Gains Schedule", defaultValue: "NECB by occupancy" },
     ];
 
     graph.registerInputs(inputs);
@@ -482,11 +486,17 @@
       id: "internal.lighting.season",
       section: "S09",
       classification: "C",
-      dependencies: ["climate.location.latitude", "climate.coolingDays", "building.majorOccupancy", "f280.mode"],
+      dependencies: [
+        "climate.location.latitude",
+        "climate.coolingDays",
+        "building.majorOccupancy",
+        "f280.mode",
+        "internal.schedule",
+      ],
       label: "Lighting Season (share by month; heating season's share)",
       compute: (inputs) => {
         const coolingDays = parseNum(inputs["climate.coolingDays"], 0);
-        const schedule = scheduleFor(inputs["building.majorOccupancy"], inputs["f280.mode"]);
+        const schedule = scheduleFor(inputs["building.majorOccupancy"], inputs["f280.mode"], inputs["internal.schedule"]);
         if (!schedule) {
           return {
             schedule: null,

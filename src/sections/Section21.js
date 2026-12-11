@@ -1873,7 +1873,7 @@ window.TEUI.SectionModules.sect21 = (function () {
       const value = on ? 0 : window.TEUI.parseNumeric(getModeValue("d_66"), NaN);
       if (!isNaN(value)) cell.textContent = window.TEUI.formatNumber(value, "number-2dp");
     }
-    ["d_64", "g_67", "d_68"].forEach(id => setFieldGhosted(id, on));
+    ["d_64", "g_67", "d_68", "g_68"].forEach(id => setFieldGhosted(id, on));
     const label = document.querySelector('td[data-field-id="g_64"]')?.previousElementSibling;
     if (label) label.textContent = on ? "Watts/pp (F280, S)" : "Watts/pp (S+L)";
   }

@@ -1322,6 +1322,7 @@
           "d_64",
           "d_66",
           "d_68",
+          "g_68",
           "g_67",
 
           // Section 10: Radiant Gains (31 fields)

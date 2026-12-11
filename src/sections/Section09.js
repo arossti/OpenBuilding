@@ -518,6 +518,22 @@ window.TEUI.SectionModules.sect09 = (function () {
             { value: "No Elevators", name: "No Elevators" },
           ],
         },
+        e: { content: "G.1.5", classes: ["label-prefix"] },
+        f: { content: "Schedule", classes: ["label-main"] },
+        g: {
+          fieldId: "g_68",
+          semanticPath: "internal.schedule",
+          type: "dropdown",
+          dropdownId: "dd_g_68",
+          value: "NECB by occupancy",
+          section: "occupantInternalGains",
+          tooltip: true, // The hours S09's gains follow
+          label: "Gains Schedule",
+          options: [
+            { value: "NECB by occupancy", name: "NECB by occupancy" },
+            { value: "Flat", name: "Flat (every hour alike)" },
+          ],
+        },
       },
     },
 
@@ -962,6 +978,7 @@ window.TEUI.SectionModules.sect09 = (function () {
     if (window.TEUI.StateManager.setValue) {
       window.TEUI.StateManager.setValue("g_67", "Efficient", "default");
       window.TEUI.StateManager.setValue("d_68", "No Elevators", "default");
+      window.TEUI.StateManager.setValue("g_68", "NECB by occupancy", "default");
       window.TEUI.StateManager.setValue("d_67", "5.00", "default");
     }
     // Graph owns dependency registration and computation
@@ -1030,6 +1047,7 @@ window.TEUI.SectionModules.sect09 = (function () {
     const dropdownFields = [
       { fieldId: "g_67", description: "Equipment efficiency" },
       { fieldId: "d_68", description: "Elevator status" },
+      { fieldId: "g_68", description: "Gains schedule" },
       // ❌ REMOVED d_12: S09 should NOT listen to S02's dropdown directly
       // S09 already has StateManager listeners for d_12/ref_d_12 (lines 2301-2309)
       // Listening to the dropdown causes state mixing because S09's mode
