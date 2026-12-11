@@ -7,7 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="graphics/ob-favicon.svg" />
     <link rel="icon" type="image/png" href="graphics/ob-logo-sm.png" />
 
-    <link rel="stylesheet" href="obstyles.css?v=2026-12-09" />
+    <link rel="stylesheet" href="obstyles.css?v=2026-12-10" />
   </head>
 
   <body>
@@ -171,7 +171,20 @@
           <!-- View -->
           <div class="dropdown">
             <button class="op-menu-btn" id="to-menu-view" type="button">View</button>
-            <ul class="op-menu" aria-labelledby="to-menu-view">
+            <ul class="op-menu" id="to-view-menu" aria-labelledby="to-menu-view">
+              <li>
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  id="disclaimerBtn"
+                  onclick="document.getElementById('to-disclaimer').showModal()"
+                  title="Using Take Off, Eh!, and the disclaimer"
+                >
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-info" /></svg> Show
+                  Disclaimer
+                </button>
+              </li>
+              <li><hr class="dropdown-divider" /></li>
               <li>
                 <button class="dropdown-item" type="button" onclick="PP.zoomIn()">
                   <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-zoom-in" /></svg> Zoom In
@@ -353,23 +366,6 @@
         <div class="toolbar-spacer"></div>
 
         <input type="file" id="json-input" accept=".json" style="display: none" />
-        <a href="index.html" class="nav-btn" target="_blank" rel="noopener" title="App directory / home">Home</a>
-        <a
-          href="builders/material-builder.html"
-          class="nav-btn"
-          target="_blank"
-          rel="noopener"
-          title="Materials — the OpenBuilding.ca material library"
-          >Materials</a
-        >
-        <a
-          href="objectivepro.html"
-          class="nav-btn"
-          target="_blank"
-          rel="noopener"
-          title="OBJECTIVE 4.0 — the targeted energy use intensity tool"
-          >OBJECTIVE</a
-        >
       </div>
 
       <!-- ── Main Area ────────────────────────────────── -->
@@ -386,22 +382,48 @@
         <!-- Viewer -->
         <div id="viewer-area">
           <!-- Drop zone (shown before a PDF is loaded) -->
-          <div id="drop-zone">
-            <img src="graphics/ob-logo.svg" alt="OpenBuilding.ca" class="splash-logo" />
-            <div class="drop-text">Drop a construction PDF here</div>
-            <div class="drop-hint">or</div>
-            <button class="browse-btn primary" onclick="document.getElementById('file-input').click()">
-              Browse Files
-            </button>
-            <button class="browse-btn" style="margin-top: 8px" onclick="PP.loadSample()">Load Sample PDF</button>
-            <input type="file" id="file-input" accept="application/pdf" />
-            <div class="drop-hint" style="margin-top: 24px">
-              <span class="key-hint">S</span> Scale &nbsp; <span class="key-hint">M</span> Measure &nbsp;
-              <span class="key-hint">W</span> Window &nbsp; <span class="key-hint">E</span> Door &nbsp;
-              <span class="key-hint">P</span> Polyline &nbsp; <span class="key-hint">C</span> Calibrate &nbsp;
-              <span class="key-hint">F</span> Fit &nbsp; <span class="key-hint">Scroll</span> Zoom at cursor &nbsp;
-              <span class="key-hint">Mid-click</span> Pan &nbsp; <span class="key-hint">&larr;&rarr;</span> Pages
+          <!-- Drop zone (shown before a PDF is loaded): the OpenBuilding.ca tools as a hypergraph (Andy 2026-12-10),
+               drawn by js/ecosystem-map.mjs from js/ob-apps.mjs; a PDF dropped anywhere on it opens. -->
+          <div id="drop-zone" class="eco">
+            <header class="eco-head">
+              <span class="eco-title-mark" aria-hidden="true"><span>1</span><span>OB</span></span>
+              <div class="eco-title-text">
+                <h1 class="eco-title">The OpenBuilding.ca tools</h1>
+                <p class="eco-lede">
+                  Each tool does one part of the work and hands it to the next as a file: measure the drawings, model
+                  the energy, fill the permit matrix, and hold all of it in one model.
+                </p>
+              </div>
+              <span class="eco-scale">NTS</span>
+            </header>
+            <div class="eco-body">
+              <div class="eco-map" id="eco-map"></div>
+              <aside class="eco-keynotes" aria-label="Keynotes">
+                <h2 class="eco-keynotes-title">Keynotes</h2>
+                <ol class="eco-notes" id="eco-notes"></ol>
+              </aside>
             </div>
+            <footer class="eco-start">
+              <span class="eco-start-text">Drop a construction PDF anywhere here, or</span>
+              <button class="browse-btn primary" onclick="document.getElementById('file-input').click()">
+                Open PDF…
+              </button>
+              <button class="browse-btn" onclick="PP.loadSample()">Load Sample PDF</button>
+              <input type="file" id="file-input" accept="application/pdf" />
+              <span class="eco-start-keys">
+                <span class="key-hint">S</span> Scale <span class="key-hint">M</span> Measure
+                <span class="key-hint">W</span> Window <span class="key-hint">E</span> Door
+                <span class="key-hint">P</span> Polyline <span class="key-hint">C</span> Calibrate
+                <span class="key-hint">F</span> Fit <span class="key-hint">&larr;&rarr;</span> Pages
+              </span>
+              <button
+                class="eco-disclaimer-link"
+                type="button"
+                onclick="document.getElementById('to-disclaimer').showModal()"
+              >
+                Software in development: read the disclaimer
+              </button>
+            </footer>
           </div>
 
           <!-- Loading overlay -->
@@ -478,6 +500,33 @@
         </div>
       </div>
 
+      <!-- ── "Using Take Off, Eh!": the disclaimer (Andy 2026-12-10: every app's View menu shows one), a native
+           <dialog> since Take Off loads no Bootstrap; its wording follows OBJECTIVE's. -->
+      <dialog id="to-disclaimer" class="to-dialog" aria-labelledby="to-disclaimer-title">
+        <form method="dialog">
+          <h2 class="to-dialog-title" id="to-disclaimer-title">Using Take Off, Eh!</h2>
+          <div class="op-disclaimer-alert" role="alert">
+            <strong>DEMO ONLY</strong> - Take Off, Eh! is under active development.
+            <strong>Check every measurement against the drawings' own dimensions.</strong>
+          </div>
+          <p>
+            Take Off, Eh! measures a building from its construction drawings: load a PDF, set or verify each sheet's
+            scale, and trace walls, windows, doors, roofs, floors, stairs and the structural grid. Its measurements go
+            to OBJECTIVE 4.0 as the envelope, and to ABCD as the building description.
+          </p>
+          <p>
+            <strong>Disclaimer:</strong> Take Off, Eh! is software IN DEVELOPMENT. IT IS NOT YET COMPLETE! As such it is
+            not fit for any purpose, and is meant for demonstration only. A takeoff is only as accurate as the drawing's
+            scale and the tracing on it: auto-calibration and auto-detection are aids that can be wrong, and every area
+            and length should be checked before it is used.
+          </p>
+          <p>Only for Canadian projects. The PDF and the project stay in this browser; nothing is uploaded.</p>
+          <div class="to-dialog-actions">
+            <button class="browse-btn primary" value="ok">Got it</button>
+          </div>
+        </form>
+      </dialog>
+
       <!-- ── Status Bar ───────────────────────────────── -->
       <div id="status-bar">
         <span id="zoom-label"></span>
@@ -490,6 +539,6 @@
     <!-- ── Application ───────────────────────────────── -->
     <!-- Single ESM entry point — imports all modules, including PDF.js 4.x -->
     <!-- Requires: python3 -m http.server 8000 (or ./serve.sh) -->
-    <script type="module" src="js/app.mjs?v=2026-12-09j"></script>
+    <script type="module" src="js/app.mjs?v=2026-12-10"></script>
   </body>
 </html>

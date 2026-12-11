@@ -32,6 +32,8 @@ import * as IDBStore from "./shared/indexed-db-store.mjs";
 import { exportDxf } from "./dxf-export.mjs";
 import * as GridTool from "./grid-tool.mjs";
 import { wireMenubar } from "./menubar.mjs";
+import { fillToolsMenu } from "./ob-apps.mjs";
+import { renderEcosystemMap } from "./ecosystem-map.mjs";
 import {
   toDescription,
   sayFine,
@@ -124,7 +126,11 @@ var _redoOrder = [];
 
 function init() {
   console.log("[TakeOffEh] Booting v" + VERSION);
+  fillToolsMenu(document.getElementById("to-view-menu"), "takeoff");
   wireMenubar(document.querySelector("#toolbar .op-menubar"));
+  renderEcosystemMap(document.getElementById("eco-map"), document.getElementById("eco-notes"), {
+    onOpenPdf: () => document.getElementById("file-input").click()
+  });
 
   els.fileInput = document.getElementById("file-input");
   els.dropZone = document.getElementById("drop-zone");

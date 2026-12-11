@@ -176,6 +176,15 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
 - `js/menubar.mjs` — Take Off, Eh!'s File / Edit / View menus (Andy 2026-12-04): O4's markup and classes without
   Bootstrap (`obstyles.css` "#toolbar .op-menu"); File holds open, save and the three exports, Edit undo / redo, View
   zoom, fit, the pages and the summary table. Zoom, fit and the drawing tools stay on the bar as well.
+- `js/ob-apps.mjs` — the OpenBuilding.ca tools, in the order a building passes through them (Andy 2026-12-10):
+  openbuilding.ca, Take Off, OBJECTIVE with its four Builders under it, the OBC Matrix, ABCD (abcd.earth).
+  `fillToolsMenu` writes them into the View menu of Take Off, OBJECTIVE and the OBC Matrix, after Show Disclaimer;
+  no app has Home / Materials / OBJECTIVE buttons on its bar any more. The Builders' own pages are ABCD's to change.
+- `js/ecosystem-map.mjs` — Take Off's empty panel (Andy 2026-12-10, after a client read the old splash as "vibe
+  coded"): the tools as a hypergraph in a drawing set's conventions (view title, detail callouts, keynotes, a sheet
+  border with zones); OBJECTIVE's family is one hyperedge, and the files every tool writes for ABCD merge into
+  it as another. The panel stays the drop zone; Take Off's own node opens a PDF. Take Off's View ▸ Show Disclaimer
+  is a native `<dialog>` (`#to-disclaimer`). `index.html` stays until Andy swaps the landing page.
 - `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S22 router, the dashboard, and V3's start-up.
   OBJECTIVE itself is `src/` (engine, sections S01–S21, case studies, from V3) + `climate/`.
 - `js/obcmatrix.mjs` + `js/obc-boot.js` — the OBC Matrix's page, after OBJECTIVE's: the sidebar of sections 01–10,
