@@ -74,6 +74,23 @@
     return MONTH_DAYS.map((n, m) => (rest * n) / 365 + (h66 > 0 ? h66 * season.monthly[m] : 0));
   }
 
+  // S09's gains by kind with the schedule they follow, for the hourly balance (HourlyBalance.js), or null where
+  // the occupancy has none: plug and equipment (h_70 - h_66) on the receptacle profile, the lighting (h_66) by
+  // its fraction x darkness, the occupants' sensible share on theirs, the DHW losses flat
+  function internalHourly(inputs) {
+    const season = inputs["internal.lighting.season"];
+    if (!season || !season.schedule) return null;
+    const h66 = parseNum(inputs["internal.lighting.annual"]);
+    return {
+      schedule: season.schedule,
+      lat: season.lat,
+      lightingKWh: h66,
+      receptacleKWh: parseNum(inputs["energy.plugLoads.subtotal"]) - h66,
+      occupantsKWh: parseNum(inputs["internal.occupants.sensibleAnnual"]),
+      flatKWh: parseNum(inputs["waterHeating.systemLosses"])
+    };
+  }
+
   const ISO_DEPENDENCIES = [
     "climate.station",
     "climate.cooling.setpoint",
@@ -303,6 +320,7 @@
         const aim2Ok = !!(aim2 && !aim2.error && aim2.seasonal);
         const months = internalMonths(inputs);
         if (!months) return null; // lighting with no latitude to place it (S09's i_66 says Unavailable)
+        const hourlyGains = internalHourly(inputs);
         const b = {
           setpoint,
           heatingSetpoint: parseNum(inputs["climate.heating.setpoint"], 22),
@@ -339,6 +357,8 @@
             parseNum(inputs["waterHeating.systemLosses"]),
           // by month: every gain by days, the lighting (h_66) by its own season (S09-SCHEDULES §4.3)
           internalMonthsKWh: months,
+          // by hour, where S09 has a schedule (S09-SCHEDULES tranche 2): read by the hourly balance only
+          ...(hourlyGains ? { internalHourly: hourlyGains } : {}),
           occupants: parseNum(inputs["occupancy.occupants"], 4),
           occupiedHours: parseNum(inputs["occupancy.occupiedHours"], 4380),
           recoveryType: inputs["mechanical.ventilation.recoveryType"] || "HRV",

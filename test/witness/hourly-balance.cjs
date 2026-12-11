@@ -19,6 +19,11 @@ vm.createContext(ctx);
 for (const f of ["SolarISO52010", "CoolingISO52016", "HourlyISO52016", "HourlyBalance"]) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, `src/core/${f}.js`), "utf8"), ctx);
 }
+// S09's schedules (LightingSeason), for check 6
+ctx.window.TEUI.ComputationNodes = {};
+ctx.console = { log: () => {} };
+vm.runInContext(fs.readFileSync(path.join(ROOT, "src/sections/nodes/InternalGainsNodes.js"), "utf8"), ctx);
+ctx.console = console;
 const T = ctx.window.TEUI;
 
 const id = process.argv[2] || "6158355";
@@ -162,6 +167,42 @@ const check = (ok, what) => {
     refused = String(e.message);
   }
   check(!!refused && /wallNorth/.test(refused), `an opaque element with no room for its films is refused: ${refused}`);
+}
+
+// 6. S09's schedule (tranche 2): the year's internal gains keep their total and each month its share; the
+//    lighting lands in the dark hours of schedule G.
+{
+  const LS = T.LightingSeason;
+  const b = house("Pt.9 Res. Stick Frame");
+  const lat = meta.lat;
+  const parts = { lightingKWh: 600, receptacleKWh: 2400, occupantsKWh: 800, flatKWh: 200 };
+  const season = LS.lightingSeason(lat, 120);
+  b.internalHourly = { schedule: "G", lat, ...parts };
+  b.internalMonthsKWh = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].map(
+    (n, m) =>
+      ((parts.receptacleKWh + parts.occupantsKWh + parts.flatKWh) * n) / 365 + parts.lightingKWh * season.monthly[m]
+  );
+  const { hours } = T.HourlyBalance.build(b, station, solar);
+  const year = hours.slice(744);
+  const total = year.reduce((s, h) => s + h.phi_int, 0) / 1000;
+  const months = new Array(12).fill(0);
+  year.forEach((h) => (months[h.month - 1] += h.phi_int / 1000));
+  const worstMonth = Math.max(...months.map((v, m) => Math.abs(v - b.internalMonthsKWh[m])));
+  check(
+    Math.abs(total - 4000) < 1e-6 && worstMonth < 1e-6,
+    `schedule G: the year's gains ${total.toFixed(3)} kWh (stated 4,000), each month's within ${worstMonth.toExponential(1)} kWh of S09's`
+  );
+  const noon = year.filter((h, k) => k % 24 === 12).reduce((s, h) => s + h.phi_int, 0);
+  const nine = year.filter((h, k) => k % 24 === 20).reduce((s, h) => s + h.phi_int, 0);
+  check(
+    nine > noon,
+    `schedule G: more gain in the hour ending 9 p.m. than at 1 p.m. (${(nine / 1000).toFixed(0)} vs ${(noon / 1000).toFixed(0)} kWh)`
+  );
+  const flat = T.HourlyBalance.year(house("Pt.9 Res. Stick Frame"), station, solar, { venting: false });
+  const sched = T.HourlyBalance.year(b, station, solar, { venting: false });
+  console.log(
+    `  same house, TED flat gains (4,000 kWh) ${flat.ted.toFixed(0)} kWh; scheduled ${sched.ted.toFixed(0)} kWh`
+  );
 }
 
 // 3, 4. The year, each typology, venting off and on; the monthly ISO option beside it.
