@@ -41,3 +41,6 @@ docs/PDF References/EPD-scaling-sets/
 
 # Playwright test runner output (npx playwright test)
 test-results/
+
+# Python bytecode (tools/climate)
+__pycache__/
