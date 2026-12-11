@@ -91,7 +91,7 @@
     "envelope.airFacing.area",
     "airTightness.nFactor",
     "energy.plugLoads.subtotal",
-    "internal.occupants.annual",
+    "internal.occupants.sensibleAnnual",
     "waterHeating.systemLosses",
     "occupancy.occupants",
     "occupancy.occupiedHours",
@@ -310,7 +310,8 @@
             : {}),
           internalKWh:
             parseNum(inputs["energy.plugLoads.subtotal"]) +
-            parseNum(inputs["internal.occupants.annual"]) +
+            // the occupants' sensible share only: their latent is the latent load's (O4-140 Q19, Q20)
+            parseNum(inputs["internal.occupants.sensibleAnnual"]) +
             parseNum(inputs["waterHeating.systemLosses"]),
           occupants: parseNum(inputs["occupancy.occupants"], 4),
           occupiedHours: parseNum(inputs["occupancy.occupiedHours"], 4380),
