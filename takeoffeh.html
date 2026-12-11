@@ -7,7 +7,7 @@
     <link rel="icon" type="image/svg+xml" href="graphics/ob-favicon.svg" />
     <link rel="icon" type="image/png" href="graphics/ob-logo-sm.png" />
 
-    <link rel="stylesheet" href="obstyles.css?v=2026-12-10" />
+    <link rel="stylesheet" href="obstyles.css?v=2026-12-10b" />
   </head>
 
   <body>
@@ -397,7 +397,11 @@
               <span class="eco-scale">NTS</span>
             </header>
             <div class="eco-body">
-              <div class="eco-map" id="eco-map"></div>
+              <div class="eco-map-col">
+                <div class="eco-map" id="eco-map"></div>
+                <!-- The standards each tool claims, ✓ met or ⏳ pending: js/ob-standards.mjs -->
+                <div class="eco-standards" id="eco-standards" aria-label="Standards"></div>
+              </div>
               <aside class="eco-keynotes" aria-label="Keynotes">
                 <h2 class="eco-keynotes-title">Keynotes</h2>
                 <ol class="eco-notes" id="eco-notes"></ol>
@@ -535,6 +539,6 @@
     <!-- ── Application ───────────────────────────────── -->
     <!-- Single ESM entry point — imports all modules, including PDF.js 4.x -->
     <!-- Requires: python3 -m http.server 8000 (or ./serve.sh) -->
-    <script type="module" src="js/app.mjs?v=2026-12-10"></script>
+    <script type="module" src="js/app.mjs?v=2026-12-10b"></script>
   </body>
 </html>

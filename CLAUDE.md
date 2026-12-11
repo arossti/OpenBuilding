@@ -188,6 +188,11 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   flow toward its head and the family's outline marches (none under reduced motion); YOU ARE HERE is amber.
   It is the landing page: `/` serves it (the deploy's copy); the PDF comes in at the sheet's top edge and a page
   goes out at its foot as DXF.
+- `js/ob-standards.mjs` — the standards line under Take Off's map (Andy 2026-12-10), grouped by the tool that
+  claims each: the Assembly Builder's RSI methods (NBC 9.36, ISO 6946, HFT, its own citations), the Opening
+  Builder's standards line as its published page shows it (order, ✓ / ⏳ and hover word for word), OBJECTIVE's
+  pending CSA F280 and ASHRAE 140. A chip claims nothing its tool does not: change it when the Builder's line
+  changes (republished from ABCD.EARTH). Hovering a chip lights its tool on the map.
 - `js/builder-popup.mjs` — a Builder chosen from a View menu, the map or a keynote opens in a popup over the app
   (Andy 2026-12-10: never a tab of its own, as OBJECTIVE's S11 IDs open one): Assemblies and Openings in their
   `embed` mode (their Cancel or Apply closes it; nothing is applied), Materials and Sections whole; ⌘-click still

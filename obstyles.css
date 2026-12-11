@@ -1070,9 +1070,61 @@ button.sheet-class-chip.by-hand {
   gap: 30px;
   align-items: start;
 }
-.eco-map {
+.eco-map-col {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
   min-width: 0;
   height: 100%;
+}
+.eco-map {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+/* The standards line under the map (js/ob-standards.mjs): the Opening Builder's look, ✓ in its green and ⏳ in its
+   amber, grouped by the tool that claims them; the working in the hover */
+.eco-standards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  padding-top: 10px;
+}
+.eco-std-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+}
+.eco-std-label {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.eco-std {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: help;
+  outline: none;
+}
+.eco-std .ob-icon {
+  width: 13px;
+  height: 13px;
+}
+.eco-std.is-met {
+  color: var(--ob-ok);
+}
+.eco-std.is-pending {
+  color: var(--ob-warn);
+}
+.eco-std.is-lit,
+.eco-std:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .eco-svg {
   display: block;
@@ -1237,6 +1289,9 @@ button.sheet-class-chip.by-hand {
 .eco-focus .eco-edge:not(.is-lit) {
   opacity: 0.22;
 }
+.eco-focus .eco-std:not(.is-lit, .is-near) {
+  opacity: 0.4;
+}
 .eco-focus .eco-node:not(.is-lit, .is-near) {
   opacity: 0.32;
 }
@@ -1375,6 +1430,9 @@ a.eco-note-name:hover,
   }
   .eco-svg {
     max-height: none;
+  }
+  .eco-map-col {
+    height: auto;
   }
   .eco-keynotes {
     padding: 14px 0 0;
