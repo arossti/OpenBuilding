@@ -684,50 +684,50 @@ window.TEUI.SectionModules.sect09 = (function () {
       },
     },
 
-    // Row 72: G.3 The NECB 2020 basis, for comparison (S09-SCHEDULES tranche 3, S1): the code's figure for this
-    // building beside S09's own. Display only; nothing reads it.
+    // Row 72: G.3 The code's figure, for comparison (S09-SCHEDULES tranches 3 and 4, S1, S3): NBC 2025 Table
+    // 9.36.6.4 for a Part 9 house, else NECB 2020, beside S09's own. Display only; nothing reads it.
     72: {
       id: "G.3",
       rowId: "G.3",
-      label: "NECB 2020 Basis (compare)",
+      label: "Code Basis (compare)",
       cells: {
-        c: { label: "NECB 2020 Basis (compare)" },
+        c: { label: "Code Basis (compare)" },
         d: {
           fieldId: "d_72",
-          semanticPath: "internal.necb.receptacleDensity",
+          semanticPath: "internal.code.density",
           type: "calculated",
           value: "5.0",
           section: "occupantInternalGains",
           tooltip: true,
-          label: "NECB 2020 Peak Receptacle Load: W/m²",
+          label: "The Code's Load: W/m²",
         },
         e: { content: "G.3.1", classes: ["label-prefix"] },
         f: { content: "Read as", classes: ["label-main"] },
         g: {
           fieldId: "g_72",
-          semanticPath: "internal.necb.type",
+          semanticPath: "internal.code.type",
           type: "calculated",
-          value: "Multi-unit residential (G)",
+          value: "NECB: Multi-unit residential (G)",
           section: "occupantInternalGains",
-          label: "NECB 2020 Building Type (Schedule)",
+          label: "The Code's Building Type",
         },
         h: {
           fieldId: "h_72",
-          semanticPath: "internal.necb.annual",
+          semanticPath: "internal.code.annual",
           type: "calculated",
           value: "0.00",
           section: "occupantInternalGains",
           tooltip: true,
-          label: "NECB 2020 Receptacle + Lighting: kWh/yr",
+          label: "The Code's Figure: kWh/yr",
         },
         m: {
           fieldId: "m_72",
-          semanticPath: "internal.necb.s09Share",
+          semanticPath: "internal.code.s09Share",
           type: "calculated",
           value: "100%",
           section: "occupantInternalGains",
           tooltip: true,
-          label: "S09 ÷ NECB 2020: %",
+          label: "S09 ÷ the Code: %",
         },
       },
     },

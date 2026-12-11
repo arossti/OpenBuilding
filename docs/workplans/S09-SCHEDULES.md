@@ -8,6 +8,40 @@
 
 ## 0. Cold-start handoff (read this first)
 
+> 📌 **Pinned (Andy, 2026-12-11): S02's Space Type dropdown (`e_12`).** S02 already offers a space type under the
+> major occupancy (ASHRAE 62.1's list, filtered by occupancy). It could choose the NECB 2020 building type and
+> schedule more finely than the occupancy does: under A-Assembly (A2: a community centre, a church, a convention
+> centre), a gym or arena would take Schedule B, a church I, a theatre C at 1 W/m² rather than the convention
+> centre's 2.5. Today S09 reads the occupancy alone (`NECB_BY_OCCUPANCY`). Not built; to be planned.
+
+### Status as of 2026-12-11 (session 7: tranche 4, the NBC's per dwelling for a Part 9 house)
+
+**Andy, 2026-12-11:** _"yes A2 is an assembly occupancy like a community centre or church or convention centre"_:
+A-Assembly stays read as the NECB's convention centre (Schedule C, 2.5 W/m²).
+
+**Built (display only):** row 72 now shows the governing code's figure ("Code Basis (compare)"). A Part 9 house, by
+the test S03's set-point already uses (residential, under the NBC's tiers or OBC SB-12; `part9House`), takes NBC 2025
+Table 9.36.6.4 per dwelling unit (`m_63`; blank is 1, as `OccupancyNodes.js` reads it): one unit, a house without a
+secondary suite (767 W average, 6,722 kWh a year); two or more, each an apartment-like dwelling unit (468 W, 4,097
+kWh). The table's day covers occupants, lighting and appliances together, so `m_72` compares S09's `h_70` plus the
+occupants' sensible heat with it. The 3.58 W/m² of common space (9.36.6.4.(4)(b)) is left out: S09 states no such
+area. Every other building keeps the NECB 2020 figure (tranche 3). A dwelling count that is not a whole number of at
+least 1 is refused, not guessed.
+
+| Case                    | Read as                                            | The code's figure, kWh/m² | S09 ÷ the code |
+| ----------------------- | -------------------------------------------------- | ------------------------: | -------------: |
+| 02 Residence (SB-12)    | NBC 9.36: house                                    |                      22.9 |          190 % |
+| 10 Duplex (SB-12)       | NBC 9.36: 2 dwelling units                         |                      17.4 |          253 % |
+| 13 MURB (Montréal, NBC) | NBC 9.36: house (its file says 1 unit, "Detached") |                       1.5 |        4,745 % |
+| 03, 12 (Passive House)  | NECB: Multi-unit residential (G)                   |                      22.4 |   129 %, 186 % |
+| The rest                | as tranche 3                                       |                 unchanged |      unchanged |
+
+Case 13's file states 1 dwelling unit (`occupancy.dwellingUnits`) and an AIM-2 house type of "Detached" for a 4,374
+m² MURB under NBC T1, so the row reads one house. The row shows what the file says; the file needs the building's own
+count (❓ T4.3). The same Part 9 test gives case 13 S03's Part 9 set-point (20 °C), as before this tranche.
+
+parity ALL MATCH (no fixture change); `hourly-balance.cjs` ALL PASS.
+
 ### Status as of 2026-12-11 (session 6: tranche 3, the code's figure beside S09's own)
 
 **Built (display only; nothing reads it):** S09 row 72, G.3 "NECB 2020 Basis (compare)". `d_72` the peak receptacle
@@ -189,9 +223,7 @@ the gains are anchored and the remaining divergences point at mass and solar gai
 
 ### Where to pick up next (cold-start one-liner)
 
-Tranche 3 is built (session 6). Next, as §6 lists: tranche 4, the NBC's per-dwelling figure where `m_63` is stated
-and the occupancy is a Part 9 dwelling, shown the same way (S3). The S02 Space Type (`e_12`) could later refine the
-schedule and the type.
+Tranches 1–4 are built (session 7). Open: ❓ T4.1–T4.4 (§7). The S02 Space Type (`e_12`) is pinned above.
 
 ## 1. Goals
 
@@ -351,7 +383,7 @@ The S02 Space Type (`e_12`, ASHRAE 62.1's list, filtered by occupancy) could lat
 | 1       | Seasonal lighting (§4.3): monthly weights, `i_71`'s lighting share, the ISO months  | yes (`i_71`, TED)     |
 | 2       | Hourly profiles from the schedules in the hourly path                               | hourly only (no page) |
 | 3       | Per S1, S09's totals stay; the code's figure shown beside them (row 72); S2's hover | no (display, built)   |
-| 4       | NBC per-dwelling for Part 9 houses where `m_63` is given (S3)                       | per S3                |
+| 4       | NBC per dwelling for a Part 9 house (S3), shown in row 72                           | no (display, built)   |
 
 Each tranche: every case on the three paths before and after; parity's fixture changed in the same PR, saying why.
 
@@ -359,6 +391,18 @@ Each tranche: every case on the three paths before and after; parity's fixture c
 
 _Ruled 2026-12-11 (Andy): S1, S2, S3, S4 yes; S5 yes (draft the mapping), S6 yes (built, session 4); S5.1–S5.8
 and S7 yes (built, session 5)._
+
+- ❓ **T4.1 Two or more dwelling units.** NBC Note A-Table 9.36.6.4 decides by form, not count: side-by-side
+  units (semis, row houses, townhouses) are house-like; stacked units are apartment-like. S09 knows only the count.
+  _Recommend:_ two or more read as apartment-like (the table's heading), and case 10's form stated by Andy; if it
+  is side by side, its figure is 2 × 6,722 kWh and a way to say so is added.
+- ❓ **T4.2 Passive House houses (03, 12).** S03's Part 9 test is the NBC's tiers or SB-12, so 03 and 12 read as NECB
+  G. _Recommend:_ keep one Part 9 test in O4 (S03's), until the files carry the storeys and footprint that define
+  Part 9.
+- ❓ **T4.3 Case 13's dwelling count.** _Recommend:_ Andy gives the units from the drawings; the file is corrected.
+- ❓ **T4.4 The NBC's timing for Part 9 houses.** 9.36.6.4.(4) is the schedule a Part 9 house's energy model shall
+  follow; S09's hourly path uses NECB G for every residential building. _Recommend yes:_ a Part 9 house's gains
+  follow Table 9.36.6.4's day on the hourly path (timing only, S1), as G does today.
 
 - **S5.1–S5.8 The mapping, row by row** (§4.4's second table): A-Assembly C, B1 H, B2 H, B3 J, C-Residential G,
   D A, E C, F A.
@@ -391,4 +435,5 @@ and S7 yes (built, session 5)._
 | 2026-12-11 | #200   | Tranche 2 (hourly profiles) built; tranche 1 confined to dwelling units; S5, S6 asked        |
 | 2026-12-11 | #201   | S5, S6 ruled yes; S6 built (`g_68`); S5's mapping drafted (§4.4); S5.1–S5.8 and S7 asked     |
 | 2026-12-11 | #202   | S5.1–S5.8, S7 ruled yes; schedules A, C, H, J built beside G; every occupancy mapped         |
-| 2026-12-11 | —      | Tranche 3: row 72, the NECB 2020 basis beside S09's own; the equipment hover (S2)            |
+| 2026-12-11 | #203   | Tranche 3: row 72, the NECB 2020 basis beside S09's own; the equipment hover (S2)            |
+| 2026-12-11 | #204   | Tranche 4: row 72 by the governing code (NBC per dwelling, Part 9 houses); S02 note pinned   |
