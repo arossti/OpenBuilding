@@ -12,7 +12,54 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### ▶ START HERE (2026-12-11, session 5: the adapter and the fast run; branch `O4-venting-phase2-adapter`)
+### ▶ START HERE (handoff for session 6: Phase 3, the runs; main `77b8d51`, #186 and #187 merged)
+
+**Phase 2 is done and merged**: `HourlyISO52016.js` (witnessed ALL MATCH against the EPB workbook),
+`runIdeal` (the fast run, ~30 ms a year), `HourlyBalance.js` (V13's mapping of `b`). No page loads them. Phase 3 is
+**measurement only: no change to `src/`, no value may move.** The recipe, worked out before the handoff:
+
+1. **The measuring script**, `test/witness/hourly-phase3.cjs` (public: it prints figures only for the case studies;
+   the 140 run writes to the private kit's `out/`). Model it on `test/witness/ashrae140.cjs`, which already serves the
+   page with Playwright, imports a case CSV (`FileHandler.processImportedCSV`), places a site, and reads nodes with
+   `state.getValueForModel(id, key)`.
+2. **Load the modules without editing the page**: `page.addScriptTag({ path })` for `src/core/HourlyISO52016.js` and
+   `src/core/HourlyBalance.js` after load (`SolarISO52010.js` and `CoolingISO52016.js` are already in the page).
+3. **Reach `b` without editing `src/`**: before the case loads, wrap `TEUI.CoolingISO52016.annual` in the page so the
+   year it returns carries its first argument: `const f = ISO.annual; ISO.annual = (b, ...r) => Object.assign(f(b,
+...r), { __b: b });`. Then `getValueForModel("target" | "reference", "cooling.iso52016").__b` is that model's `b`.
+   Checked 2026-12-11: CoolingNodes reads `window.TEUI?.CoolingISO52016` inside `compute` (`CoolingNodes.js`
+   ~261), so the wrap is seen. Do not edit `src/` for this.
+4. **The station**: `TEUI.ClimateStation.get(id)` gives `{ meta, months, hourly }` once loaded (`climate.station`
+   names the id); fetch `climate/stations/<id>.sol` in the page, `SolarISO52010.unpack` + `.hourly(meta, sol)`.
+5. **Per model, per case**: `HourlyBalance.year(b, station, solar, { venting })` for venting off and on, and
+   `{ venting: true, ventilation: false }` for d_128's twin. Record TED, vented, hours above the limit, and beside
+   them today's `d_127` (NRC TED), `cooling.iso52016.heating.ted` (monthly ISO), `h_10`, `k_10`, S05 typology.
+6. **The bill ratio under the hourly TED**: `h_10` cannot be recomputed without wiring. Compute it as today's `h_10`
+   scaled by the energy that changes: (TED_hourly − d_127) through the heating system's efficiency onto TEUI, the
+   way `heating.iso52016` flowed in tranche D (O4-140 §0 has the measuring tools `recon.cjs` / `sens.cjs`'s method).
+   State the formula in the table's header. If it cannot be done faithfully in the page, report TED ratios instead
+   and say why.
+7. **Effective utilisation** (goal 4: NRC 40–60 % should come out for light frames, venting on): usable ÷ gains over
+   the months with a need, as `heatingYear` defines it. Hourly: per month, losses = heat + gains used; a month's
+   usable = (heat with no gains − heat). Cheapest faithful route: a second `year()` with `internalKWh = 0` and every
+   glazing `A = 0` gives the no-gains heat per month. Say which definition was used.
+8. **The cases**: the 16 case-study CSVs (the ones `parity.cjs` reads); skip 09 and 10 for bill ratios (their TEUI
+   nets out renewables). Then the 21 Class II heating cases from the private kit (`ASHRAE140-private/README.md`,
+   `make-cases.cjs`), venting OFF, against the example ranges (figures stay private). Then PHPP: read the heating
+   demand from the two PHPP workbooks (cases 03 and 12, §0 below) and set it beside the hourly TED.
+9. **The table for Andy** (the gate): per case, h_10 / k_10 before and after, TED (NRC, monthly ISO, hourly off,
+   hourly on), vented, effective utilisation, typology; the 140 count in range; PHPP beside 03 and 12. Write it into
+   §4.8 (new) with the run recipe; ask Andy to rule (V8: whether the hourly option is offered in `d_80`, and later the
+   default).
+
+**Expect** (stand-in house only, session 5): hourly with venting off ≈ the monthly ISO option; venting on +1 % TED.
+If the case studies show the same, venting alone does not close the junction's bill gap: report it plainly as a
+finding, with the term split, and do not tune anything to close it (principle 1).
+
+**Context budget**: one tranche per session (Andy). Tranche 3a = the script and the case studies; 3b = the 140
+cases; 3c = PHPP and the table.
+
+### Session 5 (2026-12-11: the adapter and the fast run; branch `O4-venting-phase2-adapter`)
 
 - **Session 4 merged** (#186): `HourlyISO52016.js`, witnessed ALL MATCH against the EPB workbook (§4.7). **V13 and
   V14 ruled yes.** **The method switch** (Andy, 2026-12-11): S10 `d_80` only, as V8 says, no switch in S02 (or
@@ -592,3 +639,4 @@ harness only (1 MBtu = 293.07107 kWh).
 | 2026-12-11 | —      | #183 merged; V11 yes; Phase 2's reference found; V12; START HERE       |
 | 2026-12-11 | —      | Phase 2 solver: HourlyISO52016.js, ALL MATCH vs EPB; §4.7; V13, V14    |
 | 2026-12-11 | —      | V13, V14 ruled; HourlyBalance.js adapter + runIdeal; switch = S10 only |
+| 2026-12-11 | —      | #187 merged; Phase 3 recipe written for the next session               |
