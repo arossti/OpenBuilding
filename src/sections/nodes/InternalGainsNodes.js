@@ -181,15 +181,6 @@
     return hit ? hit[1] : null;
   }
 
-  // The schedule S09's gains follow: the occupancy's (above); F280 Mode On keeps CSA F280's own gains, unscheduled;
-  // g_68 "Flat" states every hour alike (S6), split by days; no occupancy chosen, no schedule.
-  function scheduleFor(occupancy, f280Mode, choice) {
-    if (f280Mode === "On") return null;
-    if (choice === "Flat") return null;
-    const basis = necbBasisFor(occupancy);
-    return basis ? basis.schedule : null;
-  }
-
   // NBC 2025 Table 9.36.6.4, the default schedule of internal heat gains (occupants, lighting, appliances and
   // receptacles; not SWH, HVAC, exterior or unconditioned-space lighting), the same every day, W in the hour
   // starting 12 a.m. ... 11 p.m.: a house without a secondary suite (house-like: detached, semi, row, townhouse), and
@@ -208,6 +199,44 @@
   function part9House(occupancy, standard) {
     const std = String(standard || "");
     return String(occupancy || "").includes("Residential") && (std.startsWith("NBC T") || std.startsWith("OBC SB12"));
+  }
+
+  // Table 9.36.6.4's kind by S09's Dwelling Units (m_63; blank is 1, as OccupancyNodes reads it): 1 a house, 2 or
+  // more apartment-like dwelling units (S09-SCHEDULES T4.1); null where the count is not a whole number >= 1
+  function nbcDwellingKind(dwellingUnits) {
+    const raw = String(dwellingUnits ?? "").trim();
+    const n = raw === "" ? 1 : Number(raw);
+    if (!Number.isInteger(n) || n < 1) return null;
+    return { kind: n === 1 ? "house" : "unit", n };
+  }
+
+  // The NBC's day as S09 schedules (T4.4, Andy 2026-12-11): a Part 9 house's gains, all three kinds, follow Table
+  // 9.36.6.4's hours, the same every day (9.36.6.4.(4)). The lighting's total for each day keeps its season (Andy:
+  // "Winter lighting use is higher than Summer by virtue of our latitude"), from G's lit hours in the dark
+  // (`seasonFrom`), so its months and heating-season share are G's; within the day it takes the NBC's hours.
+  for (const [kind, d] of Object.entries(NBC_DWELLING)) {
+    SCHEDULES[`NBC-${kind}`] = {
+      label: `NBC 2025 Table 9.36.6.4 (${kind === "house" ? "house without a secondary suite" : "each dwelling unit"})`,
+      darkness: true,
+      seasonFrom: "G",
+      occupants: d.hourlyW,
+      lighting: d.hourlyW,
+      receptacle: d.hourlyW,
+    };
+  }
+
+  // The schedule S09's gains follow: F280 Mode On keeps CSA F280's own gains, unscheduled; g_68 "Flat" states every
+  // hour alike (S6), split by days; a Part 9 house, the NBC's day (T4.4), "refused" where its Dwelling Units is not a
+  // whole number; any other building, its occupancy's NECB schedule (above); no occupancy chosen, no schedule.
+  function scheduleFor(occupancy, f280Mode, choice, standard, dwellingUnits) {
+    if (f280Mode === "On") return null;
+    if (choice === "Flat") return null;
+    if (part9House(occupancy, standard)) {
+      const d = nbcDwellingKind(dwellingUnits);
+      return d ? `NBC-${d.kind}` : "refused";
+    }
+    const basis = necbBasisFor(occupancy);
+    return basis ? basis.schedule : null;
   }
 
   /** A schedule's full-load hours a year for one kind, on its weekly mean */
@@ -238,13 +267,17 @@
     if (S.darkness && !Number.isFinite(lat)) throw new Error(`S09: schedule ${scheduleId} needs the location's latitude`);
     const phi = (lat * Math.PI) / 180;
     const day = { lighting: weeklyMean(S.lighting), receptacle: weeklyMean(S.receptacle), occupants: weeklyMean(S.occupants) };
+    // seasonFrom: each day's lighting total by that schedule's season, shared over the day by this schedule's hours
+    const seasonDays = S.seasonFrom ? lightingSeason(S.seasonFrom, lat, 0).days : null;
+    const daySum = day.lighting.reduce((a, v) => a + v, 0);
     const out = { lighting: new Float64Array(8760), receptacle: new Float64Array(8760), occupants: new Float64Array(8760) };
     const sum = { lighting: 0, receptacle: 0, occupants: 0 };
     for (let k = 0; k < 8760; k++) {
       const d = Math.floor(k / 24) + 1;
       const i = k % 24;
       const f = day.lighting[i];
-      out.lighting[k] = f && S.darkness ? f * darkness(phi, d, i) : f;
+      if (seasonDays) out.lighting[k] = daySum > 0 ? (f / daySum) * seasonDays[d - 1] : 0;
+      else out.lighting[k] = f && S.darkness ? f * darkness(phi, d, i) : f;
       out.receptacle[k] = day.receptacle[i];
       out.occupants[k] = day.occupants[i];
       for (const key of Object.keys(sum)) sum[key] += out[key][k];
@@ -261,7 +294,7 @@
     const S = scheduleOf(scheduleId);
     if (!S.darkness) throw new Error(`S09: schedule ${scheduleId}'s lighting does not follow the dark`);
     const phi = (lat * Math.PI) / 180;
-    const lit = weeklyMean(S.lighting);
+    const lit = weeklyMean(S.seasonFrom ? scheduleOf(S.seasonFrom).lighting : S.lighting);
     const days = [];
     for (let d = 1; d <= 365; d++) {
       let w = 0;
@@ -573,8 +606,9 @@
     });
 
     // The lighting season (above): { schedule, lat, monthly, heatingShare }. With no schedule, or a schedule whose
-    // lighting does not follow the dark (A, C, H), by days, as before. null only where the schedule answers the
-    // dark (G, J) and the location has no latitude.
+    // lighting does not follow the dark (A, C, H), by days, as before. null where the schedule answers the dark
+    // (G, J, and the NBC's, by G's season) and the location has no latitude, or a Part 9 house's Dwelling Units is
+    // not a whole number.
     graph.registerNode({
       id: "internal.lighting.season",
       section: "S09",
@@ -585,11 +619,20 @@
         "building.majorOccupancy",
         "f280.mode",
         "internal.schedule",
+        "building.referenceStandard",
+        "occupancy.dwellingUnits",
       ],
       label: "Lighting Season (share by month; heating season's share)",
       compute: (inputs) => {
         const coolingDays = parseNum(inputs["climate.coolingDays"], 0);
-        const schedule = scheduleFor(inputs["building.majorOccupancy"], inputs["f280.mode"], inputs["internal.schedule"]);
+        const schedule = scheduleFor(
+          inputs["building.majorOccupancy"],
+          inputs["f280.mode"],
+          inputs["internal.schedule"],
+          inputs["building.referenceStandard"],
+          inputs["occupancy.dwellingUnits"]
+        );
+        if (schedule === "refused") return null; // a Part 9 house whose Dwelling Units is not a whole number
         // No schedule, or one whose lighting does not follow the dark (S7): the lighting's months by days, as before
         if (!schedule || !SCHEDULES[schedule].darkness) {
           return {
@@ -885,10 +928,9 @@
       compute: (inputs) => {
         const occupancy = inputs["building.majorOccupancy"];
         if (part9House(occupancy, inputs["building.referenceStandard"])) {
-          const raw = String(inputs["occupancy.dwellingUnits"] ?? "").trim();
-          const n = raw === "" ? 1 : Number(raw);
-          if (!Number.isInteger(n) || n < 1) return null;
-          const kind = n === 1 ? "house" : "unit";
+          const d = nbcDwellingKind(inputs["occupancy.dwellingUnits"]);
+          if (!d) return null;
+          const { kind, n } = d;
           return { code: "NBC", kind, n, annualKWh: n * NBC_DWELLING[kind].annualKWh, avgW: n * NBC_DWELLING[kind].avgW };
         }
         const b = necbBasisFor(occupancy);
