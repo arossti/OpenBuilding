@@ -95,6 +95,18 @@
     return null;
   }
 
+  /**
+   * A city's design value, or "Unavailable" (the engine then makes every reader Unavailable). Every
+   * selectable city carries each value (NBC C-2's group headings, "Victoria Region" and "Halifax Region",
+   * carry none and cannot be chosen), so a missing one is a failure to show, never a value to invent:
+   * the nodes below returned -24, -26, 34, 23 and 80 until 2026-12-11 (Andy: "a fallback is a silent
+   * failure").
+   */
+  function designValue(data, key) {
+    const v = data ? data[key] : undefined;
+    return typeof v === "number" && Number.isFinite(v) && v !== 666 ? v : "Unavailable";
+  }
+
   // ============================================================================
   // INPUT NODES (User-editable)
   // ============================================================================
@@ -398,16 +410,12 @@
         const occupancy = inputs["building.majorOccupancy"];
         const data = getClimateData(province, city);
 
-        if (!data) return -24;
-
         // Care occupancies (B2, B3) design to January 1 %, others to 2.5 %: v3.046 REPORT!D23,
         // SEARCH("Care", D12). Before 2026-12-11 this read occupancy === "Care", which no option
         // in S02's list is ("B2-Care and Treatment", "B3-Detention Care & Treatment"), so every
         // building took 2.5 %. Reference reads this same node, as REFERENCE!D23 = REPORT!D23.
         const isCritical = String(occupancy || "").includes("Care");
-        return isCritical
-          ? (data.January_1 || data.January_2_5 || -26)
-          : (data.January_2_5 || -24);
+        return designValue(data, isCritical ? "January_1" : "January_2_5");
       }
     },
     {
@@ -423,7 +431,7 @@
         const city = inputs["climate.location.city"];
         const data = getClimateData(province, city);
 
-        return data?.July_2_5_Tdb || 34;
+        return designValue(data, "July_2_5_Tdb");
       }
     },
     // The wet bulb coincident with d_24 (NBC C-2's July 2.5 %) - F280's Ho
@@ -440,7 +448,7 @@
           inputs["climate.location.province"],
           inputs["climate.location.city"]
         );
-        return data?.July_2_5_Twb ?? 23;
+        return designValue(data, "July_2_5_Twb");
       }
     },
     {
@@ -456,7 +464,7 @@
         const city = inputs["climate.location.city"];
         const data = getClimateData(province, city);
 
-        return data?.["Elev ASL (m)"] || 80;
+        return designValue(data, "Elev ASL (m)");
       }
     },
     {
