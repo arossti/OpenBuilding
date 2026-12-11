@@ -1403,6 +1403,13 @@
           "h_76",
           "h_77",
           "h_78",
+          // S10's Dirt (Andy 2026-12-11)
+          "dt_73",
+          "dt_74",
+          "dt_75",
+          "dt_76",
+          "dt_77",
+          "dt_78",
           "d_80",
 
           // Section 11: Transmission Losses

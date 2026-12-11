@@ -619,7 +619,7 @@
   function addedFields({ inUse: onlyInUse = false } = {}) {
     return [
       ...ALL.filter(o => !onlyInUse || !isSlot(o) || inUse(o)).flatMap(o => [
-        ...(isSlot(o) ? [...["d", "e", "f", "g", "h"].map(col => `${col}_${o.s10}`), `g_${o.s11}`] : []),
+        ...(isSlot(o) ? [...["d", "e", "f", "g", "h", "dt"].map(col => `${col}_${o.s10}`), `g_${o.s11}`] : []),
         hostField(o),
         `dl_${o.s11}`,
         `dh_${o.s11}`,

@@ -13,7 +13,8 @@
  *  - Windows and doors: each `b.air` row with opaque = false; two nodes, no capacity, no
  *    absorbed sun; sky view 1 under a roof (a skylight), 0.5 in a wall, 0 to a garage. The sun
  *    through glass comes from `b.glazing` (S10's rows), as in the monthly method: A x SHGC x
- *    (1 - winter shading %) x the hour's sun on its facing, entering the zone directly.
+ *    (1 - winter shading %) x (1 - dirt %) x the hour's sun on its facing, entering the zone
+ *    directly (a row without dirt is clean).
  *  - Ground rows (`b.ground`): an element whose outside node sits at the station's annual mean
  *    air (RULED 2026-12-11) through the outside film 1/(h_ce + h_re), so its U is kept; h_ci 0.7
  *    for a slab, 2.5 for a wall below grade; class I as above.
@@ -206,7 +207,10 @@
     }
     const glass = b.glazing
       .filter((g) => g.A > 0)
-      .map((g) => ({ k: g.A * g.shgc * (1 - (g.winterShading || 0) / 100), sun: sunOn(solar, g.orientation) }));
+      .map((g) => ({
+        k: g.A * g.shgc * (1 - (g.winterShading || 0) / 100) * (1 - (g.dirt ?? 0) / 100),
+        sun: sunOn(solar, g.orientation)
+      }));
     const S = root.TEUI.SolarISO52010;
     const hours = [];
     for (let j = 0; j < WARM + HOURS; j++) {

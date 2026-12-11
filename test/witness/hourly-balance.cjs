@@ -6,7 +6,8 @@
 //  2. steady state (no sun, no gains, outdoors fixed): the heating lies between the conductance x the
 //     mean radiant and x the air temperature (the operative set point, not the air, is held);
 //  3. venting off never vents; venting on never lowers TED and vents some heat;
-//  4. a heavier mass never vents more, nor needs more heat.
+//  4. a heavier mass never vents more, nor needs more heat;
+//  9. S10's Dirt takes its share off the sun through the glass, hourly and monthly.
 // Prints the monthly ISO 52016-1 option's TED for the same house beside the hourly figures.
 const fs = require("fs");
 const path = require("path");
@@ -284,6 +285,31 @@ const check = (ok, what) => {
   check(worst < 1e-12, `NBC-house: the lighting's months are G's (worst ${worst.toExponential(1)})`);
   const day0 = Array.from(N.receptacle.slice(0, 24));
   check(day0.indexOf(Math.max(...day0)) === 19, "NBC-house: the receptacles' peak in the hour from 7 p.m.");
+}
+
+// 9. S10's Dirt (Andy 2026-12-11): 5 % on every row takes exactly 5 % off the sun through the glass, in the
+//    hourly balance and in the monthly ISO 52016-1 heating balance, and only reduces it.
+{
+  const dirty = (pct) => {
+    const b = house("Pt.9 Res. Stick Frame");
+    b.internalKWh = 0;
+    b.glazing = b.glazing.map((g) => ({ ...g, dirt: pct }));
+    return b;
+  };
+  const hourlySun = (b) => T.HourlyBalance.build(b, station, solar).hours.reduce((s, h) => s + h.phi_sol_extra, 0);
+  const monthlySun = (b) => T.CoolingISO52016.heatingYear(b, station.months).months.reduce((s, x) => s + x.qgn, 0);
+  const [h0, h5] = [hourlySun(dirty(0)), hourlySun(dirty(5))];
+  // the monthly gains also hold the walls' absorbed sun and the sky loss, which dirt on the glass leaves alone:
+  // the glass's share is what 100 % dirt removes
+  const [m0, m5, m100] = [monthlySun(dirty(0)), monthlySun(dirty(5)), monthlySun(dirty(100))];
+  check(Math.abs(h5 / h0 - 0.95) < 1e-12, `hourly: 5 % dirt passes 0.95 of the sun (${(h5 / h0).toFixed(6)})`);
+  const glassShare = (m0 - m5) / (m0 - m100);
+  check(
+    Math.abs(glassShare - 0.05) < 1e-12,
+    `monthly ISO: 5 % dirt takes 0.05 of the glass's sun (${glassShare.toFixed(6)})`
+  );
+  const ted = (pct) => T.CoolingISO52016.heatingYear(dirty(pct), station.months).ted;
+  check(ted(5) >= ted(0), "monthly ISO: dirt never lowers the heating need");
 }
 
 // 3, 4. The year, each typology, venting off and on; the monthly ISO option beside it.

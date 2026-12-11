@@ -111,7 +111,8 @@
       `radiantGains.row${row}.orientation`,
       `radiantGains.row${row}.shgc`,
       `radiantGains.row${row}.summerShading`,
-      `radiantGains.row${row}.winterShading`
+      `radiantGains.row${row}.winterShading`,
+      `radiantGains.row${row}.dirt`
     ]),
     // the heating balance's leakage in F280 Mode: AIM-2's heating-season rate, as S12's i_103
     "airTightness.infiltrationMethodInEffect",
@@ -339,6 +340,7 @@
             shgc: parseNum(inputs[`radiantGains.row${row}.shgc`], 0.35),
             summerShading: parseNum(inputs[`radiantGains.row${row}.summerShading`]),
             winterShading: parseNum(inputs[`radiantGains.row${row}.winterShading`]),
+            dirt: parseNum(inputs[`radiantGains.row${row}.dirt`]),
             orientation: inputs[`radiantGains.row${row}.orientation`] || "Average"
           })),
           ventLs: parseNum(inputs["ventilation.volumetricRate"]),

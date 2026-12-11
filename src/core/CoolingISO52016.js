@@ -212,7 +212,7 @@
    *   air:    [{key, A, U, tilt: "roof"|"wall"|"floor", orientation?, opaque}],  S11 rows 85-93
    *   ground: [{key, A, U}],                                                    S11 rows 94-95
    *   tbPercent,                                                                S11 thermal bridge %
-   *   glazing:[{key, A, shgc, summerShading (%), orientation}],                 S10 rows 73-78
+   *   glazing:[{key, A, shgc, summerShading (%), dirt (%)?, orientation}],     S10 rows 73-78
    *   ventLs, boost (≥ 1), hrvPercent, leakLs,
    *   internalKWh (annual), internalMonthsKWh? (12, kWh: S09's by month; else annual x days / 365)
    * }
@@ -224,6 +224,8 @@
    * Month m's gains (kWh) and sky radiation (kWh). The same for heating and
    * cooling but for the glazing's shading: S10's winter shading (g_73-g_78)
    * in the heating balance, its summer shading (h_73-h_78) in the cooling.
+   * S10's dirt (dt_73-dt_78) in both: the share of the sun the glass's dirt
+   * stops (Andy 2026-12-11); a row without it is clean.
    */
   function monthGains(b, months, m, t, season = "cooling") {
     // by month where S09 gives them (internalMonthsKWh, the lighting's season, S09-SCHEDULES §4.3), else by days
@@ -234,7 +236,7 @@
       const shading =
         season === "heating" ? g.winterShading || 0 : g.summerShading;
       gain[g.key] =
-        g.A * g.shgc * (1 - shading / 100) * irradiation(months, g.orientation, m);
+        g.A * g.shgc * (1 - shading / 100) * (1 - (g.dirt ?? 0) / 100) * irradiation(months, g.orientation, m);
     }
     let sky = 0;
     for (const e of b.air) {
