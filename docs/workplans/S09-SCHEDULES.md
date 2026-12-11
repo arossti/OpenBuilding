@@ -8,6 +8,12 @@
 
 ## 0. Cold-start handoff (read this first)
 
+> 📌 **Pinned (Andy, 2026-12-11): S02's Space Type dropdown (`e_12`).** S02 already offers a space type under the
+> major occupancy (ASHRAE 62.1's list, filtered by occupancy). It could choose the NECB 2020 building type and
+> schedule more finely than the occupancy does: under A-Assembly (A2: a community centre, a church, a convention
+> centre), a gym or arena would take Schedule B, a church I, a theatre C at 1 W/m² rather than the convention
+> centre's 2.5. Today S09 reads the occupancy alone (`NECB_BY_OCCUPANCY`). Not built; to be planned.
+
 ### Status as of 2026-12-11 (session 6: tranche 3, the code's figure beside S09's own)
 
 **Built (display only; nothing reads it):** S09 row 72, G.3 "NECB 2020 Basis (compare)". `d_72` the peak receptacle

@@ -564,21 +564,21 @@
     },
     d_72: {
       cell: "D72",
-      title: "NECB 2020 Peak Receptacle Load",
+      title: "The Code's Load",
       message:
-        "The peak receptacle load of the building type the occupancy is read as (NECB 2020 Table A-8.4.3.2.(2)-A): Multi-unit residential 5 W/m² for C-Residential, Office 7.5 for D, Retail area 2.5 for E, and so on. For comparison only.",
+        "A Part 9 house (residential, under the NBC's tiers or OBC SB-12): the NBC 2025 Table 9.36.6.4 average load of its dwelling units over the conditioned area (767 W for a house; 468 W for each dwelling unit where Dwelling Units is 2 or more). Any other building: the peak receptacle load of the NECB 2020 building type its occupancy is read as (Table A-8.4.3.2.(2)-A: Multi-unit residential 5 W/m², Office 7.5, Retail area 2.5, ...). For comparison only.",
     },
     h_72: {
       cell: "H72",
-      title: "NECB 2020 Receptacle + Lighting",
+      title: "The Code's Figure",
       message:
-        "The code's year for this building: its receptacle load on its operating schedule's receptacle hours (Schedule G: 10.6 h a day), plus S09's lighting density on the schedule's lighting hours (G: 5.6 h a day), over the conditioned area. For comparison only: S09's own totals are its energy, since the utility bills support them (S09-SCHEDULES S1).",
+        "The code's year for this building. NBC 9.36.6.4.(4): Table 9.36.6.4's day, every day, per dwelling unit: occupants, lighting and appliances together (6,722 kWh for a house, 4,097 kWh a dwelling unit); the 3.58 W/m² of common space is left out, as S09 states no such area. NECB 2020: the type's receptacle load on its operating schedule's receptacle hours (Schedule G: 10.6 h a day), plus S09's lighting density on the schedule's lighting hours (G: 5.6 h a day), over the conditioned area. For comparison only: S09's own totals are its energy, since the utility bills support them (S09-SCHEDULES S1).",
     },
     m_72: {
       cell: "M72",
-      title: "S09 ÷ NECB 2020",
+      title: "S09 ÷ the Code",
       message:
-        "S09's plug, lighting and equipment (h_70) as a share of the code's figure (h_72). Above 100 % where S09 counts more: more occupied hours than the schedule's, or (in residential buildings) the equipment row's loads outside the suites.",
+        "S09's own as a share of the code's figure, like for like: against the NECB, S09's plug, lighting and equipment (h_70); against the NBC, those and the occupants' sensible heat, which the NBC's load includes. Above 100 % where S09 counts more: more occupied hours than the schedule's, or the equipment row's loads outside the suites.",
     },
     // Section 10 Solar Gains Data
     d_73: {

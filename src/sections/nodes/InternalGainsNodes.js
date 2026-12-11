@@ -190,6 +190,26 @@
     return basis ? basis.schedule : null;
   }
 
+  // NBC 2025 Table 9.36.6.4, the default schedule of internal heat gains (occupants, lighting, appliances and
+  // receptacles; not SWH, HVAC, exterior or unconditioned-space lighting), the same every day, W in the hour
+  // starting 12 a.m. ... 11 p.m.: a house without a secondary suite (house-like: detached, semi, row, townhouse), and
+  // each dwelling unit of a building with two or more (apartment-like: MURBs, stacked duplexes and triplexes).
+  const NBC_DWELLING = {
+    house: { hourlyW: [646, 454, 452, 431, 429, 450, 522, 597, 696, 724, 745, 811, 815, 768, 738, 749, 760, 895, 1159, 1305, 1288, 1218, 981, 783] },
+    unit: { hourlyW: [397, 284, 283, 270, 269, 282, 324, 368, 426, 442, 455, 493, 496, 468, 451, 457, 463, 543, 697, 783, 773, 732, 593, 477] },
+  };
+  for (const d of Object.values(NBC_DWELLING)) {
+    d.avgW = d.hourlyW.reduce((a, w) => a + w, 0) / 24; // house 767.3 W, unit 467.8 W
+    d.annualKWh = (d.avgW * 8760) / 1000; // house 6,721.8 kWh, unit 4,097.5 kWh
+  }
+
+  // A Part 9 house, by the predicate S03's set-point uses (ClimateNodes.js, climate.heating.setpoint): residential,
+  // under the NBC's tiers or OBC SB-12
+  function part9House(occupancy, standard) {
+    const std = String(standard || "");
+    return String(occupancy || "").includes("Residential") && (std.startsWith("NBC T") || std.startsWith("OBC SB12"));
+  }
+
   /** A schedule's full-load hours a year for one kind, on its weekly mean */
   function hoursPerYear(scheduleId, kind) {
     return weeklyMean(scheduleOf(scheduleId)[kind]).reduce((a, v) => a + v, 0) * 365;
@@ -268,7 +288,7 @@
     }
     return { days, monthly, heatingShare: total > 0 ? heating / total : (365 - cd) / 365 };
   }
-  window.TEUI.LightingSeason = { lightingSeason, hourlyWeights, scheduleFor, necbBasisFor, hoursPerYear, weeklyMean, SCHEDULES };
+  window.TEUI.LightingSeason = { lightingSeason, hourlyWeights, scheduleFor, necbBasisFor, hoursPerYear, weeklyMean, part9House, NBC_DWELLING, SCHEDULES };
 
   // Default equipment load if lookup fails
   const DEFAULT_EQUIPMENT_LOAD = 5.0;
@@ -848,75 +868,105 @@
     });
 
     // ========================================================================
-    // ROW 72: THE NECB 2020 BASIS, FOR COMPARISON (S09-SCHEDULES tranche 3; S1: S09's totals stay, the code's figure
-    // is shown beside them so a difference is seen, not hidden). Display only: nothing reads these.
+    // ROW 72: THE CODE'S FIGURE, FOR COMPARISON (S09-SCHEDULES tranches 3 and 4; S1: S09's totals stay, the code's
+    // figure is shown beside them so a difference is seen, not hidden; S3: the NBC's per dwelling for a Part 9
+    // house). Display only: nothing reads these.
     // ========================================================================
 
-    // The building type the occupancy is read as (NECB 2020 Table A-8.4.3.2.(2)-A) and its schedule, or null
+    // The governing code's basis: a Part 9 house, NBC 2025 Table 9.36.6.4 per dwelling unit (m_63; blank is 1, as
+    // OccupancyNodes reads it); any other building, the NECB 2020 type its occupancy is read as. null: no occupancy,
+    // or a dwelling count that is not a whole number of at least 1 (refused, not guessed).
     graph.registerNode({
-      id: "internal.necb.basis",
+      id: "internal.code.basis",
       section: "S09",
       classification: "C",
-      dependencies: ["building.majorOccupancy"],
-      label: "NECB 2020 building type and schedule",
-      compute: (inputs) => necbBasisFor(inputs["building.majorOccupancy"]),
+      dependencies: ["building.majorOccupancy", "building.referenceStandard", "occupancy.dwellingUnits"],
+      label: "The code's basis for S09's comparison row",
+      compute: (inputs) => {
+        const occupancy = inputs["building.majorOccupancy"];
+        if (part9House(occupancy, inputs["building.referenceStandard"])) {
+          const raw = String(inputs["occupancy.dwellingUnits"] ?? "").trim();
+          const n = raw === "" ? 1 : Number(raw);
+          if (!Number.isInteger(n) || n < 1) return null;
+          const kind = n === 1 ? "house" : "unit";
+          return { code: "NBC", kind, n, annualKWh: n * NBC_DWELLING[kind].annualKWh, avgW: n * NBC_DWELLING[kind].avgW };
+        }
+        const b = necbBasisFor(occupancy);
+        return b ? { code: "NECB", ...b } : null;
+      },
     });
 
-    // d_72: the type's peak receptacle load, W/m2
+    // d_72: the code's load in W/m2: the NECB type's peak receptacle load, or the NBC dwellings' average load over
+    // the conditioned area
     graph.registerNode({
-      id: "internal.necb.receptacleDensity",
+      id: "internal.code.density",
       legacyId: "d_72",
       section: "S09",
       classification: "C",
-      dependencies: ["internal.necb.basis"],
-      label: "NECB 2020 Peak Receptacle Load (W/m²)",
-      compute: (inputs) => (inputs["internal.necb.basis"] ? inputs["internal.necb.basis"].receptacleWm2 : "N/A"),
+      dependencies: ["internal.code.basis", "building.conditionedFloorArea"],
+      label: "The code's load (W/m²)",
+      compute: (inputs) => {
+        const b = inputs["internal.code.basis"];
+        if (!b) return "N/A";
+        if (b.code === "NECB") return b.receptacleWm2;
+        const area = parseNum(inputs["building.conditionedFloorArea"]);
+        return area > 0 ? b.avgW / area : "N/A";
+      },
     });
 
-    // g_72: the type and its schedule, e.g. "Multi-unit residential (G)"
+    // g_72: what the code reads the building as, e.g. "NECB: Multi-unit residential (G)", "NBC: house"
     graph.registerNode({
-      id: "internal.necb.type",
+      id: "internal.code.type",
       legacyId: "g_72",
       section: "S09",
       classification: "C",
-      dependencies: ["internal.necb.basis"],
-      label: "NECB 2020 Building Type (Schedule)",
+      dependencies: ["internal.code.basis"],
+      label: "The code's building type",
       compute: (inputs) => {
-        const b = inputs["internal.necb.basis"];
-        return b ? `${b.type} (${b.schedule})` : "No occupancy";
+        const b = inputs["internal.code.basis"];
+        if (!b) return "No occupancy, or Dwelling Units not a whole number";
+        if (b.code === "NECB") return `NECB: ${b.type} (${b.schedule})`;
+        return b.kind === "house" ? "NBC 9.36: house" : `NBC 9.36: ${b.n} dwelling units`;
       },
     });
 
-    // h_72: the code's year for the same building: its receptacle load on its schedule's receptacle hours, and
-    // S09's lighting density in effect on the schedule's lighting hours (Table -A gives illuminance, not a density)
+    // h_72: the code's year for the same building. NECB: the receptacle load on the schedule's receptacle hours, and
+    // S09's lighting density in effect on the schedule's lighting hours (Table A-8.4.3.2.(2)-A gives illuminance,
+    // not a density), over the conditioned area. NBC: Table 9.36.6.4's day x 365 per dwelling unit (occupants,
+    // lighting and equipment together; the 3.58 W/m2 of common space is left out, as S09 states no such area).
     graph.registerNode({
-      id: "internal.necb.annual",
+      id: "internal.code.annual",
       legacyId: "h_72",
       section: "S09",
       classification: "C",
-      dependencies: ["internal.necb.basis", "building.conditionedFloorArea", "internal.lightingDensity.inEffect"],
-      label: "NECB 2020 Receptacle + Lighting (kWh/yr)",
+      dependencies: ["internal.code.basis", "building.conditionedFloorArea", "internal.lightingDensity.inEffect"],
+      label: "The code's figure (kWh/yr)",
       compute: (inputs) => {
-        const b = inputs["internal.necb.basis"];
+        const b = inputs["internal.code.basis"];
         if (!b) return "N/A";
+        if (b.code === "NBC") return b.annualKWh;
         const area = parseNum(inputs["building.conditionedFloorArea"]) || 0;
         const lighting = parseNum(inputs["internal.lightingDensity.inEffect"], 0);
-        return (area * (b.receptacleWm2 * hoursPerYear(b.schedule, "receptacle") + lighting * hoursPerYear(b.schedule, "lighting"))) / 1000;
+        const receptacle = b.receptacleWm2 * hoursPerYear(b.schedule, "receptacle");
+        return (area * (receptacle + lighting * hoursPerYear(b.schedule, "lighting"))) / 1000;
       },
     });
 
-    // m_72: S09's plug, lighting and equipment (h_70) as a share of the code's figure
+    // m_72: S09's own as a share of the code's figure, like for like: plug, lighting and equipment (h_70) against
+    // the NECB's; those and the occupants' sensible heat against the NBC's, which counts the occupants too
     graph.registerNode({
-      id: "internal.necb.s09Share",
+      id: "internal.code.s09Share",
       legacyId: "m_72",
       section: "S09",
       classification: "C",
-      dependencies: ["internal.necb.annual", "energy.plugLoads.subtotal"],
-      label: "S09 ÷ NECB 2020",
+      dependencies: ["internal.code.basis", "internal.code.annual", "energy.plugLoads.subtotal", "internal.occupants.sensibleAnnual"],
+      label: "S09 ÷ the code",
       compute: (inputs) => {
-        const code = inputs["internal.necb.annual"];
-        if (typeof code !== "number" || !(code > 0)) return "N/A";
-        return parseNum(inputs["energy.plugLoads.subtotal"]) / code;
+        const b = inputs["internal.code.basis"];
+        const code = inputs["internal.code.annual"];
+        if (!b || typeof code !== "number" || !(code > 0)) return "N/A";
+        const occupants = b.code === "NBC" ? parseNum(inputs["internal.occupants.sensibleAnnual"]) : 0;
+        return (parseNum(inputs["energy.plugLoads.subtotal"]) + occupants) / code;
       },
     });
 
