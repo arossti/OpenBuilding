@@ -108,9 +108,12 @@
     // Formula from Section14.js line 1148:
     // d_127 = i_97 + i_98 + i_103 + m_121 - i_80
     // ========================================================================
+    // The heating balance, losses less usable gains, before the floor at zero. It goes negative where usable
+    // gains exceed losses over the year (the default house in Las Vegas: about -2,180 kWh). It stays on show
+    // beside TED (T.4.9), as Andy asked 2026-12-11: it may suggest gains to spare in the heating season.
     {
-      id: "energy.ted.heating",
-      legacyId: "d_127",
+      id: "energy.ted.balance",
+      legacyId: "m_128",
       dependencies: [
         "transmissionLoss.thermalBridgePenalty.heatLoss",
         "transmissionLoss.components.subtotalHeatLoss",
@@ -120,10 +123,10 @@
       ],
       classification: "C",
       section: "S14",
-      label: "Total Energy Demand for Heating (TED)",
+      label: "Heating Balance, Losses less Usable Gains (Unclamped)",
       unit: "kWh/yr",
       compute: (inputs) => {
-        // TED = i_97 + i_98 + i_103 + m_121 - i_80 (Section14.js line 1148)
+        // i_97 + i_98 + i_103 + m_121 - i_80 (Section14.js line 1148, Excel's D127)
         const i97 = parseNum(inputs["transmissionLoss.thermalBridgePenalty.heatLoss"], 0);
         const i98 = parseNum(inputs["transmissionLoss.components.subtotalHeatLoss"], 0);
         const i103 = parseNum(inputs["airTightness.heatLoss"], 0);
@@ -132,6 +135,19 @@
 
         return +(i97 + i98 + i103 + m121 - i80).toFixed(4);
       }
+    },
+    // TED is a heating load, and a load cannot be negative (Andy 2026-12-11, O4-140 Q12): the balance floored at
+    // zero. Everything downstream (TEDI, S13's heating demand, fuel and gas, the Sankey) reads this, so a house
+    // with gains to spare asks no heating energy rather than a negative amount. Excel's D127 has no floor.
+    {
+      id: "energy.ted.heating",
+      legacyId: "d_127",
+      dependencies: ["energy.ted.balance"],
+      classification: "C",
+      section: "S14",
+      label: "Total Energy Demand for Heating (TED)",
+      unit: "kWh/yr",
+      compute: (inputs) => Math.max(0, parseNum(inputs["energy.ted.balance"], 0))
     },
     {
       id: "energy.tedi",

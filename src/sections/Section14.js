@@ -122,10 +122,25 @@ window.TEUI.SectionModules.sect14 = (function () {
           section: "tediSummary",
         },
         i: { content: "" },
-        j: { content: "" },
-        k: { content: "" },
+        // T.4.9: TED before its floor at zero (Andy 2026-12-11, O4-140 Q12); negative when gains exceed losses
+        j: {
+          content: "T.4.9",
+          classes: ["label-prefix", "text-left", "no-wrap"],
+        },
+        k: {
+          content: "TED Balance, Unclamped",
+          classes: ["label-prefix", "text-left", "no-wrap"],
+        },
         l: { content: "" },
-        m: { content: "" },
+        m: {
+          fieldId: "m_128",
+          semanticPath: "tediSummary.ted.balance",
+          type: "calculated",
+          value: "0.00",
+          label: "TED Balance, Unclamped: kWh/yr",
+          classes: ["calculated-value"],
+          section: "tediSummary",
+        },
         n: { content: "" },
       },
     },
