@@ -3,6 +3,7 @@
 //
 //   node test/witness/hourly-phase3.cjs [--url <page>] [--only <regex on file name>] [--json <out file>] [--jobs <n>]
 //                                       [--glass "South=0.48,West=0.37"] [--internal <kWh/yr>]   (sensitivities: below)
+//   node test/witness/hourly-phase3.cjs --cases <140 cases dir> --json <out file, outside this repo> [...]   (Phase 3b)
 //
 // Per case, a fresh browser context: the page loads, HourlyISO52016.js and HourlyBalance.js are added with
 // addScriptTag (no page loads them yet), and TEUI.CoolingISO52016.annual is wrapped so the year it returns carries
@@ -19,6 +20,12 @@
 // hourly year's, off then on; TEUI.Calculator.calculateAll() carries it through the page's own wiring to h_10. The
 // monthly ISO run is the wrap passing through. Nothing else in heating.iso52016 changes (its utilisation, months).
 // 09 and 10 have no bill ratio (their TEUI nets out renewables, O4-140 §0).
+//
+// Phase 3b, --cases <dir>: the 21 ASHRAE 140 Class II heating cases instead (the operator's private kit, O4-140 Q8:
+// the files and the figures stay private, so --json must name a file outside this repo). Each case's <id>@CO.csv
+// (else <id>.csv) is opened as above, S03 is moved to Colorado Springs (province A140, as ashrae140.cjs places it;
+// the test sites are held local, O4-140 Q13), and the hourly year is run for the Target, venting OFF (Class II
+// heating: no window opening, §12.2.1.14). No bill ratio, no recalculation through d_80.
 const { webkit } = require("playwright");
 const fs = require("fs");
 const path = require("path");
@@ -42,6 +49,8 @@ const JOBS = parseInt(opt("jobs", "3"), 10);
 // takes every facing not named.
 // --internal <kWh/yr>: the ISO balances' internal gains replaced by this figure, flat all year (a sensitivity, as
 // --glass: PHPP's internal heat gains beside S09's).
+// --internal-wm2 <W/m²>: the same, per case: this many W/m² of the conditioned floor area (h_15), all year
+// (PHPP's residential 2.4 W/m² across every case study, O4-140 Q23 (b)). Not with --internal.
 // --set "f_76=0.443,radiantGains.row77.shgc=0.437": the case file's Target values replaced before it is opened, as if
 // the file said so (a sensitivity on an input; ids as the file's header names them, cell or node form).
 const SET = (opt("set", "") || "")
@@ -51,6 +60,9 @@ const SET = (opt("set", "") || "")
   .map(([k, v]) => [k.trim(), v.trim()]);
 const INTERNAL_ARG = opt("internal", null);
 const INTERNAL = INTERNAL_ARG === null ? null : parseFloat(INTERNAL_ARG);
+const INTERNAL_WM2_ARG = opt("internal-wm2", null);
+const INTERNAL_WM2 = INTERNAL_WM2_ARG === null ? null : parseFloat(INTERNAL_WM2_ARG);
+if (INTERNAL !== null && INTERNAL_WM2 !== null) throw new Error("--internal and --internal-wm2: one or the other");
 const GLASS = Object.fromEntries(
   (opt("glass", "") || "")
     .split(",")
@@ -60,16 +72,60 @@ const GLASS = Object.fromEntries(
 );
 const ROOT = path.join(__dirname, "..", "..");
 const CASES_DIR = path.join(ROOT, "src/template/case-studies");
+const KWH_PER_MBTU = 293.07107;
 const NO_BILL_RATIO = /^(09|10)-/;
+const CASES_140 = opt("cases", null);
+// --films-yield: a measurement of a method question, not a method (O4-140 Q25). HourlyBalance refuses a window whose
+// U leaves no resistance after ISO's surface films (1/U < R_si + R_se = 0.1725 m2K/W, so U above 5.80): the 140
+// cases' single panes are 5.90 air-to-air, with the standard's own, thinner films. With this flag the page gets a
+// copy of HourlyBalance.js in which such a WINDOW keeps its stated U exactly: its pane takes 0.003 m2K/W (3 mm of
+// glass) and its four film coefficients are scaled up together to give the rest. Every window it touches is listed.
+const FILMS_YIELD = args.includes("--films-yield");
+if (FILMS_YIELD) args.splice(args.indexOf("--films-yield"), 1);
+// Class II heating cases (§12.2.2-12.2.3), all heated on Colorado Springs (§12.2.1.1)
+const HEATING_140 = [
+  "L100A",
+  "L110A",
+  "L120A",
+  "L130A",
+  "L140A",
+  "L150A",
+  "L155A",
+  "L160A",
+  "L165A",
+  "L170A",
+  "L200A",
+  "L202A",
+  "L302A",
+  "L304A",
+  "L322A",
+  "L324A",
+  "P100A",
+  "P105A",
+  "P110A",
+  "P140A",
+  "P150A"
+];
+const CO_140 = "Colorado Springs, CO";
+if (CASES_140) {
+  if (!JSON_OUT) throw new Error("--cases needs --json <file outside this repo> (the 140 figures are private)");
+  const rel = path.relative(ROOT, path.resolve(JSON_OUT));
+  if (!rel.startsWith("..") && !path.isAbsolute(rel)) throw new Error(`--json ${JSON_OUT}: inside this repo`);
+}
+const DIR = CASES_140 ? path.resolve(CASES_140) : CASES_DIR;
 
-const cases = fs
-  .readdirSync(CASES_DIR)
-  .filter((f) => f.endsWith(".csv") && (!ONLY || new RegExp(ONLY).test(f)))
-  .sort();
+const cases = CASES_140
+  ? HEATING_140.filter((id) => !ONLY || new RegExp(ONLY).test(id)).map(
+      (id) => [`${id}@CO.csv`, `${id}.csv`].find((f) => fs.existsSync(path.join(DIR, f))) || `${id}@CO.csv`
+    )
+  : fs
+      .readdirSync(CASES_DIR)
+      .filter((f) => f.endsWith(".csv") && (!ONLY || new RegExp(ONLY).test(f)))
+      .sort();
 
 // ---- in the page ---------------------------------------------------------------------------------------------
 // The wrap: pass (the monthly year, carrying b), or "off" / "on" (the heating need replaced by the hourly year's).
-const WRAP = ([glass, internal]) => {
+const WRAP = ([glass, internal, internalWm2]) => {
   const T = window.TEUI;
   const ISO = T.CoolingISO52016;
   const f = ISO.annual;
@@ -78,7 +134,9 @@ const WRAP = ([glass, internal]) => {
     const b = Object.keys(glass).length
       ? { ...b0, glazing: b0.glazing.map((g) => ({ ...g, shgc: g.shgc * (glass[g.orientation] ?? glass["*"] ?? 1) })) }
       : { ...b0 };
+    b.internalKWhS09 = b0.internalKWh;
     if (internal !== null) b.internalKWh = internal;
+    if (internalWm2 !== null) b.internalKWh = (internalWm2 * b.floorArea * 8760) / 1000;
     const y = f.apply(this, [b, ...rest]);
     const P = window.__P3;
     P.calls++;
@@ -134,6 +192,14 @@ const READ = () => {
       e80Solar: num(m, "radiantGains.subtotal.heatingGain"),
       e80Internal: num(m, "internal.heatingGains"),
       coolingDays: num(m, "climate.coolingDays"),
+      // S09's internal gains as the ISO balances take them (CoolingNodes' internalKWh), by part, kWh/yr
+      internalParts: {
+        plug: num(m, "energy.plugLoads.subtotal"),
+        occupantsSensible: num(m, "internal.occupants.sensibleAnnual"),
+        dhwLosses: num(m, "waterHeating.systemLosses")
+      },
+      occupants: num(m, "occupancy.occupants"),
+      occupiedHours: num(m, "occupancy.occupiedHours"),
       // S03: the heating set point h_23 and the cooling set point h_24, the venting limit (V5)
       heatingSetpoint: num(m, "climate.heating.setpoint"),
       ventingLimit: num(m, "climate.cooling.setpoint"),
@@ -213,7 +279,14 @@ const HOURLY = () => {
           ...eff(r, ng)
         };
       };
-      out[m] = { typology: b.typology, floorArea: b.floorArea, off: run(false), on: run(true) };
+      out[m] = {
+        typology: b.typology,
+        floorArea: b.floorArea,
+        internalKWh: b.internalKWh,
+        internalKWhS09: b.internalKWhS09,
+        off: run(false),
+        on: run(true)
+      };
     } catch (e) {
       out[m] = { error: String(e && e.message ? e.message : e) };
     }
@@ -228,6 +301,41 @@ const SET_D80 = (value) => {
   s.value = value;
   s.dispatchEvent(new Event("change", { bubbles: true }));
 };
+
+// S03 to a test site, as a user picks it (ashrae140.cjs's PLACE): the province, then the city its list now offers
+const PLACE = (city) => {
+  const pick = (id, value) => {
+    const s = document.querySelector(`select[data-field-id="${id}"], [data-field-id="${id}"] select`);
+    if (!s) throw new Error(`S03 has no ${id} select`);
+    if (![...s.options].some((o) => o.value === value))
+      throw new Error(`S03 ${id} offers no "${value}" (are the A140 test sites built?)`);
+    s.value = value;
+    s.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+  if (city === null) return pick("d_19", "A140");
+  pick("h_19", city);
+};
+
+// --films-yield's copy of HourlyBalance.js (above); refuses if the source no longer reads as expected
+function filmsYield() {
+  const src = fs.readFileSync(path.join(ROOT, "src/core/HourlyBalance.js"), "utf8");
+  const from = `    const rc = 1 / U - 1 / (hci + H_RI) - 1 / (H_CE + H_RE);
+    if (!(rc > 0)) {`;
+  const to = `    const films = 1 / (hci + H_RI) + 1 / (H_CE + H_RE);
+    let rc = 1 / U - films;
+    let y = 1;
+    if (!(rc > 0.003) && kind === "W") {
+      y = films / (1 / U - 0.003);
+      rc = 0.003;
+      (root.__filmsYield = root.__filmsYield || []).push({ name, U, scale: y });
+    }
+    if (!(rc > 0)) {`;
+  const from2 = "const base = { name, A, U, h_ci: hci, h_ri: H_RI, h_ce: H_CE, h_re: H_RE, F_sk: fSky, R_c: rc };";
+  const to2 =
+    "const base = { name, A, U, h_ci: hci * y, h_ri: H_RI * y, h_ce: H_CE * y, h_re: H_RE * y, F_sk: fSky, R_c: rc };";
+  if (!src.includes(from) || !src.includes(from2)) throw new Error("--films-yield: HourlyBalance.js has changed");
+  return src.replace(from, to).replace(from2, to2);
+}
 
 // the Target row (line 2) of a case file with --set's values in place; refuses an id the header does not have
 function withSet(text, file) {
@@ -283,9 +391,10 @@ async function runCase(browser, file) {
   );
   await defaultCase;
   for (const f of ["SolarISO52010", "HourlyISO52016", "HourlyBalance"]) {
-    await page.addScriptTag({ path: path.join(ROOT, `src/core/${f}.js`) });
+    if (f === "HourlyBalance" && FILMS_YIELD) await page.addScriptTag({ content: filmsYield() });
+    else await page.addScriptTag({ path: path.join(ROOT, `src/core/${f}.js`) });
   }
-  await page.evaluate(WRAP, [GLASS, INTERNAL]);
+  await page.evaluate(WRAP, [GLASS, INTERNAL, INTERNAL_WM2]);
   const settle = async (isOurs, what) => {
     let last = null;
     let same = 0;
@@ -301,14 +410,41 @@ async function runCase(browser, file) {
     throw new Error(`${file} ${what}: the figures never settled: ${JSON.stringify(snap)}`);
   };
   await settle(() => true, "start-up");
-  const text = withSet(fs.readFileSync(path.join(CASES_DIR, file), "utf8"), file);
+  const text = withSet(fs.readFileSync(path.join(DIR, file), "utf8"), file);
   await page.evaluate((csv) => window.TEUI.FileHandler.processImportedCSV(csv, { replaceNotes: true }), text);
-  const today = await settle(
+  let today = await settle(
     (s) => s.target.isoMonthlyTed !== null && s.reference.isoMonthlyTed !== null && s.project !== null,
     "import"
   );
+  if (CASES_140) {
+    await page.evaluate(PLACE, null);
+    await page.waitForTimeout(300);
+    await page.evaluate(PLACE, CO_140);
+    today = await settle((s) => s.city === CO_140 && s.target.isoMonthlyTed !== null, CO_140);
+  }
   await page.evaluate(LOAD_SUN, today.station);
   const hourly = await page.evaluate(HOURLY);
+  if (CASES_140) {
+    const t = hourly.target;
+    const r140 = {
+      file,
+      case: file.replace(/(@CO)?\.csv$/, ""),
+      station: today.station,
+      city: today.city,
+      ted_kWh: { today: today.target.ted, isoMonthly: today.target.isoMonthlyTed, hourlyOff: t.off && t.off.ted },
+      MBtu: {
+        today: today.target.ted / KWH_PER_MBTU,
+        isoMonthly: today.target.isoMonthlyTed / KWH_PER_MBTU,
+        hourlyOff: t.off ? t.off.ted / KWH_PER_MBTU : null
+      },
+      today: { target: today.target },
+      hourly: { target: t },
+      filmsYield: await page.evaluate(() => [...new Map((window.__filmsYield || []).map((x) => [x.name, x])).values()]),
+      page_errors: errors
+    };
+    await ctx.close();
+    return r140;
+  }
 
   // the Target's bill ratio under the monthly ISO option, then the hourly year off and on
   const recalc = async (mode, what) => {
@@ -377,7 +513,14 @@ async function runCase(browser, file) {
         }
         const r = done[f];
         if (r.failed) console.log(`${f}: FAILED ${r.failed}`);
-        else {
+        else if (CASES_140) {
+          const m = r.MBtu;
+          console.log(
+            `${r.case}: MBtu today ${m.today?.toFixed(2)}, ISO monthly ${m.isoMonthly?.toFixed(2)}, hourly (venting ` +
+              `off) ${m.hourlyOff === null ? r.hourly.target.error : m.hourlyOff.toFixed(2)}` +
+              (r.page_errors.length ? ` · ${r.page_errors.length} page error(s)` : "")
+          );
+        } else {
           const t = r.hourly.target;
           console.log(
             `${f}: TED today ${r.today.target.ted?.toFixed(0)} (${r.today.target.method}), ISO monthly ` +
@@ -395,11 +538,14 @@ async function runCase(browser, file) {
   const rows = cases.map((f) => done[f]);
   const n = (v, d = 0) => (typeof v === "number" ? v.toFixed(d) : "-");
   const pct = (v) => (typeof v === "number" ? `${(100 * v).toFixed(0)}%` : "-");
-  console.log("\nTarget. Bill ratio h_10/k_10: today | monthly ISO | hourly off | hourly on");
-  console.log(
-    "TED kWh: d_127 today | monthly ISO | hourly off | hourly on; vented on; utilisation off/on; hours>limit"
-  );
-  for (const r of rows) {
+  if (CASES_140) console.log("\n(140: the figures are in the --json file; compare them privately)");
+  else {
+    console.log("\nTarget. Bill ratio h_10/k_10: today | monthly ISO | hourly off | hourly on");
+    console.log(
+      "TED kWh: d_127 today | monthly ISO | hourly off | hourly on; vented on; utilisation off/on; hours>limit"
+    );
+  }
+  for (const r of CASES_140 ? [] : rows) {
     if (r.failed) {
       console.log(`${r.file}: FAILED`);
       continue;
@@ -433,7 +579,14 @@ async function runCase(browser, file) {
       }
     };
     const meta = {
-      what: "O4-VENTING Phase 3a: the hourly heating balance on the case studies (no src change)",
+      what: CASES_140
+        ? "O4-VENTING Phase 3b: the hourly heating balance on the ASHRAE 140 Class II heating cases (PRIVATE)"
+        : "O4-VENTING Phase 3a: the hourly heating balance on the case studies (no src change)",
+      glass: GLASS,
+      internal: INTERNAL,
+      internalWm2: INTERNAL_WM2,
+      set: SET,
+      filmsYield: FILMS_YIELD,
       run_at: new Date().toISOString(),
       commit: git("rev-parse HEAD"),
       branch: git("rev-parse --abbrev-ref HEAD"),
