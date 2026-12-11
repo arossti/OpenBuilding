@@ -8,6 +8,23 @@
 
 ## 0. Cold-start handoff (read this first)
 
+### Status as of 2026-12-11 (session 4: S5 and S6 ruled yes; S6 built; S5's mapping drafted)
+
+**S6 built: S09's Schedule (row 68, `g_68`).** "NECB by occupancy" (the default: what #199 and #200 built) or "Flat
+(every hour alike)": S09's gains follow no schedule, the lighting is split by days and the hourly balance takes them
+flat, as before #199. Target and Reference each have their own; it is in the CSV; ghosted under F280 Mode On, which
+is unscheduled already. A v3.046 workbook has no such cell, so its import keeps the default. InternalGainsNodes
+`scheduleFor(occupancy, f280Mode, choice)` returns no schedule for "Flat"; node `internal.schedule`.
+
+Measured: parity ALL MATCH (the default is unchanged, so no case moves); `hourly-balance.cjs` ALL PASS. On the
+page, case 11 set to C-Residential: Target's Flat lowers `i_66` from 5,745 to 5,245 kWh (by days), Reference
+unmoved, and back exactly. The 140 kit's cases now state Flat: hourly heating equals the flat run before #199 to the
+kWh in all 21 cases (Schedule G had run 0.05–1.5 % lower); the monthly results are unchanged; counts unchanged
+(hourly 13 in, 6 in±4, L200A HIGH, P110A LOW). **The 140 deviation is closed.**
+
+**S5 drafted (§4.4):** each O4 occupancy, the NECB 2020 building types it covers, and the schedule proposed, for
+Andy to rule row by row (❓ S5.1–S5.8, S7). Nothing is built for non-dwellings until then.
+
 ### Status as of 2026-12-11 (session 3: tranche 2 built; tranche 1 confined to dwelling units)
 
 **"Unavailable" (Andy asked how prevalent):** S03 offers 679 NBC locations and all 679 carry a latitude
@@ -113,9 +130,10 @@ the gains are anchored and the remaining divergences point at mass and solar gai
 
 ### Where to pick up next (cold-start one-liner)
 
-Andy rules S1–S4 (§7); then tranche 1 (§6) on branch `S09-schedules`, every case's bill ratio on all three paths
-before and after (`test/witness/hourly-phase3.cjs`), and `test/witness/parity.cjs`'s fixture changed in the same PR
-for every intended difference.
+Andy rules S5.1–S5.8 and S7 (§7); then the ruled schedules go into `InternalGainsNodes.js` `SCHEDULES` (weekday,
+Saturday, Sunday, from the hourly fractions in §4.4's source), `scheduleFor` maps each occupancy, and every case
+is measured on all three paths before and after (`test/witness/hourly-phase3.cjs`), with `parity.cjs`'s fixture
+changed in the same PR for every intended difference (cases 01, 09, 11 are non-dwellings and will move).
 
 ## 1. Goals
 
@@ -207,6 +225,57 @@ station's latitude, from the solar declination at mid-month. More dark hours in 
 June, so more lighting falls in winter. The annual total is unchanged; the heating season's share rises. Stated as
 a rule in the code and in S09's hover, never fitted.
 
+### 4.4 S5: O4's occupancies on the NECB's schedules (drafted 2026-12-11, for ruling)
+
+Source: NECB 2020 Note A-8.4.3.2.(1), Tables A-8.4.3.2.(1)-A to -K (the schedules) and A-8.4.3.2.(2)-A (the building
+types). The Note says: _"If the building or space type is not listed in Table A-8.4.3.2.(2)-A or A-8.4.3.2.(2)-B,
+the schedule that most closely corresponds to the occupancy of the proposed building or space should be used."_
+
+The schedules, as full-load hours a day (weekday / Saturday / Sunday) and a year (261 weekdays, 52 of each weekend
+day), read from the tables (G's read checks against the values already built):
+
+| Sched. | Occupants h/day    | Lighting h/day     | Receptacle h/day   | Lighting h/yr | Receptacle h/yr | NECB building types (Table -A)                                              |
+| ------ | ------------------ | ------------------ | ------------------ | ------------- | --------------- | --------------------------------------------------------------------------- |
+| A      | 8.6 / 0 / 0        | 10.8 / 1.2 / 1.2   | 12.3 / 4.8 / 4.8   | 2,944         | 3,710           | Office, courthouse, clinic, post office, manufacturing, workshop, warehouse |
+| B      | 8.4 / 9.0 / 5.7    | 15.0 / 15.0 / 13.6 | 15.0 / 15.0 / 13.6 | 5,402         | 5,402           | Dining, exercise centre, gymnasium, sports arena, long-term care (other)    |
+| C      | 6.7 / 7.3 / 6.9    | 11.2 / 11.2 / 10.2 | 11.2 / 11.2 / 10.2 | 4,018         | 4,018           | Convention centre, library, museum, theatres, retail area                   |
+| D      | 7.8 / 0 / 0        | 11.2 / 1.2 / 1.2   | 11.2 / 1.2 / 1.2   | 3,035         | 3,035           | School/university, town hall                                                |
+| E      | 7.7 / 1.2 / 0      | 9.4 / 7.0 / 1.2    | 9.4 / 7.0 / 1.2    | 2,867         | 2,867           | Automotive facility                                                         |
+| F      | 9.7 every day      | 5.8 every day      | 5.8 every day      | 2,121         | 2,121           | Hotel/motel, fire station                                                   |
+| G      | 15.7 / 17.6 / 17.6 | 5.6 every day      | 10.6 every day     | 2,044         | 3,869           | Multi-unit residential, dormitory (built, #199 / #200)                      |
+| H      | 21.6 every day     | 21.6 every day     | 21.6 every day     | 7,884         | 7,884           | Hospital, penitentiary, police station, transportation facility             |
+| I      | 4.2 / 6.4 / 2.8    | 8.0 / 11.8 / 5.5   | 6.9 / 10.4 / 6.0   | 2,985         | 2,654           | Religious building                                                          |
+| J      | 17.8 every day     | 11.4 every day     | 9.5 every day      | 4,161         | 3,468           | Long-term care, dwelling units                                              |
+| K      | 6.2 every day      | 21.6 every day     | 0                  | 7,884         | 0               | Storage garage                                                              |
+
+Per S1 the schedule gives the timing only (which hours, which days, which months); the annual energy stays S09's
+(S02's occupied hours × 365 × the densities), so a mapping moves heating (the share inside the heating season, and
+the hourly balance) and not the electricity on the bills. The proposed mapping, one row per O4 occupancy (S02 `d_12`):
+
+| ❓   | O4 occupancy (`d_12`)          | NECB building types it covers                                                                                 | Proposed | Why                                                                       |
+| ---- | ------------------------------ | ------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------------------------- |
+| S5.1 | A-Assembly                     | convention centre, library, museum, theatres (C); dining, gym, exercise, arena (B); school (D); religious (I) | C        | Most of the assembly types the table lists are C; open every day          |
+| S5.2 | B1-Detention                   | penitentiary, police station (H)                                                                              | H        | Both its types are H                                                      |
+| S5.3 | B2-Care and Treatment          | hospital (H)                                                                                                  | H        | The table's hospital                                                      |
+| S5.4 | B3-Detention Care & Treatment  | long-term care: dwelling units (J), other (B)                                                                 | J        | Care homes are lived in; J is the long-term care dwelling units' schedule |
+| S5.5 | C-Residential                  | multi-unit residential, dormitory (G); hotel/motel (F); long-term care dwelling units (J)                     | G (kept) | Built in #199 / #200; a hotel would take F if Andy wants it told apart    |
+| S5.6 | D-Business & Personal Services | office, clinic, post office (A); town hall (D); police station (H)                                            | A        | The office is the type D most often is                                    |
+| S5.7 | E-Mercantile                   | retail area (C)                                                                                               | C        | The table's only mercantile type                                          |
+| S5.8 | F-Industrial                   | manufacturing, workshop, warehouse (A); automotive (E); storage garage (K)                                    | A        | Three of its five types are A                                             |
+
+Two points the rows raise:
+
+- **Weekends.** A and D have almost no occupants on Saturday and Sunday, and C, E and I differ by day. O4's year has no
+  weekdays, so G's occupants were built as the weekly mean ((5 × weekday + 2 × weekend) / 7, tranche 2). The same
+  rule would serve every schedule: each kind's hour of the day as its weekly mean.
+- **Darkness (❓ S7).** G's lighting was built as the schedule's fraction × the darkness at the latitude, since a
+  home's lights answer the dark. An office's, a shop's or a hospital's lights run through the working day whatever
+  the sun does, and the NECB's schedules for them are fixed. Proposed: darkness for the dwelling schedules (G, J);
+  the schedule's fraction alone for the rest (their months then go by days, as now).
+
+The S02 Space Type (`e_12`, ASHRAE 62.1's list, filtered by occupancy) could later pick the schedule more finely
+(a gym under A-Assembly taking B); not proposed now.
+
 ## 5. Architecture sketch
 
 ### 5.1 File / data shape
@@ -230,15 +299,17 @@ Each tranche: every case on the three paths before and after; parity's fixture c
 
 ## 7. Open questions
 
-_Ruled 2026-12-11 (Andy): S1, S2, S3, S4 yes._
+_Ruled 2026-12-11 (Andy): S1, S2, S3, S4 yes; S5 yes (draft the mapping), S6 yes (built, session 4)._
 
-- ❓ **S5 A schedule for every occupancy.** Map O4's occupancies to NECB 2020's operating schedules (Table
-  A-8.4.3.2.(2)-A's building types), e.g. D Business → A (office), E Mercantile → C (retail), A Assembly → by its use?
-  _Recommend:_ the mapping is drafted from the table and Andy rules it row by row; until then non-dwellings keep
-  the split by days.
-- ❓ **S6 The 140 cases' schedule.** S09 has no way to say "the same every day, this hourly shape". _Recommend:_ an S09
-  input, Schedule: "NECB by occupancy" (the default) or "Flat (every hour alike)", so 140's cases (and any test
-  building) can say flat; the kit then states it, and 140's hourly shape stays a documented equivalent input.
+- ❓ **S5.1–S5.8 The mapping, row by row** (§4.4's second table). _Recommend:_ A-Assembly C, B1 H, B2 H, B3 J,
+  C-Residential G (kept), D A, E C, F A.
+- ❓ **S7 Darkness for dwellings only.** _Recommend yes:_ G and J's lighting × darkness; the other schedules' lighting
+  by their fraction alone.
+
+- **S5 A schedule for every occupancy.** Map O4's occupancies to NECB 2020's operating schedules (Table
+  A-8.4.3.2.(2)-A's building types). Drafted in §4.4; until each row is ruled, its occupancy keeps the split by days.
+- **S6 The 140 cases' schedule.** S09's Schedule input (`g_68`): "NECB by occupancy" (the default) or "Flat (every
+  hour alike)". Built; the kit's cases state Flat.
 
 - **S1 Totals or timing.** The trial (§4.2) says the bills support S09's annual plug, lighting and equipment
   energy, and that the codes' hours would cut TEUI by up to 17 % (A) and the bill ratios with it. _Recommend:_ the
@@ -259,4 +330,5 @@ _Ruled 2026-12-11 (Andy): S1, S2, S3, S4 yes._
 | ---------- | ------ | -------------------------------------------------------------------------------------------- |
 | 2026-12-11 | #198   | Written after Andy's ruling on Q26; the trial (A, B) measured; S1–S4 asked                   |
 | 2026-12-11 | —      | S1–S4 ruled yes; the overall goal recorded; tranche 1 (seasonal lighting) built and measured |
-| 2026-12-11 | —      | Tranche 2 (hourly profiles) built; tranche 1 confined to dwelling units; S5, S6 asked        |
+| 2026-12-11 | #200   | Tranche 2 (hourly profiles) built; tranche 1 confined to dwelling units; S5, S6 asked        |
+| 2026-12-11 | —      | S5, S6 ruled yes; S6 built (`g_68`); S5's mapping drafted (§4.4); S5.1–S5.8 and S7 asked     |

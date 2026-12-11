@@ -555,6 +555,12 @@
       message:
         "Select Yes or No to indicate whether an elevator forms part of the Equipment load.",
     },
+    g_68: {
+      cell: "G68",
+      title: "Gains Schedule",
+      message:
+        "NECB by occupancy: S09's gains follow the NECB 2020 operating schedule of the occupancy (Schedule G for dwelling units: lighting by hour and by darkness, receptacles and occupants by hour); an occupancy with no schedule mapped yet is split by days. Flat: every hour alike, as ASHRAE 140's test cases state their gains.",
+    },
     // Section 10 Solar Gains Data
     d_73: {
       //generic opening input tooltip, copy down to d_74 thru d_78
