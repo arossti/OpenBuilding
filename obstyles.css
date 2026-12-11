@@ -2661,7 +2661,7 @@ body {
   margin-right: 4px;
 }
 .op-v3 .data-table td.description-cell input.overhang-input {
-  width: 58px;
+  width: 48px;
   margin-right: 3px;
 }
 /* And an input box is never taller than one line, whatever its row's height: the cell stays a cell, the box
@@ -2722,6 +2722,74 @@ body {
   margin: 6px 4px;
   vertical-align: middle;
 }
+/* S10 Radiant Gains holds its layout (Andy 2026-12-11: "make S10 sliders all the same width" and "the layout
+   generally held its size unless the browser gets resized, so value changes don't jiggle the whole UI around").
+   The table is laid out FIXED on its own colgroup (col-a … col-o, one per cell letter; S10's cells are d area,
+   e orientation, f SHGC, g and h the shadings, dt Dirt, then the gains i to m), so a column's width comes from
+   here and the pane, never from the values in it. The four slider columns are one width and every readout
+   a fixed width, so every slider is the same length. The row labels (col-c) take what is left. */
+#envelopeRadiantGains table.data-table {
+  table-layout: fixed;
+  width: 100%;
+}
+#envelopeRadiantGains {
+  overflow-x: auto; /* below about 1,200 px of pane the table scrolls, it is not cut */
+}
+#envelopeRadiantGains table.data-table {
+  min-width: 1200px;
+}
+/* Every column but the four sliders' is fixed, so a value that changes moves nothing; the sliders share what
+   the window leaves, equally (Andy 2026-12-11: "all the same width"). The name column holds a window's
+   overhang H and D (about 280 px). */
+#envelopeRadiantGains col.col-a {
+  width: 54px;
+}
+#envelopeRadiantGains col.col-b {
+  width: 44px;
+}
+#envelopeRadiantGains col.col-c {
+  width: 276px;
+}
+#envelopeRadiantGains col.col-d {
+  width: 68px;
+}
+#envelopeRadiantGains col.col-e {
+  width: 106px;
+}
+#envelopeRadiantGains :is(col.col-j, col.col-l) {
+  width: 80px;
+}
+#envelopeRadiantGains :is(col.col-k, col.col-m) {
+  width: 64px;
+}
+#envelopeRadiantGains col.col-n {
+  width: 76px;
+}
+#envelopeRadiantGains col.col-o {
+  width: 8px;
+}
+#envelopeRadiantGains td.slider-cell .slider-container {
+  flex-wrap: nowrap;
+}
+#envelopeRadiantGains td.slider-cell input[type="range"] {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  margin: 0 2px;
+}
+#envelopeRadiantGains td.slider-cell .slider-value {
+  flex: 0 0 2.7em;
+  margin-left: 3px !important; /* Bootstrap's ms-2 */
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+#envelopeRadiantGains td.calculated-value {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* Bootstrap's .form-range paints its own light track: ours shows through instead */
 .op-v3 input[type="range"]::-webkit-slider-runnable-track {
   background: transparent;

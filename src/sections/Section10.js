@@ -1559,7 +1559,9 @@ window.TEUI.SectionModules.sect10 = (function () {
         const displayElement = this.nextElementSibling;
 
         if (displayElement) {
-          if (fieldId.startsWith("g_") || fieldId.startsWith("h_")) {
+          // a percentage by its cell's type, as FieldManager shows it: the shadings and Dirt (dt_, 2026-12-11,
+          // which read "0.00" while dragged when this tested only g_ and h_)
+          if (this.closest("td")?.dataset.type === "percentage") {
             displayElement.textContent = `${this.value}%`;
           } else {
             displayElement.textContent = parseFloat(this.value).toFixed(2);
