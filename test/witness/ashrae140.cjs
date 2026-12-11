@@ -4,7 +4,8 @@
 //   node test/witness/ashrae140.cjs <cases dir> <out dir> [--url <page>] [--only <regex on case id>] [--jobs <n>]
 //
 // <cases dir> holds one O4 project CSV per case, named by its case id (L100A.csv, P150A.csv), as File ▸ Save
-// writes it. The case files and <out dir> are PRIVATE (O4-140 Q8: their inputs are taken from the standard) and
+// writes it; a case whose inputs differ by site (infiltration is given per site, §12.2.1.7) may hold one file per
+// site, L100A@CO.csv and L100A@LV.csv, which is taken before L100A.csv. The case files and <out dir> are PRIVATE (O4-140 Q8: their inputs are taken from the standard) and
 // live outside this public repository: this script holds no input or result, only the case list (which cases,
 // on which site), how to run a file and what to read.
 //
@@ -150,7 +151,11 @@ const READ = () => {
       latent_method: raw("cooling.latentMethod"),
       thermal_bridge_percent: num("transmissionLoss.thermalBridgePenalty"),
       ventilation_Ls: num("ventilation.volumetricRate"),
-      conditioned_area_m2: num("building.conditionedFloorArea")
+      conditioned_area_m2: num("building.conditionedFloorArea"),
+      internal_gains_kWh: num("internal.total.annual"),
+      internal_gains_heating_kWh: num("internal.heatingGains"),
+      solar_gains_heating_kWh: num("radiantGains.subtotal.heatingGain"),
+      gains_utilisation: raw("radiantGains.utilizationFactor")
     }
   };
 };
@@ -275,7 +280,10 @@ async function runSite(browser, c, site, text) {
     }
   };
   const cases = CASES.filter((c) => !ONLY || new RegExp(ONLY).test(c.id));
-  const missing = cases.filter((c) => !fs.existsSync(path.join(IN_DIR, `${c.id}.csv`))).map((c) => c.id);
+  // the file a case runs on a site: its own for that site, else the case's
+  const fileFor = (c, site) =>
+    [`${c.id}@${site}.csv`, `${c.id}.csv`].map((f) => path.join(IN_DIR, f)).find((f) => fs.existsSync(f));
+  const missing = cases.filter((c) => [c.heat, c.cool].some((s) => s && !fileFor(c, s))).map((c) => c.id);
   const runs = [];
   for (const c of cases) {
     if (missing.includes(c.id)) continue;
@@ -289,13 +297,15 @@ async function runSite(browser, c, site, text) {
     Array.from({ length: Math.max(1, JOBS) }, async () => {
       while (queue.length) {
         const { c, site } = queue.shift();
-        const text = fs.readFileSync(path.join(IN_DIR, `${c.id}.csv`), "utf8");
+        const file = fileFor(c, site);
+        const text = fs.readFileSync(file, "utf8");
         let r;
         try {
           r = await runSite(browser, c, site, text);
         } catch (e) {
           r = { site: SITE[site], failed: String(e && e.message ? e.message : e) };
         }
+        r.case_file = path.basename(file);
         r.sha256 = crypto.createHash("sha256").update(text).digest("hex");
         (done[c.id] = done[c.id] || {})[site] = r;
         console.log(
