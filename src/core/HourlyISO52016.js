@@ -1,0 +1,222 @@
+/**
+ * HourlyISO52016.js - ISO 52016-1:2017's hourly method (6.5.5, 6.5.6): one thermal zone, each
+ * building element a chain of nodes (5 for an opaque element, 2 for a window), the zone air one
+ * node, all solved together each hour as one linear system. O4-VENTING Phase 2 (V12, Andy
+ * 2026-12-11): the hourly heating balance on which the venting input will sit.
+ *
+ * Source, until the ISO text arrives: the EPB Center's reference workbook
+ * Demo_ISO_52016-1_v2.92_Soff_Ath_HECO_2023-10-04.xlsm (its macro FillMatrix and sheet
+ * Input_0, which state the standard's equations), held locally, never in this repo.
+ * test/witness/iso52016-hourly.cjs runs this module on that workbook's stored hourly run
+ * (exported by tools/climate/iso52016_hourly_oracle.py) and compares hour by hour.
+ *
+ * The network, as the workbook builds it:
+ *  - Air node: C_int/dt + sum(A h_ci) + H_tb + H_ve on the diagonal; H_tb theta_e + H_ve theta_sup
+ *    + f_int_c phi_int + f_sol_c phi_sol + f_HC_c phi_HC + C_int/dt theta_old on the right.
+ *  - Each element, nodes from OUTSIDE (1) to INSIDE (n): kappa/dt on each node; h_pl between
+ *    neighbours; node 1 to outdoors through h_ce + h_re, less the sky term F_sk h_re dtheta_er,
+ *    plus a_sol I_sol (a ground element: 1/R_gr_ve to the month's virtual ground temperature;
+ *    adiabatic: nothing); node n to the air through h_ci, to every inside surface by long-wave
+ *    exchange (h_ri, area-weighted), and the radiant shares of the gains, per m2 of the total
+ *    inside area: ((1 - f_int_c) phi_int + (1 - f_sol_c) phi_sol + (1 - f_HC_c) phi_HC) / A_tot.
+ *  - Solar through windows: phi_sol = sum(tau_sol A I_sol) over the outdoor elements.
+ *  - Control on the OPERATIVE temperature, (air + mean radiant) / 2: free float; below the
+ *    heating set point, a trial at the available power; then the power that brings the
+ *    operative temperature to the set point, by interpolation (exact: the system is linear in
+ *    phi_HC), capped at the available power. Cooling the same, at the cooling set point.
+ *
+ * Units: W, W/K, W/m2K, J/K, J/m2K, s, degrees C. phi_HC > 0 heats, < 0 cools.
+ */
+(function () {
+  "use strict";
+
+  const root = typeof window !== "undefined" ? window : globalThis;
+  root.TEUI = root.TEUI || {};
+
+  /**
+   * Fix the zone's node layout. zone: { C_int, A_tot, h_ri_mn, H_tb, f_int_c, f_sol_c, f_H_c,
+   * f_C_c, delta_theta_er, R_gr_ve, theta_gr_ve[12], phi_H_avail, phi_C_avail (positive W) }.
+   * elements: [{ subtype: OP | W | GR | AD, A, h_ci, h_ri, h_ce, h_re, F_sk, h_pl[4], kappa_pl[5],
+   * a_sol_pl[5], tau_sol, n_nodes }].
+   */
+  function model(zone, elements) {
+    const first = []; // index of each element's node 1 (node 0 is the air)
+    let n = 1;
+    for (const e of elements) {
+      first.push(n);
+      n += e.n_nodes;
+    }
+    return { zone, elements, first, n };
+  }
+
+  /** Solve A x = b in place (Gaussian elimination, partial pivoting). Returns x (= b). */
+  function solve(A, b, n) {
+    for (let i = 0; i < n; i++) {
+      let p = i;
+      let best = Math.abs(A[i * n + i]);
+      for (let r = i + 1; r < n; r++) {
+        const v = Math.abs(A[r * n + i]);
+        if (v > best) {
+          best = v;
+          p = r;
+        }
+      }
+      if (best === 0) throw new Error("HourlyISO52016: singular node matrix");
+      if (p !== i) {
+        for (let c = 0; c < n; c++) {
+          const t = A[i * n + c];
+          A[i * n + c] = A[p * n + c];
+          A[p * n + c] = t;
+        }
+        const t = b[i];
+        b[i] = b[p];
+        b[p] = t;
+      }
+      const inv = 1 / A[i * n + i];
+      for (let r = i + 1; r < n; r++) {
+        const f = A[r * n + i] * inv;
+        if (f === 0) continue;
+        for (let c = i; c < n; c++) A[r * n + c] -= f * A[i * n + c];
+        b[r] -= f * b[i];
+      }
+    }
+    for (let i = n - 1; i >= 0; i--) {
+      let s = b[i];
+      for (let c = i + 1; c < n; c++) s -= A[i * n + c] * b[c];
+      b[i] = s / A[i * n + i];
+    }
+    return b;
+  }
+
+  /**
+   * One solve of the network for one hour at a given phi_HC. h: { dt, month (1..12), theta_e,
+   * theta_sup, H_ve, phi_int, I_sol[] }. old: node temperatures at the previous step.
+   * Returns { theta (new array), air, mrt, op }.
+   */
+  function network(m, h, old, phiHC) {
+    const { zone: z, elements: els, first, n } = m;
+    const A = new Float64Array(n * n);
+    const b = new Float64Array(n);
+    const dt = h.dt;
+    let phiSol = 0;
+    els.forEach((e, k) => {
+      if (e.subtype === "OP" || e.subtype === "W") phiSol += e.tau_sol * e.A * h.I_sol[k];
+    });
+    const fHC = phiHC > 0 ? z.f_H_c : z.f_C_c;
+
+    // Air node.
+    let aSum = 0;
+    els.forEach((e) => (aSum += e.A * e.h_ci));
+    A[0] = z.C_int / dt + aSum + z.H_tb + h.H_ve;
+    b[0] =
+      z.H_tb * h.theta_e +
+      h.H_ve * h.theta_sup +
+      z.f_int_c * h.phi_int +
+      z.f_sol_c * phiSol +
+      (z.C_int / dt) * old[0] +
+      fHC * phiHC;
+    els.forEach((e, k) => (A[first[k] + e.n_nodes - 1] -= e.A * e.h_ci));
+
+    const inner = (1 - z.f_int_c) * h.phi_int + (1 - z.f_sol_c) * phiSol + (1 - fHC) * phiHC;
+    els.forEach((e, k) => {
+      const np = e.n_nodes;
+      for (let p = 0; p < np; p++) {
+        const r = first[k] + p;
+        const row = r * n;
+        b[r] += e.a_sol_pl[p] * h.I_sol[k] + (e.kappa_pl[p] / dt) * old[r];
+        A[row + r] += e.kappa_pl[p] / dt;
+        if (p === np - 1) {
+          // Inside surface.
+          b[r] += inner / z.A_tot;
+          A[row + r] += e.h_ci + z.h_ri_mn;
+          A[row] -= e.h_ci;
+          els.forEach((o, j) => (A[row + first[j] + o.n_nodes - 1] -= (o.A / z.A_tot) * o.h_ri));
+        } else if (p === 0) {
+          // Outside surface.
+          if (e.subtype === "OP" || e.subtype === "W") {
+            b[r] += (e.h_ce + e.h_re) * h.theta_e - e.F_sk * e.h_re * z.delta_theta_er;
+            A[row + r] += e.h_ce + e.h_re;
+          } else if (e.subtype === "GR") {
+            b[r] += z.theta_gr_ve[h.month - 1] / z.R_gr_ve;
+            A[row + r] += 1 / z.R_gr_ve;
+          }
+        }
+        if (p > 0) {
+          A[row + r] += e.h_pl[p - 1];
+          A[row + r - 1] -= e.h_pl[p - 1];
+        }
+        if (p < np - 1) {
+          A[row + r] += e.h_pl[p];
+          A[row + r + 1] -= e.h_pl[p];
+        }
+      }
+    });
+
+    const theta = solve(A, b, n);
+    let mrt = 0;
+    els.forEach((e, k) => (mrt += e.A * theta[first[k] + e.n_nodes - 1]));
+    mrt /= z.A_tot;
+    return { theta, air: theta[0], mrt, op: 0.5 * theta[0] + 0.5 * mrt };
+  }
+
+  /**
+   * One hour with control, as the workbook's macro steps it (free float, trial power,
+   * interpolation, at most 5 solves; a change of operative temperature of 0.2 K or less between
+   * two solves ends the search). h adds theta_H_set, theta_C_set. Returns { theta, op, air, mrt,
+   * phiHC (the power applied), phiUnlim (before the cap) }.
+   */
+  function hour(m, h, old, last) {
+    const z = m.zone;
+    const upperH = z.phi_H_avail === 0 ? 10 * z.A_use : z.phi_H_avail;
+    const upperC = z.phi_C_avail === 0 ? -10 * z.A_use : -z.phi_C_avail;
+    let calc = 0;
+    let act = last.phiHC; // the macro keeps the previous hour's value where no branch sets it
+    let unlim = 0;
+    let s = network(m, h, old, 0);
+    let op1 = s.op;
+    let ld1 = 0;
+    let opAct = s.op;
+    if (s.op < h.theta_H_set) calc = upperH;
+    else if (s.op > h.theta_C_set) calc = upperC;
+    else return { ...s, phiHC: 0, phiUnlim: 0 };
+    for (let iter = 2; ; iter++) {
+      s = network(m, h, old, calc);
+      if (iter > 5) {
+        act = calc;
+        opAct = s.op;
+        break;
+      }
+      opAct = s.op;
+      const ld2 = ld1;
+      ld1 = calc;
+      const op2 = op1;
+      op1 = s.op;
+      if (!(Math.abs(op2 - op1) > 0.2)) break;
+      const set = calc > 0 ? h.theta_H_set : h.theta_C_set;
+      act = ld1 + ((ld2 - ld1) * (set - op1)) / (op2 - op1);
+      unlim = act;
+      if (calc > 0 && act > z.phi_H_avail) act = z.phi_H_avail;
+      if (calc < 0 && act < -z.phi_C_avail) act = -z.phi_C_avail;
+      calc = act;
+    }
+    return { ...s, op: opAct, phiHC: act, phiUnlim: unlim };
+  }
+
+  /**
+   * Run a sequence of hours from 20 C everywhere (the workbook's start). hours: [{ dt, month,
+   * theta_e, theta_sup, H_ve, phi_int, I_sol[], theta_H_set, theta_C_set }]. onHour(i, result)
+   * receives each step.
+   */
+  function run(m, hours, onHour) {
+    let old = new Float64Array(m.n).fill(20);
+    let last = { phiHC: 0 };
+    hours.forEach((h, i) => {
+      const r = hour(m, h, old, last);
+      old = r.theta;
+      last = r;
+      if (onHour) onHour(i, r);
+    });
+  }
+
+  root.TEUI.HourlyISO52016 = { model, network, hour, run, solve };
+})();
