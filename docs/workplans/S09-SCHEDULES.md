@@ -14,6 +14,32 @@
 > centre), a gym or arena would take Schedule B, a church I, a theatre C at 1 W/m² rather than the convention
 > centre's 2.5. Today S09 reads the occupancy alone (`NECB_BY_OCCUPANCY`). Not built; to be planned.
 
+### Status as of 2026-12-11 (session 10: case 13's 75 suites; S11's quantity takes any whole number)
+
+**Andy, 2026-12-11:** _"Le Christin has 75 suites, I just counted form the plans. Reference and Target occupancy
+values must match."_ With one occupant per suite (T4.3), case 13 now states 75 dwelling units and 75 occupants in
+Target and Reference (it said 138 occupants, and #206 had made the units 138 to match). Every case file's occupancy
+fields (major occupancy, space type, occupants, hours, dwelling units, bedrooms, activity) are the same in Target and
+Reference. As loaded: Target TEUI 188.5 → 160.5, Reference 215.2 → 186.5, all of it the occupants' (DHW 232 → 126
+MWh, ventilation heating 140 → 76 MWh, occupant gains 94 → 51 MWh, the envelope's heating need 240 → 262 MWh).
+
+**S11's quantity** (`dq_`, identical openings) is a whole-number input, no longer a dropdown of 1–50: the import
+refused a file's 63 (case 13, row 89) as "not an option" with only a console warning and kept 1 in the Target. A
+typed value that is not a whole number of at least 1 is refused, the field named, the stored quantity kept.
+
+**Fewer internal gains against more solar (Andy, 2026-12-11):** _"So falling gains in this respect, would be offset by
+increased GAINS from solar we were concerned about right? Resulting in more of a wash?"_ For heating, in principle:
+case 13's internal gains fell 54 MWh and its envelope heating need rose 22 MWh, a gap more usable solar would fill.
+Not for TEUI: S09's plug, lighting and equipment are metered (`d_135`), and DHW and ventilation scale with the
+occupants. To be measured on the bill-validated cases _"once we get to S10/S11 refinements expected per ASHRAE 140
+approach (hourly)"_ (Andy): internal gains toward the code's figure (row 72) and solar toward 140's, TEDI held to
+the bills.
+
+**Corrected (Andy):** _"Part 3 residential is NOT critical but it is 22ºC"_: S03's comments say so (`ClimateNodes.js`);
+nothing computed changes. Peak heating (S03 `d_23`, the coldest day) takes the January 2.5 % design temperature for
+every occupancy: the 1 % branch for care tests `occupancy === "Care"`, which no O4 occupancy is ("B2-Care and
+Treatment", "B3-…"), so it never runs (❓ below).
+
 ### Status as of 2026-12-11 (session 9: T4.1 and T4.3 answered; case 13 re-stated under the NECB)
 
 **Andy, 2026-12-11:** T4.1 _"stacked (Port Credit)"_: case 10's two units are stacked, as O4 reads two or more;
@@ -29,7 +55,7 @@ efficiencies, air leakage, NRC 40 %). The Target's design values are unchanged. 
 file itself: a re-save from the page would add the OBC Matrix rows and drop the 63 identical openings of S11 row 89
 (its quantity offers 1–50; ❓ below).
 
-As loaded: S03's heating set-point 20 → 22 °C (Part 3 residential, critical occupancy), Target TEUI 186.7 → 188.5,
+As loaded: S03's heating set-point 20 → 22 °C (Part 3 residential: 22 °C, though not a critical occupancy, Andy), Target TEUI 186.7 → 188.5,
 Reference 200.1 → 215.2; row 72 reads "NECB: Multi-unit residential (G)", S09 274 % of the code's figure; the
 hourly path follows Schedule G again. parity ALL MATCH.
 

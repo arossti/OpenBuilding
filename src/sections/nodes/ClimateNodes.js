@@ -548,7 +548,8 @@
         // Celsius"; 19 °C basements). One zone here, so the living-space value. Not critical occupancy:
         // a Part 9 house is residential (Andy 2026-11-18).
         if (isResidential && isPart9) return 20;
-        // Residential under Part 3 (OBC SB10, NECB): critical occupancy, 22 °C.
+        // Residential under Part 3 (OBC SB10, NECB): 22 °C. Not a critical occupancy (Andy 2026-12-11: "Part 3
+        // residential is NOT critical but it is 22ºC"); care is.
         if (isResidential) return 22;
         return 18; // Default for other occupancies
       }
@@ -569,10 +570,11 @@
 
         // Building code baseline - no PH override
         // Use includes() to match values like "C-Residential", "D-Residential MURB", etc.
-        const isCriticalOccupancy =
+        // Residential (not a critical occupancy, Andy 2026-12-11) and care (critical) both design to 22 °C
+        const designs22 =
           occupancy.includes("Residential") || occupancy.includes("Care");
 
-        if (isCriticalOccupancy) {
+        if (designs22) {
           return 22; // OBC requires 22°C for residential/care
         }
         return 18;
