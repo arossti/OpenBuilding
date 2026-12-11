@@ -78,7 +78,11 @@ window.TEUI.SectionModules.sect03 = (function () {
 
     getProvinces: function () {
       if (!window.TEUI?.ClimateData) return [];
-      return Object.keys(window.TEUI.ClimateData).sort();
+      // the provinces and territories A-Z, then the ASHRAE 140 test sites (ClimateTestSites.js)
+      const last = (k) => (k === "A140" ? 1 : 0);
+      return Object.keys(window.TEUI.ClimateData).sort(
+        (a, b) => last(a) - last(b) || a.localeCompare(b)
+      );
     },
 
     getCitiesForProvince: function (province) {
@@ -113,6 +117,7 @@ window.TEUI.SectionModules.sect03 = (function () {
         QC: "Québec",
         SK: "Saskatchewan",
         YT: "Yukon",
+        A140: "ASHRAE 140 test sites",
       };
       return provinceNames[abbr] || abbr;
     },
