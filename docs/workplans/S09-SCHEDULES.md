@@ -8,6 +8,29 @@
 
 ## 0. Cold-start handoff (read this first)
 
+### Status as of 2026-12-11 (session 5: S5.1–S5.8 and S7 ruled yes; every occupancy on its schedule)
+
+**Built:** `InternalGainsNodes.js` `SCHEDULES` holds NECB 2020 Operating Schedules A, C, G, H and J as the code
+states them (one day where Monday to Sunday are alike, else weekday / Saturday / Sunday, read from Tables
+A-8.4.3.2.(1)-A to -K; the read reproduces G as built). `scheduleFor` maps S02's major occupancy as ruled: A-Assembly
+C, B1 H, B2 H, B3 J, C-Residential G, D A, E C, F A. Each kind is taken as its weekly mean ((5 × weekday + Saturday +
+Sunday) / 7), the rule G's occupants already followed. S7: only G and J's lighting follows the dark (`darkness:
+true`); A, C and H's lighting runs on its fraction alone, so its months and heating-season share stay by days. A J
+building with no latitude is refused, as G's is.
+
+Measured (every case, `hourly-phase3.cjs`, main against the branch):
+
+| Case                     | Schedule | Bill ratio: today, ISO monthly | Hourly TED (venting off)       | Bill ratio, hourly off |
+| ------------------------ | -------- | ------------------------------ | ------------------------------ | ---------------------- |
+| 01 Assembly (OBC SB10)   | C        | unchanged (0.992, 0.865)       | 29,374 → 31,605 (+7.6 %)       | 0.852 → 0.857          |
+| 09 Assembly (recreation) | C        | unchanged (no bills)           | 20,048 → 21,321 (+6.4 %)       | (no bills)             |
+| 11 Assembly (community)  | C        | unchanged (0.991, 1.034)       | 3,456,136 → 3,483,196 (+0.8 %) | 1.014 → 1.019          |
+| Every dwelling (G)       | G        | unchanged                      | unchanged to the digit         | unchanged              |
+
+The page's values do not move: parity ALL MATCH with no fixture change (no case is B3, and C's lighting keeps its
+months by days). The hourly heating need rises for the assembly cases because their gains now fall in the day,
+beside the sun, rather than evenly around the clock. `hourly-balance.cjs` check 7 witnesses the schedules.
+
 ### Status as of 2026-12-11 (session 4: S5 and S6 ruled yes; S6 built; S5's mapping drafted)
 
 **S6 built: S09's Schedule (row 68, `g_68`).** "NECB by occupancy" (the default: what #199 and #200 built) or "Flat
@@ -130,10 +153,8 @@ the gains are anchored and the remaining divergences point at mass and solar gai
 
 ### Where to pick up next (cold-start one-liner)
 
-Andy rules S5.1–S5.8 and S7 (§7); then the ruled schedules go into `InternalGainsNodes.js` `SCHEDULES` (weekday,
-Saturday, Sunday, from the hourly fractions in §4.4's source), `scheduleFor` maps each occupancy, and every case
-is measured on all three paths before and after (`test/witness/hourly-phase3.cjs`), with `parity.cjs`'s fixture
-changed in the same PR for every intended difference (cases 01, 09, 11 are non-dwellings and will move).
+Every occupancy has its schedule (session 5). Next, as §6 lists: tranche 3, S09 showing the code's figure beside
+its own (S1, S3), and the equipment row's hover (S2). The S02 Space Type (`e_12`) could later refine the schedule.
 
 ## 1. Goals
 
@@ -299,12 +320,12 @@ Each tranche: every case on the three paths before and after; parity's fixture c
 
 ## 7. Open questions
 
-_Ruled 2026-12-11 (Andy): S1, S2, S3, S4 yes; S5 yes (draft the mapping), S6 yes (built, session 4)._
+_Ruled 2026-12-11 (Andy): S1, S2, S3, S4 yes; S5 yes (draft the mapping), S6 yes (built, session 4); S5.1–S5.8
+and S7 yes (built, session 5)._
 
-- ❓ **S5.1–S5.8 The mapping, row by row** (§4.4's second table). _Recommend:_ A-Assembly C, B1 H, B2 H, B3 J,
-  C-Residential G (kept), D A, E C, F A.
-- ❓ **S7 Darkness for dwellings only.** _Recommend yes:_ G and J's lighting × darkness; the other schedules' lighting
-  by their fraction alone.
+- **S5.1–S5.8 The mapping, row by row** (§4.4's second table): A-Assembly C, B1 H, B2 H, B3 J, C-Residential G,
+  D A, E C, F A.
+- **S7 Darkness for dwellings only:** G and J's lighting × darkness; the other schedules' lighting by its fraction.
 
 - **S5 A schedule for every occupancy.** Map O4's occupancies to NECB 2020's operating schedules (Table
   A-8.4.3.2.(2)-A's building types). Drafted in §4.4; until each row is ruled, its occupancy keeps the split by days.
@@ -331,4 +352,5 @@ _Ruled 2026-12-11 (Andy): S1, S2, S3, S4 yes; S5 yes (draft the mapping), S6 yes
 | 2026-12-11 | #198   | Written after Andy's ruling on Q26; the trial (A, B) measured; S1–S4 asked                   |
 | 2026-12-11 | —      | S1–S4 ruled yes; the overall goal recorded; tranche 1 (seasonal lighting) built and measured |
 | 2026-12-11 | #200   | Tranche 2 (hourly profiles) built; tranche 1 confined to dwelling units; S5, S6 asked        |
-| 2026-12-11 | —      | S5, S6 ruled yes; S6 built (`g_68`); S5's mapping drafted (§4.4); S5.1–S5.8 and S7 asked     |
+| 2026-12-11 | #201   | S5, S6 ruled yes; S6 built (`g_68`); S5's mapping drafted (§4.4); S5.1–S5.8 and S7 asked     |
+| 2026-12-11 | —      | S5.1–S5.8, S7 ruled yes; schedules A, C, H, J built beside G; every occupancy mapped         |
