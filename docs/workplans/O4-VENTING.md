@@ -12,6 +12,19 @@
 
 ## 0. Cold-start handoff (read this first)
 
+### Status as of 2026-12-11 (session 2: V1–V9 ruled; the station factors measured)
+
+- **Andy ruled V1–V9 yes** (2026-12-11), with three additions:
+  - **The venting limit is S03's Cooling Setpoint `h_24`** (its override `l_24` when set). No second temperature
+    field: the one new input is Venting On / Off (§3.1).
+  - **The solar factors become per station** and the old table goes, with the two locations it was made for
+    (§4.5). Measured the same evening: at Toronto a factor computed from the station's irradiance is about 3×
+    today's on the south faces at the least (up to 7×), and its shape differs, so the "close enough" proviso does
+    not hold as stated. ❓ V10 asks how that lands.
+  - **Lean towards hourly methods in the web app**, to prepare the port to hourly in ABCD once the dependency graph
+    and the methods are refined in O4 first (principle 5).
+- **The zone > 6 tier's source (answered):** ArchiCAD / StruSoft annual modelling for Iqaluit.
+
 ### Status as of 2026-12-11 (session 1: the workplan, before any code)
 
 - **Branch / PR**: `O4-venting-workplan`, docs only.
@@ -33,6 +46,9 @@
    the house and is vented through windows). S10's solar table and that utilisation were calibrated together and
    move together.
 4. **Latent is never heat in a sensible balance** (S09's sensible column, Excel SCHEDULES rows 32–43).
+5. **Lean towards hourly methods in the web app** (Andy, 2026-12-11): _"we need to lean towards hourly methods in
+   the web app to prepare the port to hourly in the desktop ABCD app once the dependency graph and methods are
+   refined in O4 first."_ O4 is where an hourly method is proven; ABCD ports it after.
 
 ### What O4-VENTING is
 
@@ -66,7 +82,7 @@ it one stated input: **above a set temperature the occupants open the windows, a
 
 ### Where to pick up next (cold-start one-liner)
 
-Andy rules §7 (V1–V9). Then Phase 1: hourly solar in the station files (§6). Nothing reads it, so parity cannot move.
+Andy rules V10 (§4.5). Phase 1 does not wait for it: hourly solar in the station files (§6). Nothing reads it, so parity cannot move.
 
 ---
 
@@ -97,7 +113,7 @@ Andy rules §7 (V1–V9). Then Phase 1: hourly solar in the station files (§6).
 - **ASHRAE 140-2023 Class II**, §12.2.1.7, §12.2.1.8, §12.2.1.13, §12.2.1.14, §5.2.1.5, §5.2.1.8, §5.2.1.9.
 - **The solar table's source:** TEUI G.2 Solar Gains (and Defaults),
   https://openbuilding.ca/2024/04/02/teui-g-2-solar-gains/ (2024-04-02): the zone ≤ 6 tier is its Toronto
-  EcoDesigner octagon. The zone > 6 tier's source is still unknown (asked of Andy).
+  EcoDesigner octagon. The zone > 6 tier is ArchiCAD / StruSoft annual modelling for Iqaluit (Andy, 2026-12-11).
 - **Prior art in this repo:** `src/core/CoolingISO52016.js` (`heatingMonths`, `heatingYear`, `monthGains`: the
   building object `b` and every term's O4 source), `src/core/ClimateStation.js` (the hourly year, fetched on demand).
 - **Prior art in ABCD.EARTH:** `artex-osx/docs/architecture discipline/ABCD-OBJECTIVE-PRO.md` §4.6 (the hourly-year
@@ -109,16 +125,17 @@ Andy rules §7 (V1–V9). Then Phase 1: hourly solar in the station files (§6).
 
 ### 3.1 Manual entry
 
-Two inputs, on the Target and the Reference independently (neither locked, neither Target-only):
+One input, on the Target and the Reference independently (neither locked, neither Target-only):
 
-- **Venting: On / Off.** Default On.
-- **Windows opened above (°C).** Default: the cooling set point `h_24` (V5).
+- **Venting: On / Off.** Default On. Greyed out unless the hourly method is chosen, by the same predicate the engine
+  uses (V7).
 
-Both greyed out unless the hourly method is chosen, by the same predicate the engine uses (V7).
+**The limit is not a new field:** it is S03's Cooling Setpoint `h_24` (RULED, V5), which already takes S03's
+override `l_24` when one is set. A project that sets its cooling set point sets its venting limit.
 
 ### 3.2 Import
 
-The two inputs travel in O4's CSV like any S10 field. A saved project without them takes the defaults. The 140 case
+The input travels in O4's CSV like any S10 field. A saved project without them takes the defaults. The 140 case
 files (private) write Venting = Off.
 
 ### 3.3 From other OpenBuilding.ca tools
@@ -205,40 +222,69 @@ carry global and direct normal (diffuse derived, 2.0 % low against the standard'
 The builder, `build_station_files.py`, lives in andy-rnd only. Phase 1 moves it into `tools/climate/`, beside
 `iso52010.py` and `cwec_monthly.py`, so O4 can rebuild its own stations (self-sufficiency, Andy 2026-12-01).
 
-### 4.5 The solar table refinement (Andy, 2026-12-11)
+### 4.5 The solar factors, per station (Andy, 2026-12-11)
 
-Andy's direction: refine S10's `GAIN_FACTORS` from the Canadian station data, with irradiance on the vertical (90°)
-for each orientation, **provided the refined values are "close enough" as a match.**
+**Andy's direction**, as he put it:
 
-What the table is, as read in `RadiantGainsNodes.js`: a row's heating gain is A × factor × SHGC ÷ 0.5 × (1 − winter
-shading), so a factor is kWh per m² of window a year at SHGC 0.5. The zone ≤ 6 tier is the G.2 post's Toronto
-octagon (N 1.31 … SE 86.59, S 70.74, SW 60.4). A station's south wall at Toronto receives several hundred kWh/m² over
-a heating season; 0.5 × that is several times the table's 70.74. **So the table is not irradiance × SHGC: it carries
-part of the calibration** that the 40–60 % carries the rest of (principle 3). The refinement must keep that.
+- _"what would a refined value be for Toronto if we used irradiance/hourly and created a factor as we use now, so
+  the factor can be specific to and relevant to a selected local station?"_
+- _"if we generate factors for stations, we can ditch the old table and the locations it referenced."_
 
-The proposal, for Andy to rule on the measured figures (no code moves a value until then):
+So each station gets its own factor, in the table's own units, computed from its own hourly irradiance. Toronto is
+the check, not a constant to scale by. The two tiers go, and with them the two locations they were made for:
+Toronto (the G.2 post's EcoDesigner octagon) and Iqaluit (ArchiCAD / StruSoft annual modelling).
 
-1. From the station files, each station's vertical irradiance by orientation over its heating season
-   (365 − Days Cooling, the season the NRC path credits).
-2. **One constant k**, fixed once at Toronto so that k × Toronto's irradiance matches the table's zone ≤ 6 tier as
-   closely as one constant can (least squares over the 8 orientations). k is the calibration the table carries,
-   stated.
-3. Each station's factor = k × its own irradiance by orientation. This replaces the two zone tiers with every
-   station's own sun.
-4. **"Close enough", tested two ways:** (i) at Toronto, each orientation's refined factor beside the table's, shown
-   per orientation; (ii) every case study's `h_10` ÷ `k_10` before and after, which must stay in 0.94–1.08.
+**The units, as read in `RadiantGainsNodes.js`:** a row's heating gain is A × factor × SHGC ÷ 0.5 × (1 − winter
+shading). A factor is therefore kWh per m² of window at SHGC 0.5, which is 0.5 × the irradiance on the window, over
+the period the NRC path credits.
 
-Two things to expect, said before measuring so they are not discovered as surprises:
+**Measured 2026-12-11** (CWEC 2020 EPWs, `iso52010.py`, ρ = 0.2; kWh/m² of irradiance on the vertical face, not yet
+× 0.5; "beam" is direct + circumsolar, the rest diffuse and ground-reflected):
 
-- **The table's shape is the octagon's, not the sky's.** E (76.94) above S (70.74) and SE highest is what the
-  EcoDesigner run gave; a station's vertical irradiance at Toronto puts S highest in the heating season. One k
-  cannot match both shapes; the per-orientation figures show by how much.
-- **The zone > 6 tier will not be reproduced** (S 24.76 against SW 82.25 has no counterpart in irradiance). Its
-  source is still asked of Andy; until it is found, the refinement is tested where the table's source is known.
+| Toronto 6158355 | Table | Annual, total | Annual, beam | Oct–Apr, total | Oct–Apr, beam |
+| --------------- | ----: | ------------: | -----------: | -------------: | ------------: |
+| N               |  1.31 |         405.8 |         24.9 |          163.7 |           1.0 |
+| NE              | 34.69 |         532.3 |        151.4 |          194.9 |          32.3 |
+| E               | 76.94 |         789.3 |        408.5 |          323.8 |         161.2 |
+| SE              | 86.59 |         980.7 |        599.9 |          481.4 |         318.7 |
+| S               | 70.74 |       1,043.9 |        663.1 |          582.6 |         419.9 |
+| SW              | 60.40 |       1,025.8 |        644.9 |          515.5 |         352.9 |
+| W               | 25.86 |         849.1 |        468.3 |          358.4 |         195.7 |
+| NW              |  2.88 |         571.7 |        190.9 |          209.6 |          47.0 |
 
-This applies to the **NRC path** (and the PH Method's gains), which keeps its fixed utilisation. The hourly balance
-does not use the table: it takes irradiance directly, and the venting does what the table's scaling and the 40–60 %
-did together. The two are measured side by side in Phase 4.
+| Iqaluit 2402596 | Table | Annual, total | Annual, beam | Oct–Apr, total | Oct–Apr, beam |
+| --------------- | ----: | ------------: | -----------: | -------------: | ------------: |
+| N               |  0.19 |         333.5 |         35.7 |           85.6 |           2.8 |
+| NE              |  0.89 |         418.1 |        120.3 |          113.3 |          30.4 |
+| E               |  2.09 |         634.0 |        336.2 |          218.1 |         135.3 |
+| SE              |  6.01 |         864.8 |        567.0 |          373.0 |         290.1 |
+| S               | 24.76 |         973.7 |        675.9 |          464.1 |         381.3 |
+| SW              | 82.25 |         899.8 |        602.0 |          396.3 |         313.4 |
+| W               | 64.37 |         675.1 |        377.2 |          239.8 |         157.0 |
+| NW              | 18.14 |         441.2 |        143.4 |          120.7 |          37.8 |
+
+**What the figures say:**
+
+- **"Close enough" does not hold at Toronto on any of these readings.** The smallest, 0.5 × the Oct–Apr beam, gives
+  S 210 against the table's 70.74, SW 176 against 60.4, SE 159 against 86.59, W 98 against 25.86, NW 24 against
+  2.88. E comes near (81 against 76.94); N and NE fall below (0.5 and 16 against 1.31 and 34.69).
+  On the total irradiance the south factor is 291 (Oct–Apr) to 522 (annual): 4–7× the table.
+- **The table's shape is not the sky's.** At both stations the sun on the walls is nearly symmetric east to west and
+  highest on S. The Toronto tier peaks SE and E, with W low; the Iqaluit tier peaks SW and W, with E low. The two
+  tiers look like east–west mirror images of each other. A flipped azimuth in one of the two runs would do that; it
+  is a possibility, not checked.
+- **Why it matters (principle 3):** the table and the 40–60 % were calibrated together against the bills. A station
+  factor of 3–4× today's south value, credited at the same 40–60 %, raises the NRC path's usable solar by about that
+  much. It is what moved the case studies to 0.73–0.77 of their bills under "ISO 52016-1", whose solar is the
+  station's (case 02: 2.1 MWh of solar on the table, about 8.4 MWh on the station's sun).
+- **The hourly method needs no factor at all.** It reads each hour's irradiance on each face; the venting, not a
+  scaled table, decides how much of it is usable. There the station's sun is the right input as it stands.
+
+**The recommendation (❓ V10):** the per-station factor is the hourly method's solar input (that is, the irradiance
+itself), and the old table retires, with its two locations, **when the hourly method replaces the NRC path** (V8,
+after Phase 3), not before. Until then the NRC path keeps the table, because its 40–60 % was calibrated with it.
+Phase 4 still measures the NRC path on station factors (in the page, no code edited) so that the bill ratios are
+seen before the ruling.
 
 ## 5. Architecture sketch
 
@@ -251,7 +297,7 @@ did together. The two are measured side by side in Phase 4.
   `heatingMonths` plus `{venting, ventLimit}` and the station's hours. Node-testable.
 - `src/core/CoolingNodes.js` (or a new nodes file): a `heating.hourly` node beside `heating.iso52016`, read by
   `d_127`, `m_128`, `d_128`, `g_80`, `i_80`, `d_135` under the hourly option, as tranche D wired "ISO 52016-1".
-- S10: the two inputs (V7) and the vented-heat row.
+- S10: the Venting input (V7) and the vented-heat row.
 - `test/witness/`: the hourly module's unit tests; parity unchanged until the option is chosen by a case study.
 - The private kit: the 140 generator writes the hourly option and Venting = Off; the harness records vented heat and
   hours above the limit.
@@ -264,7 +310,7 @@ did together. The two are measured side by side in Phase 4.
 | 1     | **Hourly solar in the station files:** the builder into `tools/climate/`; every station rebuilt with hourly solar (V3); the check against the `.json`'s monthly `sol_*` at every station; the two test sites too (local, Q13)                                                                                                                                                           |           no            | not started |
 | 2     | **`HourlyBalance.js`**, pure and tested in node: energy closes every hour (gains − losses − heating + vented = Δ stored); with no solar and no gains, the year's loss equals Σ U·A × (set point − dry bulb); venting off never vents; a heavier mass never vents more; warm-up settled. A witness for 5R1C itself is to be found (an open implementation or the standard's own example) |           no            | not started |
 | 3     | **Measurement, no UI:** the module run in the page on every case study (venting on) and the 21 Class II heating cases (venting off), by the measuring tools of O4-140 §0 (in-page, no edit). Tabulated: `h_10` ÷ `k_10`, TED, vented heat, effective utilisation, by S05 typology; 140 figures private. **Andy rules on this table**                                                    |      no (measured)      | not started |
-| 4     | **The solar table refinement** (§4.5), measured on the Phase 1 data beside Phase 3                                                                                                                                                                                                                                                                                                      |      no (measured)      | not started |
+| 4     | **The station factors** (§4.5): the NRC path on station factors, measured in the page beside Phase 3; the table retires per V10                                                                                                                                                                                                                                                         |      no (measured)      | not started |
 | 5     | **Surfacing,** as Andy rules (V8): the S10 option and inputs, the nodes wired, parity re-recorded with a key per cause (`node test/witness/parity.cjs changes <key> "<why>"`)                                                                                                                                                                                                           |       per ruling        | not started |
 | 6     | O4-140's Q6: if it becomes the default, Kieran's formal run tests it                                                                                                                                                                                                                                                                                                                    |            —            | after 5     |
 
@@ -280,38 +326,30 @@ did together. The two are measured side by side in Phase 4.
 
 ### Still open
 
-- ❓ **V1 Hourly, not daily.** Step the station's 8,760 hours, because venting happens inside a day (§4.1).
-  _Recommend yes._
-- ❓ **V2 The network: ISO 13790's 5R1C**, one mass node, C*m from S05's typology, its equations taken from the
-  standard's text (to be obtained). \_Recommend yes.* (The alternative, ISO 52016-1's hourly multi-node method, is
-  more than Andy's 2026-09-08 ruling asks.)
-- ❓ **V3 Hourly solar as GHI / DNI / DHI** (53 KB a station, 33 MB in all), with Perez ported to JS and checked
-  against every station's monthly `sol_*`, rather than 9 precomputed surfaces (158 KB a station, 100 MB)?
-  _Recommend yes_: a third of the size, any tilt, and an exhaustive check the data already provides.
-- ❓ **V4 The venting rule:** above the limit, and only while the outdoor air is cooler than it, the air is held at
-  the limit with unlimited capacity, and the heat removed is reported as vented (§4.2 step 3). _Recommend yes._ A
-  finite window-opening capacity (opening area, single-sided flow) is held for later, only if the bills ask for it.
-- ❓ **V5 The limit's default is the cooling set point `h_24`** (24 °C unless set), one number the project already
-  states, rather than a new figure. _Recommend yes._
-- ❓ **V6 Internal gains flat:** each S09 annual total ÷ 8,760 every hour, occupants at their sensible share.
-  _Recommend yes_: it keeps each annual energy exact and invents no schedule. For 140 this is the same equivalent
-  input as today (G6: the schedule's daily sensible total as an annual figure), stated in S140outNotes.
-- ❓ **V7 Where the inputs live:** S10, beside `d_80` (they replace what the utilisation % stood for), greyed unless
-  the hourly method is chosen, on the Target and the Reference independently. _Recommend yes._
-- ❓ **V8 How it surfaces:** first as a new S10 `d_80` option (name to rule; "Hourly + Venting" proposed), the NRC
-  default unchanged; it becomes the default only on Andy's ruling after Phase 3's table. _Recommend yes._
-- ❓ **V9 Cooling stays the monthly ISO 52016-1 balance** in this workstream. _Recommend yes._ An hourly cooling with
-  the same venting rule is a later ruling of its own.
-
-### Asked, not yet answered
-
-- **The source of S10 `GAIN_FACTORS`' zone > 6 tier** (asked of Andy, 2026-12-11; O4-140 §0).
+- ❓ **V10 The old solar table retires when the hourly method replaces the NRC path, not before** (§4.5)? At Toronto
+  a factor from the station's irradiance is about 3× the table's on the south faces at the least, so in the NRC
+  path, at its 40–60 %, it would move every case study's bill ratio the way "ISO 52016-1" did. The hourly method
+  takes the station's irradiance directly and needs no table. _Recommend yes._
 
 ### Answered
 
+- **V1–V9 ruled yes** (Andy, 2026-12-11):
+  - **V1** hourly, not daily;
+  - **V2** ISO 13790's 5R1C, one mass node, `C_m` from S05's typology, its equations from the standard's text;
+  - **V3** hourly solar stored as GHI / DNI / DHI, Perez ported to JS and checked against every station's `sol_*`;
+  - **V4** the venting rule of §4.2 step 3, with unlimited capacity (a finite window capacity only if the bills ask);
+  - **V5** the limit is S03's Cooling Setpoint `h_24` (Andy: _"shall we use the cooling setpoint as the limit from
+    S03?"_), so there is no second temperature field;
+  - **V6** internal gains flat, occupants at their sensible share;
+  - **V7** the Venting input in S10 beside `d_80`, greyed unless the hourly method is chosen, Target and Reference
+    independent;
+  - **V8** a new `d_80` option first ("Hourly + Venting" proposed), the default only on Andy's ruling after Phase 3;
+  - **V9** cooling stays the monthly ISO 52016-1 balance.
+- **The solar factors** (Andy, 2026-12-11): per station, from each station's irradiance, in the table's units; the
+  old table and its two locations go (§4.5; when, V10).
+- **The zone > 6 tier's source** (Andy, 2026-12-11): ArchiCAD / StruSoft annual modelling for Iqaluit.
+- **Hourly first in O4, then ABCD** (Andy, 2026-12-11): principle 5.
 - **Q21** (Andy, 2026-12-11): Option C, ruled yes; scoped here.
-- **The table's refinement** (Andy, 2026-12-11): from the station data, vertical irradiance by orientation,
-  provided the values are "close enough" as a match (§4.5).
 
 ## 8. State architecture
 
@@ -341,3 +379,4 @@ harness only (1 MBtu = 293.07107 kWh).
 | Date       | Commit | Change                                                          |
 | ---------- | ------ | --------------------------------------------------------------- |
 | 2026-12-11 | —      | Written from O4-140 §0's brief, before any code; V1–V9 for Andy |
+| 2026-12-11 | —      | V1–V9 ruled; limit = S03 `h_24`; station factors measured; V10  |
