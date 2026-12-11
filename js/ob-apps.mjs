@@ -108,7 +108,7 @@ export const APPS = [
     href: "https://abcd.earth",
     icon: "lucide-building-2",
     external: true,
-    role: "The whole building in one model, BIM and BEM: drawing, energy and embodied carbon. What each tool here makes comes back to it as a file."
+    role: "The whole building in one model, BIM and BEM. What each tool here makes comes back to it as a file."
   }
 ];
 

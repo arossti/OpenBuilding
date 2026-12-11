@@ -42,7 +42,8 @@ The workflow stages a clean `_site/` (HTML, CSS, `js/`, `graphics/`, `lib/`, `bu
 
 | URL                  | File                | Role                                                                                               |
 | -------------------- | ------------------- | -------------------------------------------------------------------------------------------------- |
-| `/`                  | `index.html`        | Landing page / tools directory                                                                     |
+| `/`                  | `takeoffeh.html`    | The landing (Andy 2026-12-10): the deploy copies Take Off, Eh! to `_site/index.html`               |
+| `/directory.html`    | `directory.html`    | The old landing, the tools directory: unlinked, kept until it is retired                           |
 | `/objectivepro.html` | `objectivepro.html` | OBJECTIVE 4.0: S01 Key Values as the masthead's dashboard, sidebar S02–S21 + S22 Glossary          |
 | `/f280-summary.html` | `f280-summary.html` | OBJECTIVE's F280 calculation summary sheet: opened from S21 in its own tab, printed by the browser |
 | `/takeoffeh.html`    | `takeoffeh.html`    | Take Off, Eh! — area + volume takeoff from drawings                                                |
@@ -185,7 +186,8 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   border with zones); OBJECTIVE's family is one hyperedge, and the files every tool writes for ABCD merge into
   it as another. The panel stays the drop zone; Take Off's own node opens a PDF. Each line carries a slow cyan
   flow toward its head and the family's outline marches (none under reduced motion); YOU ARE HERE is amber.
-  `index.html` stays until Andy swaps the landing page.
+  It is the landing page: `/` serves it (the deploy's copy); the PDF comes in at the sheet's top edge and a page
+  goes out at its foot as DXF.
 - `js/builder-popup.mjs` — a Builder chosen from a View menu, the map or a keynote opens in a popup over the app
   (Andy 2026-12-10: never a tab of its own, as OBJECTIVE's S11 IDs open one): Assemblies and Openings in their
   `embed` mode (their Cancel or Apply closes it; nothing is applied), Materials and Sections whole; ⌘-click still

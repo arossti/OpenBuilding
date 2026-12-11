@@ -49,6 +49,20 @@ function head(x, y, ang) {
   return `<path class="eco-arrow" d="M${x} ${y}L${bx + nx} ${by + ny}L${bx - nx} ${by - ny}Z"/>`;
 }
 
+/** A file, as a drawing set draws a sheet: paper with its corner folded, its type across it; (x, y) its top centre */
+function file(x, y, type) {
+  const w = 26;
+  const h = 32;
+  const f = 7;
+  const l = x - w / 2;
+  const r = x + w / 2;
+  return (
+    `<g class="eco-file"><path class="eco-file-sheet" d="M${l} ${y}H${r - f}L${r} ${y + f}V${y + h}H${l}Z"/>` +
+    `<path class="eco-file-fold" d="M${r - f} ${y}V${y + f}H${r}"/>` +
+    `<text class="eco-file-type" x="${x}" y="${y + h / 2 + 5}" text-anchor="middle">${type}</text></g>`
+  );
+}
+
 /** A straight edge between two nodes, its ends at their rims; arrows at `to` (and at `from` when both); its label
  * `at` a fraction of the way along, `dy` above the line */
 function link(a, b, { both = false, label = "", dy = -7, at = 0.5 } = {}) {
@@ -128,10 +142,18 @@ function svgMarkup() {
   s += `<path class="eco-hull-path" d="M452 102H548Q566 102 574 118L644 280Q652 298 652 316V352Q652 ${hullFoot} 632 ${hullFoot}H368Q348 ${hullFoot} 348 352V316Q348 298 356 280L426 118Q434 102 452 102Z"/>`;
   s += `<text class="eco-elabel eco-hull-label" x="640" y="366" text-anchor="end">OBJECTIVE + BUILDERS</text></g>`;
 
-  // The drawings come in at Take Off
-  s += `<g class="eco-edge" data-ends="takeoff"><path class="eco-line" d="M${to.x} 76V${to.y - to.r - 4}"/>`;
+  // The drawings come in at Take Off from the sheet's top edge, a PDF; a page goes out at its foot, a DXF
+  // (Andy 2026-12-10), as well as into ABCD
+  s += `<g class="eco-edge" data-ends="takeoff"><path class="eco-line" d="M${to.x} 88V${to.y - to.r - 4}"/>`;
   s += head(to.x, to.y - to.r - 4, Math.PI / 2);
-  s += `<text class="eco-elabel" x="${to.x}" y="68" text-anchor="middle">PDF DRAWINGS</text></g>`;
+  s += file(to.x, 52, "PDF") + "</g>";
+  const ox = to.x - to.r * Math.SQRT1_2; // the DXF leaves Take Off at its lower left
+  const oy = to.y + to.r * Math.SQRT1_2;
+  const dxfX = 186; // left of Take Off's name, which the line must not cross
+  const dxfY = H - 48;
+  s += `<g class="eco-edge" data-ends="takeoff"><path class="eco-line" d="M${ox} ${oy}L${dxfX + 10} ${oy + 8}Q${dxfX} ${oy + 10.5} ${dxfX} ${oy + 20}V${dxfY - 4}"/>`;
+  s += head(dxfX, dxfY - 4, Math.PI / 2);
+  s += file(dxfX, dxfY, "DXF") + "</g>";
 
   s += link("ob", "takeoff");
   s += link("takeoff", "objective", { label: "the envelope", at: 0.36 });
