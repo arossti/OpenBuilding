@@ -804,6 +804,22 @@
         }
       }
 
+      // A project file is the whole project (2026-12-11, Andy: "yes fix the import"): a field the CSV carries
+      // that the file does not (a case study saved before the field existed: S10's Dirt, S09's schedule)
+      // leaves the Reference no value of its own, so the Reference takes its standard's, else the Target's,
+      // as at a fresh launch (ComputationIntegration.populateReferenceModel). Before, the Reference kept
+      // whatever the last project or edit left, with no sign. The Target's is reset by the graph's defaults
+      // (resetGraphState). The added rows' fields are set above.
+      if (importedData.ref_d_12 !== undefined) {
+        const added = new Set(window.TEUI.Openings.addedFields());
+        for (const id of this.csvFieldIds()) {
+          if (added.has(id) || importedData[`ref_${id}`] !== undefined) continue;
+          const held = this.stateManager.getValue(`ref_${id}`);
+          if (held === undefined || held === null || held === "") continue;
+          this.stateManager.setValue(`ref_${id}`, "", "imported");
+        }
+      }
+
       // A project file: the opening rows shown are its own (those with an area), not those + showed
       // before. "Set Values" (no d_12) leaves the rows as they are.
       if (importedData.d_12 !== undefined) window.TEUI.Openings.resetShown();
@@ -1243,6 +1259,253 @@
 
     // --- EXPORT LOGIC ---
 
+    /**
+     * The fields OBJECTIVE's CSV carries, in its column order: what File > Save writes, and what a project file
+     * is read against (updateStateFromImportData: a field here that the file lacks leaves the Reference no value
+     * of its own).
+     */
+    csvFieldIds() {
+      // ✅ EXPLICIT FIELD LIST: Matches Excel import mapping exactly
+      // This ensures perfect round-trip parity (export→import)
+      // Order matches ExcelMapper.excelReportInputMapping definition
+      return [
+        // Section 02: Building Information
+        "d_12",
+        "e_12",
+        "d_13",
+        "d_14",
+        "d_15",
+        "h_12",
+        "h_13",
+        "h_14",
+        "h_15",
+        "i_16",
+        "i_17",
+        "l_12",
+        "l_13",
+        "l_14",
+        "l_15",
+        "l_16",
+
+        // Section 03: Climate
+        "d_19",
+        "h_19",
+        "h_20",
+        "h_21",
+        "i_21",
+        "m_19",
+        // G.4.4-G.4.8: BASESIMP's inputs (2026-11-19; G.4.3's method is F280 Mode's)
+        "l_25",
+        "d_26",
+        "h_26",
+        "l_26",
+        "d_26b",
+        // l_20 / l_21 are read from the climate station now, not exported
+        "l_24",
+        // d_21o: the user's CDD OVERRIDE only, empty when the city's value stands (2026-11-19, Andy:
+        // "yes"; d_21 itself is the computed CDD - exported, it would pin the city's value). l_22
+        // elevation is not exported: no node reads it and none takes an override (display only).
+        "d_21o",
+
+        // Section 04: Actual Energy
+        "d_27",
+        "d_28",
+        "d_29",
+        "d_30",
+        "d_31",
+        "l_28",
+        "l_29",
+        "l_30",
+        "l_31", // l_27 removed (calculated field)
+        "h_35",
+        "l_33", // the nuclear-waste factor (not exported before 2026-11-19)
+
+        // Section 05: Emissions
+        "d_39",
+        "i_41",
+
+        // Section 06: Renewable Energy
+        "d_44",
+        "d_45",
+        "d_46",
+        "i_44",
+        "k_45",
+        "i_46",
+        "m_43",
+
+        // Section 07: Water Use
+        "d_49",
+        "e_49",
+        "e_50",
+        "d_51",
+        "d_52",
+        "d_53",
+
+        // Section 08: Indoor Air Quality
+        "d_56",
+        "d_57",
+        "d_58",
+        "d_59",
+        "i_59",
+        "g_59",
+
+        // Section 09: Occupant Gains
+        "d_63",
+        "l_63",
+        "m_63",
+        "g_63",
+        "d_64",
+        "d_66",
+        "d_68",
+        "g_68",
+        "g_67",
+
+        // Section 10: Radiant Gains (31 fields)
+        "d_73",
+        "d_74",
+        "d_75",
+        "d_76",
+        "d_77",
+        "d_78",
+        "e_73",
+        "e_74",
+        "e_75",
+        "e_76",
+        "e_77",
+        "e_78",
+        "f_73",
+        "f_74",
+        "f_75",
+        "f_76",
+        "f_77",
+        "f_78",
+        "g_73",
+        "g_74",
+        "g_75",
+        "g_76",
+        "g_77",
+        "g_78",
+        "h_73",
+        "h_74",
+        "h_75",
+        "h_76",
+        "h_77",
+        "h_78",
+        // S10's Dirt (Andy 2026-12-11)
+        "dt_73",
+        "dt_74",
+        "dt_75",
+        "dt_76",
+        "dt_77",
+        "dt_78",
+        "d_80",
+
+        // Section 11: Transmission Losses
+        "d_85",
+        "f_85",
+        "d_86",
+        "f_86",
+        "d_87",
+        "f_87",
+        "g_88",
+        "g_89",
+        "g_90",
+        "g_91",
+        "g_92",
+        "g_93",
+        "d_94",
+        "f_94",
+        "d_95",
+        "f_95",
+        "d_96",
+        "d_97",
+
+        // The envelope rows' fields (Openings.addedFields): the door / window rows after the first,
+        // every opaque row's type, facing, L and H, and the opaque rows after the first
+        // (only the opening rows in use: Openings.addedFields' inUse, 2026-11-24)
+        ...window.TEUI.Openings.addedFields({ inUse: true }),
+
+        // Section 12: Volume Metrics
+        "d_103",
+        "g_103",
+        "d_105",
+        "d_108",
+        "g_109",
+        "g_106", // floor-to-floor height (not exported before 2026-11-19)
+        // B.19.2-B.19.12: AIM-2's inputs (2026-11-19; B.19.1's method is F280 Mode's)
+        "g_111",
+        "d_112",
+        "g_112",
+        "d_112b",
+        "g_112b",
+        "d_112c",
+        "g_112c",
+        "d_112d",
+        "g_112d",
+        "d_112e",
+        "g_112e",
+
+        // Section 13: Mechanical Loads
+        "d_113",
+        "f_113",
+        "j_115",
+        "j_116",
+        "d_116",
+        "d_118",
+        "e_118",
+        "g_118",
+        "l_118",
+        "d_119",
+        "l_119",
+        "k_120",
+        "l_122",
+        "i_122",
+        "l_123",
+
+        // Section 21: F280 Mode (Off hides the F280-only inputs; two streams, 2026-11-19) and the F280
+        // form - project, capacities, designer (not exported before 2026-11-19: lost on every save)
+        "f280_mode",
+        "f280_proj_num",
+        "f280_code_ref",
+        "f280_cap_heat",
+        "f280_cap_cool",
+        "f280_dsgn_name",
+        "f280_dsgn_co",
+        "f280_cert_type",
+        "f280_cert_num",
+        "f280_svc_org",
+        "f280_attest",
+        // the calculation summary sheet's record (F280-12 Cl. 7.1 a), Annex D / Table E.1; 2026-11-26)
+        "f280_issued_for",
+        "f280_address",
+        "f280_proj_city",
+        "f280_site",
+        "f280_lot",
+        "f280_postal",
+        "f280_dims_src",
+        "f280_front_facing",
+        "f280_facing_assumed",
+        "f280_tight_assumed",
+        "f280_attached",
+        "f280_notes",
+        "f280_dsgn_addr",
+        "f280_dsgn_city",
+        "f280_dsgn_postal",
+        "f280_dsgn_phone",
+        "f280_dsgn_fax",
+        "f280_dsgn_email",
+
+        // Section 15: Summary
+        "d_142",
+
+        // Section 19: Wombat's own settings (not exported before 2026-11-19; d_150 / d_151 mirror S12,
+        // and since 2026-11-20 d_158 follows S12's storeys)
+        "d_154",
+        "d_159",
+        "d_160",
+      ];
+    }
+
     exportToCSV() {
       if (!this.stateManager || !this.fieldManager) {
         this.showStatus(
@@ -1277,245 +1540,7 @@
           return strVal;
         };
 
-        // ✅ EXPLICIT FIELD LIST: Matches Excel import mapping exactly
-        // This ensures perfect round-trip parity (export→import)
-        // Order matches ExcelMapper.excelReportInputMapping definition
-        const userEditableFieldIds = [
-          // Section 02: Building Information
-          "d_12",
-          "e_12",
-          "d_13",
-          "d_14",
-          "d_15",
-          "h_12",
-          "h_13",
-          "h_14",
-          "h_15",
-          "i_16",
-          "i_17",
-          "l_12",
-          "l_13",
-          "l_14",
-          "l_15",
-          "l_16",
-
-          // Section 03: Climate
-          "d_19",
-          "h_19",
-          "h_20",
-          "h_21",
-          "i_21",
-          "m_19",
-          // G.4.4-G.4.8: BASESIMP's inputs (2026-11-19; G.4.3's method is F280 Mode's)
-          "l_25",
-          "d_26",
-          "h_26",
-          "l_26",
-          "d_26b",
-          // l_20 / l_21 are read from the climate station now, not exported
-          "l_24",
-          // d_21o: the user's CDD OVERRIDE only, empty when the city's value stands (2026-11-19, Andy:
-          // "yes"; d_21 itself is the computed CDD - exported, it would pin the city's value). l_22
-          // elevation is not exported: no node reads it and none takes an override (display only).
-          "d_21o",
-
-          // Section 04: Actual Energy
-          "d_27",
-          "d_28",
-          "d_29",
-          "d_30",
-          "d_31",
-          "l_28",
-          "l_29",
-          "l_30",
-          "l_31", // l_27 removed (calculated field)
-          "h_35",
-          "l_33", // the nuclear-waste factor (not exported before 2026-11-19)
-
-          // Section 05: Emissions
-          "d_39",
-          "i_41",
-
-          // Section 06: Renewable Energy
-          "d_44",
-          "d_45",
-          "d_46",
-          "i_44",
-          "k_45",
-          "i_46",
-          "m_43",
-
-          // Section 07: Water Use
-          "d_49",
-          "e_49",
-          "e_50",
-          "d_51",
-          "d_52",
-          "d_53",
-
-          // Section 08: Indoor Air Quality
-          "d_56",
-          "d_57",
-          "d_58",
-          "d_59",
-          "i_59",
-          "g_59",
-
-          // Section 09: Occupant Gains
-          "d_63",
-          "l_63",
-          "m_63",
-          "g_63",
-          "d_64",
-          "d_66",
-          "d_68",
-          "g_68",
-          "g_67",
-
-          // Section 10: Radiant Gains (31 fields)
-          "d_73",
-          "d_74",
-          "d_75",
-          "d_76",
-          "d_77",
-          "d_78",
-          "e_73",
-          "e_74",
-          "e_75",
-          "e_76",
-          "e_77",
-          "e_78",
-          "f_73",
-          "f_74",
-          "f_75",
-          "f_76",
-          "f_77",
-          "f_78",
-          "g_73",
-          "g_74",
-          "g_75",
-          "g_76",
-          "g_77",
-          "g_78",
-          "h_73",
-          "h_74",
-          "h_75",
-          "h_76",
-          "h_77",
-          "h_78",
-          // S10's Dirt (Andy 2026-12-11)
-          "dt_73",
-          "dt_74",
-          "dt_75",
-          "dt_76",
-          "dt_77",
-          "dt_78",
-          "d_80",
-
-          // Section 11: Transmission Losses
-          "d_85",
-          "f_85",
-          "d_86",
-          "f_86",
-          "d_87",
-          "f_87",
-          "g_88",
-          "g_89",
-          "g_90",
-          "g_91",
-          "g_92",
-          "g_93",
-          "d_94",
-          "f_94",
-          "d_95",
-          "f_95",
-          "d_96",
-          "d_97",
-
-          // The envelope rows' fields (Openings.addedFields): the door / window rows after the first,
-          // every opaque row's type, facing, L and H, and the opaque rows after the first
-          // (only the opening rows in use: Openings.addedFields' inUse, 2026-11-24)
-          ...window.TEUI.Openings.addedFields({ inUse: true }),
-
-          // Section 12: Volume Metrics
-          "d_103",
-          "g_103",
-          "d_105",
-          "d_108",
-          "g_109",
-          "g_106", // floor-to-floor height (not exported before 2026-11-19)
-          // B.19.2-B.19.12: AIM-2's inputs (2026-11-19; B.19.1's method is F280 Mode's)
-          "g_111",
-          "d_112",
-          "g_112",
-          "d_112b",
-          "g_112b",
-          "d_112c",
-          "g_112c",
-          "d_112d",
-          "g_112d",
-          "d_112e",
-          "g_112e",
-
-          // Section 13: Mechanical Loads
-          "d_113",
-          "f_113",
-          "j_115",
-          "j_116",
-          "d_116",
-          "d_118",
-          "e_118",
-          "g_118",
-          "l_118",
-          "d_119",
-          "l_119",
-          "k_120",
-          "l_122",
-          "i_122",
-          "l_123",
-
-          // Section 21: F280 Mode (Off hides the F280-only inputs; two streams, 2026-11-19) and the F280
-          // form - project, capacities, designer (not exported before 2026-11-19: lost on every save)
-          "f280_mode",
-          "f280_proj_num",
-          "f280_code_ref",
-          "f280_cap_heat",
-          "f280_cap_cool",
-          "f280_dsgn_name",
-          "f280_dsgn_co",
-          "f280_cert_type",
-          "f280_cert_num",
-          "f280_svc_org",
-          "f280_attest",
-          // the calculation summary sheet's record (F280-12 Cl. 7.1 a), Annex D / Table E.1; 2026-11-26)
-          "f280_issued_for",
-          "f280_address",
-          "f280_proj_city",
-          "f280_site",
-          "f280_lot",
-          "f280_postal",
-          "f280_dims_src",
-          "f280_front_facing",
-          "f280_facing_assumed",
-          "f280_tight_assumed",
-          "f280_attached",
-          "f280_notes",
-          "f280_dsgn_addr",
-          "f280_dsgn_city",
-          "f280_dsgn_postal",
-          "f280_dsgn_phone",
-          "f280_dsgn_fax",
-          "f280_dsgn_email",
-
-          // Section 15: Summary
-          "d_142",
-
-          // Section 19: Wombat's own settings (not exported before 2026-11-19; d_150 / d_151 mirror S12,
-          // and since 2026-11-20 d_158 follows S12's storeys)
-          "d_154",
-          "d_159",
-          "d_160",
-        ];
+        const userEditableFieldIds = this.csvFieldIds();
 
         const targetValues = [];
         const referenceValues = [];
