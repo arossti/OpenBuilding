@@ -41,6 +41,13 @@ const JOBS = parseInt(opt("jobs", "3"), 10);
 // degree-day path are untouched). Used to set PHPP's solar reduction factors beside O4's (O4-140 §0, Phase 3a).
 // --internal <kWh/yr>: the ISO balances' internal gains replaced by this figure, flat all year (a sensitivity, as
 // --glass: PHPP's internal heat gains beside S09's).
+// --set "f_76=0.443,radiantGains.row77.shgc=0.437": the case file's Target values replaced before it is opened, as if
+// the file said so (a sensitivity on an input; ids as the file's header names them, cell or node form).
+const SET = (opt("set", "") || "")
+  .split(",")
+  .filter(Boolean)
+  .map((kv) => kv.split("="))
+  .map(([k, v]) => [k.trim(), v.trim()]);
 const INTERNAL_ARG = opt("internal", null);
 const INTERNAL = INTERNAL_ARG === null ? null : parseFloat(INTERNAL_ARG);
 const GLASS = Object.fromEntries(
@@ -221,6 +228,43 @@ const SET_D80 = (value) => {
   s.dispatchEvent(new Event("change", { bubbles: true }));
 };
 
+// the Target row (line 2) of a case file with --set's values in place; refuses an id the header does not have
+function withSet(text, file) {
+  if (!SET.length) return text;
+  const lines = text.split(/\r?\n/);
+  const cells = (line) => {
+    const out = [];
+    let cur = "";
+    let q = false;
+    for (let i = 0; i < line.length; i++) {
+      const c = line[i];
+      if (q) {
+        if (c === '"' && line[i + 1] === '"') {
+          cur += '"';
+          i++;
+        } else if (c === '"') q = false;
+        else cur += c;
+      } else if (c === '"') q = true;
+      else if (c === ",") {
+        out.push(cur);
+        cur = "";
+      } else cur += c;
+    }
+    out.push(cur);
+    return out;
+  };
+  const quote = (v) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
+  const ids = cells(lines[0].replace(/^\uFEFF/, "")).map((h) => h.split(":")[0].trim());
+  const target = cells(lines[1]);
+  for (const [id, v] of SET) {
+    const i = ids.indexOf(id);
+    if (i < 0) throw new Error(`${file}: --set ${id}: the file has no such field`);
+    target[i] = v;
+  }
+  lines[1] = target.map(quote).join(",");
+  return lines.join("\n");
+}
+
 async function runCase(browser, file) {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await ctx.newPage();
@@ -256,7 +300,7 @@ async function runCase(browser, file) {
     throw new Error(`${file} ${what}: the figures never settled: ${JSON.stringify(snap)}`);
   };
   await settle(() => true, "start-up");
-  const text = fs.readFileSync(path.join(CASES_DIR, file), "utf8");
+  const text = withSet(fs.readFileSync(path.join(CASES_DIR, file), "utf8"), file);
   await page.evaluate((csv) => window.TEUI.FileHandler.processImportedCSV(csv, { replaceNotes: true }), text);
   const today = await settle(
     (s) => s.target.isoMonthlyTed !== null && s.reference.isoMonthlyTed !== null && s.project !== null,
