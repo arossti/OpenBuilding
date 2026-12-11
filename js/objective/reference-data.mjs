@@ -1,5 +1,5 @@
 /**
- * OBJECTIVE 4.0 reference data — the S22 Glossary, inline so the page never
+ * OBJECTIVE 4.0 reference data — the S23 Glossary, inline so the page never
  * fetches it. OBJECTIVE's own terms first (source: "OBJECTIVE"), then the
  * embodied-carbon vocabulary.
  */

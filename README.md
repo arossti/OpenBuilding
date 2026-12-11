@@ -15,7 +15,7 @@ The tools directory, with a card for each tool.
 
 The targeted energy use intensity tool: the web app of OBJECTIVE Pro (the native ABCD.EARTH app is its full form).
 OBJECTIVE's sections S01–S21 run in one page (roadmap: `schema/schema.md`); S01's key values (Lifetime Carbon, Annual
-Carbon, TEUI) are the masthead's dashboard, on screen over every section, and S22 is the Glossary. Take Off, Eh! feeds
+Carbon, TEUI) are the masthead's dashboard, on screen over every section, S22 is ASHRAE 140 (notes and links) and S23 the Glossary. Take Off, Eh! feeds
 it through Trust / Trust + Verify. OBJECTIVE 3 stays live at objective.openbuilding.ca.
 
 ### F280 calculation summary — `/f280-summary.html`
@@ -70,7 +70,7 @@ OpenBuilding/
 │   ├── f280-summary.mjs             Draws the F280 sheet
 │   ├── beam/                        OBJECTIVE's modules (folder name kept until the rename)
 │   │   ├── pdf-bridge-import.mjs    Trust / Trust + Verify from Take Off, Eh!
-│   │   └── reference-data.mjs       S22 Glossary
+│   │   └── reference-data.mjs       S23 Glossary
 │   ├── app.mjs                      Take Off, Eh! entry
 │   ├── polygon-tool.mjs             Polygon + window measurement
 │   ├── scale-manager.mjs            Scale detection + calibration
