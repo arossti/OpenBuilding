@@ -82,7 +82,8 @@ it one stated input: **above a set temperature the occupants open the windows, a
 
 ### Where to pick up next (cold-start one-liner)
 
-Andy rules V10 (§4.5). Phase 1 does not wait for it: hourly solar in the station files (§6). Nothing reads it, so parity cannot move.
+Andy rules V10 (§4.5). Phase 1 does not wait for it: hourly solar in the station files (§6). Nothing reads it, so
+parity cannot move.
 
 ---
 
