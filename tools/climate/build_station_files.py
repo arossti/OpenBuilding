@@ -127,6 +127,8 @@ def main():
                 "lapse_dT": s["lapse_dT"], "typical_year_months": picked}
         files[sid] = write_station(sid, meta, s["months"], rows)
 
+    # the location's own latitude (c2-geocode), for what needs it before a station loads: S09's lighting season
+    geo = {(g["province"], g["name"]): g for g in json.load(open(os.path.join(DATA, "c2-geocode.json")))["locations"]}
     loc = {}
     for r in match:
         if r["station"]:
@@ -134,6 +136,7 @@ def main():
                      "dHDD": r["d_hdd18_pct"], "dJan1": r["d_jan_1"]}
         else:
             entry = {"station": files[f'power:{r["province"]}:{r["name"]}'], "by": "NASA POWER", "why": r["why"]}
+        entry["lat"] = round(geo[(r["province"], r["name"])]["lat"], 4)
         loc.setdefault(r["province"], {})[r["name"]] = entry
 
     js = (

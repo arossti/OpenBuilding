@@ -101,6 +101,60 @@
     },
   };
 
+  // ==========================================================================================================
+  // THE LIGHTING SEASON (S09-SCHEDULES §4.3; Andy 2026-12-11: lighting "by schedule, because Winter lighting use
+  // is higher than Summer by virtue of our latitude"; S1: S09's annual totals stay, the codes anchor the timing).
+  // The year's lighting (h_66) is unchanged; it is spread over the days in proportion to the hours of darkness
+  // inside NECB 2020's lit hours, Operating Schedule G (Table A-8.4.3.2.(1)-G, dwelling units, the same every
+  // day): each hour's fraction "ON" counts only while the sun is below the horizon at the location's latitude,
+  // in solar time (declination after Cooper; no twilight, cloud or daylight saving). The heating season's share is
+  // the days outside the cooling season: S03's cooling days (m_19), centred on the middle of June to September,
+  // the workbook's own cooling season (SCHEDULES H4).
+  // ==========================================================================================================
+  // Schedule G, lighting fraction "ON" for the hours ending 1 a.m. ... midnight
+  const LIGHTING_SCHEDULE_G = [0, 0, 0, 0, 0, 0.2, 0.5, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9, 0.9, 0.9, 0.8, 0.6, 0.3];
+  const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const COOLING_SEASON_MID = (151 + 273) / 2; // 1 June starts at day 151.0, 30 September ends at 273.0
+
+  /** Lighting by day: { days: 365 weights, monthly: 12 shares of the year, heatingShare } at latitude `lat`
+   *  (degrees north) with `coolingDays` of cooling season. */
+  function lightingSeason(lat, coolingDays) {
+    const phi = (lat * Math.PI) / 180;
+    const days = [];
+    for (let d = 1; d <= 365; d++) {
+      const delta = ((23.45 * Math.PI) / 180) * Math.sin((2 * Math.PI * (284 + d)) / 365);
+      const c = Math.max(-1, Math.min(1, -Math.tan(phi) * Math.tan(delta)));
+      const half = (Math.acos(c) * 180) / Math.PI / 15; // hours from solar noon to sunset
+      const rise = 12 - half;
+      const set = 12 + half;
+      let w = 0;
+      LIGHTING_SCHEDULE_G.forEach((f, i) => {
+        if (!f) return;
+        const lit = Math.max(0, Math.min(i + 1, set) - Math.max(i, rise)); // the hour's sunlit part
+        w += f * (1 - lit);
+      });
+      days.push(w);
+    }
+    const total = days.reduce((s, w) => s + w, 0);
+    const cd = Math.max(0, Math.min(365, coolingDays));
+    const lo = COOLING_SEASON_MID - cd / 2;
+    const hi = COOLING_SEASON_MID + cd / 2;
+    let heating = 0;
+    days.forEach((w, k) => {
+      const cooled = Math.max(0, Math.min(k + 1, hi) - Math.max(k, lo)); // day k+1 spans [k, k+1]
+      heating += w * (1 - cooled);
+    });
+    const monthly = [];
+    let k = 0;
+    for (const n of DAYS_IN_MONTH) {
+      let s = 0;
+      for (let j = 0; j < n; j++) s += days[k++];
+      monthly.push(total > 0 ? s / total : 1 / 12);
+    }
+    return { days, monthly, heatingShare: total > 0 ? heating / total : (365 - cd) / 365 };
+  }
+  window.TEUI.LightingSeason = { lightingSeason, LIGHTING_SCHEDULE_G };
+
   // Default equipment load if lookup fails
   const DEFAULT_EQUIPMENT_LOAD = 5.0;
 
@@ -380,6 +434,21 @@
       },
     });
 
+    // The lighting season (above): { monthly, heatingShare }, or null where the location has no latitude
+    graph.registerNode({
+      id: "internal.lighting.season",
+      section: "S09",
+      classification: "C",
+      dependencies: ["climate.location.latitude", "climate.coolingDays"],
+      label: "Lighting Season (share by month; heating season's share)",
+      compute: (inputs) => {
+        const lat = inputs["climate.location.latitude"];
+        if (typeof lat !== "number" || !Number.isFinite(lat)) return null;
+        const { monthly, heatingShare } = lightingSeason(lat, parseNum(inputs["climate.coolingDays"], 0));
+        return { lat, monthly, heatingShare };
+      },
+    });
+
     // ========================================================================
     // SUBTOTAL AND SEASONAL SPLITS
     // ========================================================================
@@ -400,8 +469,8 @@
       },
     });
 
-    // i_71: Internal heating gains (heating season fraction)
-    // = (h_70 + h_64 + d_54) × (365 - m_19) / 365
+    // i_71: Internal heating gains (heating season)
+    // = (h_70 - h_66 + h_64 + d_54) × (365 - m_19) / 365 + i_66 (the lighting's own season, S09-SCHEDULES §4.3)
     graph.registerNode({
       id: "internal.heatingGains",
       legacyId: "i_71",
@@ -409,18 +478,23 @@
       classification: "C",
       dependencies: [
         "energy.plugLoads.subtotal",
+        "internal.lighting.annual",
+        "internal.lighting.heatingGain",
         "internal.occupants.annual",
         "waterHeating.systemLosses",
         "climate.coolingDays"
       ],
       label: "Internal Gains - Heating Season (kWh/yr)",
       compute: (inputs) => {
+        const i66 = inputs["internal.lighting.heatingGain"];
+        if (i66 === "Unavailable") return "Unavailable";
         const h70 = parseFloat(inputs["energy.plugLoads.subtotal"]) || 0;
+        const h66 = parseFloat(inputs["internal.lighting.annual"]) || 0;
         const h64 = parseFloat(inputs["internal.occupants.annual"]) || 0;
         const d54 = parseFloat(inputs["waterHeating.systemLosses"]) || 0;
         const coolingDays = parseFloat(inputs["climate.coolingDays"]) || 0;
         const heatingFraction = (365 - coolingDays) / 365;
-        return (h70 + h64 + d54) * heatingFraction;
+        return (h70 - h66 + h64 + d54) * heatingFraction + (parseFloat(i66) || 0);
       },
     });
 
@@ -483,16 +557,23 @@
     ];
 
     gainRows.forEach(({ id, legacySuffix, annual }) => {
-      // Heating season split
+      // Heating season split: by days, except the lighting, which takes its own season (S09-SCHEDULES §4.3).
+      // Lighting with no latitude to place it is Unavailable, never split by days in its place.
+      const lighting = id === "lighting";
       graph.registerNode({
         id: `internal.${id}.heatingGain`,
         legacyId: `i_${legacySuffix}`,
         section: "S09",
         classification: "C",
-        dependencies: [annual, "climate.coolingDays"],
+        dependencies: [annual, "climate.coolingDays", ...(lighting ? ["internal.lighting.season"] : [])],
         label: `${id} Heating Gain (kWh/yr)`,
         compute: (inputs) => {
           const annualVal = parseFloat(inputs[annual]) || 0;
+          if (lighting) {
+            if (!(annualVal > 0)) return 0;
+            const season = inputs["internal.lighting.season"];
+            return season && typeof season.heatingShare === "number" ? annualVal * season.heatingShare : "Unavailable";
+          }
           const coolingDays = parseFloat(inputs["climate.coolingDays"]) || 0;
           return annualVal * (365 - coolingDays) / 365;
         },
@@ -546,6 +627,7 @@
       ],
       label: "PLE Heating Subtotal (kWh/yr)",
       compute: (inputs) => {
+        if (inputs["internal.lighting.heatingGain"] === "Unavailable") return "Unavailable";
         return (parseFloat(inputs["internal.plugLoads.heatingGain"]) || 0)
           + (parseFloat(inputs["internal.lighting.heatingGain"]) || 0)
           + (parseFloat(inputs["internal.equipment.heatingGain"]) || 0);

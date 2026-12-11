@@ -182,7 +182,10 @@
 
     const ventLs = opts.ventilation === false ? 0 : b.ventLs;
     const H_ve = RHO_C * (ventLs * (1 - b.hrvPercent / 100) + (b.heatLeakLs ?? b.leakLs));
-    const phiInt = (b.internalKWh * 1000) / HOURS;
+    // flat within a month; by month where S09 gives them (internalMonthsKWh), else flat all year
+    const monthsInt = Array.isArray(b.internalMonthsKWh) ? b.internalMonthsKWh : null;
+    const phiIntOf = (month) =>
+      monthsInt ? (monthsInt[month - 1] * 1000) / (DAYS[month - 1] * 24) : (b.internalKWh * 1000) / HOURS;
     const glass = b.glazing
       .filter((g) => g.A > 0)
       .map((g) => ({ k: g.A * g.shgc * (1 - (g.winterShading || 0) / 100), sun: sunOn(solar, g.orientation) }));
@@ -198,7 +201,7 @@
         theta_e: station.hourly.t[k],
         theta_sup: station.hourly.t[k],
         H_ve,
-        phi_int: phiInt,
+        phi_int: phiIntOf(S.hourOf(k).month + 1),
         phi_sol_extra: phiSol,
         I_sol: elements.map((e) => (e.sun ? e.sun[k] : 0)),
         theta_H_set: b.heatingSetpoint,

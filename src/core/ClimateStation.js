@@ -84,6 +84,13 @@
     return entry ? entry.station : null;
   }
 
+  // The location's own latitude, degrees north (c2-geocode, written into ClimateStations.js), or null
+  function latitudeFor(province, city) {
+    const byProv = (window.TEUI.ClimateStations || {})[province];
+    const entry = byProv && byProv[city];
+    return entry && typeof entry.lat === "number" ? entry.lat : null;
+  }
+
   function decode(buffer) {
     const view = new DataView(buffer);
     const t = new Float32Array(HOURS);
@@ -241,6 +248,7 @@
     humidityRatio,
     humidityRatioFromWetBulb,
     stationFor,
+    latitudeFor,
     load,
     get,
     failure,

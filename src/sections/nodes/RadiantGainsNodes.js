@@ -262,6 +262,8 @@
       dependencies: ["radiantGains.subtotal.heatingGain", "internal.heatingGains"],
       label: "Total Gains (Solar + Internal)",
       compute: (inputs) => {
+        // i_71 is Unavailable where S09's lighting has no latitude to place it (S09-SCHEDULES §4.3): pass it on
+        if (inputs["internal.heatingGains"] === "Unavailable") return "Unavailable";
         const solarGains = parseNum(inputs["radiantGains.subtotal.heatingGain"]);
         const internalGains = parseNum(inputs["internal.heatingGains"]);
         return solarGains + internalGains;
@@ -348,7 +350,7 @@
       label: "Usable Gains (kWh/yr)",
       compute: (inputs) => {
         const f = inputs["radiantGains.utilizationFactor"];
-        if (f === "Unavailable") return "Unavailable";
+        if (f === "Unavailable" || inputs["radiantGains.totalGains"] === "Unavailable") return "Unavailable";
         const totalGains = parseNum(inputs["radiantGains.totalGains"]);
         const utilizationFactor = parseNum(inputs["radiantGains.utilizationFactor"], 0.4);
         return totalGains * utilizationFactor;
