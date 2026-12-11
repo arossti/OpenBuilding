@@ -400,8 +400,11 @@
 
         if (!data) return -24;
 
-        // Care facilities use 1% design temp, others use 2.5%
-        const isCritical = occupancy === "Care";
+        // Care occupancies (B2, B3) design to January 1 %, others to 2.5 %: v3.046 REPORT!D23,
+        // SEARCH("Care", D12). Before 2026-12-11 this read occupancy === "Care", which no option
+        // in S02's list is ("B2-Care and Treatment", "B3-Detention Care & Treatment"), so every
+        // building took 2.5 %. Reference reads this same node, as REFERENCE!D23 = REPORT!D23.
+        const isCritical = String(occupancy || "").includes("Care");
         return isCritical
           ? (data.January_1 || data.January_2_5 || -26)
           : (data.January_2_5 || -24);
