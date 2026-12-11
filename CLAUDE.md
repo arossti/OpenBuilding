@@ -40,16 +40,16 @@ handoff. New workplans start from `docs/workplans/WORKPLAN-TEMPLATE.md`.
 
 The workflow stages a clean `_site/` (HTML, CSS, `js/`, `graphics/`, `lib/`, `builders/`, runtime data) and uploads it.
 
-| URL                  | File                | Role                                                                                               |
-| -------------------- | ------------------- | -------------------------------------------------------------------------------------------------- |
-| `/`                  | `takeoffeh.html`    | The landing (Andy 2026-12-10): the deploy copies Take Off, Eh! to `_site/index.html`               |
-| `/objectivepro.html` | `objectivepro.html` | OBJECTIVE 4.0: S01 Key Values as the masthead's dashboard, sidebar S02–S21 + S22 Glossary          |
-| `/f280-summary.html` | `f280-summary.html` | OBJECTIVE's F280 calculation summary sheet: opened from S21 in its own tab, printed by the browser |
-| `/takeoffeh.html`    | `takeoffeh.html`    | Take Off, Eh! — area + volume takeoff from drawings                                                |
-| `/obcmatrix.html`    | `obcmatrix.html`    | The OBC Matrix: V3's (`src/obc/`) in OBJECTIVE 4.0's shell and dark styling (§8i)                  |
-| (local only)         | `database.html`     | The BEAM material catalogue viewer (821 records, BfCA data): kept in the repo, never deployed      |
-| `/builders/*.html`   | `builders/`         | Material, Section, Opening and Assembly Builders (published from ABCD.EARTH)                       |
-| `/dependencies.html` | `dependencies.html` | Dev dependency manifest (not nav-linked)                                                           |
+| URL                  | File                | Role                                                                                                       |
+| -------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `/`                  | `takeoffeh.html`    | The landing (Andy 2026-12-10): the deploy copies Take Off, Eh! to `_site/index.html`                       |
+| `/objectivepro.html` | `objectivepro.html` | OBJECTIVE 4.0: S01 Key Values as the masthead's dashboard, sidebar S02–S22 (S22 ASHRAE 140) + S23 Glossary |
+| `/f280-summary.html` | `f280-summary.html` | OBJECTIVE's F280 calculation summary sheet: opened from S21 in its own tab, printed by the browser         |
+| `/takeoffeh.html`    | `takeoffeh.html`    | Take Off, Eh! — area + volume takeoff from drawings                                                        |
+| `/obcmatrix.html`    | `obcmatrix.html`    | The OBC Matrix: V3's (`src/obc/`) in OBJECTIVE 4.0's shell and dark styling (§8i)                          |
+| (local only)         | `database.html`     | The BEAM material catalogue viewer (821 records, BfCA data): kept in the repo, never deployed              |
+| `/builders/*.html`   | `builders/`         | Material, Section, Opening and Assembly Builders (published from ABCD.EARTH)                               |
+| `/dependencies.html` | `dependencies.html` | Dev dependency manifest (not nav-linked)                                                                   |
 
 ### Styling — one file plus the shared tokens
 
@@ -199,7 +199,7 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
 - `js/ob-disclaimer.mjs` — the universal disclaimer (Andy 2026-12-10): OBJECTIVE's words, said of the tools, plus
   the Builders' Cost Disclaimer word for word. Take Off's dialog (`#to-disclaimer`) shows both; OBJECTIVE's modal
   gains the Cost Disclaimer. The OBC Matrix keeps its own.
-- `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S22 router, the dashboard, and V3's start-up.
+- `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S23 router, the dashboard, and V3's start-up.
   OBJECTIVE itself is `src/` (engine, sections S01–S21, case studies, from V3) + `climate/`.
 - `js/obcmatrix.mjs` + `js/obc-boot.js` — the OBC Matrix's page, after OBJECTIVE's: the sidebar of sections 01–10,
   one page of cards, the Part / Edit / View row. The matrix itself is `src/obc/` (from V3)
@@ -215,7 +215,7 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
 - `js/obc-stamp.mjs` — Section 01's Seal & Signature: V3's uploader, plus the image kept in this browser
   (`OBC_Stamp_Image`, a PNG of at most 400 px a side), carried in the CSV as `obc.stamp`, and a question before removal.
 - `js/objective/*.mjs` — `pdf-bridge-import.mjs` (Trust / Trust + Verify: the model on screen, Target or Reference;
-  facings turned to the compass by Take Off's North Arrow parameter, the description stays square to the sheet) and `reference-data.mjs` (S22 Glossary).
+  facings turned to the compass by Take Off's North Arrow parameter, the description stays square to the sheet) and `reference-data.mjs` (S23 Glossary), and `ashrae140-notes.mjs` (S22 ASHRAE 140: notes, and links that open a field in its own section, Andy 2026-12-11).
 - `js/objective-builders.mjs` — the Builders inside OBJECTIVE: S11's row IDs open the Assembly Builder in a popup;
   Apply Selected writes the row's RSI (roadmap §10).
 - `src/core/F280Summary.js` + `js/f280-summary.mjs` — the F280 calculation summary sheet (CSA F280-12 Annex D,

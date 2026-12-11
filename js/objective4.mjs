@@ -1,9 +1,9 @@
 /**
  * OBJECTIVE 4.0 (objectivepro.html) — app entry + section router.
  *
- * The sidebar is OBJECTIVE's S01–S21 plus S22 the Glossary
+ * The sidebar is OBJECTIVE's S01–S21, S22 ASHRAE 140 and S23 the Glossary
  * (schema/schema.md §9). Live: S01 Key Values, S02 PROJECT,
- * S17 Dependency Graph, S22 Glossary; the rest arrive in the port (P2: S11,
+ * S17 Dependency Graph, S23 Glossary; the rest arrive in the port (P2: S11,
  * S12; P3: the others). The S01 heads-up display rides the masthead on every
  * section. The BEAM calculator's tabs are gone (Andy 2026-11-25: no legacy).
  *
@@ -11,6 +11,7 @@
  */
 
 import { GLOSSARY } from "./objective/reference-data.mjs";
+import { renderAshrae140Panel } from "./objective/ashrae140-notes.mjs";
 import { StateManager } from "./shared/state-manager.mjs";
 import { esc as escapeHtml } from "./shared/html-utils.mjs";
 import { fillToolsMenu } from "./ob-apps.mjs";
@@ -24,7 +25,7 @@ window.TEUI.OBCMatrixCSV = { rows: obcCsvRows, importRows: obcCsvImport };
 
 // ──────────────────────────────────────────────────────────────────────
 // Section definitions — OBJECTIVE's S01–S21 (schema/schema.md §9.1), plus
-// S22 the Glossary. Grouped for the sidebar; `v3` names the V3 section
+// S22 ASHRAE 140 (notes and links, Andy 2026-12-11) and S23 the Glossary. Grouped for the sidebar; `v3` names the V3 section
 // (#id in objectivepro.html's #op-v3-sections) each panel adopts at boot.
 // S01 Key Values is not in the list: it is the masthead's dashboard, always
 // on screen (renderHud), so the sections and the sidebar start at S02.
@@ -80,12 +81,13 @@ const OBJECTIVE_TABS = [
     group: "Notes & Compliance",
     tabs: [
       { id: "notes", num: 20, label: "Notes & Debug", v3: "notes" },
-      { id: "f280", num: 21, label: "CSA F280 Compliance", v3: "f280Compliance" }
+      { id: "f280", num: 21, label: "CSA F280 Compliance", v3: "f280Compliance" },
+      { id: "ashrae140", num: 22, label: "ASHRAE 140" }
     ]
   },
   {
     group: "Reference",
-    tabs: [{ id: "glossary", num: 22, label: "Glossary" }]
+    tabs: [{ id: "glossary", num: 23, label: "Glossary" }]
   }
 ];
 
@@ -114,6 +116,7 @@ function boot() {
   wireImportModal();
   wireKeyboard();
   wireGlossarySearch();
+  wireFieldLinks();
   // On launch only the first section is open (Andy 2026-11-26, of S01; S02 now that S01 is the dashboard); the
   // sidebar opens a section, and it stays open until closed.
   for (const card of document.querySelectorAll(".op-v3-card")) setCardOpen(card, card.dataset.tabId === DEFAULT_TAB);
@@ -313,10 +316,12 @@ const PANEL_SUBTITLES = {
   wombat: "The building's thermal topology, drawn in 3D",
   notes: "Project notes and the QC report",
   f280: "Residential heat loss and heat gain to CSA F280, with the designer's certification",
+  ashrae140: "How OBJECTIVE meets Standard 140's tests, and where each control lives",
   glossary: `${GLOSSARY.length} terms: OBJECTIVE's own and the building-science vocabulary`
 };
 
 const PANEL_BODIES = {
+  ashrae140: renderAshrae140Panel(),
   glossary: renderGlossaryPanel()
 };
 
@@ -367,8 +372,28 @@ function renderHud() {
   hud.replaceChildren(v3);
 }
 
+// A link to a field (S22's, .op-field-link: href = its section, data-field = its ID): opens the section, brings
+// the field to the middle of the pane and marks it for a moment. The value stays in its own section.
+function wireFieldLinks() {
+  document.getElementById("op-content").addEventListener("click", (e) => {
+    const link = e.target.closest("a.op-field-link");
+    if (!link) return;
+    e.preventDefault();
+    const tabId = link.getAttribute("href").slice(1);
+    setActiveTab(tabId);
+    const cell = document.querySelector(`#op-panel-${tabId} [data-field-id="${link.dataset.field}"]`);
+    if (!cell) return;
+    const target = cell.closest("td") || cell;
+    target.scrollIntoView({ block: "center" });
+    target.classList.remove("op-field-flash");
+    void target.offsetWidth; // restart the mark on a second click
+    target.classList.add("op-field-flash");
+    setTimeout(() => target.classList.remove("op-field-flash"), 1600);
+  });
+}
+
 // ──────────────────────────────────────────────────────────────────────
-// Section routing — the sidebar's S01–S22 are anchors into the one page: a
+// Section routing — the sidebar's S01–S23 are anchors into the one page: a
 // click opens the card and scrolls to it; scrolling marks the card at the top.
 // ──────────────────────────────────────────────────────────────────────
 let spyQuietUntil = 0; // a jump's own scroll events do not re-mark the sidebar
