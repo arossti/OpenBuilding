@@ -182,10 +182,28 @@
 
     const ventLs = opts.ventilation === false ? 0 : b.ventLs;
     const H_ve = RHO_C * (ventLs * (1 - b.hrvPercent / 100) + (b.heatLeakLs ?? b.leakLs));
-    // flat within a month; by month where S09 gives them (internalMonthsKWh), else flat all year
+    // By hour where S09 gives its schedule (internalHourly, S09-SCHEDULES tranche 2): each kind on its profile,
+    // the DHW losses flat. Else flat within a month where S09 gives months (internalMonthsKWh), else flat all year.
     const monthsInt = Array.isArray(b.internalMonthsKWh) ? b.internalMonthsKWh : null;
-    const phiIntOf = (month) =>
-      monthsInt ? (monthsInt[month - 1] * 1000) / (DAYS[month - 1] * 24) : (b.internalKWh * 1000) / HOURS;
+    const IH = b.internalHourly;
+    let phiIntAt;
+    if (IH) {
+      const LS = root.TEUI.LightingSeason;
+      if (!LS)
+        throw new Error(
+          "HourlyBalance: S09's schedule given, but LightingSeason (InternalGainsNodes.js) is not loaded"
+        );
+      const W = LS.hourlyWeights(IH.schedule, IH.lat);
+      phiIntAt = (k) =>
+        1000 *
+          (IH.lightingKWh * W.lighting[k] + IH.receptacleKWh * W.receptacle[k] + IH.occupantsKWh * W.occupants[k]) +
+        (IH.flatKWh * 1000) / HOURS;
+    } else {
+      phiIntAt = (k) => {
+        const month = S.hourOf(k).month + 1;
+        return monthsInt ? (monthsInt[month - 1] * 1000) / (DAYS[month - 1] * 24) : (b.internalKWh * 1000) / HOURS;
+      };
+    }
     const glass = b.glazing
       .filter((g) => g.A > 0)
       .map((g) => ({ k: g.A * g.shgc * (1 - (g.winterShading || 0) / 100), sun: sunOn(solar, g.orientation) }));
@@ -201,7 +219,7 @@
         theta_e: station.hourly.t[k],
         theta_sup: station.hourly.t[k],
         H_ve,
-        phi_int: phiIntOf(S.hourOf(k).month + 1),
+        phi_int: phiIntAt(k),
         phi_sol_extra: phiSol,
         I_sol: elements.map((e) => (e.sun ? e.sun[k] : 0)),
         theta_H_set: b.heatingSetpoint,

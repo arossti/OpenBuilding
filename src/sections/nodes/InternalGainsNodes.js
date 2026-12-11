@@ -111,8 +111,57 @@
   // the days outside the cooling season: S03's cooling days (m_19), centred on the middle of June to September,
   // the workbook's own cooling season (SCHEDULES H4).
   // ==========================================================================================================
-  // Schedule G, lighting fraction "ON" for the hours ending 1 a.m. ... midnight
-  const LIGHTING_SCHEDULE_G = [0, 0, 0, 0, 0, 0.2, 0.5, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9, 0.9, 0.9, 0.8, 0.6, 0.3];
+  // NECB 2020 Operating Schedules (Table A-8.4.3.2.(1)-x), the hours ending 1 a.m. ... midnight. G (dwelling
+  // units) is the same Monday to Sunday for lighting and receptacles; its occupancy differs at the weekend, and the
+  // hourly path takes its weekly mean, (5 x weekday + 2 x weekend) / 7, since a station's year names no weekdays.
+  const SCHEDULES = {
+    G: {
+      label: "NECB 2020 Operating Schedule G (dwelling units)",
+      lighting: [0, 0, 0, 0, 0, 0.2, 0.5, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9, 0.9, 0.9, 0.8, 0.6, 0.3],
+      receptacle: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.8, 0.8, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.5, 0.2, 0.9, 0.9, 0.7, 0.5, 0.5, 0.5, 0.3],
+      occupantsWeekday: [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.7, 0.4, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.5, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9],
+      occupantsWeekend: [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.7, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9],
+    },
+  };
+  const LIGHTING_SCHEDULE_G = SCHEDULES.G.lighting;
+
+  // The schedule S09's gains follow: G for dwelling units (C-Residential), F280 Mode Off. Any other occupancy has
+  // no NECB schedule mapped yet (S09-SCHEDULES S5) and keeps the split by days it had before; F280 Mode On keeps
+  // CSA F280's own gains, unscheduled.
+  function scheduleFor(occupancy, f280Mode) {
+    if (f280Mode === "On") return null;
+    return /C ?- ?Residential/.test(String(occupancy || "")) ? "G" : null;
+  }
+
+  // The sun below the horizon for how much of hour i (ending i + 1, solar time) on day d (1..365), at lat
+  function darkness(phi, d, i) {
+    const delta = ((23.45 * Math.PI) / 180) * Math.sin((2 * Math.PI * (284 + d)) / 365);
+    const c = Math.max(-1, Math.min(1, -Math.tan(phi) * Math.tan(delta)));
+    const half = (Math.acos(c) * 180) / Math.PI / 15;
+    const lit = Math.max(0, Math.min(i + 1, 12 + half) - Math.max(i, 12 - half));
+    return 1 - lit;
+  }
+
+  /** The schedule's hourly weights for the year (8760, hour k = day k div 24, hour ending k mod 24 + 1), each kind
+   *  summing to 1: lighting by its fraction x darkness at lat; receptacles and occupants by their daily shape. */
+  function hourlyWeights(scheduleId, lat) {
+    const S = SCHEDULES[scheduleId];
+    if (!S) throw new Error(`S09: no schedule "${scheduleId}"`);
+    const phi = (lat * Math.PI) / 180;
+    const occ = S.occupantsWeekday.map((w, i) => (5 * w + 2 * S.occupantsWeekend[i]) / 7);
+    const out = { lighting: new Float64Array(8760), receptacle: new Float64Array(8760), occupants: new Float64Array(8760) };
+    const sum = { lighting: 0, receptacle: 0, occupants: 0 };
+    for (let k = 0; k < 8760; k++) {
+      const d = Math.floor(k / 24) + 1;
+      const i = k % 24;
+      out.lighting[k] = S.lighting[i] ? S.lighting[i] * darkness(phi, d, i) : 0;
+      out.receptacle[k] = S.receptacle[i];
+      out.occupants[k] = occ[i];
+      for (const key of Object.keys(sum)) sum[key] += out[key][k];
+    }
+    for (const key of Object.keys(sum)) if (sum[key] > 0) out[key].forEach((v, k) => (out[key][k] = v / sum[key]));
+    return out;
+  }
   const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const COOLING_SEASON_MID = (151 + 273) / 2; // 1 June starts at day 151.0, 30 September ends at 273.0
 
@@ -122,16 +171,9 @@
     const phi = (lat * Math.PI) / 180;
     const days = [];
     for (let d = 1; d <= 365; d++) {
-      const delta = ((23.45 * Math.PI) / 180) * Math.sin((2 * Math.PI * (284 + d)) / 365);
-      const c = Math.max(-1, Math.min(1, -Math.tan(phi) * Math.tan(delta)));
-      const half = (Math.acos(c) * 180) / Math.PI / 15; // hours from solar noon to sunset
-      const rise = 12 - half;
-      const set = 12 + half;
       let w = 0;
       LIGHTING_SCHEDULE_G.forEach((f, i) => {
-        if (!f) return;
-        const lit = Math.max(0, Math.min(i + 1, set) - Math.max(i, rise)); // the hour's sunlit part
-        w += f * (1 - lit);
+        if (f) w += f * darkness(phi, d, i);
       });
       days.push(w);
     }
@@ -153,7 +195,7 @@
     }
     return { days, monthly, heatingShare: total > 0 ? heating / total : (365 - cd) / 365 };
   }
-  window.TEUI.LightingSeason = { lightingSeason, LIGHTING_SCHEDULE_G };
+  window.TEUI.LightingSeason = { lightingSeason, hourlyWeights, scheduleFor, SCHEDULES, LIGHTING_SCHEDULE_G };
 
   // Default equipment load if lookup fails
   const DEFAULT_EQUIPMENT_LOAD = 5.0;
@@ -434,18 +476,29 @@
       },
     });
 
-    // The lighting season (above): { monthly, heatingShare }, or null where the location has no latitude
+    // The lighting season (above): { schedule, lat, monthly, heatingShare }. With no schedule for the occupancy,
+    // by days, as before (schedule null). null only where a schedule applies and the location has no latitude.
     graph.registerNode({
       id: "internal.lighting.season",
       section: "S09",
       classification: "C",
-      dependencies: ["climate.location.latitude", "climate.coolingDays"],
+      dependencies: ["climate.location.latitude", "climate.coolingDays", "building.majorOccupancy", "f280.mode"],
       label: "Lighting Season (share by month; heating season's share)",
       compute: (inputs) => {
+        const coolingDays = parseNum(inputs["climate.coolingDays"], 0);
+        const schedule = scheduleFor(inputs["building.majorOccupancy"], inputs["f280.mode"]);
+        if (!schedule) {
+          return {
+            schedule: null,
+            lat: null,
+            monthly: DAYS_IN_MONTH.map((n) => n / 365),
+            heatingShare: (365 - Math.max(0, Math.min(365, coolingDays))) / 365,
+          };
+        }
         const lat = inputs["climate.location.latitude"];
         if (typeof lat !== "number" || !Number.isFinite(lat)) return null;
-        const { monthly, heatingShare } = lightingSeason(lat, parseNum(inputs["climate.coolingDays"], 0));
-        return { lat, monthly, heatingShare };
+        const { monthly, heatingShare } = lightingSeason(lat, coolingDays);
+        return { schedule, lat, monthly, heatingShare };
       },
     });
 

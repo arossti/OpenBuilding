@@ -8,6 +8,32 @@
 
 ## 0. Cold-start handoff (read this first)
 
+### Status as of 2026-12-11 (session 3: tranche 2 built; tranche 1 confined to dwelling units)
+
+**"Unavailable" (Andy asked how prevalent):** S03 offers 679 NBC locations and all 679 carry a latitude
+(`ClimateStations.js`); none is missing. Lighting says Unavailable only with no city chosen, or a file naming a city
+outside the NBC list, and there the weather station is missing too, so cooling is already unavailable.
+
+**Tranche 1 corrected:** #199 put every occupancy's lighting on NECB Schedule G, which is the dwelling units'
+schedule. Now the schedule follows the occupancy (`scheduleFor`): G for C-Residential with F280 Mode Off; any other
+occupancy keeps the split by days it had before #199 until its NECB schedule is mapped (❓ S5); F280 Mode On keeps
+CSA F280's own gains, unscheduled. Cases 01, 09, 11 return to their pre-#199 values (their parity records restored).
+
+**Tranche 2 built:** where S09 has a schedule, the hourly balance takes S09's gains hour by hour
+(`internalHourly`): the lighting by schedule G's fraction × the darkness at the latitude (the same weights as
+tranche 1, so each month keeps its share), plug and equipment (`h_70 − h_66`) on G's receptacle profile, the
+occupants' sensible share on G's occupancy profile (the weekly mean, (5 × weekday + 2 × weekend) / 7: a station's year
+names no weekdays), the DHW losses flat. Annual and monthly totals are unchanged (witnessed: `hourly-balance.cjs`
+check 6). No page loads the hourly balance, so nothing on the page moves for dwellings.
+
+Measured (hourly, venting on, against tranche 1): residential hourly TED −4 % to +16 % (03: 73 → 70 kWh; 06: 1,277
+→ 1,482 kWh, both small needs), bill ratios unchanged within 0.001 on every path. 140 counts unchanged.
+
+**A deviation on the 140 cases, open (❓ S6):** 140 states its internal loads as one hourly schedule, the same every
+day. The kit's case maker carries them in S09's lighting row (an equivalent input; `make-cases.cjs`), and the cases
+import as C-Residential, so since #199 their lighting row follows schedule G and the latitude's season. The counts
+held, but it is not 140's schedule.
+
 ### Status as of 2026-12-11 (session 2: S1–S4 ruled yes; tranche 1, seasonal lighting, built)
 
 **The overall goal (Andy, 2026-12-11):** _"our overall goal is to maintain TEUI and TEDI and TELI parity where
@@ -206,6 +232,14 @@ Each tranche: every case on the three paths before and after; parity's fixture c
 
 _Ruled 2026-12-11 (Andy): S1, S2, S3, S4 yes._
 
+- ❓ **S5 A schedule for every occupancy.** Map O4's occupancies to NECB 2020's operating schedules (Table
+  A-8.4.3.2.(2)-A's building types), e.g. D Business → A (office), E Mercantile → C (retail), A Assembly → by its use?
+  _Recommend:_ the mapping is drafted from the table and Andy rules it row by row; until then non-dwellings keep
+  the split by days.
+- ❓ **S6 The 140 cases' schedule.** S09 has no way to say "the same every day, this hourly shape". _Recommend:_ an S09
+  input, Schedule: "NECB by occupancy" (the default) or "Flat (every hour alike)", so 140's cases (and any test
+  building) can say flat; the kit then states it, and 140's hourly shape stays a documented equivalent input.
+
 - **S1 Totals or timing.** The trial (§4.2) says the bills support S09's annual plug, lighting and equipment
   energy, and that the codes' hours would cut TEUI by up to 17 % (A) and the bill ratios with it. _Recommend:_ the
   codes anchor the timing (hour, month, heating season), S09's annual totals stay as the energy (bill-supported), and
@@ -225,3 +259,4 @@ _Ruled 2026-12-11 (Andy): S1, S2, S3, S4 yes._
 | ---------- | ------ | -------------------------------------------------------------------------------------------- |
 | 2026-12-11 | #198   | Written after Andy's ruling on Q26; the trial (A, B) measured; S1–S4 asked                   |
 | 2026-12-11 | —      | S1–S4 ruled yes; the overall goal recorded; tranche 1 (seasonal lighting) built and measured |
+| 2026-12-11 | —      | Tranche 2 (hourly profiles) built; tranche 1 confined to dwelling units; S5, S6 asked        |
