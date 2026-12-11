@@ -540,8 +540,9 @@
     },
     d_67: {
       cell: "D67",
-      title: "Default Determined by Occupancy",
-      message: "Default Determined by Occupancy",
+      title: "Equipment: the building's loads beyond its plug loads",
+      message:
+        "Set by the occupancy, the Equipment Spec and Elevators (the v3.046 SCHEDULES table: NREL ComStock, CBECS, RECS, NRC/NECB, ASHRAE). In a residential building it stands for the loads outside the suites: corridors, parking, amenity spaces, elevators. The suites' own appliances are in the plug loads, as the NECB's receptacle load for dwelling units includes them.",
     },
     g_67: {
       cell: "G67",
@@ -560,6 +561,24 @@
       title: "Gains Schedule",
       message:
         "NECB by occupancy: S09's gains follow the NECB 2020 operating schedule (Tables A-8.4.3.2.(1)) of the major occupancy: A-Assembly and E-Mercantile C, B1 and B2 H, B3 J, C-Residential G, D-Business and F-Industrial A. Receptacles and occupants by hour; the lighting by hour, and for dwellings (G, J) only while it is dark at the location's latitude. The year's energy is S09's own; the schedule sets when it falls. Flat: every hour alike, as ASHRAE 140's test cases state their gains.",
+    },
+    d_72: {
+      cell: "D72",
+      title: "NECB 2020 Peak Receptacle Load",
+      message:
+        "The peak receptacle load of the building type the occupancy is read as (NECB 2020 Table A-8.4.3.2.(2)-A): Multi-unit residential 5 W/m² for C-Residential, Office 7.5 for D, Retail area 2.5 for E, and so on. For comparison only.",
+    },
+    h_72: {
+      cell: "H72",
+      title: "NECB 2020 Receptacle + Lighting",
+      message:
+        "The code's year for this building: its receptacle load on its operating schedule's receptacle hours (Schedule G: 10.6 h a day), plus S09's lighting density on the schedule's lighting hours (G: 5.6 h a day), over the conditioned area. For comparison only: S09's own totals are its energy, since the utility bills support them (S09-SCHEDULES S1).",
+    },
+    m_72: {
+      cell: "M72",
+      title: "S09 ÷ NECB 2020",
+      message:
+        "S09's plug, lighting and equipment (h_70) as a share of the code's figure (h_72). Above 100 % where S09 counts more: more occupied hours than the schedule's, or (in residential buildings) the equipment row's loads outside the suites.",
     },
     // Section 10 Solar Gains Data
     d_73: {

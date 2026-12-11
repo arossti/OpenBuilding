@@ -161,25 +161,38 @@
     return p.weekday.map((w, i) => (5 * w + p.saturday[i] + p.sunday[i]) / 7);
   }
 
-  // The schedule S09's gains follow, by S02's major occupancy (S09-SCHEDULES S5.1-S5.8, Andy 2026-12-11), each from
-  // NECB 2020 Table A-8.4.3.2.(2)-A's building types: F280 Mode On keeps CSA F280's own gains, unscheduled; g_68
-  // "Flat" states every hour alike (S6), split by days; no occupancy chosen, no schedule.
-  const SCHEDULE_BY_OCCUPANCY = [
-    [/^A ?-/, "C"], // assembly: convention centre, library, museum, theatres
-    [/^B1 ?-/, "H"], // detention: penitentiary, police station
-    [/^B2 ?-/, "H"], // care and treatment: hospital
-    [/^B3 ?-/, "J"], // care: long-term care, dwelling units
-    [/^C ?- ?Residential/, "G"], // multi-unit residential, dormitory
-    [/^D ?-/, "A"], // business and personal services: office
-    [/^E ?-/, "C"], // mercantile: retail area
-    [/^F ?-/, "A"], // industrial: manufacturing, workshop, warehouse
+  // S02's major occupancy on NECB 2020 Table A-8.4.3.2.(2)-A (S09-SCHEDULES S5.1-S5.8, Andy 2026-12-11): the building
+  // type it is read as, that type's operating schedule and peak receptacle load (W/m2). The schedule is the one S09's
+  // gains follow; the type and its load give S09's comparison row (72, tranche 3, S1: shown beside S09's figures,
+  // never as its energy, since the bills support S09's own totals).
+  const NECB_BY_OCCUPANCY = [
+    [/^A ?-/, { type: "Convention centre", schedule: "C", receptacleWm2: 2.5 }], // library, museum, theatres: C too
+    [/^B1 ?-/, { type: "Penitentiary", schedule: "H", receptacleWm2: 2.5 }], // police station: H
+    [/^B2 ?-/, { type: "Hospital", schedule: "H", receptacleWm2: 7.5 }],
+    [/^B3 ?-/, { type: "Long-term care, dwelling units", schedule: "J", receptacleWm2: 1.5 }],
+    [/^C ?- ?Residential/, { type: "Multi-unit residential", schedule: "G", receptacleWm2: 5 }], // dormitory: G
+    [/^D ?-/, { type: "Office", schedule: "A", receptacleWm2: 7.5 }], // clinic, post office: A
+    [/^E ?-/, { type: "Retail area", schedule: "C", receptacleWm2: 2.5 }],
+    [/^F ?-/, { type: "Manufacturing facility", schedule: "A", receptacleWm2: 10 }], // workshop 10, warehouse 1: A
   ];
+  function necbBasisFor(occupancy) {
+    const occ = String(occupancy || "").trim();
+    const hit = NECB_BY_OCCUPANCY.find(([re]) => re.test(occ));
+    return hit ? hit[1] : null;
+  }
+
+  // The schedule S09's gains follow: the occupancy's (above); F280 Mode On keeps CSA F280's own gains, unscheduled;
+  // g_68 "Flat" states every hour alike (S6), split by days; no occupancy chosen, no schedule.
   function scheduleFor(occupancy, f280Mode, choice) {
     if (f280Mode === "On") return null;
     if (choice === "Flat") return null;
-    const occ = String(occupancy || "").trim();
-    const hit = SCHEDULE_BY_OCCUPANCY.find(([re]) => re.test(occ));
-    return hit ? hit[1] : null;
+    const basis = necbBasisFor(occupancy);
+    return basis ? basis.schedule : null;
+  }
+
+  /** A schedule's full-load hours a year for one kind, on its weekly mean */
+  function hoursPerYear(scheduleId, kind) {
+    return weeklyMean(scheduleOf(scheduleId)[kind]).reduce((a, v) => a + v, 0) * 365;
   }
 
   // The sun below the horizon for how much of hour i (ending i + 1, solar time) on day d (1..365), at lat
@@ -255,7 +268,7 @@
     }
     return { days, monthly, heatingShare: total > 0 ? heating / total : (365 - cd) / 365 };
   }
-  window.TEUI.LightingSeason = { lightingSeason, hourlyWeights, scheduleFor, weeklyMean, SCHEDULES };
+  window.TEUI.LightingSeason = { lightingSeason, hourlyWeights, scheduleFor, necbBasisFor, hoursPerYear, weeklyMean, SCHEDULES };
 
   // Default equipment load if lookup fails
   const DEFAULT_EQUIPMENT_LOAD = 5.0;
@@ -834,7 +847,80 @@
       compute: () => 1.0,
     });
 
-    console.log("[InternalGainsNodes] Registered", inputs.length, "inputs and 36 computed nodes");
+    // ========================================================================
+    // ROW 72: THE NECB 2020 BASIS, FOR COMPARISON (S09-SCHEDULES tranche 3; S1: S09's totals stay, the code's figure
+    // is shown beside them so a difference is seen, not hidden). Display only: nothing reads these.
+    // ========================================================================
+
+    // The building type the occupancy is read as (NECB 2020 Table A-8.4.3.2.(2)-A) and its schedule, or null
+    graph.registerNode({
+      id: "internal.necb.basis",
+      section: "S09",
+      classification: "C",
+      dependencies: ["building.majorOccupancy"],
+      label: "NECB 2020 building type and schedule",
+      compute: (inputs) => necbBasisFor(inputs["building.majorOccupancy"]),
+    });
+
+    // d_72: the type's peak receptacle load, W/m2
+    graph.registerNode({
+      id: "internal.necb.receptacleDensity",
+      legacyId: "d_72",
+      section: "S09",
+      classification: "C",
+      dependencies: ["internal.necb.basis"],
+      label: "NECB 2020 Peak Receptacle Load (W/m²)",
+      compute: (inputs) => (inputs["internal.necb.basis"] ? inputs["internal.necb.basis"].receptacleWm2 : "N/A"),
+    });
+
+    // g_72: the type and its schedule, e.g. "Multi-unit residential (G)"
+    graph.registerNode({
+      id: "internal.necb.type",
+      legacyId: "g_72",
+      section: "S09",
+      classification: "C",
+      dependencies: ["internal.necb.basis"],
+      label: "NECB 2020 Building Type (Schedule)",
+      compute: (inputs) => {
+        const b = inputs["internal.necb.basis"];
+        return b ? `${b.type} (${b.schedule})` : "No occupancy";
+      },
+    });
+
+    // h_72: the code's year for the same building: its receptacle load on its schedule's receptacle hours, and
+    // S09's lighting density in effect on the schedule's lighting hours (Table -A gives illuminance, not a density)
+    graph.registerNode({
+      id: "internal.necb.annual",
+      legacyId: "h_72",
+      section: "S09",
+      classification: "C",
+      dependencies: ["internal.necb.basis", "building.conditionedFloorArea", "internal.lightingDensity.inEffect"],
+      label: "NECB 2020 Receptacle + Lighting (kWh/yr)",
+      compute: (inputs) => {
+        const b = inputs["internal.necb.basis"];
+        if (!b) return "N/A";
+        const area = parseNum(inputs["building.conditionedFloorArea"]) || 0;
+        const lighting = parseNum(inputs["internal.lightingDensity.inEffect"], 0);
+        return (area * (b.receptacleWm2 * hoursPerYear(b.schedule, "receptacle") + lighting * hoursPerYear(b.schedule, "lighting"))) / 1000;
+      },
+    });
+
+    // m_72: S09's plug, lighting and equipment (h_70) as a share of the code's figure
+    graph.registerNode({
+      id: "internal.necb.s09Share",
+      legacyId: "m_72",
+      section: "S09",
+      classification: "C",
+      dependencies: ["internal.necb.annual", "energy.plugLoads.subtotal"],
+      label: "S09 ÷ NECB 2020",
+      compute: (inputs) => {
+        const code = inputs["internal.necb.annual"];
+        if (typeof code !== "number" || !(code > 0)) return "N/A";
+        return parseNum(inputs["energy.plugLoads.subtotal"]) / code;
+      },
+    });
+
+    console.log("[InternalGainsNodes] Registered", inputs.length, "inputs and 41 computed nodes");
   }
 
   window.TEUI.ComputationNodes.InternalGains = { register };

@@ -96,6 +96,8 @@
     // S09 Internal Gains: compliance ratios and checkmarks
     m_65: "raw", m_66: "raw", m_67: "raw",
     n_65: "raw", n_66: "raw", n_67: "raw",
+    // S09 row 72, the NECB 2020 basis (tranche 3)
+    d_72: "number-1dp", g_72: "raw", m_72: "percent-0dp",
 
     // S10 Radiant Gains: percentages and subtotal indicators
     j_73: "percent-2dp", j_74: "percent-2dp", j_75: "percent-2dp",

@@ -683,6 +683,54 @@ window.TEUI.SectionModules.sect09 = (function () {
         },
       },
     },
+
+    // Row 72: G.3 The NECB 2020 basis, for comparison (S09-SCHEDULES tranche 3, S1): the code's figure for this
+    // building beside S09's own. Display only; nothing reads it.
+    72: {
+      id: "G.3",
+      rowId: "G.3",
+      label: "NECB 2020 Basis (compare)",
+      cells: {
+        c: { label: "NECB 2020 Basis (compare)" },
+        d: {
+          fieldId: "d_72",
+          semanticPath: "internal.necb.receptacleDensity",
+          type: "calculated",
+          value: "5.0",
+          section: "occupantInternalGains",
+          tooltip: true,
+          label: "NECB 2020 Peak Receptacle Load: W/m²",
+        },
+        e: { content: "G.3.1", classes: ["label-prefix"] },
+        f: { content: "Read as", classes: ["label-main"] },
+        g: {
+          fieldId: "g_72",
+          semanticPath: "internal.necb.type",
+          type: "calculated",
+          value: "Multi-unit residential (G)",
+          section: "occupantInternalGains",
+          label: "NECB 2020 Building Type (Schedule)",
+        },
+        h: {
+          fieldId: "h_72",
+          semanticPath: "internal.necb.annual",
+          type: "calculated",
+          value: "0.00",
+          section: "occupantInternalGains",
+          tooltip: true,
+          label: "NECB 2020 Receptacle + Lighting: kWh/yr",
+        },
+        m: {
+          fieldId: "m_72",
+          semanticPath: "internal.necb.s09Share",
+          type: "calculated",
+          value: "100%",
+          section: "occupantInternalGains",
+          tooltip: true,
+          label: "S09 ÷ NECB 2020: %",
+        },
+      },
+    },
   };
 
   //==========================================================================

@@ -8,6 +8,42 @@
 
 ## 0. Cold-start handoff (read this first)
 
+### Status as of 2026-12-11 (session 6: tranche 3, the code's figure beside S09's own)
+
+**Built (display only; nothing reads it):** S09 row 72, G.3 "NECB 2020 Basis (compare)". `d_72` the peak receptacle
+load of the building type the occupancy is read as (NECB 2020 Table A-8.4.3.2.(2)-A); `g_72` that type and its
+schedule; `h_72` the code's year for this building: the receptacle load on the schedule's receptacle hours, plus S09's
+lighting density in effect on the schedule's lighting hours (Table -A gives illuminance, not a lighting density), over
+the conditioned area; `m_72` S09's `h_70` as a share of `h_72`. Target and Reference each their own. One table in
+`InternalGainsNodes.js`, `NECB_BY_OCCUPANCY`, now gives each occupancy its type, schedule and receptacle load
+(`scheduleFor` reads it). The types: A-Assembly Convention centre (C, 2.5 W/m²), B1 Penitentiary (H, 2.5), B2
+Hospital (H, 7.5), B3 Long-term care dwelling units (J, 1.5), C-Residential Multi-unit residential (G, 5), D Office
+(A, 7.5), E Retail area (C, 2.5), F Manufacturing facility (A, 10). S2: the equipment row's hover (`d_67`) now says
+what it stands for in a residential building: the loads outside the suites.
+
+Measured (every case study, Target, kWh/m²·yr):
+
+| Case                      | Read as                    | S02 h/day | S09 `h_70` | NECB `h_72` | S09 ÷ NECB | S09 plug + equipment | S09 lighting |
+| ------------------------- | -------------------------- | --------: | ---------: | ----------: | ---------: | -------------------: | -----------: |
+| 01 Assembly               | Convention centre (C)      |        10 |       49.3 |        16.1 |      307 % |                 43.8 |          5.5 |
+| 02, 10, 12 Residence      | Multi-unit residential (G) |        12 |       41.6 |        22.4 |      186 % |                 35.0 |          6.6 |
+| 03 Residence (PH Classic) | Multi-unit residential (G) |        12 |       28.9 |        22.4 |      129 % |                 22.3 |          6.6 |
+| 04, 05 Apartment          | Multi-unit residential (G) |        12 |       46.0 |        22.4 |      205 % |                 39.4 |          6.6 |
+| 06 Apartment              | Multi-unit residential (G) |        12 |       61.3 |        25.5 |      241 % |                 48.2 |         13.1 |
+| 07 MURB                   | Multi-unit residential (G) |        16 |       73.0 |        22.4 |      326 % |                 64.2 |          8.8 |
+| 08 MURB                   | Multi-unit residential (G) |        12 |       54.8 |        22.4 |      244 % |                 48.2 |          6.6 |
+| 09 Assembly               | Convention centre (C)      |         8 |       39.4 |        16.1 |      245 % |                 35.0 |          4.4 |
+| 11 Community centre       | Convention centre (C)      |        10 |       49.3 |        16.1 |      307 % |                 43.8 |          5.5 |
+| 13 MURB (Montréal)        | Multi-unit residential (G) |        16 |       61.3 |        22.4 |      274 % |                 52.6 |          8.8 |
+
+S09 counts 1.3 to 3.3 times the code's figure. Two things make the difference: S02's occupied hours (12 h a day =
+4,380 h a year for plug and lighting alike, against G's 3,869 h of receptacle and 2,044 h of lighting), and the
+equipment row (3–5 W/m² in these files, which the code's dwelling-unit receptacle load does not carry). The bills
+support S09's figure (§4.2, S1), so the difference is now on the page beside it, not resolved. The NBC's per-house
+figure (S3, tranche 4) lands near the NECB's for a house: 6,722 kWh a year on case 02's 294 m² is 22.9 kWh/m².
+
+parity ALL MATCH (four fields only O4 has, no fixture change); `hourly-balance.cjs` ALL PASS.
+
 ### Status as of 2026-12-11 (session 5: S5.1–S5.8 and S7 ruled yes; every occupancy on its schedule)
 
 **Built:** `InternalGainsNodes.js` `SCHEDULES` holds NECB 2020 Operating Schedules A, C, G, H and J as the code
@@ -153,8 +189,9 @@ the gains are anchored and the remaining divergences point at mass and solar gai
 
 ### Where to pick up next (cold-start one-liner)
 
-Every occupancy has its schedule (session 5). Next, as §6 lists: tranche 3, S09 showing the code's figure beside
-its own (S1, S3), and the equipment row's hover (S2). The S02 Space Type (`e_12`) could later refine the schedule.
+Tranche 3 is built (session 6). Next, as §6 lists: tranche 4, the NBC's per-dwelling figure where `m_63` is stated
+and the occupancy is a Part 9 dwelling, shown the same way (S3). The S02 Space Type (`e_12`) could later refine the
+schedule and the type.
 
 ## 1. Goals
 
@@ -309,12 +346,12 @@ The S02 Space Type (`e_12`, ASHRAE 62.1's list, filtered by occupancy) could lat
 
 ## 6. Phase breakdown
 
-| Tranche | What                                                                               | Moves values          |
-| ------- | ---------------------------------------------------------------------------------- | --------------------- |
-| 1       | Seasonal lighting (§4.3): monthly weights, `i_71`'s lighting share, the ISO months | yes (`i_71`, TED)     |
-| 2       | Hourly profiles from the schedules in the hourly path                              | hourly only (no page) |
-| 3       | Totals per S1: the codes' hours, or S09's (bills), with the equipment row per S2   | per S1                |
-| 4       | NBC per-dwelling for Part 9 houses where `m_63` is given (S3)                      | per S3                |
+| Tranche | What                                                                                | Moves values          |
+| ------- | ----------------------------------------------------------------------------------- | --------------------- |
+| 1       | Seasonal lighting (§4.3): monthly weights, `i_71`'s lighting share, the ISO months  | yes (`i_71`, TED)     |
+| 2       | Hourly profiles from the schedules in the hourly path                               | hourly only (no page) |
+| 3       | Per S1, S09's totals stay; the code's figure shown beside them (row 72); S2's hover | no (display, built)   |
+| 4       | NBC per-dwelling for Part 9 houses where `m_63` is given (S3)                       | per S3                |
 
 Each tranche: every case on the three paths before and after; parity's fixture changed in the same PR, saying why.
 
@@ -353,4 +390,5 @@ and S7 yes (built, session 5)._
 | 2026-12-11 | —      | S1–S4 ruled yes; the overall goal recorded; tranche 1 (seasonal lighting) built and measured |
 | 2026-12-11 | #200   | Tranche 2 (hourly profiles) built; tranche 1 confined to dwelling units; S5, S6 asked        |
 | 2026-12-11 | #201   | S5, S6 ruled yes; S6 built (`g_68`); S5's mapping drafted (§4.4); S5.1–S5.8 and S7 asked     |
-| 2026-12-11 | —      | S5.1–S5.8, S7 ruled yes; schedules A, C, H, J built beside G; every occupancy mapped         |
+| 2026-12-11 | #202   | S5.1–S5.8, S7 ruled yes; schedules A, C, H, J built beside G; every occupancy mapped         |
+| 2026-12-11 | —      | Tranche 3: row 72, the NECB 2020 basis beside S09's own; the equipment hover (S2)            |
