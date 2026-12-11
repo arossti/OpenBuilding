@@ -18,7 +18,7 @@
   `node test/witness/solar-iso52010.cjs` reads ALL MATCH. Nothing reads the files yet.
 - **V11 ruled yes** (Andy): PHPP agreement is a third acceptance test. Andy named the files as 01's and 02's
   (_"Meadow folder is 01, 02 is the other one"_); their first pages (the Verification sheet) say they are **cases 03
-  and 12**, and that is how they are recorded here until Andy confirms (❓ below):
+  and 12**, confirmed by Andy (2026-12-11):
   - `TEUI 3.0/Case Study Buildings/Tandem Architecture/PHPP/Meadow Certified PHPP.xlsx` (and `.pdf`): Bouchard-Turner
     House, Hemmingford QC, Passive House Verification, climate CA0002c-Montréal → **03** Residence: PHI Classic
     (Hemmingford, PH Method).
@@ -414,8 +414,7 @@ the standard's ranges or either tool's figures.
 
 ### Still open
 
-- ❓ **The PHPP files are cases 03 and 12, not 01 and 02** (by their first pages: Hemmingford PH Classic, Tay
-  Valley PHI Low Energy)? _Recommend yes._
+None.
 
 ### Answered
 
@@ -441,6 +440,7 @@ the standard's ranges or either tool's figures.
 - **V11 ruled yes** (Andy, 2026-12-11): PHPP agreement is a third acceptance test; its files are on disk
   (▶ START HERE).
 - **V12 ruled yes** (Andy, 2026-12-11): ISO 52016-1's hourly method, the EPB workbook as witness, in place of 5R1C.
+- **The PHPP files are cases 03 and 12** (confirmed by Andy, 2026-12-11).
 - **Q21** (Andy, 2026-12-11): Option C, ruled yes; scoped here.
 
 ## 8. State architecture
