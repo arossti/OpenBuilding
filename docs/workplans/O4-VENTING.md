@@ -12,6 +12,31 @@
 
 ## 0. Cold-start handoff (read this first)
 
+### Status as of 2026-12-11 (session 3: Phase 1 built, hourly solar in the station files)
+
+- **Branch / PR**: `O4-venting-phase1-solar`. V10 ruled yes; #181 and #182 merged.
+- **What landed** (Phase 1, §4.4):
+  - The station builder and its chain moved in from andy-rnd (`build_station_files.py`, `power_monthly.py`,
+    `c2_geocode.py`, `c2_station_match.py` + its test), its inputs in `tools/climate/data/` (`data/` is the
+    gitignored staging folder here). Before anything was added, the port rebuilt all 314 stations' `.json` and `.bin`
+    and `ClimateStations.js` byte for byte.
+  - `tools/climate/solar_hourly.py`: `climate/stations/<id>.sol`, the hour's GHI, DNI and DHI as Int16 W/m²,
+    52,560 bytes a station, 16 MB in all; each `.json` gains `tz` (and the TMY test sites `solar_time`). Nothing
+    else in a `.json` moved.
+  - `src/core/SolarISO52010.js`: `iso52010.py` ported to JS (not loaded by any page yet).
+  - `test/witness/solar-iso52010.cjs`: **ALL MATCH** at 316 stations (the two local 140 test sites included). JS
+    against Python on the same file: worst 9e-14 kWh/m². JS against the table at the 286 CWEC stations: worst
+    0.005 kWh/m², the table's rounding. At the 28 NASA POWER stations the composite typical year departs from the
+    20-year table by up to 33 kWh/m² in a month (7.7 % of a year on the worst face), reported, not tested.
+  - `node test/witness/parity.cjs`: ALL MATCH. The Python tests (`test_iso52010`, `test_cwec_monthly`,
+    `test_c2_station_match`) pass.
+- **Andy, the same evening:**
+  - _"PV energy contributions can and should be negated for ASHRAE 140 methods, as that is a netting zero strategy
+    140 does not care about."_ (Recorded in O4-140 §0.)
+  - _"we match PHPP when we look at the top two case studies 01 and 02, so if ASHRAE 140 pushes us out of bounds of
+    our previous TEUI, etc. we need to consider what to do about that."_ _"Yet PHPP claimed compliance with 140 per
+    that Charron 140 study."_ Read the same evening: §4.6, and ❓ V11.
+
 ### Status as of 2026-12-11 (session 2: V1–V9 ruled; the station factors measured)
 
 - **Andy ruled V1–V9 yes** (2026-12-11), with three additions:
@@ -82,7 +107,8 @@ it one stated input: **above a set temperature the occupants open the windows, a
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 1: hourly solar in the station files (§6), started 2026-12-11. Nothing reads it, so parity cannot move.
+Phase 1 is built (session 3 above). NEXT: Andy answers V11; then Phase 2, `HourlyBalance.js` in node, starting
+from ISO 13790's text for 5R1C (to be obtained).
 
 ---
 
@@ -206,9 +232,9 @@ horizontal), summed by `iso52010.py` from the hourly source. Two ways to put the
 §4.6 step 1 left the same choice open):
 
 - **(a) The 9 surfaces per hour,** Int16 W/m², in a separate file fetched only when the hourly method is chosen:
-  158 KB a station, about 100 MB over the 632 stations, in git and deployed. No new solar code: the irradiance is
+  158 KB a station, about 50 MB over the 314 stations, in git and deployed. No new solar code: the irradiance is
   `iso52010.py`'s, already validated.
-- **(b) GHI, DNI and DHI per hour** in the same way: 53 KB a station, about 33 MB in all. Perez is ported to JS
+- **(b) GHI, DNI and DHI per hour** in the same way: 53 KB a station, about 16 MB in all (built: V3). Perez is ported to JS
   (`iso52010.py`'s `irradiance`, about 100 lines) and tested exhaustively: summed by month, the JS port must
   reproduce the `.json`'s `sol_*` at every CWEC station to its rounding. It also gives any tilt, which a pitched
   roof's skylight or a later obstruction model will need.
@@ -286,6 +312,44 @@ path** (V8, after Phase 3), not before. Until then the NRC path keeps the table,
 with it. Phase 4 still measures the NRC path on station factors (in the page, no code edited) so that the bill ratios
 are seen before the ruling.
 
+### 4.6 How PHPP and HOT2000 met Class II (read 2026-12-11)
+
+The two precedents in the 140 folder, read for Andy's question (PHPP "claimed compliance"). Described here without
+the standard's ranges or either tool's figures.
+
+- **PHPP 9.6 against 140-2017** (Charron, 23 January 2019). Class II only (Class I is for hourly tools). Every one
+  of the 21 heating cases fell inside its acceptance ranges; one cooling case missed (L155A, PHPP's overhang
+  shading). The ranges were Annex B22's: per case the larger of a 93 % confidence interval of three reference
+  programs (BLAST 3.0, DOE-2.1E, SERIES 5.7, the original HERS BESTEST set) or their minimum and maximum widened by
+  ±4 MBtu. With three programs, the widening is a large share of each range. PHPP sat in the upper half of most
+  L-series heating ranges.
+  - **Its one declared equivalent input was thermal capacity.** PHPP's minimum specific capacity is above the light
+    test building's real one, so PHPP's procedure value was entered; rerun with the real capacities it still fell
+    within the ranges (shown in figures only). With its procedure values it credited the P-series' mass about half
+    as much as the reference programs did.
+  - **Silent on:** how PHPP processed the TMY weather and irradiance, its η, frame and angular factors, internal
+    gains, infiltration, set points, window opening, and whether a surplus is stored or lost.
+- **HOT2000 v11.3 against 140-2014** (Parekh, Charron et al., eSim 2018). Monthly, from curve-fits to hourly
+  simulations at five Canadian locations. 16 of 20 heating cases in range, all within 10 %, against the reference
+  range widened by ±4 MBtu only. The authors say the south-window cases are "at the limit (or beyond)" of what
+  HOT2000 was designed for: window area over 20 % of floor area, and test weather whose winter insolation is "two
+  to three times what is typical for Canada". It credited mass about 30 % more than the references for heating.
+  Silent on the 40–60 % and the hot-box studies.
+
+**What it means for O4, as understood (Andy to correct):**
+
+- **A monthly utilisation method passes Class II heating.** PHPP did, as O4's "ISO 52016-1" option did in tranche D
+  (18 of 21). Neither report holds a method to utility bills, so PHPP's pass says nothing against the bills'
+  evidence (principle 1).
+- **The HOT2000 authors name the same gap from the Canadian side.** Colorado Springs' winter sun is two to three
+  times a Canadian winter's. A method calibrated to Canadian houses (HOT2000's curve-fits, O4's Toronto table) meets
+  the limit of its calibration there. Per-station solar (Phase 1) lets O4 see Colorado's sun; the venting decides
+  how much of it is usable.
+- **Andy's point on 01 and 02** (O4 matches PHPP there): if O4's NRC path matches PHPP on those buildings while PHPP
+  passes 140 and the NRC path does not, the difference lies in what the 140 building stresses (a sunny site, large
+  glass, light mass) more than in the buildings both tools agree on. The hourly method should keep that agreement:
+  ❓ V11.
+
 ## 5. Architecture sketch
 
 ### 5.1 File / data shape
@@ -307,7 +371,7 @@ are seen before the ruling.
 | Phase | Scope                                                                                                                                                                                                                                                                                                                                                                                   | Moves existing results? | Status      |
 | ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------: | ----------- |
 | 0     | Andy rules §7 (V1–V9)                                                                                                                                                                                                                                                                                                                                                                   |            —            | open        |
-| 1     | **Hourly solar in the station files:** the builder into `tools/climate/`; every station rebuilt with hourly solar (V3); the check against the `.json`'s monthly `sol_*` at every station; the two test sites too (local, Q13)                                                                                                                                                           |           no            | not started |
+| 1     | **Hourly solar in the station files:** the builder into `tools/climate/`; every station rebuilt with hourly solar (V3); the check against the `.json`'s monthly `sol_*` at every station; the two test sites too (local, Q13)                                                                                                                                                           |           no            | **built**   |
 | 2     | **`HourlyBalance.js`**, pure and tested in node: energy closes every hour (gains − losses − heating + vented = Δ stored); with no solar and no gains, the year's loss equals Σ U·A × (set point − dry bulb); venting off never vents; a heavier mass never vents more; warm-up settled. A witness for 5R1C itself is to be found (an open implementation or the standard's own example) |           no            | not started |
 | 3     | **Measurement, no UI:** the module run in the page on every case study (venting on) and the 21 Class II heating cases (venting off), by the measuring tools of O4-140 §0 (in-page, no edit). Tabulated: `h_10` ÷ `k_10`, TED, vented heat, effective utilisation, by S05 typology; 140 figures private. **Andy rules on this table**                                                    |      no (measured)      | not started |
 | 4     | **The station factors** (§4.5): the NRC path on station factors, measured in the page beside Phase 3; the table retires per V10                                                                                                                                                                                                                                                         |      no (measured)      | not started |
@@ -316,7 +380,7 @@ are seen before the ruling.
 
 **Cost drivers**, named before any estimate:
 
-- Phase 1: rebuilding 632 stations from the local sources (the POWER composite years included), and, under V3 (b),
+- Phase 1: rebuilding 314 stations from the local sources (the POWER composite years included), and, under V3 (b),
   the Perez port's exhaustive check.
 - Phase 2: taking 5R1C from the standard's text, not memory, and finding an independent witness for it.
 - Phase 3: two runs per case (on and off) across the case studies and the 21 heating cases, and Andy's reading of the
@@ -326,7 +390,9 @@ are seen before the ruling.
 
 ### Still open
 
-None.
+- ❓ **V11 A third acceptance test: PHPP.** Where a case study has a PHPP result (Andy: 01 and 02), the hourly
+  method with venting on stays at least as near it as O4 is today, tabulated beside the bill ratios. _Recommend
+  yes_; it needs the PHPP figures for 01 and 02 (where are they kept?).
 
 ### Answered
 
@@ -348,6 +414,7 @@ None.
   old table and its two locations go (§4.5; when, V10).
 - **The zone > 6 tier's source** (Andy, 2026-12-11): ArchiCAD / StruSoft annual modelling for Iqaluit.
 - **Hourly first in O4, then ABCD** (Andy, 2026-12-11): principle 5.
+- **PV in 140 runs** (Andy, 2026-12-11): negated (O4-140 §0).
 - **Q21** (Andy, 2026-12-11): Option C, ruled yes; scoped here.
 
 ## 8. State architecture
@@ -379,3 +446,4 @@ harness only (1 MBtu = 293.07107 kWh).
 | ---------- | ------ | --------------------------------------------------------------- |
 | 2026-12-11 | —      | Written from O4-140 §0's brief, before any code; V1–V9 for Andy |
 | 2026-12-11 | —      | V1–V9 ruled; limit = S03 `h_24`; station factors measured; V10  |
+| 2026-12-11 | —      | Phase 1 built: hourly solar (.sol), JS ISO 52010-1; §4.6; V11   |

@@ -27,6 +27,7 @@ Run from this repo's root; `<out>` is any folder for screenshots:
     node test/witness/f280-run.cjs <case inputs dir> <out dir> --annexj ../andy-rnd/test/fixtures/f280-annex-j.json
     node test/witness/f280-summary.cjs <out>       # S21's calculation summary sheet (F280 Annex D / Table E.1)
     node test/witness/easy-expert.cjs <out>        # Easy / Expert: the pill, the Cell IDs, Help; no column letters
+    node test/witness/solar-iso52010.cjs           # node only, no server: the JS ISO 52010-1 port at every station
 
 The printed report (2026-11-29): `print/` prints the page, every section expanded and every diagram activated,
 through Chrome and through the system WebKit (Safari's engine and print path, by `wkprint.swift`: Playwright's
@@ -85,6 +86,11 @@ What each must show:
   page holds, and every hosted opening against its wall and overhang. **The case files, the Annex J fixture and
   the results are private (values derived from CSA F280-12): keep all three outside this public repository.**
   The script holds none of them. `--only <regex>` runs some cases, `--jobs <n>` sets the parallel contexts.
+- `solar-iso52010.cjs`: `ALL MATCH` (about a minute, no browser or server). O4-VENTING Phase 1: the JS port of
+  ISO 52010-1 / Perez (`src/core/SolarISO52010.js`) on every station's hourly solar (`climate/stations/<id>.sol`).
+  Its monthly sums equal the station table's `sol_*` at every CWEC station (to the table's 0.01 kWh/m²), and the
+  Python's (`tools/climate/solar_hourly.py`) on the same file everywhere (to 1e-6). A NASA POWER station's spread
+  against its 20-year table is reported, not tested.
 - `display-format.cjs`: `Target changed by a round trip: 0 | Reference: 0` and `long decimals shown: 0` on the
   default project and on case 03 (F280); S04's bill reads `132,938.00`, S21's wall U `0.149`.
 - `f280-summary.cjs <out>`: `ALL PASS`. The sheet lists Table E.1's 64 fields in order, each with a value, not
