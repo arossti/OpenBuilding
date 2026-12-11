@@ -21,8 +21,9 @@
 > **2026-12-11, Phase 3b MEASURED** (O4-140 §0, "Q23 measured across the case studies … Phase 3b"):
 > `hourly-phase3.cjs --cases` runs the 21 Class II heating cases on the hourly balance, venting off: 13 in range, 6
 > within ±4 MBtu, L200A high, P110A low (the monthly ISO option: 18 in, 3 within ±4). The heavy P-cases run 20–27 %
-> below the monthly need (the hourly mass, V13, untested until now). The single panes need ❓ O4-140 Q25
-> (`--films-yield`). Next: Q25 and Q26 ruled, then the heavy cases' mass.
+> below the monthly need (the hourly mass, V13, untested until now). The single panes: O4-140 Q25
+> (ruled yes and built in `HourlyBalance.js`). Q26 ruled yes: S09 to the NBC's and NECB's schedules. Next: the
+> heavy cases' mass.
 
 **Phase 3a is done** (branch `O4-venting-phase3a`): `test/witness/hourly-phase3.cjs` runs the hourly balance in the
 page on all 17 case-study files, with no change to `src/`, and the result is §4.8. **The finding, plainly:** venting

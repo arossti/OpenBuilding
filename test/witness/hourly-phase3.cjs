@@ -75,13 +75,8 @@ const CASES_DIR = path.join(ROOT, "src/template/case-studies");
 const KWH_PER_MBTU = 293.07107;
 const NO_BILL_RATIO = /^(09|10)-/;
 const CASES_140 = opt("cases", null);
-// --films-yield: a measurement of a method question, not a method (O4-140 Q25). HourlyBalance refuses a window whose
-// U leaves no resistance after ISO's surface films (1/U < R_si + R_se = 0.1725 m2K/W, so U above 5.80): the 140
-// cases' single panes are 5.90 air-to-air, with the standard's own, thinner films. With this flag the page gets a
-// copy of HourlyBalance.js in which such a WINDOW keeps its stated U exactly: its pane takes 0.003 m2K/W (3 mm of
-// glass) and its four film coefficients are scaled up together to give the rest. Every window it touches is listed.
-const FILMS_YIELD = args.includes("--films-yield");
-if (FILMS_YIELD) args.splice(args.indexOf("--films-yield"), 1);
+// A window whose U is above ISO's films (the 140 cases' single panes) keeps its stated U in HourlyBalance itself
+// (O4-140 Q25, built 2026-12-11; the flag --films-yield that measured it is retired): each is named in filmsYield.
 // Class II heating cases (§12.2.2-12.2.3), all heated on Colorado Springs (§12.2.1.1)
 const HEATING_140 = [
   "L100A",
@@ -267,6 +262,7 @@ const HOURLY = () => {
         return {
           ted: r.ted,
           vented: r.vented,
+          filmsYield: r.filmsYield,
           hoursAboveLimit: r.hoursAboveLimit,
           tedEnvelope: H.year(b, station, solar, { venting, ventilation: false }).ted,
           monthsHeat: r.months.map((x) => x.heat),
@@ -315,27 +311,6 @@ const PLACE = (city) => {
   if (city === null) return pick("d_19", "A140");
   pick("h_19", city);
 };
-
-// --films-yield's copy of HourlyBalance.js (above); refuses if the source no longer reads as expected
-function filmsYield() {
-  const src = fs.readFileSync(path.join(ROOT, "src/core/HourlyBalance.js"), "utf8");
-  const from = `    const rc = 1 / U - 1 / (hci + H_RI) - 1 / (H_CE + H_RE);
-    if (!(rc > 0)) {`;
-  const to = `    const films = 1 / (hci + H_RI) + 1 / (H_CE + H_RE);
-    let rc = 1 / U - films;
-    let y = 1;
-    if (!(rc > 0.003) && kind === "W") {
-      y = films / (1 / U - 0.003);
-      rc = 0.003;
-      (root.__filmsYield = root.__filmsYield || []).push({ name, U, scale: y });
-    }
-    if (!(rc > 0)) {`;
-  const from2 = "const base = { name, A, U, h_ci: hci, h_ri: H_RI, h_ce: H_CE, h_re: H_RE, F_sk: fSky, R_c: rc };";
-  const to2 =
-    "const base = { name, A, U, h_ci: hci * y, h_ri: H_RI * y, h_ce: H_CE * y, h_re: H_RE * y, F_sk: fSky, R_c: rc };";
-  if (!src.includes(from) || !src.includes(from2)) throw new Error("--films-yield: HourlyBalance.js has changed");
-  return src.replace(from, to).replace(from2, to2);
-}
 
 // the Target row (line 2) of a case file with --set's values in place; refuses an id the header does not have
 function withSet(text, file) {
@@ -391,8 +366,7 @@ async function runCase(browser, file) {
   );
   await defaultCase;
   for (const f of ["SolarISO52010", "HourlyISO52016", "HourlyBalance"]) {
-    if (f === "HourlyBalance" && FILMS_YIELD) await page.addScriptTag({ content: filmsYield() });
-    else await page.addScriptTag({ path: path.join(ROOT, `src/core/${f}.js`) });
+    await page.addScriptTag({ path: path.join(ROOT, `src/core/${f}.js`) });
   }
   await page.evaluate(WRAP, [GLASS, INTERNAL, INTERNAL_WM2]);
   const settle = async (isOurs, what) => {
@@ -439,7 +413,7 @@ async function runCase(browser, file) {
       },
       today: { target: today.target },
       hourly: { target: t },
-      filmsYield: await page.evaluate(() => [...new Map((window.__filmsYield || []).map((x) => [x.name, x])).values()]),
+      filmsYield: t.off ? t.off.filmsYield : null,
       page_errors: errors
     };
     await ctx.close();
@@ -586,7 +560,6 @@ async function runCase(browser, file) {
       internal: INTERNAL,
       internalWm2: INTERNAL_WM2,
       set: SET,
-      filmsYield: FILMS_YIELD,
       run_at: new Date().toISOString(),
       commit: git("rev-parse HEAD"),
       branch: git("rev-parse --abbrev-ref HEAD"),
