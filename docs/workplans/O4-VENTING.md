@@ -12,6 +12,31 @@
 
 ## 0. Cold-start handoff (read this first)
 
+### ▶ START HERE (handoff, 2026-12-11 end; main after #183 + this PR)
+
+- **Phase 1 is merged** (#183): every station has its hourly sun (`.sol`), `SolarISO52010.js` ports ISO 52010-1,
+  `node test/witness/solar-iso52010.cjs` reads ALL MATCH. Nothing reads the files yet.
+- **V11 ruled yes** (Andy): PHPP agreement is a third acceptance test. Andy named the files as 01's and 02's
+  (_"Meadow folder is 01, 02 is the other one"_); their first pages (the Verification sheet) say they are **cases 03
+  and 12**, confirmed by Andy (2026-12-11):
+  - `TEUI 3.0/Case Study Buildings/Tandem Architecture/PHPP/Meadow Certified PHPP.xlsx` (and `.pdf`): Bouchard-Turner
+    House, Hemmingford QC, Passive House Verification, climate CA0002c-Montréal → **03** Residence: PHI Classic
+    (Hemmingford, PH Method).
+  - `…/Tandem Architecture/PHPP/2020.03.06_KA_PHPP (RDH+EB).xlsx`: Ransom Hodges & Kuchinad Residence, Tay Valley
+    ON, PHI Low Energy Building Verification, climate CA0004b-Ottawa → **12** Residence: PHI Low Energy (PH Method).
+  - Both in iCloud "2022 | Open Building". Next: tabulate each PHPP's heating demand beside O4's for its case.
+- **Phase 2's reference, found at the end of the session.** No ISO 13790 text is on disk (searched by name; Andy
+  remembered a "reference standards" folder, which holds no ISO). What is on disk, in iCloud
+  `00 CERTIFICATIONS/ISO 52016-1 2023-10-04/`, is the EPB Center's `Demo_ISO_52016-1_v2.92_Soff_Ath_HECO_2023-10-04.xlsm`,
+  the same workbook `CoolingISO52016.js` was built from. Besides the monthly sheets (`Calc_H_m`, `Calc_C_m`) it
+  carries the **hourly** method (`Input_t`, `ClimDat_t`, `Output_t`, `Method_calculation`), a sheet `AdaptW`
+  (not yet read: possibly adaptive window opening, which would bear on V4), and its README says BESTEST 600, 640,
+  900 and 940 files are to follow. ❓ V12 below.
+- **V12 ruled yes** (Andy, 2026-12-11): Phase 2 follows ISO 52016-1's hourly method, with the EPB workbook's hourly
+  output as its witness. ISO 13790 is not needed (Andy is asking about a copy; it would be background only).
+- **NEXT:** Phase 2, `HourlyBalance.js` in node: first read the workbook's hourly sheets (`Method_calculation`,
+  `Input_t`, `Output_t`) and `AdaptW`, and write down the node structure before coding.
+
 ### Status as of 2026-12-11 (session 3: Phase 1 built, hourly solar in the station files)
 
 - **Branch / PR**: `O4-venting-phase1-solar`. V10 ruled yes; #181 and #182 merged.
@@ -107,8 +132,7 @@ it one stated input: **above a set temperature the occupants open the windows, a
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 1 is built (session 3 above). NEXT: Andy answers V11; then Phase 2, `HourlyBalance.js` in node, starting
-from ISO 13790's text for 5R1C (to be obtained).
+Read ▶ START HERE above. NEXT: Phase 2.
 
 ---
 
@@ -390,9 +414,7 @@ the standard's ranges or either tool's figures.
 
 ### Still open
 
-- ❓ **V11 A third acceptance test: PHPP.** Where a case study has a PHPP result (Andy: 01 and 02), the hourly
-  method with venting on stays at least as near it as O4 is today, tabulated beside the bill ratios. _Recommend
-  yes_; it needs the PHPP figures for 01 and 02 (where are they kept?).
+None.
 
 ### Answered
 
@@ -415,6 +437,10 @@ the standard's ranges or either tool's figures.
 - **The zone > 6 tier's source** (Andy, 2026-12-11): ArchiCAD / StruSoft annual modelling for Iqaluit.
 - **Hourly first in O4, then ABCD** (Andy, 2026-12-11): principle 5.
 - **PV in 140 runs** (Andy, 2026-12-11): negated (O4-140 §0).
+- **V11 ruled yes** (Andy, 2026-12-11): PHPP agreement is a third acceptance test; its files are on disk
+  (▶ START HERE).
+- **V12 ruled yes** (Andy, 2026-12-11): ISO 52016-1's hourly method, the EPB workbook as witness, in place of 5R1C.
+- **The PHPP files are cases 03 and 12** (confirmed by Andy, 2026-12-11).
 - **Q21** (Andy, 2026-12-11): Option C, ruled yes; scoped here.
 
 ## 8. State architecture
@@ -442,8 +468,9 @@ harness only (1 MBtu = 293.07107 kWh).
 
 ## Appendix — Changelog
 
-| Date       | Commit | Change                                                          |
-| ---------- | ------ | --------------------------------------------------------------- |
-| 2026-12-11 | —      | Written from O4-140 §0's brief, before any code; V1–V9 for Andy |
-| 2026-12-11 | —      | V1–V9 ruled; limit = S03 `h_24`; station factors measured; V10  |
-| 2026-12-11 | —      | Phase 1 built: hourly solar (.sol), JS ISO 52010-1; §4.6; V11   |
+| Date       | Commit | Change                                                           |
+| ---------- | ------ | ---------------------------------------------------------------- |
+| 2026-12-11 | —      | Written from O4-140 §0's brief, before any code; V1–V9 for Andy  |
+| 2026-12-11 | —      | V1–V9 ruled; limit = S03 `h_24`; station factors measured; V10   |
+| 2026-12-11 | —      | Phase 1 built: hourly solar (.sol), JS ISO 52010-1; §4.6; V11    |
+| 2026-12-11 | —      | #183 merged; V11 yes; Phase 2's reference found; V12; START HERE |
