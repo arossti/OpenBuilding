@@ -133,6 +133,37 @@ const check = (ok, what) => {
   );
 }
 
+// 5. Q25: a single pane (U 5.90, above ISO's films) keeps its stated U, and is named; an opaque element is refused.
+{
+  const b = house("Pt.9 Res. Stick Frame");
+  b.air = b.air.map((e) => (e.key === "windowSouth" ? { ...e, U: 5.8997 } : e));
+  const { model: m, filmsYield } = T.HourlyBalance.build(b, station, solar);
+  const w = m.elements.find((e) => e.name === "windowSouth");
+  const R = 1 / (w.h_ci + w.h_ri) + w.R_c + 1 / (w.h_ce + w.h_re);
+  const stated = 5.8997 * (1 + b.tbPercent / 100); // the element's U carries the thermal-bridge penalty
+  check(
+    Math.abs(1 / R - stated) < 1e-9 && filmsYield.length === 1 && filmsYield[0].name === "windowSouth",
+    `single pane: U ${(1 / R).toFixed(4)} kept (stated 5.8997 x ${1 + b.tbPercent / 100} = ${stated.toFixed(4)}), R_c ${w.R_c}, films x${filmsYield[0]?.filmScale.toFixed(4)}; ` +
+      `named: ${filmsYield.map((x) => x.name).join(", ")}`
+  );
+  const n = T.HourlyBalance.year(b, station, solar, { venting: false });
+  check(
+    n.filmsYield.length === 1 && n.ted > 0,
+    `single pane: the year runs (TED ${n.ted.toFixed(0)} kWh), the window named`
+  );
+  const okHouse = T.HourlyBalance.build(house("Pt.9 Res. Stick Frame"), station, solar);
+  check(okHouse.filmsYield.length === 0, "a double-glazed house: no window yields");
+  let refused = null;
+  try {
+    const o = house("Pt.9 Res. Stick Frame");
+    o.air = o.air.map((e) => (e.key === "wallNorth" ? { ...e, U: 6.5 } : e));
+    T.HourlyBalance.build(o, station, solar);
+  } catch (e) {
+    refused = String(e.message);
+  }
+  check(!!refused && /wallNorth/.test(refused), `an opaque element with no room for its films is refused: ${refused}`);
+}
+
 // 3, 4. The year, each typology, venting off and on; the monthly ISO option beside it.
 const rows = [];
 for (const typ of ["Pt.9 Res. Stick Frame", "Pt.9 Small Mass Timber", "Pt.3 Concrete"]) {

@@ -27,7 +27,11 @@
  *    vent to `b.setpoint` (S03's cooling set point h_24, V5) when the outdoor air is cooler.
  *
  * The year is preceded by its own December as warm-up, from 20 C (as the EPB workbook).
- * Refuses, naming the row, any element whose U leaves no room for its surface films.
+ * A window whose U leaves less than a pane's resistance after its surface films (1/U - films
+ * below 0.003 m2K/W, U above about 5.7 W/m2K: a single pane, as 140's, or a renovation's) keeps
+ * its stated U (O4-140 Q25, Andy 2026-12-11): its pane takes 0.003 m2K/W (3 mm of glass) and its
+ * four film coefficients rise together to give the rest. Each is named in the result
+ * (`filmsYield`). Any other element whose U leaves no room for its films is refused, by name.
  */
 (function () {
   "use strict";
@@ -71,12 +75,33 @@
     return avg;
   }
 
-  function element(name, kind, A, U, hci, fSky, sun, kappa) {
-    const rc = 1 / U - 1 / (hci + H_RI) - 1 / (H_CE + H_RE);
+  // A window's least R_c: one pane, 3 mm of glass at 1 W/mK (Q25)
+  const R_PANE = 0.003;
+
+  function element(name, kind, A, U, hci, fSky, sun, kappa, yielded) {
+    const films = 1 / (hci + H_RI) + 1 / (H_CE + H_RE);
+    let rc = 1 / U - films;
+    let y = 1;
+    if (kind === "W" && !(rc > R_PANE) && U > 0) {
+      // Q25: the stated U holds; the films yield in proportion, the pane keeps R_PANE
+      y = films / (1 / U - R_PANE);
+      rc = R_PANE;
+      if (yielded) yielded.push({ name, U, filmScale: y });
+    }
     if (!(rc > 0)) {
       throw new Error(`HourlyBalance: ${name}: U ${U.toFixed(3)} W/m2K leaves no resistance after its surface films`);
     }
-    const base = { name, A, U, h_ci: hci, h_ri: H_RI, h_ce: H_CE, h_re: H_RE, F_sk: fSky, R_c: rc };
+    const base = {
+      name,
+      A,
+      U,
+      h_ci: hci * y,
+      h_ri: H_RI * y,
+      h_ce: H_CE * y,
+      h_re: H_RE * y,
+      F_sk: fSky,
+      R_c: rc
+    };
     if (kind === "W") {
       return { ...base, subtype: "W", n_nodes: 2, h_pl: [1 / rc], kappa_pl: [0, 0], a_sol_pl: [0, 0], tau_sol: 0, sun };
     }
@@ -95,7 +120,7 @@
   /**
    * Build the network and the year's hours. station: ClimateStation's { months, hourly: { t } };
    * solar: SolarISO52010.hourly(meta, sol), W/m2 per facing. opts.ventilation = false drops
-   * ventilation (S14's d_128). Returns { model, hours } for HourlyISO52016.runIdeal.
+   * ventilation (S14's d_128). Returns { model, hours, filmsYield } for HourlyISO52016.runIdeal.
    */
   function build(b, station, solar, opts = {}) {
     const H = root.TEUI.HourlyISO52016;
@@ -107,6 +132,7 @@
     const tYear = station.months.t_mean.reduce((s, t, m) => s + t * DAYS[m], 0) / 365;
 
     const elements = [];
+    const filmsYield = [];
     for (const e of b.air) {
       if (!(e.A > 0)) continue;
       const U = e.U * tb;
@@ -120,7 +146,9 @@
           );
       } else {
         const roof = e.tilt === "roof";
-        elements.push(element(e.key, "W", e.A, U, roof ? H_CI.roof : H_CI.wall, roof ? 1 : garage ? 0 : 0.5, null));
+        elements.push(
+          element(e.key, "W", e.A, U, roof ? H_CI.roof : H_CI.wall, roof ? 1 : garage ? 0 : 0.5, null, 0, filmsYield)
+        );
       }
     }
     for (const e of b.ground) {
@@ -177,7 +205,7 @@
         theta_V: b.setpoint
       });
     }
-    return { model, hours };
+    return { model, hours, filmsYield };
   }
 
   /**
@@ -187,7 +215,7 @@
    */
   function year(b, station, solar, opts = {}) {
     const venting = opts.venting !== false;
-    const { model, hours } = build(b, station, solar, opts);
+    const { model, hours, filmsYield } = build(b, station, solar, opts);
     const months = DAYS.map(() => ({ heat: 0, vent: 0, gainsInternal: 0, gainsSolar: 0 }));
     let hoursAboveLimit = 0;
     root.TEUI.HourlyISO52016.runIdeal(model, hours, { venting }, (i, r) => {
@@ -201,7 +229,7 @@
       if (r.op > h.theta_V + 1e-9) hoursAboveLimit++;
     });
     const sum = (k) => months.reduce((s, m) => s + m[k], 0);
-    return { ted: sum("heat"), vented: sum("vent"), months, hoursAboveLimit, nodes: model.n };
+    return { ted: sum("heat"), vented: sum("vent"), months, hoursAboveLimit, nodes: model.n, filmsYield };
   }
 
   root.TEUI.HourlyBalance = { build, year, KAPPA_FROM_CM };
