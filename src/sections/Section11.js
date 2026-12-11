@@ -1466,12 +1466,11 @@ window.TEUI.SectionModules.sect11 = (function () {
       options: [{ value: "", name: "No host" }, ...OPENINGS.OPAQUE.map(r => ({ value: r.s11, name: OPENINGS.s11RowId(r) }))],
       label: `${OPENINGS.s11RowId(o)}: Host (the wall or roof it sits in)`,
     },
+    // any whole number of identical openings (Andy 2026-12-11): a dropdown of 1-50 refused a file's 63 on import
     dq: {
       fieldId: `dq_${o.s11}`,
-      type: "dropdown",
-      dropdownId: `dd_dq_${o.s11}`,
+      type: "editable",
       value: "1",
-      options: Array.from({ length: 50 }, (_, i) => ({ value: String(i + 1), name: `× ${i + 1}` })),
       label: `${OPENINGS.s11RowId(o)}: Quantity`,
     },
     // an empty one says what it takes, "W" and "H" (Andy 2026-11-25: "where are we supposed to input window dimensions?")
@@ -2115,9 +2114,16 @@ window.TEUI.SectionModules.sect11 = (function () {
       if (!cell || cell.querySelector("select")) return;
       cell.classList.add("opaque-description");
       cell.appendChild(makeSelect(`ch_${o.s11}`, "opening-host", "Host: the wall or roof this opening sits in", [["", "No host"]]));
-      cell.appendChild(
-        makeSelect(`dq_${o.s11}`, "opening-qty", "Quantity: identical openings", Array.from({ length: 50 }, (_, i) => [String(i + 1), `× ${i + 1}`]))
-      );
+      const qty = document.createElement("input");
+      qty.type = "number";
+      qty.min = "1";
+      qty.step = "1";
+      qty.inputMode = "numeric";
+      qty.className = "form-control opening-qty";
+      qty.setAttribute("data-field-id", `dq_${o.s11}`);
+      qty.title = "Quantity: identical openings (any whole number)";
+      qty.setAttribute("aria-label", `${OPENINGS.s11RowId(o)}: quantity of identical openings`);
+      cell.appendChild(qty);
     });
     // A wall's (or a roof's) + : an opening born in it (Andy 2026-11-24: up to ten windows in one wall);
     // a hosted row's - takes it out again
@@ -2239,7 +2245,20 @@ window.TEUI.SectionModules.sect11 = (function () {
     if (section && !section.hasOpaqueListener) {
       section.addEventListener("change", e => {
         const id = e.target?.getAttribute?.("data-field-id") || "";
-        if (e.target.tagName !== "SELECT" || !/^(c|cf|ch|dq)_\d+[a-z]*$/.test(id)) return;
+        const isQty = e.target.tagName === "INPUT" && /^dq_\d+[a-z]*$/.test(id);
+        if (!isQty && (e.target.tagName !== "SELECT" || !/^(c|cf|ch)_\d+[a-z]*$/.test(id))) return;
+        if (isQty) {
+          // a whole number of at least 1, or refused (the field named, the stored quantity kept): no quiet fallback
+          const q = Number(e.target.value);
+          if (!Number.isInteger(q) || q < 1) {
+            e.target.setCustomValidity("Quantity: a whole number of identical openings, 1 or more");
+            e.target.reportValidity();
+            e.target.value = String(numOrBlank(getModeValue(id)) || 1);
+            e.target.setCustomValidity("");
+            return;
+          }
+          e.target.value = String(q);
+        }
         setModeValue(id, e.target.value, "user-modified");
         const s11 = id.split("_")[1];
         if (/^(ch|dq)_/.test(id)) applyOpeningGeometry(s11);
@@ -2430,7 +2449,7 @@ window.TEUI.SectionModules.sect11 = (function () {
         }
         if (hostSelect.value !== host) hostSelect.value = host;
       }
-      const qty = document.querySelector(`select[data-field-id="dq_${o.s11}"]`);
+      const qty = document.querySelector(`input[data-field-id="dq_${o.s11}"]`);
       const q = String(numOrBlank(getModeValue(`dq_${o.s11}`)) || 1);
       if (qty && qty.value !== q) qty.value = q;
       const W = numOrBlank(getModeValue(`dl_${o.s11}`));
