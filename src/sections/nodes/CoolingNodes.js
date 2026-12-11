@@ -72,6 +72,7 @@
       `transmissionLoss.${key}.uValue`
     ]),
     ...O.ABOVE.flatMap(o => [`transmissionLoss.${o.id}.type`, `transmissionLoss.${o.id}.facing`]),
+    ...O.BELOW.map(o => `transmissionLoss.${o.id}.type`),
     "transmissionLoss.thermalBridgePenalty",
     ...GLAZING_ROWS.flatMap((row) => [
       `radiantGains.row${row}.area`,
@@ -289,7 +290,11 @@
           floorArea: parseNum(inputs["building.conditionedFloorArea"]),
           typology: inputs["building.typologySelection"],
           air: AIR_COMPONENTS.map(component),
-          ground: GROUND_COMPONENTS.map((key) => component([key, "ground", true])),
+          // a ground row's type (slab or wall below grade) is read only by the hourly balance (HourlyBalance.js)
+          ground: GROUND_COMPONENTS.map((key) => ({
+            ...component([key, "ground", true]),
+            type: typeOf(O.BELOW.find((o) => o.id === key))
+          })),
           tbPercent: parseNum(inputs["transmissionLoss.thermalBridgePenalty"], 5),
           glazing: GLAZING_ROWS.map((row) => ({
             key: `glazing${row}`,

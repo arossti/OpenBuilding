@@ -1,0 +1,162 @@
+// O4-VENTING Phase 2: src/core/HourlyBalance.js (O4's `b` on ISO 52016-1's hourly network, V13 / V14)
+// on a real station's year, in node:
+//   node test/witness/hourly-balance.cjs [station id, default 6158355 Toronto City]
+// A stand-in house (not a case study; Phase 3 runs those in the page). Checks:
+//  1. energy closes every hour: heat - vented + gains = losses + the change in stored heat;
+//  2. steady state (no sun, no gains, outdoors fixed): the heating lies between the conductance x the
+//     mean radiant and x the air temperature (the operative set point, not the air, is held);
+//  3. venting off never vents; venting on never lowers TED and vents some heat;
+//  4. a heavier mass never vents more, nor needs more heat.
+// Prints the monthly ISO 52016-1 option's TED for the same house beside the hourly figures.
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const ROOT = path.join(__dirname, "../..");
+const ctx = { window: { TEUI: {} } };
+ctx.globalThis = ctx.window;
+vm.createContext(ctx);
+for (const f of ["SolarISO52010", "CoolingISO52016", "HourlyISO52016", "HourlyBalance"]) {
+  vm.runInContext(fs.readFileSync(path.join(ROOT, `src/core/${f}.js`), "utf8"), ctx);
+}
+const T = ctx.window.TEUI;
+
+const id = process.argv[2] || "6158355";
+const base = path.join(ROOT, "climate/stations", id);
+const meta = JSON.parse(fs.readFileSync(`${base}.json`, "utf8"));
+const bin = fs.readFileSync(`${base}.bin`);
+const t = new Float32Array(8760);
+for (let k = 0; k < 8760; k++) t[k] = bin.readInt16LE(2 * k) / 10;
+const station = { meta, months: meta.months, hourly: { t } };
+const solBuf = fs.readFileSync(`${base}.sol`);
+const solar = T.SolarISO52010.hourly(
+  meta,
+  T.SolarISO52010.unpack(solBuf.buffer.slice(solBuf.byteOffset, solBuf.byteOffset + solBuf.length))
+);
+
+const house = (typology) => ({
+  setpoint: 24,
+  heatingSetpoint: 22,
+  floorArea: 150,
+  typology,
+  tbPercent: 10,
+  air: [
+    { key: "roof", tilt: "roof", opaque: true, A: 150, U: 0.15 },
+    ...["North", "East", "South", "West"].map((o) => ({
+      key: `wall${o}`,
+      tilt: "wall",
+      orientation: o,
+      opaque: true,
+      A: 40,
+      U: 0.25
+    })),
+    { key: "doors", tilt: "wall", opaque: false, A: 4, U: 1.0 },
+    { key: "windowSouth", tilt: "wall", opaque: false, A: 12, U: 1.4 },
+    { key: "windowNorth", tilt: "wall", opaque: false, A: 4, U: 1.4 },
+    { key: "windowEast", tilt: "wall", opaque: false, A: 4, U: 1.4 },
+    { key: "windowWest", tilt: "wall", opaque: false, A: 4, U: 1.4 }
+  ],
+  ground: [{ key: "slab", type: "slabOnGrade", A: 150, U: 0.3 }],
+  glazing: [
+    { key: "g1", A: 12, shgc: 0.45, winterShading: 0, orientation: "South" },
+    { key: "g2", A: 4, shgc: 0.45, winterShading: 0, orientation: "North" },
+    { key: "g3", A: 4, shgc: 0.45, winterShading: 0, orientation: "East" },
+    { key: "g4", A: 4, shgc: 0.45, winterShading: 0, orientation: "West" }
+  ],
+  ventLs: 40,
+  hrvPercent: 75,
+  leakLs: 10,
+  internalKWh: 4000
+});
+
+let fails = 0;
+const check = (ok, what) => {
+  if (!ok) fails++;
+  console.log(`${ok ? "ok  " : "FAIL"} ${what}`);
+};
+
+// 1. Energy closure, every hour of the year (warm-up included), venting on.
+{
+  const b = house("Pt.9 Res. Stick Frame");
+  const { model: m, hours } = T.HourlyBalance.build(b, station, solar);
+  const z = m.zone;
+  let old = new Float64Array(m.n).fill(20);
+  let worst = 0;
+  T.HourlyISO52016.runIdeal(m, hours, { venting: true }, (i, r) => {
+    const h = hours[i];
+    const th = r.theta;
+    let stored = (z.C_int * (th[0] - old[0])) / h.dt;
+    let gains = r.heat - r.vent + h.phi_int + h.phi_sol_extra;
+    let losses = h.H_ve * (th[0] - h.theta_sup) + z.H_tb * (th[0] - h.theta_e);
+    m.elements.forEach((e, k) => {
+      for (let p = 0; p < e.n_nodes; p++) {
+        const j = m.first[k] + p;
+        stored += (e.A * e.kappa_pl[p] * (th[j] - old[j])) / h.dt;
+        gains += e.A * e.a_sol_pl[p] * h.I_sol[k];
+      }
+      const j1 = m.first[k];
+      if (e.subtype === "GR") losses += (e.A * (th[j1] - e.theta_gr)) / e.R_gr_ve;
+      else losses += e.A * ((e.h_ce + e.h_re) * (th[j1] - h.theta_e) + e.F_sk * e.h_re * z.delta_theta_er);
+    });
+    worst = Math.max(worst, Math.abs(gains - losses - stored));
+    old = th;
+  });
+  check(worst < 1e-6, `energy closes every hour (worst ${worst.toExponential(2)} W, ${m.n} nodes)`);
+}
+
+// 2. Steady state: no sun, no gains, 0 C outdoors and ground, 30 days.
+{
+  const b = house("Pt.9 Res. Stick Frame");
+  const { model: m, hours } = T.HourlyBalance.build(b, station, solar);
+  m.elements.forEach((e) => e.subtype === "GR" && (e.theta_gr = 0));
+  const flat = hours.slice(0, 720).map((h) => ({
+    ...h,
+    theta_e: 0,
+    theta_sup: 0,
+    phi_int: 0,
+    phi_sol_extra: 0,
+    I_sol: h.I_sol.map(() => 0)
+  }));
+  m.zone.delta_theta_er = 0;
+  let last = null;
+  T.HourlyISO52016.runIdeal(m, flat, {}, (i, r) => (last = r));
+  const UA = m.elements.reduce((s, e) => s + e.A * e.U, 0) + flat[0].H_ve;
+  // The OPERATIVE temperature is held (V14): with half the heat convective the air sits above it and
+  // the surfaces below, so each path's loss is U A times a temperature between the two.
+  const lo = UA * Math.min(last.air, last.mrt);
+  const hi = UA * Math.max(last.air, last.mrt);
+  check(
+    last.heat >= lo && last.heat <= hi,
+    `steady state: heat ${last.heat.toFixed(1)} W within U·A x (mean radiant ${last.mrt.toFixed(2)} .. air ` +
+      `${last.air.toFixed(2)} C) = ${lo.toFixed(1)} .. ${hi.toFixed(1)} W; U·A x the set point ` +
+      `${(UA * b.heatingSetpoint).toFixed(1)} W`
+  );
+}
+
+// 3, 4. The year, each typology, venting off and on; the monthly ISO option beside it.
+const rows = [];
+for (const typ of ["Pt.9 Res. Stick Frame", "Pt.9 Small Mass Timber", "Pt.3 Concrete"]) {
+  const b = house(typ);
+  const t0 = Date.now();
+  const off = T.HourlyBalance.year(b, station, solar, { venting: false });
+  const on = T.HourlyBalance.year(b, station, solar, { venting: true });
+  const ms = (Date.now() - t0) / 2;
+  const monthly = T.CoolingISO52016.heatingYear(b, station.months).ted;
+  rows.push({ typ, off, on, monthly, ms });
+  console.log(
+    `${typ.padEnd(24)} TED hourly vent off ${off.ted.toFixed(0)}, on ${on.ted.toFixed(0)} kWh ` +
+      `(vented ${on.vented.toFixed(0)} kWh; ${off.hoursAboveLimit} h above ${b.setpoint} C with no venting); ` +
+      `monthly ISO ${monthly.toFixed(0)} kWh; ${ms.toFixed(0)} ms a year`
+  );
+  check(off.vented === 0, `${typ}: venting off vents nothing`);
+  check(on.ted >= off.ted - 1e-6 && on.vented > 0, `${typ}: venting on raises TED and vents heat`);
+}
+for (let i = 1; i < rows.length; i++) {
+  const [a, b] = [rows[i - 1], rows[i]];
+  check(
+    b.on.vented <= a.on.vented + 1e-6 && b.on.ted <= a.on.ted + 1e-6,
+    `heavier (${b.typ}) vents no more and needs no more heat than ${a.typ}`
+  );
+}
+console.log(fails ? `${fails} FAILED` : "ALL PASS");
+process.exit(fails ? 1 : 0);
