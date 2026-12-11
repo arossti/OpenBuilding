@@ -4,8 +4,20 @@
  * View menu (fillToolsMenu) and for Take Off's ecosystem map (js/ecosystem-map.mjs), so a tool is named, ordered
  * and linked the same way everywhere.
  *
- * `parent` marks a Builder as OBJECTIVE's: indented under it in a menu, inside its hyperedge on the map.
+ * `parent` marks a Builder as OBJECTIVE's: indented under it in a menu, inside its hyperedge on the map, and
+ * opened in a popup over the page (js/builder-popup.mjs), never in a tab of its own (Andy 2026-12-10).
  */
+
+import { openBuilder } from "./builder-popup.mjs";
+
+/** A click on a Builder's link opens it in the popup; ⌘- or Ctrl-click still gives it a tab of its own */
+export function popupOnClick(el, app, href) {
+  el.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    openBuilder(href, app.name);
+  });
+}
 
 export const APPS = [
   {
@@ -16,7 +28,7 @@ export const APPS = [
     href: "https://openbuilding.ca",
     icon: "lucide-house",
     external: true,
-    role: "The blog and learning resources: why these tools measure what they measure."
+    role: "The blog and learning resources."
   },
   {
     id: "takeoff",
@@ -25,7 +37,7 @@ export const APPS = [
     name: "Take Off, Eh!",
     href: "takeoffeh.html",
     icon: "lucide-ruler-dimension-line",
-    role: "Measures a building from its PDF drawings: walls, windows, doors, roofs, floors, stairs and the structural grid. First, when there are drawings and no model."
+    role: "Measures a building from its PDF drawings: walls, openings, roofs, floors, stairs and the grid. First, when there are drawings and no model."
   },
   {
     id: "objective",
@@ -44,7 +56,7 @@ export const APPS = [
     href: "builders/material-builder.html",
     icon: "lucide-brick-wall",
     parent: "objective",
-    role: "Materials with their physical properties, embodied carbon with its EPD sources, and prices."
+    role: "Physical properties, embodied carbon with its EPD sources, and prices."
   },
   {
     id: "assemblies",
@@ -55,7 +67,7 @@ export const APPS = [
     href: "builders/assembly-builder.html",
     icon: "lucide-layers",
     parent: "objective",
-    role: "Wall, roof and floor assemblies layer by layer: RSI, embodied carbon and cost per m²."
+    role: "Wall, roof and floor assemblies: RSI, embodied carbon and cost per m²."
   },
   {
     id: "sections",
@@ -66,7 +78,7 @@ export const APPS = [
     href: "builders/section-builder.html",
     icon: "lucide-drafting-compass",
     parent: "objective",
-    role: "Junctions drawn in section from the assemblies: eave, typical floor and footing."
+    role: "Junctions in section: eave, typical floor and footing."
   },
   {
     id: "openings",
@@ -77,7 +89,7 @@ export const APPS = [
     href: "builders/opening-builder.html",
     icon: "lucide-door-open",
     parent: "objective",
-    role: "Windows, doors and skylights inside their wall: frame, sash and glazing, with each product's frame data."
+    role: "Windows, doors and skylights in their wall, with each product's frame data."
   },
   {
     id: "obc",
@@ -142,8 +154,11 @@ export function fillToolsMenu(ul, current, prefix = "") {
       a.setAttribute("aria-current", "page");
     } else {
       a.href = app.external ? app.href : prefix + app.href;
-      a.target = "_blank";
-      a.rel = "noopener";
+      if (app.parent) popupOnClick(a, app, a.getAttribute("href"));
+      else {
+        a.target = "_blank";
+        a.rel = "noopener";
+      }
     }
     a.title = app.role;
     a.appendChild(icon(app.icon));

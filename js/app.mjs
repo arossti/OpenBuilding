@@ -33,6 +33,7 @@ import { exportDxf } from "./dxf-export.mjs";
 import * as GridTool from "./grid-tool.mjs";
 import { wireMenubar } from "./menubar.mjs";
 import { fillToolsMenu } from "./ob-apps.mjs";
+import { fillDisclaimers } from "./ob-disclaimer.mjs";
 import { renderEcosystemMap } from "./ecosystem-map.mjs";
 import {
   toDescription,
@@ -127,6 +128,7 @@ var _redoOrder = [];
 function init() {
   console.log("[TakeOffEh] Booting v" + VERSION);
   fillToolsMenu(document.getElementById("to-view-menu"), "takeoff");
+  fillDisclaimers();
   wireMenubar(document.querySelector("#toolbar .op-menubar"));
   renderEcosystemMap(document.getElementById("eco-map"), document.getElementById("eco-notes"), {
     onOpenPdf: () => document.getElementById("file-input").click()

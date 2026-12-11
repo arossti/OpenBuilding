@@ -394,6 +394,7 @@
                   the energy, fill the permit matrix, and hold all of it in one model.
                 </p>
               </div>
+              <img src="graphics/ob-logo.svg" alt="openBuilding" class="eco-logo" />
               <span class="eco-scale">NTS</span>
             </header>
             <div class="eco-body">
@@ -421,7 +422,7 @@
                 type="button"
                 onclick="document.getElementById('to-disclaimer').showModal()"
               >
-                Software in development: read the disclaimer
+                Disclaimer
               </button>
             </footer>
           </div>
@@ -500,27 +501,23 @@
         </div>
       </div>
 
-      <!-- ── "Using Take Off, Eh!": the disclaimer (Andy 2026-12-10: every app's View menu shows one), a native
-           <dialog> since Take Off loads no Bootstrap; its wording follows OBJECTIVE's. -->
+      <!-- ── "Using Take Off, Eh!": the disclaimer (Andy 2026-12-10: every app's View menu shows one, universal,
+           OBJECTIVE's with the Cost Disclaimer), a native <dialog> since Take Off loads no Bootstrap. -->
       <dialog id="to-disclaimer" class="to-dialog" aria-labelledby="to-disclaimer-title">
         <form method="dialog">
-          <h2 class="to-dialog-title" id="to-disclaimer-title">Using Take Off, Eh!</h2>
+          <h2 class="to-dialog-title" id="to-disclaimer-title" tabindex="-1" autofocus>Using Take Off, Eh!</h2>
           <div class="op-disclaimer-alert" role="alert">
-            <strong>DEMO ONLY</strong> - Take Off, Eh! is under active development.
-            <strong>Check every measurement against the drawings' own dimensions.</strong>
+            <strong>DEMO ONLY</strong> - Take Off, Eh! is under active development and debugging.
+            <strong>DO NOT USE for real projects yet.</strong>
           </div>
           <p>
             Take Off, Eh! measures a building from its construction drawings: load a PDF, set or verify each sheet's
             scale, and trace walls, windows, doors, roofs, floors, stairs and the structural grid. Its measurements go
             to OBJECTIVE 4.0 as the envelope, and to ABCD as the building description.
           </p>
-          <p>
-            <strong>Disclaimer:</strong> Take Off, Eh! is software IN DEVELOPMENT. IT IS NOT YET COMPLETE! As such it is
-            not fit for any purpose, and is meant for demonstration only. A takeoff is only as accurate as the drawing's
-            scale and the tracing on it: auto-calibration and auto-detection are aids that can be wrong, and every area
-            and length should be checked before it is used.
-          </p>
-          <p>Only for Canadian projects. The PDF and the project stay in this browser; nothing is uploaded.</p>
+          <!-- The universal disclaimer and the Cost Disclaimer: js/ob-disclaimer.mjs -->
+          <div data-ob-disclaimer></div>
+          <div data-ob-cost-disclaimer></div>
           <div class="to-dialog-actions">
             <button class="browse-btn primary" value="ok">Got it</button>
           </div>

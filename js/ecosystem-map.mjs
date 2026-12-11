@@ -7,10 +7,11 @@
  * - everything a tool writes for ABCD: one manifold, Take Off's description and the family's files merging into
  *   ABCD, the model that holds them all.
  * A node, or its keynote, lit by the pointer or the keyboard lights its edges and its neighbours; a click opens the
- * tool in a new tab, but Take Off's own node, which asks for a PDF.
+ * tool in a new tab, but Take Off's own node, which asks for a PDF, and a Builder's, which opens in a popup over
+ * the page (js/builder-popup.mjs).
  */
 
-import { APPS } from "./ob-apps.mjs";
+import { APPS, popupOnClick } from "./ob-apps.mjs";
 
 const W = 880;
 const TOP = 30; // the sheet starts here: nothing is drawn above the drawings coming in
@@ -56,7 +57,7 @@ function link(a, b, { both = false, label = "", dy = -7, at = 0.5 } = {}) {
   const s = along(pa, pb, pa.r + 4);
   const e = along(pb, pa, pb.r + 4);
   const ang = Math.atan2(e.y - s.y, e.x - s.x);
-  let out = `<g class="eco-edge" data-ends="${a} ${b}"><path class="eco-line" d="M${s.x} ${s.y}L${e.x} ${e.y}"/>`;
+  let out = `<g class="eco-edge${both ? " eco-both" : ""}" data-ends="${a} ${b}"><path class="eco-line" d="M${s.x} ${s.y}L${e.x} ${e.y}"/>`;
   out += head(e.x, e.y, ang);
   if (both) out += head(s.x, s.y, ang + Math.PI);
   if (label) {
@@ -77,7 +78,9 @@ function node(app) {
   const href = here ? "#" : app.href;
   const attrs = here
     ? `href="#" role="button" aria-label="Take Off, Eh! (this app): open a construction PDF"`
-    : `href="${href}" target="_blank" rel="noopener" aria-label="${app.name}: ${app.role}"`;
+    : app.parent
+      ? `href="${href}" aria-label="${app.name}: ${app.role}"`
+      : `href="${href}" target="_blank" rel="noopener" aria-label="${app.name}: ${app.role}"`;
   const nameY = p.y + p.r + (small ? 13 : 17);
   let g = `<a class="${cls}" data-id="${app.id}" ${attrs}>`;
   if (app.id === "abcd") g += `<circle class="eco-ring2" cx="${p.x}" cy="${p.y}" r="${p.r + 4}"/>`;
@@ -148,6 +151,8 @@ function svgMarkup() {
   s += "</g>";
 
   for (const app of APPS) s += node(app);
+  // Every line carries a flow: a short dash travelling it, source to head (animated by flow() below)
+  s = s.replace(/<path class="eco-line" d="([^"]+)"\/>/g, '$&<path class="eco-flow" d="$1"/>');
   return s + "</svg>";
 }
 
@@ -156,7 +161,9 @@ function notesMarkup() {
     const here = app.id === "takeoff";
     const name = here
       ? `<span class="eco-note-name">${app.name}</span> <span class="eco-note-here">this app</span>`
-      : `<a class="eco-note-name" href="${app.href}" target="_blank" rel="noopener">${app.name}</a>`;
+      : app.parent
+        ? `<a class="eco-note-name" href="${app.href}">${app.name}</a>`
+        : `<a class="eco-note-name" href="${app.href}" target="_blank" rel="noopener">${app.name}</a>`;
     return `<span class="eco-note-num">${app.num}</span><div class="eco-note-body">${name}<p>${app.role}</p></div>`;
   };
   let html = "";
@@ -174,12 +181,48 @@ function notesMarkup() {
 }
 
 /**
+ * Set the flows going: each a dash of 12 travelling its line at one slow speed, so a long line takes longer, and
+ * each starting a little after the one before, in the order the work passes. A two-way edge (the shared fields)
+ * carries one each way. Nothing moves for a reader who asks for reduced motion.
+ */
+function flow(svg) {
+  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const SPEED = 38; // viewBox units a second
+  const DASH = 12;
+  let i = 0;
+  for (const path of [...svg.querySelectorAll(".eco-flow")]) {
+    const len = path.getTotalLength();
+    const runs = [false];
+    if (path.closest(".eco-both")) {
+      const back = path.cloneNode();
+      path.after(back);
+      runs.push(true);
+    }
+    const paths = [path, path.nextElementSibling?.classList.contains("eco-flow") ? path.nextElementSibling : null];
+    runs.forEach((rev, k) => {
+      const el = paths[k];
+      if (!el || !el.animate) return;
+      el.style.strokeDasharray = `${DASH} ${len}`;
+      const from = rev ? -len : len + DASH;
+      const to = rev ? DASH : 0;
+      el.animate([{ strokeDashoffset: from }, { strokeDashoffset: to }], {
+        duration: ((len + DASH) / SPEED) * 1000,
+        delay: (i++ % 6) * 700,
+        iterations: Infinity,
+        fill: "backwards"
+      });
+    });
+  }
+}
+
+/**
  * Draw the map into `mapHost` and its keynotes into `notesHost` (an <ol>). `onOpenPdf` runs when Take Off's own
  * node is chosen.
  */
 export function renderEcosystemMap(mapHost, notesHost, { onOpenPdf } = {}) {
   if (!mapHost) return;
   mapHost.innerHTML = svgMarkup();
+  flow(mapHost.querySelector("svg"));
   if (notesHost) notesHost.innerHTML = notesMarkup();
   const root = mapHost.closest(".eco") || mapHost;
   const edges = [...mapHost.querySelectorAll(".eco-edge")];
@@ -209,6 +252,12 @@ export function renderEcosystemMap(mapHost, notesHost, { onOpenPdf } = {}) {
     el.addEventListener("focusin", () => light(el.dataset.id));
     el.addEventListener("focusout", unlight);
   });
+  // The Builders open in a popup over Take Off, from their node or their keynote
+  for (const app of APPS.filter((a) => a.parent)) {
+    root
+      .querySelectorAll(`[data-id="${app.id}"] a, a[data-id="${app.id}"]`)
+      .forEach((a) => popupOnClick(a, app, app.href));
+  }
   const here = mapHost.querySelector('.eco-node[data-id="takeoff"]');
   here?.addEventListener("click", (e) => {
     e.preventDefault();

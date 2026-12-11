@@ -183,8 +183,16 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
 - `js/ecosystem-map.mjs` — Take Off's empty panel (Andy 2026-12-10, after a client read the old splash as "vibe
   coded"): the tools as a hypergraph in a drawing set's conventions (view title, detail callouts, keynotes, a sheet
   border with zones); OBJECTIVE's family is one hyperedge, and the files every tool writes for ABCD merge into
-  it as another. The panel stays the drop zone; Take Off's own node opens a PDF. Take Off's View ▸ Show Disclaimer
-  is a native `<dialog>` (`#to-disclaimer`). `index.html` stays until Andy swaps the landing page.
+  it as another. The panel stays the drop zone; Take Off's own node opens a PDF. Each line carries a slow cyan
+  flow toward its head and the family's outline marches (none under reduced motion); YOU ARE HERE is amber.
+  `index.html` stays until Andy swaps the landing page.
+- `js/builder-popup.mjs` — a Builder chosen from a View menu, the map or a keynote opens in a popup over the app
+  (Andy 2026-12-10: never a tab of its own, as OBJECTIVE's S11 IDs open one): Assemblies and Openings in their
+  `embed` mode (their Cancel or Apply closes it; nothing is applied), Materials and Sections whole; ⌘-click still
+  gives a tab.
+- `js/ob-disclaimer.mjs` — the universal disclaimer (Andy 2026-12-10): OBJECTIVE's words, said of the tools, plus
+  the Builders' Cost Disclaimer word for word. Take Off's dialog (`#to-disclaimer`) shows both; OBJECTIVE's modal
+  gains the Cost Disclaimer. The OBC Matrix keeps its own.
 - `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S22 router, the dashboard, and V3's start-up.
   OBJECTIVE itself is `src/` (engine, sections S01–S21, case studies, from V3) + `climate/`.
 - `js/obcmatrix.mjs` + `js/obc-boot.js` — the OBC Matrix's page, after OBJECTIVE's: the sidebar of sections 01–10,

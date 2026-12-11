@@ -56,6 +56,7 @@
   --blue: #457b9d;
   --teal: #2a9d8f;
   --cyan: #00e5ff;
+  --amber: #f5a524; /* "you are here" (Andy 2026-12-10: amber, so it pops) */
 
   /* Typography (Andy 2026-12-04, docs/workplans/CSS-CONSOLIDATION.md §3–4): the Builders' system sans and SF Mono.
      Each stack names Windows' and Linux's faces too, so a PC never falls through to Arial or Courier New.
@@ -1068,6 +1069,14 @@ button.sheet-class-chip.by-hand {
   line-height: 1.5;
   color: var(--text-dim);
 }
+/* The logo the splash had, after the title (Andy 2026-12-10) */
+.eco-logo {
+  flex-shrink: 0;
+  height: 76px;
+  margin-bottom: -2px;
+  filter: brightness(0) invert(1);
+  opacity: 0.8;
+}
 .eco-scale {
   font-family: var(--font-mono);
   font-size: 10px;
@@ -1079,7 +1088,7 @@ button.sheet-class-chip.by-hand {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 440px);
   grid-template-rows: minmax(0, 1fr);
   gap: 30px;
   align-items: start;
@@ -1118,6 +1127,16 @@ button.sheet-class-chip.by-hand {
 .eco-dot {
   fill: var(--ob-dim);
 }
+/* The flow: a short cyan dash travelling each line toward its head (js/ecosystem-map.mjs flow, which sets the
+   dash and moves it); unset, it draws nothing */
+.eco-flow {
+  fill: none;
+  stroke: var(--ob-accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0 1;
+  opacity: 0.7;
+}
 .eco-elabel {
   font-size: 8.5px;
   letter-spacing: 0.02em;
@@ -1132,6 +1151,18 @@ button.sheet-class-chip.by-hand {
   stroke: var(--ob-dim);
   stroke-width: 0.75;
   stroke-dasharray: 5 3;
+  animation: eco-ants 3s linear infinite;
+}
+/* Marching ants round OBJECTIVE's family: one dash and gap (8) every 3 s */
+@keyframes eco-ants {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eco-hull-path {
+    animation: none;
+  }
 }
 .eco-hull-label,
 .eco-bus-label {
@@ -1179,8 +1210,9 @@ button.sheet-class-chip.by-hand {
 }
 .eco-tag {
   font-size: 7.5px;
+  font-weight: 600;
   letter-spacing: 0.14em;
-  fill: var(--ob-accent);
+  fill: var(--amber);
 }
 .eco-url {
   font-size: 8px;
@@ -1238,7 +1270,7 @@ button.sheet-class-chip.by-hand {
   border-left: 1px solid var(--border);
 }
 .eco-keynotes-title {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 400;
@@ -1251,19 +1283,19 @@ button.sheet-class-chip.by-hand {
   list-style: none;
 }
 .eco-notes-sub {
-  margin: 8px 0 2px;
+  margin: 5px 0 0;
 }
 .eco-note {
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr);
   column-gap: 6px;
-  margin-bottom: 11px;
+  margin-bottom: 8px;
 }
 .eco-notes-sub {
   grid-column: 2;
 }
 .eco-notes-sub .eco-note {
-  margin-bottom: 7px;
+  margin-bottom: 4px;
 }
 .eco-note-num {
   padding-top: 1px;
@@ -1286,12 +1318,12 @@ a.eco-note-name:hover,
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.06em;
-  color: var(--ob-accent);
+  color: var(--amber);
 }
 .eco-note p {
-  margin-top: 2px;
+  margin-top: 1px;
   font-size: 12px;
-  line-height: 1.45;
+  line-height: 1.38;
   color: var(--text-dim);
 }
 .eco-notes-sub .eco-note-name {
@@ -1299,6 +1331,7 @@ a.eco-note-name:hover,
 }
 .eco-notes-sub .eco-note p {
   font-size: 11.5px;
+  line-height: 1.33;
 }
 .eco-start {
   display: flex;
@@ -1364,7 +1397,9 @@ a.eco-note-name:hover,
 
 /* ── "Using Take Off, Eh!": the disclaimer, a native <dialog> ── */
 .to-dialog {
-  max-width: 560px;
+  max-width: 640px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
   margin: auto;
   padding: 22px 26px 18px;
   border: 1px solid var(--border);
@@ -1375,6 +1410,9 @@ a.eco-note-name:hover,
 }
 .to-dialog::backdrop {
   background: rgba(0, 0, 0, 0.55);
+}
+.to-dialog-title:focus {
+  outline: none;
 }
 .to-dialog-title {
   margin-bottom: 10px;
@@ -1387,7 +1425,17 @@ a.eco-note-name:hover,
   font-size: 13px;
   line-height: 1.5;
 }
+.to-dialog .op-disclaimer-h {
+  margin: 14px 0 6px;
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 700;
+}
 .to-dialog-actions {
+  position: sticky;
+  bottom: -18px;
+  padding: 10px 0 0;
+  background: var(--bg-surface);
   display: flex;
   justify-content: flex-end;
   margin-top: 6px;
@@ -3033,6 +3081,71 @@ body {
    and not linked */
 .op-menu .ob-tools-sub {
   padding-left: 32px;
+}
+/* A Builder opened from a tools link (js/builder-popup.mjs, Andy 2026-12-10): a popup over the app, as OBJECTIVE's
+   S11 opens one (#op-builder-modal), with a bar of its own: the Builder's name, its own tab, close */
+.ob-popup {
+  width: min(1440px, calc(100vw - 48px));
+  height: calc(100vh - 48px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+.ob-popup[open] {
+  display: flex;
+  flex-direction: column;
+}
+.ob-popup::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.ob-popup-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+  font-family: var(--font);
+  font-size: 13px;
+}
+.ob-popup-title {
+  flex: 1;
+  font-weight: 600;
+}
+.ob-popup-tab {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.ob-popup-tab:hover {
+  color: var(--ob-accent);
+}
+.ob-popup-close {
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-dim);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ob-popup-close:hover {
+  border-color: var(--border);
+  color: var(--text);
+}
+.ob-popup-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  display: block;
 }
 .op-menu .ob-tools-here,
 .op-menu .ob-tools-here:disabled {
