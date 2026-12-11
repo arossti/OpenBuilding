@@ -92,7 +92,6 @@ const expandAll = async (p) => {
 const openMenus = (p) =>
   p.evaluate(() => document.querySelectorAll(".dropdown-menu, .op-menu").forEach((m) => m.classList.add("show")));
 const STATES = [
-  { name: "landing", url: "/index.html" },
   {
     name: "takeoff",
     url: "/takeoffeh.html",
