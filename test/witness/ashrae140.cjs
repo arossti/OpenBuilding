@@ -139,7 +139,10 @@ const READ = () => {
           sensible_kWh: iso.sensible,
           latent_kWh: iso.latent ? iso.latent.total : null,
           unmitigated_kWh: iso.unmitigated,
-          cooling_days: iso.coolingDays
+          cooling_days: iso.coolingDays,
+          // not the app's heating (NRC's degree-day TED): the monthly ISO 52016-1 heating need at the heating set
+          // point, which the cooling balance computes to split the seasons; the calibration's alternative (§4.3)
+          iso_heating_need_kWh: iso.months && iso.months.heating ? iso.months.heating.reduce((s, v) => s + v, 0) : null
         }
       : null,
     // what the result rests on, so the report can state it (S140outNotes)
@@ -155,7 +158,12 @@ const READ = () => {
       internal_gains_kWh: num("internal.total.annual"),
       internal_gains_heating_kWh: num("internal.heatingGains"),
       solar_gains_heating_kWh: num("radiantGains.subtotal.heatingGain"),
-      gains_utilisation: raw("radiantGains.utilizationFactor")
+      gains_utilisation: raw("radiantGains.utilizationFactor"),
+      // S12 infiltration: natural ACH = ACH50 / N (MEASURED), so a fixed ACH enters as ACH × N
+      airtightness_method: raw("airTightness.method"),
+      ach50: num("airTightness.measuredAch50"),
+      n_factor: num("airTightness.nFactor"),
+      climate_zone: num("climate.zone")
     }
   };
 };
