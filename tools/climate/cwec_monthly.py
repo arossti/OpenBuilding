@@ -33,10 +33,10 @@ which is iso52010's convention. Hours are local standard time, unless the
 header says `solar_time` (the old TMY format: tmy_sites.py).
 
 Ported 2026-12-11 from andy-rnd tools/climate (the V3 parity repo), so O4
-can process weather itself; build_station_files.py and the C-2 station
-match stay there for now.
+can process weather itself; build_station_files.py, the C-2 station match
+and power_monthly.py followed the same day (O4-VENTING Phase 1).
 
-    python3 -I tools/climate/cwec_monthly.py ~/Documents/OpenBuilding/climate-data/cwec2020/epw data/climate/cwec2020-monthly.json
+    python3 -I tools/climate/cwec_monthly.py ~/Documents/OpenBuilding/climate-data/cwec2020/epw tools/climate/data/cwec2020-monthly.json
 """
 import json
 import math

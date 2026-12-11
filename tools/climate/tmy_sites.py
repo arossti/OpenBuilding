@@ -50,6 +50,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cwec_monthly as cm  # noqa: E402
 import iso52010  # noqa: E402
+import solar_hourly  # noqa: E402
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(REPO, "climate/stations")
@@ -137,7 +138,8 @@ def site(tmy_dir, file, sid, name, wban, lat, lon, tz, alt_ft):
     elev = round(alt_ft * FT, 1)
     meta = {
         "id": sid, "source": f"ASHRAE 140-2023 test weather {file} (TMY, WBAN {wban}), solar time",
-        "name": name, "prov": PROVINCE, "lat": lat, "lon": lon, "elev": elev, "year": s["year"],
+        "name": name, "prov": PROVINCE, "lat": lat, "lon": lon, "tz": tz, "solar_time": True,
+        "elev": elev, "year": s["year"],
     }
     with open(os.path.join(OUT, sid + ".json"), "w") as f:
         json.dump({**meta, "months": m}, f, separators=(",", ":"), ensure_ascii=False)
@@ -145,6 +147,8 @@ def site(tmy_dir, file, sid, name, wban, lat, lon, tz, alt_ft):
     w100 = [round(100 * 1000 * cm.humidity_ratio(r["dew"], r["p"])) for r in rows]
     with open(os.path.join(OUT, sid + ".bin"), "wb") as f:
         f.write(struct.pack(f"<{len(t10)}h{len(w100)}h", *t10, *w100))
+    with open(os.path.join(OUT, sid + ".sol"), "wb") as f:
+        f.write(solar_hourly.pack(rows))
     city = {
         # the fields O4's nodes read from the city table, from the same year
         "Location": name,
