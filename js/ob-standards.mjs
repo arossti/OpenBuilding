@@ -1,9 +1,10 @@
 /**
  * The standards line under Take Off's map (Andy 2026-12-10): every standard a tool here claims, ✓ met or ⏳
  * pending, grouped by the tool that claims it. The Opening Builder's are its own standards line as the published
- * page shows it (ABCD.EARTH chrome.rs `standards_chips`: order, state and hover word for word; ISO 10077-2 is ⏳
- * there until the app's 2-D solve is on screen, so it is ⏳ here); OBJECTIVE's are Andy's two pending (CSA F280,
- * ASHRAE 140). A chip claims nothing its tool does not: when the Opening Builder's line changes, so does this.
+ * page shows it (ABCD.EARTH chrome.rs `standards_chips`: order, state and hover word for word), but ISO 10077-2,
+ * ✓ here (Andy 2026-12-10: its solver passes the standard's own Annex I), where the page waits for the app's 2-D
+ * solve on screen. OBJECTIVE's: CSA F280 ✓ (Pending) (Andy 2026-12-10: the errata reported in the standard are the
+ * only reason it does not pass), ASHRAE 140 pending. A chip claims nothing its tool does not: when the Opening Builder's line changes, so does this.
  * The Assembly Builder's three RSI methods (Andy 2026-12-10: "RSI calculation methods supported") are its RSI
  * method switch, each with the citation its hover carries.
  * `app` is the tool making the claim (js/ob-apps.mjs), lit on the map with its chip.
@@ -34,9 +35,9 @@ export const STANDARDS = [
   {
     group: "Opening Builder",
     name: "ISO 10077-2:2017",
-    met: false,
+    met: true,
     app: "openings",
-    why: "Uf by the 2-D numerical method (Annex E's films, Annex F's panel), the solver VALIDATED by the standard's own Annex I: all ten cases inside its ±3 % on L2D — run in the app (the Annex I suite) and gated in CI. The frame's hygiene check by its §6.3.4. (⏳ until the app's 2-D solve is shown: Isothermal on, a seed opening as shipped.)"
+    why: "Uf by the 2-D numerical method (Annex E's films, Annex F's panel), the solver VALIDATED by the standard's own Annex I: all ten cases inside its ±3 % on L2D — run in the app (the Annex I suite) and gated in CI. The frame's hygiene check by its §6.3.4."
   },
   {
     group: "Opening Builder",
@@ -75,10 +76,10 @@ export const STANDARDS = [
   },
   {
     group: "OBJECTIVE",
-    name: "CSA F280",
-    met: false,
+    name: "CSA F280 (Pending)",
+    met: true,
     app: "objective",
-    why: "CSA F280-12: the design heat loss and heat gain, OBJECTIVE's S21 and its calculation summary sheet. PENDING verification."
+    why: "CSA F280-12: the design heat loss and heat gain, OBJECTIVE's S21 and its calculation summary sheet. Pending only on errata in the standard itself, reported to CSA."
   },
   {
     group: "OBJECTIVE",
