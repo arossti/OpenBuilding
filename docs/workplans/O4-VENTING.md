@@ -463,6 +463,56 @@ path** (V8, after Phase 3), not before. Until then the NRC path keeps the table,
 with it. Phase 4 still measures the NRC path on station factors (in the page, no code edited) so that the bill ratios
 are seen before the ruling.
 
+#### Phase 4 measured: the NRC path on station factors (2026-12-11; Andy: "yes measure the station factors")
+
+Run: `node test/witness/station-factors.cjs --reduce "1,0.85,0.5,0.25"` (no change to `src/`). Per case, the
+station's hourly sun on each facing (`SolarISO52010.hourly`, its `.sol`) is summed over S09's heating season (the
+days outside S03's `m_19` cooling days, centred on 1 June to 30 September, as `InternalGainsNodes` counts them).
+The factor is 0.5 × that sum × a reduction, in the table's own units. It goes into the page's own table
+(`RadiantGains.GAIN_FACTORS`, both tiers), and `calculateAll()` then carries it to TED and `h_10`. A reduction of
+0.85 is PHPP's angle of incidence. The frame is not in the factor (the SHGC is ruled whole-window), and no case
+states its reveals. "Average" is the mean of the eight verticals, "Skylight" the horizontal.
+
+Station factors, ×1, kWh/m² of window at SHGC 0.5 (zone 6, against the southern tier's N 1.31 · NE 34.69 ·
+E 76.94 · SE 86.59 · S 70.74 · SW 60.40 · W 25.86 · NW 2.88):
+
+| Station                   |   N |  NE |   E |  SE |   S |  SW |   W |  NW |
+| ------------------------- | --: | --: | --: | --: | --: | --: | --: | --: |
+| 02's (zone 6)             | 111 | 138 | 212 | 287 | 329 | 305 | 230 | 146 |
+| Hawkesbury, 12's (zone 6) | 108 | 137 | 228 | 327 | 380 | 341 | 245 | 146 |
+
+The Target's bill ratio `h_10` ÷ `k_10`, by reduction (S10's heating-season solar on the station, ×1, against the
+table's):
+
+| Case (`d_80`)       | Solar ×1 ÷ table | Table | ×1   | ×0.85 | ×0.5 | ×0.25 |
+| ------------------- | ---------------: | ----: | ---- | ----: | ---: | ----: |
+| 01 assembly (60 %)  |              6.4 |  0.99 | 0.89 |  0.91 | 0.95 |  0.98 |
+| 02 residence (60 %) |              5.1 |  1.00 | 0.83 |  0.86 | 0.93 |  0.99 |
+| 03 residence (PH)   |              5.8 |  1.01 | 0.75 |  0.75 | 0.79 |  0.92 |
+| 04 apartment (50 %) |              4.6 |  0.94 | 0.93 |  0.93 | 0.94 |  0.94 |
+| 05 apartment (PH)   |              4.6 |  1.02 | 1.01 |  1.01 | 1.01 |  1.02 |
+| 06 apartment (40 %) |              4.6 |  1.00 | 0.99 |  0.99 | 1.00 |  1.00 |
+| 07 MURB (40 %)      |              4.6 |  1.01 | 0.99 |  0.99 | 1.00 |  1.01 |
+| 08 MURB (60 %)      |              4.4 |  1.04 | 1.00 |  1.01 | 1.02 |  1.03 |
+| 11 assembly (PH)    |              4.8 |  0.99 | 0.94 |  0.95 | 0.97 |  0.99 |
+| 12 residence (PH)   |              6.3 |  1.07 | 0.96 |  0.97 | 1.00 |  1.05 |
+
+(09, 10 and 13 have no bill ratio; their TED falls by the same order: 09 44,985 → 28,414 kWh at ×0.5.)
+
+- **The station's sun is 4.4–6.4× the table's on every case.** The table's factors are about 0.15–0.25 × the
+  station's heating-season sun on the same facing, and the table's shape is not the sky's (§4.5).
+- **With only the physical reductions, the NRC path falls under the bills on the residences and assemblies:** 02
+  0.86, 03 0.75, 01 0.91, 11 0.95 at ×0.85. The apartments and MURBs hold within 0.02, because their internal
+  gains are 12–23× their solar on the NRC path. 12, the one case over its bills (1.07), comes to 1.00 at ×0.5.
+- **The bills come back near ×0.25 and no sooner.** On 03, PHPP's shading × dirt × angle came to 0.51–0.65 by
+  facing (O4-140 §0: its reveals, overhangs and trees, 0.95 and 0.85). That leaves a factor of 2 to 3 that the
+  table carries and no physical term in O4 does: the table and the NRC path's 40–60 % were calibrated
+  together against the bills (principle 3), so the table's low values may hold a share of the utilisation.
+- **What this says for V10:** the station factor, with physical reductions only, cannot replace the table on the
+  NRC path without moving 01, 02, 03 and 11 by 5–25 % against their bills. On the hourly path it needs no factor:
+  each hour's sun on each face, × the glazing's SHGC, the dirt and an incidence constant, with the usable share
+  decided by the balance.
+
 ### 4.6 How PHPP and HOT2000 met Class II (read 2026-12-11)
 
 The two precedents in the 140 folder, read for Andy's question (PHPP "claimed compliance"). Described here without
@@ -660,7 +710,7 @@ more than S10's winter shading. Each is a ruling, and none is tuned in (principl
 | 1     | **Hourly solar in the station files:** the builder into `tools/climate/`; every station rebuilt with hourly solar (V3); the check against the `.json`'s monthly `sol_*` at every station; the two test sites too (local, Q13)                                                                                                                                                           |           no            | **built**                                                                                                                                                                          |
 | 2     | **`HourlyBalance.js`**, pure and tested in node: energy closes every hour (gains − losses − heating + vented = Δ stored); with no solar and no gains, the year's loss equals Σ U·A × (set point − dry bulb); venting off never vents; a heavier mass never vents more; warm-up settled. A witness for 5R1C itself is to be found (an open implementation or the standard's own example) |           no            | **solver built** (`HourlyISO52016.js`, witnessed ALL MATCH against the EPB workbook, §4.7); V13/V14 ruled; adapter + fast run built (`HourlyBalance.js`, `runIdeal`); NEXT Phase 3 |
 | 3     | **Measurement, no UI:** the module run in the page on every case study (venting on) and the 21 Class II heating cases (venting off), by the measuring tools of O4-140 §0 (in-page, no edit). Tabulated: `h_10` ÷ `k_10`, TED, vented heat, effective utilisation, by S05 typology; 140 figures private. **Andy rules on this table**                                                    |      no (measured)      | **3a measured** (§4.8: venting does not close the gap); 3b (140) and 3c (PHPP) next                                                                                                |
-| 4     | **The station factors** (§4.5): the NRC path on station factors, measured in the page beside Phase 3; the table retires per V10                                                                                                                                                                                                                                                         |      no (measured)      | not started                                                                                                                                                                        |
+| 4     | **The station factors** (§4.5): the NRC path on station factors, measured in the page beside Phase 3; the table retires per V10                                                                                                                                                                                                                                                         |      no (measured)      | **measured** (§4.5, `station-factors.cjs`): ×1 and ×0.85 put the residences 5–25 % under their bills                                                                               |
 | 5     | **Surfacing,** as Andy rules (V8): the S10 option and inputs, the nodes wired, parity re-recorded with a key per cause (`node test/witness/parity.cjs changes <key> "<why>"`)                                                                                                                                                                                                           |       per ruling        | not started                                                                                                                                                                        |
 | 6     | O4-140's Q6: if it becomes the default, Kieran's formal run tests it                                                                                                                                                                                                                                                                                                                    |            —            | after 5                                                                                                                                                                            |
 
@@ -750,3 +800,4 @@ harness only (1 MBtu = 293.07107 kWh).
 | 2026-12-11 | —      | #187 merged; Phase 3 recipe written for the next session               |
 | 2026-12-11 | —      | Phase 3a measured: hourly-phase3.cjs; §4.8 (venting ≠ the gap); V15    |
 | 2026-12-11 | —      | V15 yes; the Meadow PHPP's window factors (O4-140 §0, Q22)             |
+| 2026-12-11 | —      | Phase 4 measured: station-factors.cjs; the table ≈ 0.2 × station sun   |
