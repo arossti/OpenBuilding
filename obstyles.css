@@ -1029,28 +1029,6 @@ button.sheet-class-chip.by-hand {
   padding-bottom: 10px;
   border-bottom: 1px solid var(--text-dim);
 }
-.eco-title-mark {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 46px;
-  height: 46px;
-  border: 1.25px solid var(--text);
-  border-radius: 50%;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  line-height: 1;
-  color: var(--text);
-  background: linear-gradient(var(--text), var(--text)) center / 100% 1px no-repeat;
-}
-.eco-title-mark > span {
-  padding: 4px 0;
-}
-.eco-title-mark > span + span {
-  color: var(--text-dim);
-}
 .eco-title-text {
   flex: 1;
   min-width: 0;
@@ -1069,13 +1047,12 @@ button.sheet-class-chip.by-hand {
   line-height: 1.5;
   color: var(--text-dim);
 }
-/* The logo the splash had, after the title (Andy 2026-12-10) */
+/* The logo the splash had, where a view title's callout would stand (Andy 2026-12-10) */
 .eco-logo {
   flex-shrink: 0;
-  height: 76px;
-  margin-bottom: -2px;
+  height: 64px;
   filter: brightness(0) invert(1);
-  opacity: 0.8;
+  opacity: 0.85;
 }
 .eco-scale {
   font-family: var(--font-mono);
@@ -1088,7 +1065,7 @@ button.sheet-class-chip.by-hand {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 440px);
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
   grid-template-rows: minmax(0, 1fr);
   gap: 30px;
   align-items: start;
@@ -1117,6 +1094,32 @@ button.sheet-class-chip.by-hand {
 .eco-frame text {
   font-size: 7.5px;
   fill: var(--ob-faint);
+}
+/* A file at the sheet's edge: the PDF coming in, the DXF going out */
+.eco-file-sheet {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.eco-file-fold {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+.eco-file-type {
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  fill: var(--text);
+}
+.eco-edge.is-lit .eco-file-sheet,
+.eco-edge.is-lit .eco-file-fold {
+  stroke: var(--ob-accent);
+}
+.eco-edge.is-lit .eco-file-type {
+  fill: var(--ob-accent);
 }
 .eco-line {
   fill: none;
@@ -1270,7 +1273,7 @@ button.sheet-class-chip.by-hand {
   border-left: 1px solid var(--border);
 }
 .eco-keynotes-title {
-  margin-bottom: 8px;
+  margin-bottom: 6px;
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 400;
@@ -1289,13 +1292,13 @@ button.sheet-class-chip.by-hand {
   display: grid;
   grid-template-columns: 30px minmax(0, 1fr);
   column-gap: 6px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 .eco-notes-sub {
   grid-column: 2;
 }
 .eco-notes-sub .eco-note {
-  margin-bottom: 4px;
+  margin-bottom: 3px;
 }
 .eco-note-num {
   padding-top: 1px;
@@ -1321,7 +1324,7 @@ a.eco-note-name:hover,
   color: var(--amber);
 }
 .eco-note p {
-  margin-top: 1px;
+  margin-top: 0;
   font-size: 12px;
   line-height: 1.38;
   color: var(--text-dim);

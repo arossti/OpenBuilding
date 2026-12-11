@@ -3,7 +3,7 @@ name: Deploy OpenBuilding.ca to GitHub Pages
 on:
   push:
     branches: [main]
-  workflow_dispatch:  # allow manual trigger
+  workflow_dispatch: # allow manual trigger
 
 permissions:
   contents: read
@@ -41,7 +41,10 @@ jobs:
           mkdir -p _site/data
 
           # Deployable app surface
-          cp index.html takeoffeh.html objectivepro.html obcmatrix.html f280-summary.html dependencies.html _site/
+          cp takeoffeh.html directory.html objectivepro.html obcmatrix.html f280-summary.html dependencies.html _site/
+          # The landing page is Take Off, Eh! (Andy 2026-12-10): its empty panel is the map of the tools. Served at /
+          # itself, not by a redirect; directory.html is the old splash, kept unlinked until it is retired.
+          cp takeoffeh.html _site/index.html
           cp obstyles.css _site/
           cp -r js graphics lib builders src climate _site/
 
