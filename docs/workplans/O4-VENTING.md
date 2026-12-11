@@ -12,7 +12,7 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### ▶ START HERE (handoff, 2026-12-11 end; main after #183 + this PR)
+### ▶ START HERE (handoff, 2026-12-11 end; main `a12dc03`, nothing open)
 
 - **Phase 1 is merged** (#183): every station has its hourly sun (`.sol`), `SolarISO52010.js` ports ISO 52010-1,
   `node test/witness/solar-iso52010.cjs` reads ALL MATCH. Nothing reads the files yet.
@@ -31,9 +31,19 @@
   the same workbook `CoolingISO52016.js` was built from. Besides the monthly sheets (`Calc_H_m`, `Calc_C_m`) it
   carries the **hourly** method (`Input_t`, `ClimDat_t`, `Output_t`, `Method_calculation`), a sheet `AdaptW`
   (not yet read: possibly adaptive window opening, which would bear on V4), and its README says BESTEST 600, 640,
-  900 and 940 files are to follow. ❓ V12 below.
+  900 and 940 files are to follow.
 - **V12 ruled yes** (Andy, 2026-12-11): Phase 2 follows ISO 52016-1's hourly method, with the EPB workbook's hourly
   output as its witness. ISO 13790 is not needed (Andy is asking about a copy; it would be background only).
+- **⚠ V12 supersedes every mention of ISO 13790 / 5R1C below** (§2, §4.2, §5.1, §6, V2): read them as "ISO 52016-1's
+  hourly method", one mass node unless the workbook shows it needs more (report that before building). The rest of
+  §4.2 (the terms table, the venting steps, what mass does) stands.
+- **Paths.** "iCloud" here is this folder:
+  `~/Library/Mobile Documents/com~apple~CloudDocs/Documents/Documents - iMac Pro/[T] iCLOUD STUDIO/[T] Active Projects/2022 | Open Building/`
+  - The CWEC EPWs and the NASA POWER cache: `~/Documents/OpenBuilding/climate-data/`.
+  - The private 140 kit: `~/Documents/OpenBuilding/ASHRAE140-private/` (its README has the run recipe).
+  - The local server for the witnesses: `python3 schema/scripts/nocache-serve.py 8831`.
+- **Held local, never committed (O4-140 Q13):** `climate/stations/a140-*` (now with `.sol`),
+  `src/core/ClimateTestSites.js`, and the `objectivepro.html` line that loads it. Never `git add -A`; stage by path.
 - **NEXT:** Phase 2, `HourlyBalance.js` in node: first read the workbook's hourly sheets (`Method_calculation`,
   `Input_t`, `Output_t`) and `AdaptW`, and write down the node structure before coding.
 
@@ -201,7 +211,7 @@ loss that the same sun could have covered if it had been stored. A daily balance
 night and needs its own utilisation curve to split them, which is where O4 already is. The station's hourly year
 exists (`.bin`: dry bulb and humidity ratio, 8,760 hours); only hourly solar is missing (§4.4).
 
-### 4.2 The balance (V2)
+### 4.2 The balance (V2; superseded by V12: ISO 52016-1's hourly method, see §0)
 
 One zone, ISO 13790's 5R1C network: an air node, a surface node and one mass node, stepped hour by hour through
 the station's year from a warm-up (the year run twice, the second recorded, or a stated number of warm-up days;
