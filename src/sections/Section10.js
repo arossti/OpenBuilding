@@ -1081,19 +1081,20 @@ window.TEUI.SectionModules.sect10 = (function () {
           semanticPath: "radiant.utilization.method",
           type: "dropdown",
           dropdownId: "dd_d_80",
-          value: "ISO 52016-1",
+          value: "NRC 40%",
           section: "radiantGains",
           tooltip: true, // A Note on Methods
-          // "ISO 52016-1" (O4-140 tranche D; Andy 2026-12-11, "yes to ISO 52016 as default"): TED is the monthly
-          // ISO 52016-1 heating need (heating.iso52016) and g_80 its year's utilisation; the NRC options and the
-          // PH Method keep the degree-day TED.
+          // "ISO 52016-1" (O4-140 tranche D): TED is the monthly ISO 52016-1 heating need (heating.iso52016) and
+          // g_80 its year's utilisation; the NRC options and the PH Method keep the degree-day TED. A selectable
+          // method, not the default: the NRC degree-day path is calibrated to real utility bills, and the ISO
+          // default moved the case studies off them (O4-140 Q18, Andy 2026-12-11).
           options: [
-            { value: "ISO 52016-1", name: "ISO 52016-1" },
             { value: "NRC 0%", name: "NRC 0%" },
             { value: "NRC 40%", name: "NRC 40%" },
             { value: "NRC 50%", name: "NRC 50%" },
             { value: "NRC 60%", name: "NRC 60%" },
             { value: "PH Method", name: "PH Method" },
+            { value: "ISO 52016-1", name: "ISO 52016-1" },
           ],
         },
         e: {

@@ -36,6 +36,18 @@
     Hyperactive: 424.95,
   };
 
+  // ... and their SENSIBLE share, W/person: Excel's SCHEDULES D32 / D34 / D39 / D43, "Human Heat Gain per Typical
+  // Application", Btu/h x 0.29307107 (Relaxed = theater matinee 200, Normal = offices/hotels/apartments 215,
+  // Active = factory light work 240, Hyperactive = factory heavy work / gymnasium 510 Btu/h). The latent rest
+  // (E column) is the latent load's, never heat in a sensible balance (Andy 2026-12-11, O4-140 Q19: "we took pains
+  // to separate these").
+  const ACTIVITY_SENSIBLE_WATTS = {
+    Relaxed: 200 * 0.29307107,
+    Normal: 215 * 0.29307107,
+    Active: 240 * 0.29307107,
+    Hyperactive: 510 * 0.29307107,
+  };
+
   // Equipment loads by occupancy type, efficiency and elevator presence (W/m²): OBJECTIVE's
   // "Occupancy-Based Equipment Loads by Specification Type" table, compiled from NREL building data
   // (ComStock, comstock.nrel.gov), the Commercial and Residential Energy Consumption Surveys (CBECS,
@@ -293,6 +305,27 @@
       label: "Occupant Internal Gains (kWh/yr)",
       compute: (inputs) => {
         const watts = parseNum(inputs["internal.occupants.wattsPerPerson"], 117.23); // a 0 stays 0 (|| took it for missing)
+        const occupants = parseNum(inputs["occupancy.occupants"], 4); // a 0 stays 0
+        const hours = parseNum(inputs["occupancy.occupiedHours"], 4380);
+        return (watts * occupants * hours) / 1000;
+      },
+    });
+
+    // The occupants' SENSIBLE gains, kWh/yr: what the ISO 52016-1 monthly balances take (cooling always, heating
+    // under S10's "ISO 52016-1"), so the latent is not counted as heat and again as F280 Annex B's latent load
+    // (O4-140 Q19, Q20, 2026-12-11). h_64 keeps sensible + latent: the NRC heating gains (i_71) stay as calibrated
+    // to the bills. Under F280 Mode On g_64 is already F280's sensible 70 W (Cl. 6.2.4).
+    graph.registerNode({
+      id: "internal.occupants.sensibleAnnual",
+      section: "S09",
+      classification: "C",
+      dependencies: ["internal.activityLevel", "f280.mode", "occupancy.occupants", "occupancy.occupiedHours"],
+      label: "Occupant Sensible Gains (kWh/yr)",
+      compute: (inputs) => {
+        const level = inputs["internal.activityLevel"] || "Normal";
+        const watts = f280On(inputs)
+          ? F280_GAINS().personW
+          : (ACTIVITY_SENSIBLE_WATTS[level] ?? ACTIVITY_SENSIBLE_WATTS.Normal);
         const occupants = parseNum(inputs["occupancy.occupants"], 4); // a 0 stays 0
         const hours = parseNum(inputs["occupancy.occupiedHours"], 4380);
         return (watts * occupants * hours) / 1000;

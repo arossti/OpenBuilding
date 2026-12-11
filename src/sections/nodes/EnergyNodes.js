@@ -38,10 +38,10 @@
     return value === "Unavailable" || value === "N/A";
   }
 
-  // S10's d_80 = "ISO 52016-1" (the default): the heating year (CoolingISO52016.heatingYear), "Unavailable" or
+  // S10's d_80 = "ISO 52016-1" (selectable): the heating year (CoolingISO52016.heatingYear), "Unavailable" or
   // null (station loading). Any other method: undefined, and the degree-day formula applies.
   function isoHeating(inputs) {
-    if ((inputs["radiantGains.utilizationMethod"] || "ISO 52016-1") !== "ISO 52016-1") return undefined;
+    if ((inputs["radiantGains.utilizationMethod"] || "NRC 40%") !== "ISO 52016-1") return undefined;
     const h = inputs["heating.iso52016"];
     return h === undefined ? null : h;
   }
@@ -120,10 +120,10 @@
     // gains exceed losses over the year (the default house in Las Vegas: about -2,180 kWh). It stays on show
     // beside TED (T.4.9), as Andy asked 2026-12-11: it may suggest gains to spare in the heating season.
     //
-    // Under S10's "ISO 52016-1" (d_80; O4-140 tranche D, the default since Andy's ruling 2026-12-11: "yes to ISO
-    // 52016 as default"): the monthly ISO 52016-1 heating need, summed (heating.iso52016, CoolingNodes.js). Each
-    // month's need is already >= 0, so the balance and TED agree. S14's loss rows (TEL) stay the degree-day
-    // figures; TED is no longer TEL less i_80 under this method.
+    // Under S10's "ISO 52016-1" (d_80; O4-140 tranche D, a selectable method; the NRC default stays, being
+    // calibrated to real utility bills, Q18 2026-12-11): the monthly ISO 52016-1 heating need, summed
+    // (heating.iso52016, CoolingNodes.js). Each month's need is already >= 0, so the balance and TED agree.
+    // S14's loss rows (TEL) stay the degree-day figures; TED is no longer TEL less i_80 under this method.
     {
       id: "energy.ted.balance",
       legacyId: "m_128",
@@ -350,7 +350,7 @@
         const m121 = parseNum(inputs["ventilation.netHeatLoss"], 0);
         // "ISO 52016-1": the heating term is the monthly balance itself (i_104 + m_121 - i_80 is the
         // degree-day balance, and i_80 is no longer subtracted under this method)
-        if ((inputs["radiantGains.utilizationMethod"] || "ISO 52016-1") === "ISO 52016-1") {
+        if ((inputs["radiantGains.utilizationMethod"] || "NRC 40%") === "ISO 52016-1") {
           const balance = inputs["energy.ted.balance"];
           if (balance === "Unavailable") return "Unavailable";
           return +(m43 + k51 + h70 + d117 + parseNum(balance, 0)).toFixed(4);

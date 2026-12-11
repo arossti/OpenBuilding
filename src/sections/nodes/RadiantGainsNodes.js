@@ -82,7 +82,7 @@
 
     // Utilization method input
     inputs.push(
-      { id: "radiantGains.utilizationMethod", legacyId: "d_80", section: "S10", classification: "C", label: "Gains Utilization Method", defaultValue: "ISO 52016-1" }
+      { id: "radiantGains.utilizationMethod", legacyId: "d_80", section: "S10", classification: "C", label: "Gains Utilization Method", defaultValue: "NRC 40%" }
     );
 
     // i_71 (internal.heatingGains) now computed in InternalGainsNodes
@@ -270,7 +270,7 @@
 
     // Utilization factor
     // For PH Method, calculates PHPP utilization factor using gamma formula.
-    // For "ISO 52016-1" (O4-140 tranche D, the default since 2026-12-11): the year's effective η_H,gn from the
+    // For "ISO 52016-1" (O4-140 tranche D; selectable, not the default, Q18): the year's effective η_H,gn from the
     // monthly balance (heating.iso52016's utilisation, the usable share of the heating months' gains). TED then
     // reads the monthly balance itself (EnergyNodes), so i_80 = e_80 x g_80 is shown, not subtracted.
     graph.registerNode({
@@ -289,7 +289,7 @@
       ],
       label: "Gains Utilization Factor",
       compute: (inputs) => {
-        const method = inputs["radiantGains.utilizationMethod"] || "ISO 52016-1";
+        const method = inputs["radiantGains.utilizationMethod"] || "NRC 40%";
 
         if (method === "ISO 52016-1") {
           const h = inputs["heating.iso52016"];

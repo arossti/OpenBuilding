@@ -680,7 +680,7 @@
       cell: "D80",
       title: "A Note on Methods:",
       message:
-        "ISO 52016-1 (Default): TED is the monthly ISO 52016-1 heating need on the location's climate station; the gains' utilisation follows each month's gain-to-loss ratio and the building's mass (S05 typology)_x000a_NRC: 0% = Intermittent Occupancies_x000a_NRC: 40% = Light-Wood Framed Buildings_x000a_NRC: 50% = Light-Wood Buildings + Transfer Strategies_x000a_NRC: 60% = Massive Buildings + Transfer Strategies_x000a_PH Method: Approximation of PHPP",
+        "ISO 52016-1: TED is the monthly ISO 52016-1 heating need on the location's climate station; the gains' utilisation follows each month's gain-to-loss ratio and the building's mass (S05 typology)_x000a_NRC: 0% = Intermittent Occupancies_x000a_NRC: 40% = Light-Wood Framed Buildings_x000a_NRC: 50% = Light-Wood Buildings + Transfer Strategies_x000a_NRC: 60% = Massive Buildings + Transfer Strategies_x000a_PH Method: Approximation of PHPP",
     },
     g_80: {
       cell: "G80",
