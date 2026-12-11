@@ -20,7 +20,7 @@
   - **The solar factors become per station** and the old table goes, with the two locations it was made for
     (§4.5). Measured the same evening: at Toronto a factor computed from the station's irradiance is about 3×
     today's on the south faces at the least (up to 7×), and its shape differs, so the "close enough" proviso does
-    not hold as stated. ❓ V10 asks how that lands.
+    not hold as stated. V10 (ruled yes): the table retires when the hourly method replaces the NRC path.
   - **Lean towards hourly methods in the web app**, to prepare the port to hourly in ABCD once the dependency graph
     and the methods are refined in O4 first (principle 5).
 - **The zone > 6 tier's source (answered):** ArchiCAD / StruSoft annual modelling for Iqaluit.
@@ -82,8 +82,7 @@ it one stated input: **above a set temperature the occupants open the windows, a
 
 ### Where to pick up next (cold-start one-liner)
 
-Andy rules V10 (§4.5). Phase 1 does not wait for it: hourly solar in the station files (§6). Nothing reads it, so
-parity cannot move.
+Phase 1: hourly solar in the station files (§6), started 2026-12-11. Nothing reads it, so parity cannot move.
 
 ---
 
@@ -281,7 +280,7 @@ the period the NRC path credits.
 - **The hourly method needs no factor at all.** It reads each hour's irradiance on each face; the venting, not a
   scaled table, decides how much of it is usable. There the station's sun is the right input as it stands.
 
-**The recommendation (❓ V10):** the per-station factor is the hourly method's solar input (that is, the irradiance
+**The ruling (V10, Andy 2026-12-11: yes):** the per-station factor is the hourly method's solar input (that is, the irradiance
 itself), and the old table retires, with its two locations, **when the hourly method replaces the NRC path** (V8,
 after Phase 3), not before. Until then the NRC path keeps the table, because its 40–60 % was calibrated with it.
 Phase 4 still measures the NRC path on station factors (in the page, no code edited) so that the bill ratios are
@@ -327,13 +326,12 @@ seen before the ruling.
 
 ### Still open
 
-- ❓ **V10 The old solar table retires when the hourly method replaces the NRC path, not before** (§4.5)? At Toronto
-  a factor from the station's irradiance is about 3× the table's on the south faces at the least, so in the NRC
-  path, at its 40–60 %, it would move every case study's bill ratio the way "ISO 52016-1" did. The hourly method
-  takes the station's irradiance directly and needs no table. _Recommend yes._
+None.
 
 ### Answered
 
+- **V10 ruled yes** (Andy, 2026-12-11): the old solar table retires when the hourly method replaces the NRC path,
+  not before (§4.5).
 - **V1–V9 ruled yes** (Andy, 2026-12-11):
   - **V1** hourly, not daily;
   - **V2** ISO 13790's 5R1C, one mass node, `C_m` from S05's typology, its equations from the standard's text;
