@@ -38,7 +38,8 @@ const JSON_OUT = opt("json", null);
 const JOBS = parseInt(opt("jobs", "3"), 10);
 // --glass "South=0.48,West=0.37,East=0.35,North=0.37": a sensitivity, not a method: every glazing row's SHGC on that
 // facing is multiplied by its factor before the ISO balances see it (the monthly and the hourly; S10's own rows and the
-// degree-day path are untouched). Used to set PHPP's solar reduction factors beside O4's (O4-140 §0, Phase 3a).
+// degree-day path are untouched). Used to set PHPP's solar reduction factors beside O4's (O4-140 §0, Phase 3a). "*=0.81"
+// takes every facing not named.
 // --internal <kWh/yr>: the ISO balances' internal gains replaced by this figure, flat all year (a sensitivity, as
 // --glass: PHPP's internal heat gains beside S09's).
 // --set "f_76=0.443,radiantGains.row77.shgc=0.437": the case file's Target values replaced before it is opened, as if
@@ -75,7 +76,7 @@ const WRAP = ([glass, internal]) => {
   window.__P3 = { mode: "pass", station: null, solar: null, calls: 0 };
   ISO.annual = function (b0, ...rest) {
     const b = Object.keys(glass).length
-      ? { ...b0, glazing: b0.glazing.map((g) => ({ ...g, shgc: g.shgc * (glass[g.orientation] ?? 1) })) }
+      ? { ...b0, glazing: b0.glazing.map((g) => ({ ...g, shgc: g.shgc * (glass[g.orientation] ?? glass["*"] ?? 1) })) }
       : { ...b0 };
     if (internal !== null) b.internalKWh = internal;
     const y = f.apply(this, [b, ...rest]);
