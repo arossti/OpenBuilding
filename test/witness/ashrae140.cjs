@@ -14,7 +14,9 @@
 // start-up case lands, the case file is opened as the page's own Open does (FileHandler.processImportedCSV),
 // then S03 is set to the site, province A140 (the test sites, built locally by tools/climate/tmy_sites.py,
 // O4-140 Q13). It reads raw node values, never the page's formatted text:
-//   heating  energy.ted.heating (d_127, floored at 0, Q12), its balance m_128 and the balance's terms;
+//   heating  energy.ted.heating (d_127, floored at 0, Q12), its balance m_128 and the degree-day terms; under
+//            S10 d_80 = "ISO 52016-1" (the default since tranche D) TED is the monthly ISO 52016-1 heating need,
+//            read again from heating.iso52016 with its losses, gains, utilisation and time constant;
 //   cooling  cooling.iso52016's sensible need with no free cooling and no recovery (its "none" run), and its
 //            latent, which S13 i_122 = ASHRAE 140 holds at 0 (§12.2.1.13).
 // kWh are reported in million Btu (§12.3), 1 MBtu = 293.07107 kWh. It also checks the import: every field of
@@ -120,12 +122,27 @@ const READ = () => {
     return Number.isFinite(n) ? n : null;
   };
   const iso = raw("cooling.iso52016");
+  const heat = raw("heating.iso52016");
   return {
     project: T.StateManager.getValue("h_14"),
     city: raw("climate.location.city"),
     heating: {
+      // S10 d_80: "ISO 52016-1" (the default since tranche D) makes TED the monthly ISO 52016-1 heating need
+      method: raw("radiantGains.utilizationMethod"),
       ted_kWh: num("energy.ted.heating"),
       balance_kWh: num("energy.ted.balance"),
+      // the monthly balance itself (heating.iso52016), whatever d_80 says: its losses and gains over the months
+      // with a need, the year's utilisation, and the time constant the mass gives (h)
+      iso:
+        heat && typeof heat === "object"
+          ? {
+              need_kWh: heat.ted,
+              losses_kWh: heat.losses,
+              gains_kWh: heat.gains,
+              utilisation: heat.utilisation,
+              tau_h: heat.months && heat.months[0] ? heat.months[0].tau : null
+            }
+          : (heat ?? null),
       terms_kWh: {
         thermal_bridges: num("transmissionLoss.thermalBridgePenalty.heatLoss"),
         components: num("transmissionLoss.components.subtotalHeatLoss"),
@@ -140,8 +157,8 @@ const READ = () => {
           latent_kWh: iso.latent ? iso.latent.total : null,
           unmitigated_kWh: iso.unmitigated,
           cooling_days: iso.coolingDays,
-          // not the app's heating (NRC's degree-day TED): the monthly ISO 52016-1 heating need at the heating set
-          // point, which the cooling balance computes to split the seasons; the calibration's alternative (§4.3)
+          // the monthly ISO 52016-1 heating need the cooling balance splits the seasons by (f_C); the same
+          // figure as heating.iso.need_kWh, and TED itself under d_80 = "ISO 52016-1"
           iso_heating_need_kWh: iso.months && iso.months.heating ? iso.months.heating.reduce((s, v) => s + v, 0) : null
         }
       : null,
@@ -155,6 +172,8 @@ const READ = () => {
       thermal_bridge_percent: num("transmissionLoss.thermalBridgePenalty"),
       ventilation_Ls: num("ventilation.volumetricRate"),
       conditioned_area_m2: num("building.conditionedFloorArea"),
+      // S05: the mass class the ISO time constant takes (CoolingISO52016 CM_PER_AREA)
+      typology: raw("building.typologySelection"),
       internal_gains_kWh: num("internal.total.annual"),
       internal_gains_heating_kWh: num("internal.heatingGains"),
       solar_gains_heating_kWh: num("radiantGains.subtotal.heatingGain"),

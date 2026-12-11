@@ -82,7 +82,7 @@
 
     // Utilization method input
     inputs.push(
-      { id: "radiantGains.utilizationMethod", legacyId: "d_80", section: "S10", classification: "C", label: "Gains Utilization Method", defaultValue: "NRC 40%" }
+      { id: "radiantGains.utilizationMethod", legacyId: "d_80", section: "S10", classification: "C", label: "Gains Utilization Method", defaultValue: "ISO 52016-1" }
     );
 
     // i_71 (internal.heatingGains) now computed in InternalGainsNodes
@@ -269,13 +269,17 @@
     });
 
     // Utilization factor
-    // For PH Method, calculates PHPP utilization factor using gamma formula
+    // For PH Method, calculates PHPP utilization factor using gamma formula.
+    // For "ISO 52016-1" (O4-140 tranche D, the default since 2026-12-11): the year's effective η_H,gn from the
+    // monthly balance (heating.iso52016's utilisation, the usable share of the heating months' gains). TED then
+    // reads the monthly balance itself (EnergyNodes), so i_80 = e_80 x g_80 is shown, not subtracted.
     graph.registerNode({
       id: "radiantGains.utilizationFactor",
       legacyId: "g_80",
       section: "S10",
       classification: "C",
       dependencies: [
+        "heating.iso52016",
         "radiantGains.utilizationMethod",
         "radiantGains.totalGains",
         "transmissionLoss.thermalBridgePenalty.heatLoss",
@@ -285,7 +289,13 @@
       ],
       label: "Gains Utilization Factor",
       compute: (inputs) => {
-        const method = inputs["radiantGains.utilizationMethod"] || "NRC 40%";
+        const method = inputs["radiantGains.utilizationMethod"] || "ISO 52016-1";
+
+        if (method === "ISO 52016-1") {
+          const h = inputs["heating.iso52016"];
+          if (h === "Unavailable") return "Unavailable";
+          return h ? +h.utilisation.toFixed(4) : null;
+        }
 
         // Fixed NRC methods
         switch (method) {
@@ -337,6 +347,8 @@
       dependencies: ["radiantGains.totalGains", "radiantGains.utilizationFactor"],
       label: "Usable Gains (kWh/yr)",
       compute: (inputs) => {
+        const f = inputs["radiantGains.utilizationFactor"];
+        if (f === "Unavailable") return "Unavailable";
         const totalGains = parseNum(inputs["radiantGains.totalGains"]);
         const utilizationFactor = parseNum(inputs["radiantGains.utilizationFactor"], 0.4);
         return totalGains * utilizationFactor;

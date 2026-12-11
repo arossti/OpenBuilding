@@ -49,8 +49,10 @@ What each must show:
   every `[data-field-id]` on this page with V3's answers, frozen in `v3-answers/` (one file per case;
   `source.json` says where and when they were read: andy-rnd `main` `645784e`, 2026-12-05). `+18 only here` are
   fields V3 does not have; S21's mirrored numbers must be V3's rounded to the places shown. A difference is
-  either a fault here or an intended change to the engine: the second is ruled by Andy, and then the fixture's
-  value is changed with it, in the same PR, saying why. `parity.cjs freeze <V3 URL>` reads a live V3 again
+  either a fault here or an intended change to the engine: the second is ruled by Andy, and then recorded in the
+  same PR with `parity.cjs changes <ruling key> "<why>"`. That writes `v3-answers/o4-changes.json`: per case, per
+  field, V3's value, O4's value and the ruling key. V3's own files stay as V3 answered; compare expects O4's value
+  where a change is recorded (`(n by ruling)` on the case's line) and refuses a record whose V3 value is stale. `parity.cjs freeze <V3 URL>` reads a live V3 again
   (each case twice; an answer that differs between the two reads is not frozen).
 - `excel-version.cjs <workbook> …`: a v3.046 workbook `LOADED` (no alert, the TEUI and project name change); any
   other version `REFUSED` with "This workbook is OBJECTIVE v3.0xx; only v3.046 can be read." and the page as it

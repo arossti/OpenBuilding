@@ -41,7 +41,7 @@ TEUI.ReferenceValues = {
     f_76: "0.50", // SHGC of Glazing Max.
     f_77: "0.50", // SHGC of Glazing Max.
     f_78: "0.50", // SHGC of Glazing Max.
-    d_80: "NRC 40%", // NRC 50% as default n.Gains Factor
+    d_80: "ISO 52016-1", // the default heating method (O4-140 tranche D, Andy 2026-12-11)
     f_85: "4.87", // Min. Permissible RSI
     f_86: "4.21", // Min. Permissible RSI
     f_87: "5.64", // Min. Permissible RSI
@@ -81,7 +81,7 @@ TEUI.ReferenceValues = {
     f_76: "0.50", // SHGC of Glazing Max.
     f_77: "0.50", // SHGC of Glazing Max.
     f_78: "0.50", // SHGC of Glazing Max.
-    d_80: "NRC 40%", // NRC 50% as default n.Gains Factor
+    d_80: "ISO 52016-1", // the default heating method (O4-140 tranche D, Andy 2026-12-11)
     f_85: "4.87", // Min. Permissible RSI
     f_86: "4.46", // Min. Permissible RSI
     f_87: "5.25", // Min. Permissible RSI
@@ -121,7 +121,7 @@ TEUI.ReferenceValues = {
     f_76: "0.50", // SHGC of Glazing Max.
     f_77: "0.50", // SHGC of Glazing Max.
     f_78: "0.50", // SHGC of Glazing Max.
-    d_80: "NRC 40%", // NRC 50% as default n.Gains Factor
+    d_80: "ISO 52016-1", // the default heating method (O4-140 tranche D, Andy 2026-12-11)
     f_85: "4.87", // Min. Permissible RSI
     f_86: "3.77", // Min. Permissible RSI
     f_87: "5.64", // Min. Permissible RSI
@@ -163,7 +163,7 @@ TEUI.ReferenceValues = {
     f_76: "0.50", // SHGC of Glazing Max.
     f_77: "0.50", // SHGC of Glazing Max.
     f_78: "0.50", // SHGC of Glazing Max.
-    d_80: "NRC 40%", // NRC 50% as default n.Gains Factor
+    d_80: "ISO 52016-1", // the default heating method (O4-140 tranche D, Andy 2026-12-11)
     f_85: "5.30", // Min. Permissible RSI
     f_86: "4.10", // Min. Permissible RSI
     f_87: "6.60", // Min. Permissible RSI
@@ -204,7 +204,7 @@ TEUI.ReferenceValues = {
     f_76: "0.50", // SHGC of Glazing Max.
     f_77: "0.50", // SHGC of Glazing Max.
     f_78: "0.50", // SHGC of Glazing Max.
-    d_80: "NRC 40%", // NRC 50% as default n.Gains Factor
+    d_80: "ISO 52016-1", // the default heating method (O4-140 tranche D, Andy 2026-12-11)
     f_85: "5.30", // Min. Permissible RSI
     f_86: "4.10", // Min. Permissible RSI
     f_87: "6.60", // Min. Permissible RSI
@@ -245,7 +245,7 @@ TEUI.ReferenceValues = {
     f_76: "0.50", // SHGC of Glazing Max.
     f_77: "0.50", // SHGC of Glazing Max.
     f_78: "0.50", // SHGC of Glazing Max.
-    d_80: "NRC 40%", // NRC 50% as default n.Gains Factor
+    d_80: "ISO 52016-1", // the default heating method (O4-140 tranche D, Andy 2026-12-11)
     f_85: "4.87", // Min. Permissible RSI
     f_86: "4.46", // Min. Permissible RSI
     f_87: "5.25", // Min. Permissible RSI
@@ -286,7 +286,7 @@ TEUI.ReferenceValues = {
     f_76: "0.50", // SHGC of Glazing Max.
     f_77: "0.50", // SHGC of Glazing Max.
     f_78: "0.50", // SHGC of Glazing Max.
-    d_80: "NRC 40%", // NRC 50% as default n.Gains Factor
+    d_80: "ISO 52016-1", // the default heating method (O4-140 tranche D, Andy 2026-12-11)
     f_85: "6.41", // Min. Permissible RSI
     f_86: "2.97", // Min. Permissible RSI
     f_87: "5.64", // Min. Permissible RSI
@@ -326,7 +326,7 @@ TEUI.ReferenceValues = {
     f_76: "0.50", // SHGC of Glazing Max.
     f_77: "0.50", // SHGC of Glazing Max.
     f_78: "0.50", // SHGC of Glazing Max.
-    d_80: "NRC 40%", // NRC 50% as default n.Gains Factor
+    d_80: "ISO 52016-1", // the default heating method (O4-140 tranche D, Andy 2026-12-11)
     f_85: "7.246", // Min. Permissible RSI
     f_86: "4.166", // Min. Permissible RSI
     f_87: "6.410", // Min. Permissible RSI
@@ -366,7 +366,7 @@ TEUI.ReferenceValues = {
     f_76: "0.50", // SHGC of Glazing Max.
     f_77: "0.50", // SHGC of Glazing Max.
     f_78: "0.50", // SHGC of Glazing Max.
-    d_80: "NRC 40%", // NRC 50% as default n.Gains Factor
+    d_80: "ISO 52016-1", // the default heating method (O4-140 tranche D, Andy 2026-12-11)
     f_85: "5.30", // Min. Permissible RSI
     f_86: "4.10", // Min. Permissible RSI
     f_87: "6.60", // Min. Permissible RSI
@@ -409,7 +409,7 @@ TEUI.ReferenceValues = {
     f_76: "0.50", // SHGC of Glazing Max.
     f_77: "0.50", // SHGC of Glazing Max.
     f_78: "0.50", // SHGC of Glazing Max.
-    d_80: "PH Method", // PH Method used for PHI models
+    d_80: "ISO 52016-1", // the default heating method, PHI too (O4-140 tranche D, Andy 2026-12-11); PH Method stays selectable
     f_85: "4.87", // Min. Permissible Roof RSI by NBC/OBC
     f_86: "4.21", // Min. Permissible Wall RSI by NBC/OBC
     f_87: "5.64", // Min. Permissible Floor RSI by NBC/OBC
@@ -453,7 +453,7 @@ TEUI.ReferenceValues = {
     f_76: "0.50", // SHGC of Glazing Max.
     f_77: "0.50", // SHGC of Glazing Max.
     f_78: "0.50", // SHGC of Glazing Max.
-    d_80: "PH Method", // PH Method used for PHI models
+    d_80: "ISO 52016-1", // the default heating method, PHI too (O4-140 tranche D, Andy 2026-12-11); PH Method stays selectable
     f_85: "4.87", // Min. Permissible Roof RSI by NBC/OBC
     f_86: "4.21", // Min. Permissible Wall RSI by NBC/OBC
     f_87: "5.64", // Min. Permissible Floor RSI by NBC/OBC
@@ -498,7 +498,7 @@ TEUI.ReferenceValues = {
     f_76: "0.50", // SHGC of Glazing Max.
     f_77: "0.50", // SHGC of Glazing Max.
     f_78: "0.50", // SHGC of Glazing Max.
-    d_80: "PH Method", // PH Method used for PHI models
+    d_80: "ISO 52016-1", // the default heating method, PHI too (O4-140 tranche D, Andy 2026-12-11); PH Method stays selectable
     f_85: "4.87", // Min. Permissible Roof RSI by NBC/OBC
     f_86: "4.21", // Min. Permissible Wall RSI by NBC/OBC
     f_87: "5.64", // Min. Permissible Floor RSI by NBC/OBC
@@ -543,7 +543,7 @@ TEUI.ReferenceValues = {
     f_76: "0.50", // SHGC of Glazing Max.
     f_77: "0.50", // SHGC of Glazing Max.
     f_78: "0.50", // SHGC of Glazing Max.
-    d_80: "PH Method", // PH Method used for PHI models
+    d_80: "ISO 52016-1", // the default heating method, PHI too (O4-140 tranche D, Andy 2026-12-11); PH Method stays selectable
     f_85: "4.87", // Min. Permissible Roof RSI by NBC/OBC
     f_86: "4.21", // Min. Permissible Wall RSI by NBC/OBC
     f_87: "5.64", // Min. Permissible Floor RSI by NBC/OBC
@@ -588,7 +588,7 @@ TEUI.ReferenceValues = {
     f_76: "0.50", // SHGC of Glazing Max.
     f_77: "0.50", // SHGC of Glazing Max.
     f_78: "0.50", // SHGC of Glazing Max.
-    d_80: "PH Method", // PH Method used for PHI models
+    d_80: "ISO 52016-1", // the default heating method, PHI too (O4-140 tranche D, Andy 2026-12-11); PH Method stays selectable
     f_85: "4.87", // Min. Permissible Roof RSI by NBC/OBC
     f_86: "4.21", // Min. Permissible Wall RSI by NBC/OBC
     f_87: "5.64", // Min. Permissible Floor RSI by NBC/OBC
