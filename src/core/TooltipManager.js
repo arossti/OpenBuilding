@@ -559,7 +559,7 @@
       cell: "G68",
       title: "Gains Schedule",
       message:
-        "NECB by occupancy: S09's gains follow the NECB 2020 operating schedule of the occupancy (Schedule G for dwelling units: lighting by hour and by darkness, receptacles and occupants by hour); an occupancy with no schedule mapped yet is split by days. Flat: every hour alike, as ASHRAE 140's test cases state their gains.",
+        "NECB by occupancy: S09's gains follow the NECB 2020 operating schedule (Tables A-8.4.3.2.(1)) of the major occupancy: A-Assembly and E-Mercantile C, B1 and B2 H, B3 J, C-Residential G, D-Business and F-Industrial A. Receptacles and occupants by hour; the lighting by hour, and for dwellings (G, J) only while it is dark at the location's latitude. The year's energy is S09's own; the schedule sets when it falls. Flat: every hour alike, as ASHRAE 140's test cases state their gains.",
     },
     // Section 10 Solar Gains Data
     d_73: {

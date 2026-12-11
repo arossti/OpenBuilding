@@ -176,7 +176,7 @@ const check = (ok, what) => {
   const b = house("Pt.9 Res. Stick Frame");
   const lat = meta.lat;
   const parts = { lightingKWh: 600, receptacleKWh: 2400, occupantsKWh: 800, flatKWh: 200 };
-  const season = LS.lightingSeason(lat, 120);
+  const season = LS.lightingSeason("G", lat, 120);
   b.internalHourly = { schedule: "G", lat, ...parts };
   b.internalMonthsKWh = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].map(
     (n, m) =>
@@ -202,6 +202,55 @@ const check = (ok, what) => {
   const sched = T.HourlyBalance.year(b, station, solar, { venting: false });
   console.log(
     `  same house, TED flat gains (4,000 kWh) ${flat.ted.toFixed(0)} kWh; scheduled ${sched.ted.toFixed(0)} kWh`
+  );
+}
+
+// 7. The occupancies' schedules (S09-SCHEDULES S5, S7): each kind's year sums to 1; A (office) is the working
+//    day's, its weekends in the weekly mean; H is flat; only G and J's lighting follows the dark.
+{
+  const LS = T.LightingSeason;
+  const lat = meta.lat;
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  for (const id of ["A", "C", "G", "H", "J"]) {
+    const W = LS.hourlyWeights(id, lat);
+    const sums = ["lighting", "receptacle", "occupants"].map((k) => W[k].reduce((a, v) => a + v, 0));
+    check(
+      sums.every((v) => near(v, 1)),
+      `schedule ${id}: each kind's year sums to 1 (${sums.map((v) => v.toFixed(12)).join(", ")})`
+    );
+  }
+  const A = LS.hourlyWeights("A", lat);
+  check(A.occupants[13] > A.occupants[1], "schedule A: more occupants in the hour ending 2 p.m. than 2 a.m.");
+  const occA = LS.weeklyMean(LS.SCHEDULES.A.occupants);
+  check(
+    near(occA[9], (5 * 0.9) / 7),
+    `schedule A: 10 a.m.'s occupants the weekly mean of 0.9 on weekdays, 0 at weekends (${occA[9].toFixed(4)})`
+  );
+  const H = LS.hourlyWeights("H", lat);
+  check(near(H.lighting[0], 1 / 8760) && near(H.lighting[4380], 1 / 8760), "schedule H: flat, every hour 1/8760");
+  const C = LS.hourlyWeights("C", lat);
+  check(
+    near(C.lighting[12], C.lighting[12 + 24 * 180]),
+    "schedule C: the lighting does not follow the dark (noon in January = noon in July)"
+  );
+  const J = LS.hourlyWeights("J", lat);
+  check(
+    J.lighting[6] > J.lighting[6 + 24 * 180],
+    "schedule J: the lighting follows the dark (the hour ending 7 a.m. lit in January, less in July)"
+  );
+  let refused = "";
+  try {
+    LS.hourlyWeights("J", NaN);
+  } catch (e) {
+    refused = String(e.message);
+  }
+  check(/latitude/.test(refused), `schedule J with no latitude is refused: ${refused}`);
+  check(
+    LS.scheduleFor("D-Business & Personal Services", "Off", "NECB by occupancy") === "A" &&
+      LS.scheduleFor("B3-Detention Care & Treatment", "Off") === "J" &&
+      LS.scheduleFor("C-Residential", "On") === null &&
+      LS.scheduleFor("A-Assembly", "Off", "Flat") === null,
+    "scheduleFor: D -> A, B3 -> J, F280 On and Flat -> none"
   );
 }
 

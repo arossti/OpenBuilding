@@ -105,33 +105,81 @@
   // THE LIGHTING SEASON (S09-SCHEDULES §4.3; Andy 2026-12-11: lighting "by schedule, because Winter lighting use
   // is higher than Summer by virtue of our latitude"; S1: S09's annual totals stay, the codes anchor the timing).
   // The year's lighting (h_66) is unchanged; it is spread over the days in proportion to the hours of darkness
-  // inside NECB 2020's lit hours, Operating Schedule G (Table A-8.4.3.2.(1)-G, dwelling units, the same every
-  // day): each hour's fraction "ON" counts only while the sun is below the horizon at the location's latitude,
+  // inside the lit hours of the dwellings' NECB 2020 schedule, G or J (Tables A-8.4.3.2.(1)-G and -J; S7: only
+  // a home's lighting answers the dark): each hour's fraction "ON" counts only while the sun is below the horizon at the location's latitude,
   // in solar time (declination after Cooper; no twilight, cloud or daylight saving). The heating season's share is
   // the days outside the cooling season: S03's cooling days (m_19), centred on the middle of June to September,
   // the workbook's own cooling season (SCHEDULES H4).
   // ==========================================================================================================
-  // NECB 2020 Operating Schedules (Table A-8.4.3.2.(1)-x), the hours ending 1 a.m. ... midnight. G (dwelling
-  // units) is the same Monday to Sunday for lighting and receptacles; its occupancy differs at the weekend, and the
-  // hourly path takes its weekly mean, (5 x weekday + 2 x weekend) / 7, since a station's year names no weekdays.
+  // NECB 2020 Operating Schedules (Tables A-8.4.3.2.(1)-A to -K), the hours ending 1 a.m. ... midnight, as the
+  // code states them: one 24-hour day where Monday to Sunday are alike, else { weekday, saturday, sunday }. A
+  // station's year names no weekdays, so each kind is taken as its weekly mean, (5 x weekday + Saturday + Sunday) / 7
+  // (S09-SCHEDULES §4.4). `darkness`: the lighting answers the dark (dwellings, Andy's S7 2026-12-11), its fraction
+  // "ON" counting only while the sun is down; else the lighting runs on its fraction alone, whatever the sun does.
+  // Only the schedules O4's occupancies use (S5, ruled 2026-12-11) are here.
   const SCHEDULES = {
+    A: {
+      label: "NECB 2020 Operating Schedule A (office, clinic, manufacturing, workshop, warehouse)",
+      darkness: false,
+      occupants: { weekday: [0, 0, 0, 0, 0, 0, 0.1, 0.7, 0.9, 0.9, 0.9, 0.5, 0.5, 0.9, 0.9, 0.9, 0.7, 0.3, 0.1, 0.1, 0.1, 0.1, 0, 0], saturday: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], sunday: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] },
+      lighting: { weekday: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.3, 0.8, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.8, 0.5, 0.3, 0.3, 0.1, 0.1, 0.05, 0.05], saturday: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05], sunday: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05] },
+      receptacle: { weekday: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.3, 0.8, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.5, 0.3, 0.3, 0.2, 0.2, 0.2, 0.2], saturday: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2], sunday: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2] },
+    },
+    C: {
+      label: "NECB 2020 Operating Schedule C (assembly, library, museum, theatre, retail)",
+      darkness: false,
+      occupants: { weekday: [0, 0, 0, 0, 0, 0, 0, 0.1, 0.2, 0.5, 0.5, 0.7, 0.7, 0.7, 0.7, 0.8, 0.7, 0.5, 0.3, 0.3, 0, 0, 0, 0], saturday: [0, 0, 0, 0, 0, 0, 0, 0.1, 0.2, 0.5, 0.6, 0.8, 0.9, 0.9, 0.9, 0.8, 0.7, 0.5, 0.2, 0.2, 0, 0, 0, 0], sunday: [0, 0, 0, 0, 0, 0, 0, 0.1, 0.2, 0.5, 0.6, 0.8, 0.9, 0.9, 0.9, 0.8, 0.7, 0.5, 0, 0, 0, 0, 0, 0] },
+      lighting: { weekday: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.5, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.6, 0.5, 0.05, 0.05, 0.05, 0.05], saturday: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.5, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.6, 0.5, 0.05, 0.05, 0.05, 0.05], sunday: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.5, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05] },
+      receptacle: { weekday: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.5, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.6, 0.5, 0.05, 0.05, 0.05, 0.05], saturday: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.5, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.6, 0.5, 0.05, 0.05, 0.05, 0.05], sunday: [0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05, 0.5, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.05, 0.05, 0.05, 0.05, 0.05, 0.05] },
+    },
     G: {
-      label: "NECB 2020 Operating Schedule G (dwelling units)",
+      label: "NECB 2020 Operating Schedule G (dwelling units: multi-unit residential, dormitory)",
+      darkness: true,
+      occupants: { weekday: [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.7, 0.4, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.5, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9], saturday: [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.7, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9], sunday: [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.7, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9] },
       lighting: [0, 0, 0, 0, 0, 0.2, 0.5, 0.5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.9, 0.9, 0.9, 0.8, 0.6, 0.3],
       receptacle: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.8, 0.8, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.4, 0.5, 0.2, 0.9, 0.9, 0.7, 0.5, 0.5, 0.5, 0.3],
-      occupantsWeekday: [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.7, 0.4, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.5, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9],
-      occupantsWeekend: [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.7, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.7, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9],
+    },
+    H: {
+      label: "NECB 2020 Operating Schedule H (hospital, penitentiary, police station)",
+      darkness: false,
+      occupants: [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9],
+      lighting: [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9],
+      receptacle: [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9],
+    },
+    J: {
+      label: "NECB 2020 Operating Schedule J (long-term care, dwelling units)",
+      darkness: true,
+      occupants: [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.7, 0.6, 0.6, 0.7, 0.7, 0.6, 0.6, 0.7, 0.7, 0.7, 0.6, 0.6, 0.6, 0.7, 0.7, 0.8, 0.9, 0.9],
+      lighting: [0.1, 0.1, 0.1, 0.1, 0.3, 0.5, 0.7, 0.7, 0.7, 0.7, 0.6, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.6, 0.7, 0.7, 0.7, 0.7, 0.3, 0.1],
+      receptacle: [0.1, 0.1, 0.1, 0.1, 0.2, 0.3, 0.4, 0.6, 0.6, 0.5, 0.5, 0.4, 0.4, 0.5, 0.5, 0.4, 0.4, 0.5, 0.6, 0.7, 0.7, 0.5, 0.3, 0.1],
     },
   };
-  const LIGHTING_SCHEDULE_G = SCHEDULES.G.lighting;
 
-  // The schedule S09's gains follow: G for dwelling units (C-Residential), F280 Mode Off. Any other occupancy has
-  // no NECB schedule mapped yet (S09-SCHEDULES S5) and keeps the split by days it had before; F280 Mode On keeps
-  // CSA F280's own gains, unscheduled; g_68 "Flat" states every hour alike (S6), split by days.
+  /** A kind's 24 hours as its weekly mean */
+  function weeklyMean(p) {
+    if (Array.isArray(p)) return p.slice();
+    return p.weekday.map((w, i) => (5 * w + p.saturday[i] + p.sunday[i]) / 7);
+  }
+
+  // The schedule S09's gains follow, by S02's major occupancy (S09-SCHEDULES S5.1-S5.8, Andy 2026-12-11), each from
+  // NECB 2020 Table A-8.4.3.2.(2)-A's building types: F280 Mode On keeps CSA F280's own gains, unscheduled; g_68
+  // "Flat" states every hour alike (S6), split by days; no occupancy chosen, no schedule.
+  const SCHEDULE_BY_OCCUPANCY = [
+    [/^A ?-/, "C"], // assembly: convention centre, library, museum, theatres
+    [/^B1 ?-/, "H"], // detention: penitentiary, police station
+    [/^B2 ?-/, "H"], // care and treatment: hospital
+    [/^B3 ?-/, "J"], // care: long-term care, dwelling units
+    [/^C ?- ?Residential/, "G"], // multi-unit residential, dormitory
+    [/^D ?-/, "A"], // business and personal services: office
+    [/^E ?-/, "C"], // mercantile: retail area
+    [/^F ?-/, "A"], // industrial: manufacturing, workshop, warehouse
+  ];
   function scheduleFor(occupancy, f280Mode, choice) {
     if (f280Mode === "On") return null;
     if (choice === "Flat") return null;
-    return /C ?- ?Residential/.test(String(occupancy || "")) ? "G" : null;
+    const occ = String(occupancy || "").trim();
+    const hit = SCHEDULE_BY_OCCUPANCY.find(([re]) => re.test(occ));
+    return hit ? hit[1] : null;
   }
 
   // The sun below the horizon for how much of hour i (ending i + 1, solar time) on day d (1..365), at lat
@@ -143,21 +191,29 @@
     return 1 - lit;
   }
 
-  /** The schedule's hourly weights for the year (8760, hour k = day k div 24, hour ending k mod 24 + 1), each kind
-   *  summing to 1: lighting by its fraction x darkness at lat; receptacles and occupants by their daily shape. */
-  function hourlyWeights(scheduleId, lat) {
+  function scheduleOf(scheduleId) {
     const S = SCHEDULES[scheduleId];
     if (!S) throw new Error(`S09: no schedule "${scheduleId}"`);
+    return S;
+  }
+
+  /** The schedule's hourly weights for the year (8760, hour k = day k div 24, hour ending k mod 24 + 1), each kind
+   *  summing to 1, each on its weekly mean: the lighting by its fraction, x darkness at lat where the schedule
+   *  answers the dark (lat then required); receptacles and occupants by their daily shape. */
+  function hourlyWeights(scheduleId, lat) {
+    const S = scheduleOf(scheduleId);
+    if (S.darkness && !Number.isFinite(lat)) throw new Error(`S09: schedule ${scheduleId} needs the location's latitude`);
     const phi = (lat * Math.PI) / 180;
-    const occ = S.occupantsWeekday.map((w, i) => (5 * w + 2 * S.occupantsWeekend[i]) / 7);
+    const day = { lighting: weeklyMean(S.lighting), receptacle: weeklyMean(S.receptacle), occupants: weeklyMean(S.occupants) };
     const out = { lighting: new Float64Array(8760), receptacle: new Float64Array(8760), occupants: new Float64Array(8760) };
     const sum = { lighting: 0, receptacle: 0, occupants: 0 };
     for (let k = 0; k < 8760; k++) {
       const d = Math.floor(k / 24) + 1;
       const i = k % 24;
-      out.lighting[k] = S.lighting[i] ? S.lighting[i] * darkness(phi, d, i) : 0;
-      out.receptacle[k] = S.receptacle[i];
-      out.occupants[k] = occ[i];
+      const f = day.lighting[i];
+      out.lighting[k] = f && S.darkness ? f * darkness(phi, d, i) : f;
+      out.receptacle[k] = day.receptacle[i];
+      out.occupants[k] = day.occupants[i];
       for (const key of Object.keys(sum)) sum[key] += out[key][k];
     }
     for (const key of Object.keys(sum)) if (sum[key] > 0) out[key].forEach((v, k) => (out[key][k] = v / sum[key]));
@@ -166,14 +222,17 @@
   const DAYS_IN_MONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const COOLING_SEASON_MID = (151 + 273) / 2; // 1 June starts at day 151.0, 30 September ends at 273.0
 
-  /** Lighting by day: { days: 365 weights, monthly: 12 shares of the year, heatingShare } at latitude `lat`
-   *  (degrees north) with `coolingDays` of cooling season. */
-  function lightingSeason(lat, coolingDays) {
+  /** Lighting by day for a schedule that answers the dark: { days: 365 weights, monthly: 12 shares of the year,
+   *  heatingShare } at latitude `lat` (degrees north) with `coolingDays` of cooling season. */
+  function lightingSeason(scheduleId, lat, coolingDays) {
+    const S = scheduleOf(scheduleId);
+    if (!S.darkness) throw new Error(`S09: schedule ${scheduleId}'s lighting does not follow the dark`);
     const phi = (lat * Math.PI) / 180;
+    const lit = weeklyMean(S.lighting);
     const days = [];
     for (let d = 1; d <= 365; d++) {
       let w = 0;
-      LIGHTING_SCHEDULE_G.forEach((f, i) => {
+      lit.forEach((f, i) => {
         if (f) w += f * darkness(phi, d, i);
       });
       days.push(w);
@@ -196,7 +255,7 @@
     }
     return { days, monthly, heatingShare: total > 0 ? heating / total : (365 - cd) / 365 };
   }
-  window.TEUI.LightingSeason = { lightingSeason, hourlyWeights, scheduleFor, SCHEDULES, LIGHTING_SCHEDULE_G };
+  window.TEUI.LightingSeason = { lightingSeason, hourlyWeights, scheduleFor, weeklyMean, SCHEDULES };
 
   // Default equipment load if lookup fails
   const DEFAULT_EQUIPMENT_LOAD = 5.0;
@@ -480,8 +539,9 @@
       },
     });
 
-    // The lighting season (above): { schedule, lat, monthly, heatingShare }. With no schedule for the occupancy,
-    // by days, as before (schedule null). null only where a schedule applies and the location has no latitude.
+    // The lighting season (above): { schedule, lat, monthly, heatingShare }. With no schedule, or a schedule whose
+    // lighting does not follow the dark (A, C, H), by days, as before. null only where the schedule answers the
+    // dark (G, J) and the location has no latitude.
     graph.registerNode({
       id: "internal.lighting.season",
       section: "S09",
@@ -497,9 +557,10 @@
       compute: (inputs) => {
         const coolingDays = parseNum(inputs["climate.coolingDays"], 0);
         const schedule = scheduleFor(inputs["building.majorOccupancy"], inputs["f280.mode"], inputs["internal.schedule"]);
-        if (!schedule) {
+        // No schedule, or one whose lighting does not follow the dark (S7): the lighting's months by days, as before
+        if (!schedule || !SCHEDULES[schedule].darkness) {
           return {
-            schedule: null,
+            schedule,
             lat: null,
             monthly: DAYS_IN_MONTH.map((n) => n / 365),
             heatingShare: (365 - Math.max(0, Math.min(365, coolingDays))) / 365,
@@ -507,7 +568,7 @@
         }
         const lat = inputs["climate.location.latitude"];
         if (typeof lat !== "number" || !Number.isFinite(lat)) return null;
-        const { monthly, heatingShare } = lightingSeason(lat, coolingDays);
+        const { monthly, heatingShare } = lightingSeason(schedule, lat, coolingDays);
         return { schedule, lat, monthly, heatingShare };
       },
     });
