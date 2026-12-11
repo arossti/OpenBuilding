@@ -249,7 +249,9 @@ export function renderEcosystemMap(mapHost, notesHost, { onOpenPdf } = {}) {
   const root = mapHost.closest(".eco") || mapHost;
   const edges = [...mapHost.querySelectorAll(".eco-edge")];
 
-  const light = (id) => {
+  // A standards chip is lit only when it is the one under the pointer (Andy 2026-12-10: "individually"); its
+  // tool, and that tool's other chips, stand out with it as neighbours
+  const light = (id, source) => {
     const near = new Set([id]);
     for (const e of edges) {
       const ends = e.dataset.ends.split(" ");
@@ -258,8 +260,9 @@ export function renderEcosystemMap(mapHost, notesHost, { onOpenPdf } = {}) {
       if (on) ends.forEach((n) => near.add(n));
     }
     root.querySelectorAll("[data-id]").forEach((el) => {
-      el.classList.toggle("is-lit", el.dataset.id === id);
-      el.classList.toggle("is-near", el.dataset.id !== id && near.has(el.dataset.id));
+      const lit = el.classList.contains("eco-std") ? el === source : el.dataset.id === id;
+      el.classList.toggle("is-lit", lit);
+      el.classList.toggle("is-near", !lit && near.has(el.dataset.id));
     });
     root.classList.add("eco-focus");
   };
@@ -269,9 +272,9 @@ export function renderEcosystemMap(mapHost, notesHost, { onOpenPdf } = {}) {
   };
 
   root.querySelectorAll("[data-id]").forEach((el) => {
-    el.addEventListener("mouseenter", () => light(el.dataset.id));
+    el.addEventListener("mouseenter", () => light(el.dataset.id, el));
     el.addEventListener("mouseleave", unlight);
-    el.addEventListener("focusin", () => light(el.dataset.id));
+    el.addEventListener("focusin", () => light(el.dataset.id, el));
     el.addEventListener("focusout", unlight);
   });
   // The Builders open in a popup over Take Off, from their node or their keynote

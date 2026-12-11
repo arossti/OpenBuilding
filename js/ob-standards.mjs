@@ -6,7 +6,7 @@
  * solve on screen. OBJECTIVE's: CSA F280 ✓ (Pending) (Andy 2026-12-10: the errata reported in the standard are the
  * only reason it does not pass), ASHRAE 140 pending. A chip claims nothing its tool does not: when the Opening Builder's line changes, so does this.
  * The Assembly Builder's three RSI methods (Andy 2026-12-10: "RSI calculation methods supported") are its RSI
- * method switch, each with the citation its hover carries.
+ * method switch, each with the citation its hover carries (HFT's last lines shortened, Andy 2026-12-10).
  * `app` is the tool making the claim (js/ob-apps.mjs), lit on the map with its chip.
  */
 
@@ -30,7 +30,7 @@ export const STANDARDS = [
     name: "HFT",
     met: true,
     app: "assemblies",
-    why: "Huygens–Fuller–Thomson field solve (ABCD-HUYGENS-FULLER-THOMSON §6): the assembly's own heat field on the isotropic vector matrix, members where the drawing places them, the same inputs as NBC and ISO. Always between ISO 6946's two limits — above NBC wherever anything sits in series with a framed layer. THIS PAGE cannot run the solver: it carries the app's own HFT value for each seed assembly, and says so when an edit means the app must re-solve."
+    why: "Huygens–Fuller–Thomson field solve (ABCD-HUYGENS-FULLER-THOMSON §6): the assembly's own heat field on the isotropic vector matrix, members where the drawing places them, the same inputs as NBC and ISO. Always between ISO 6946's two limits — above NBC wherever anything sits in series with a framed layer. This web app cannot run the solver: it carries ABCD's own HFT value for each seed assembly. Use the ABCD app for full HFT live solves."
   },
   {
     group: "Opening Builder",

@@ -269,7 +269,7 @@
        *           markup: the same, matched against the page's HTML (Bootstrap's data-bs-*).
        */
 
-      const USED_BY_APPS = ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Builders", "Landing", "Deps", "Database"];
+      const USED_BY_APPS = ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Builders", "Deps", "Database"];
 
       const MANIFEST = [
         {
@@ -461,14 +461,14 @@
         {
           path: "obstyles.css",
           purpose:
-            "Every deployed page's styles in one file, scoped by html class: app-objective (OBJECTIVE), app-f280sheet, app-takeoffeh, app-landing, app-deps, under §N APP: banners; §6 the controls they share.",
-          usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Landing", "Deps", "Database"]
+            "Every deployed page's styles in one file, scoped by html class: app-objective (OBJECTIVE), app-f280sheet, app-takeoffeh, app-deps, under §N APP: banners; §6 the controls they share.",
+          usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Deps", "Database"]
         },
         {
           path: "builders/tokens.css",
           purpose:
             "THE design tokens (--ob-*), published from ABCD.EARTH: obstyles.css @imports it; each Builder carries its own copy inline.",
-          usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Landing", "Deps", "Database"]
+          usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Deps", "Database"]
         },
         {
           path: "js/shared/state-manager.mjs",
@@ -509,7 +509,7 @@
           path: "graphics/icons.svg",
           purpose:
             "The icon sprite: Lucide icons (ISC, vendored in graphics/icons/lucide/), GitHub's mark from Octicons (MIT, graphics/icons/brand/) and ABCD.EARTH's own Architecture glyphs (graphics/icons/abcd/), built by npm run icons from graphics/icons/icons.json.",
-          usedBy: ["Take Off, Eh!", "OBJECTIVE", "OBC Matrix", "Landing", "Deps", "Database"]
+          usedBy: ["Take Off, Eh!", "OBJECTIVE", "OBC Matrix", "Deps", "Database"]
         },
 
         // ── Builders ──
@@ -521,14 +521,8 @@
           usedBy: ["Builders", "OBJECTIVE", "Take Off, Eh!"]
         },
 
-        // ── Landing, Deps ──
-        { group: "Landing and this page" },
-        {
-          path: "directory.html",
-          purpose:
-            "The old landing page, the tools directory: unlinked since Take Off, Eh! became the landing (Andy 2026-12-10), kept until it is retired.",
-          usedBy: ["Landing"]
-        },
+        // ── Deps ──
+        { group: "This page" },
         { path: "dependencies.html", purpose: "This page.", usedBy: ["Deps"] },
 
         // ── Local only ──
@@ -754,7 +748,6 @@
           "builders/opening-builder.html",
           "builders/assembly-builder.html"
         ],
-        Landing: ["directory.html"],
         Deps: ["dependencies.html"],
         Database: ["database.html"]
       };
