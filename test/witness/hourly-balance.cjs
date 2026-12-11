@@ -254,6 +254,38 @@ const check = (ok, what) => {
   );
 }
 
+// 8. A Part 9 house on the NBC's day (S09-SCHEDULES T4.4): each kind's year sums to 1; the lighting keeps G's
+//    months; within the day the hours are Table 9.36.6.4's (the house's peak, 1,305 W, in the hour from 7 p.m.).
+{
+  const LS = T.LightingSeason;
+  const lat = meta.lat;
+  check(
+    LS.scheduleFor("C-Residential", "Off", "NECB by occupancy", "OBC SB12 3.1.1.2.C1", "") === "NBC-house" &&
+      LS.scheduleFor("C-Residential", "Off", "NECB by occupancy", "NBC T1", "2") === "NBC-unit" &&
+      LS.scheduleFor("C-Residential", "Off", "NECB by occupancy", "NBC T1", "1.5") === "refused" &&
+      LS.scheduleFor("C-Residential", "Off", "NECB by occupancy", "NECB T1 (Z6)", "2") === "G" &&
+      LS.scheduleFor("C-Residential", "Off", "Flat", "NBC T1", "1") === null,
+    "scheduleFor: a Part 9 house the NBC's day (blank units a house, 2 dwelling units, 1.5 refused); NECB G; Flat"
+  );
+  const N = LS.hourlyWeights("NBC-house", lat);
+  const G = LS.hourlyWeights("G", lat);
+  const sums = ["lighting", "receptacle", "occupants"].map((k) => N[k].reduce((a, v) => a + v, 0));
+  check(
+    sums.every((v) => Math.abs(v - 1) < 1e-9),
+    `NBC-house: each kind's year sums to 1`
+  );
+  const monthsOf = (w) => {
+    const m = new Array(12).fill(0);
+    const ends = [31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365];
+    w.forEach((v, k) => (m[ends.findIndex((e) => Math.floor(k / 24) < e)] += v));
+    return m;
+  };
+  const worst = Math.max(...monthsOf(N.lighting).map((v, i) => Math.abs(v - monthsOf(G.lighting)[i])));
+  check(worst < 1e-12, `NBC-house: the lighting's months are G's (worst ${worst.toExponential(1)})`);
+  const day0 = Array.from(N.receptacle.slice(0, 24));
+  check(day0.indexOf(Math.max(...day0)) === 19, "NBC-house: the receptacles' peak in the hour from 7 p.m.");
+}
+
 // 3, 4. The year, each typology, venting off and on; the monthly ISO option beside it.
 const rows = [];
 for (const typ of ["Pt.9 Res. Stick Frame", "Pt.9 Small Mass Timber", "Pt.3 Concrete"]) {
