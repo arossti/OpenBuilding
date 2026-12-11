@@ -14,6 +14,25 @@
 > centre), a gym or arena would take Schedule B, a church I, a theatre C at 1 W/m² rather than the convention
 > centre's 2.5. Today S09 reads the occupancy alone (`NECB_BY_OCCUPANCY`). Not built; to be planned.
 
+### Status as of 2026-12-11 (session 9: T4.1 and T4.3 answered; case 13 re-stated under the NECB)
+
+**Andy, 2026-12-11:** T4.1 _"stacked (Port Credit)"_: case 10's two units are stacked, as O4 reads two or more;
+nothing to build. T4.3: _"a 7-storey apartment tower of SROs (Single Room Occupancy) so halfway house, 1 occupant
+per suite, definitely not Part 9, that's in error. Use NECB. C-type occupancy/residential."_ Case 13 has no utility
+bills (the only case without them).
+
+**Case 13 re-stated** (`13-murb-necb-montreal.csv`, renamed from `13-murb-nbc-montreal.csv`; the Load Sample entry
+and `parity.cjs`'s O4-only list follow): Reference Standard NECB T1 (Z6) in Target and Reference (Montréal is NECB
+climate zone 6); Dwelling Units 138 (one occupant per suite, 138 occupants); the Reference takes NECB T1 (Z6)'s
+values as S02's Set Values gives them (typology Pt.3 Steel, every RSI and U-value, DHW, heating and HRV
+efficiencies, air leakage, NRC 40 %). The Target's design values are unchanged. 44 fields in all, edited in the
+file itself: a re-save from the page would add the OBC Matrix rows and drop the 63 identical openings of S11 row 89
+(its quantity offers 1–50; ❓ below).
+
+As loaded: S03's heating set-point 20 → 22 °C (Part 3 residential, critical occupancy), Target TEUI 186.7 → 188.5,
+Reference 200.1 → 215.2; row 72 reads "NECB: Multi-unit residential (G)", S09 274 % of the code's figure; the
+hourly path follows Schedule G again. parity ALL MATCH.
+
 ### Status as of 2026-12-11 (session 8: T4.2 and T4.4 ruled yes; a Part 9 house on the NBC's day)
 
 **Andy, 2026-12-11:** T4.2 yes (the Passive House houses stay on the NECB until the files carry what defines Part
@@ -241,8 +260,7 @@ the gains are anchored and the remaining divergences point at mass and solar gai
 
 ### Where to pick up next (cold-start one-liner)
 
-Tranches 1–4 and T4.4 are built (session 8). Open: ❓ T4.1 (case 10's form) and T4.3 (case 13's unit count), Andy's
-to state. The S02 Space Type (`e_12`) is pinned above.
+Tranches 1–4 are built and T4.1–T4.4 answered (session 9). The S02 Space Type (`e_12`) is pinned above.
 
 ## 1. Goals
 
@@ -411,14 +429,14 @@ Each tranche: every case on the three paths before and after; parity's fixture c
 _Ruled 2026-12-11 (Andy): S1, S2, S3, S4 yes; S5 yes (draft the mapping), S6 yes (built, session 4); S5.1–S5.8
 and S7 yes (built, session 5)._
 
-- ❓ **T4.1 Two or more dwelling units.** NBC Note A-Table 9.36.6.4 decides by form, not count: side-by-side
+- **T4.1 (answered: stacked) Two or more dwelling units.** NBC Note A-Table 9.36.6.4 decides by form, not count: side-by-side
   units (semis, row houses, townhouses) are house-like; stacked units are apartment-like. S09 knows only the count.
   _Recommend:_ two or more read as apartment-like (the table's heading), and case 10's form stated by Andy; if it
   is side by side, its figure is 2 × 6,722 kWh and a way to say so is added.
 - **T4.2 (ruled yes) Passive House houses (03, 12).** S03's Part 9 test is the NBC's tiers or SB-12, so 03 and 12 read as NECB
   G. _Recommend:_ keep one Part 9 test in O4 (S03's), until the files carry the storeys and footprint that define
   Part 9.
-- ❓ **T4.3 Case 13's dwelling count.** _Recommend:_ Andy gives the units from the drawings; the file is corrected.
+- **T4.3 (answered: a 7-storey SRO tower, Part 3, NECB; 138 units) Case 13's dwelling count.** _Recommend:_ Andy gives the units from the drawings; the file is corrected.
 - **T4.4 (ruled yes; built, session 8) The NBC's timing for Part 9 houses.** 9.36.6.4.(4) is the schedule a Part 9 house's energy model shall
   follow; S09's hourly path uses NECB G for every residential building. _Recommend yes:_ a Part 9 house's gains
   follow Table 9.36.6.4's day on the hourly path (timing only, S1), as G does today.
@@ -456,4 +474,5 @@ and S7 yes (built, session 5)._
 | 2026-12-11 | #202   | S5.1–S5.8, S7 ruled yes; schedules A, C, H, J built beside G; every occupancy mapped              |
 | 2026-12-11 | #203   | Tranche 3: row 72, the NECB 2020 basis beside S09's own; the equipment hover (S2)                 |
 | 2026-12-11 | #204   | Tranche 4: row 72 by the governing code (NBC per dwelling, Part 9 houses); S02 note pinned        |
-| 2026-12-11 | —      | T4.2, T4.4 ruled yes; a Part 9 house on the NBC\'s day (hourly), the lighting keeping G\'s season |
+| 2026-12-11 | #205   | T4.2, T4.4 ruled yes; a Part 9 house on the NBC\'s day (hourly), the lighting keeping G\'s season |
+| 2026-12-11 | —      | T4.1, T4.3 answered; case 13 re-stated under the NECB (138 units), renamed                        |
