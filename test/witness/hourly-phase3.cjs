@@ -1,0 +1,387 @@
+// O4-VENTING Phase 3a: the hourly heating balance (src/core/HourlyBalance.js, ISO 52016-1 hourly) measured on the
+// case studies, in the page, with no change to src/ and no value moved for anyone using it:
+//
+//   node test/witness/hourly-phase3.cjs [--url <page>] [--only <regex on file name>] [--json <out file>] [--jobs <n>]
+//
+// Per case, a fresh browser context: the page loads, HourlyISO52016.js and HourlyBalance.js are added with
+// addScriptTag (no page loads them yet), and TEUI.CoolingISO52016.annual is wrapped so the year it returns carries
+// its building `b` (`__b`). The case CSV is opened as the page's own Open does. Then, per model (Target, Reference):
+//   - today: d_80, TED d_127, the monthly ISO 52016-1 need (heating.iso52016.ted), S05's typology;
+//   - hourly, on the case's station (its .bin and .sol): HourlyBalance.year(b) venting off, venting on, and venting
+//     on with no ventilation (d_128's twin); TED, vented, hours above the venting limit;
+//   - effective utilisation (goal 4), hourly: a second year with no internal gains and no sun through the glass
+//     (internalKWh 0, every glazing A 0; the sun on opaque elements stays, in both runs). Over the months the run
+//     with gains needs heat: usable = heat(no gains) - heat; gains = internal + solar through the glass;
+//     utilisation = sum(usable) / sum(gains).
+// The bill ratio under each heating method, for the Target (h_10 / k_10): S10 d_80 is set to "ISO 52016-1", so
+// TED takes heating.iso52016.ted (EnergyNodes isoHeating), and the wrap replaces that need (and tedEnvelope) with the
+// hourly year's, off then on; TEUI.Calculator.calculateAll() carries it through the page's own wiring to h_10. The
+// monthly ISO run is the wrap passing through. Nothing else in heating.iso52016 changes (its utilisation, months).
+// 09 and 10 have no bill ratio (their TEUI nets out renewables, O4-140 §0).
+const { webkit } = require("playwright");
+const fs = require("fs");
+const path = require("path");
+const { execSync } = require("child_process");
+
+const args = process.argv.slice(2);
+const opt = (name, fallback) => {
+  const i = args.indexOf(`--${name}`);
+  if (i < 0) return fallback;
+  const v = args[i + 1];
+  args.splice(i, 2);
+  return v;
+};
+const URL = opt("url", "http://localhost:8831/objectivepro.html");
+const ONLY = opt("only", null);
+const JSON_OUT = opt("json", null);
+const JOBS = parseInt(opt("jobs", "3"), 10);
+const ROOT = path.join(__dirname, "..", "..");
+const CASES_DIR = path.join(ROOT, "src/template/case-studies");
+const NO_BILL_RATIO = /^(09|10)-/;
+
+const cases = fs
+  .readdirSync(CASES_DIR)
+  .filter((f) => f.endsWith(".csv") && (!ONLY || new RegExp(ONLY).test(f)))
+  .sort();
+
+// ---- in the page ---------------------------------------------------------------------------------------------
+// The wrap: pass (the monthly year, carrying b), or "off" / "on" (the heating need replaced by the hourly year's).
+const WRAP = () => {
+  const T = window.TEUI;
+  const ISO = T.CoolingISO52016;
+  const f = ISO.annual;
+  window.__P3 = { mode: "pass", station: null, solar: null, calls: 0 };
+  ISO.annual = function (b, ...rest) {
+    const y = f.apply(this, [b, ...rest]);
+    const P = window.__P3;
+    P.calls++;
+    y.__b = b;
+    if (P.mode !== "pass" && P.solar && y.heating && !y.heating.unavailable) {
+      const venting = P.mode === "on";
+      const H = T.HourlyBalance;
+      const full = H.year(b, P.station, P.solar, { venting });
+      const env = H.year(b, P.station, P.solar, { venting, ventilation: false });
+      y.heating = { ...y.heating, ted: full.ted, tedEnvelope: env.ted, __hourly: P.mode };
+    }
+    return y;
+  };
+};
+
+const READ = () => {
+  const T = window.TEUI;
+  const state = T.ComputationIntegration.getState();
+  const all = state.getAllModels();
+  const ID = {
+    target: (all.find((x) => x.modelType === "target") || {}).id || state.getActiveModelId(),
+    reference: (all.find((x) => x.modelType === "reference") || {}).id
+  };
+  const num = (m, k) => {
+    const v = state.getValueForModel(ID[m], k);
+    if (v === "Unavailable" || v === null || v === undefined || v === "") return null;
+    const n = parseFloat(String(v).replace(/,/g, ""));
+    return Number.isFinite(n) ? n : null;
+  };
+  const model = (m) => {
+    const iso = state.getValueForModel(ID[m], "heating.iso52016");
+    return {
+      method: state.getValueForModel(ID[m], "radiantGains.utilizationMethod"),
+      ted: num(m, "energy.ted.heating"),
+      tedEnvelope: num(m, "energy.ted.envelope"),
+      isoMonthlyTed: iso && typeof iso === "object" ? iso.ted : null,
+      isoMonthlyUtilisation: iso && typeof iso === "object" ? iso.utilisation : null,
+      // the monthly balance's own terms, kWh: losses, gains (glazing, internal, opaque sun less sky) and need
+      isoMonths:
+        iso && typeof iso === "object" && iso.months
+          ? iso.months.map((x) => ({ qht: x.qht, qgn: x.qgn, need: x.need, gain: x.gain, sky: x.sky }))
+          : null,
+      hourlyMode: iso && typeof iso === "object" ? iso.__hourly || null : null,
+      typology: state.getValueForModel(ID[m], "building.typologySelection"),
+      // today's degree-day form, TED = TEL - eta x e_80: the losses i_97 + i_98 + i_103 + m_121 and S10's
+      // heating-season gains e_80, so any TED can be read back as the NRC factor that would give it
+      tel:
+        num(m, "transmissionLoss.thermalBridgePenalty.heatLoss") +
+        num(m, "transmissionLoss.components.subtotalHeatLoss") +
+        num(m, "airTightness.heatLoss") +
+        num(m, "ventilation.netHeatLoss"),
+      e80: num(m, "radiantGains.totalGains"),
+      e80Solar: num(m, "radiantGains.subtotal.heatingGain"),
+      e80Internal: num(m, "internal.heatingGains"),
+      coolingDays: num(m, "climate.coolingDays"),
+      // S03: the heating set point h_23 and the cooling set point h_24, the venting limit (V5)
+      heatingSetpoint: num(m, "climate.heating.setpoint"),
+      ventingLimit: num(m, "climate.cooling.setpoint"),
+      teui: num(m, "keyValues.target.teui")
+    };
+  };
+  return {
+    project: T.StateManager.getValue("h_14"),
+    station: state.getValueForModel(ID.target, "climate.station"),
+    city: state.getValueForModel(ID.target, "climate.location.city"),
+    h10: num("target", "keyValues.target.teui"),
+    k10: num("target", "keyValues.actual.teui"),
+    target: model("target"),
+    reference: model("reference")
+  };
+};
+
+// The station's year and its sun, for HourlyBalance
+const LOAD_SUN = async (id) => {
+  const T = window.TEUI;
+  const station = T.ClimateStation.get(id);
+  if (!station) throw new Error(`station ${id} is not loaded`);
+  const r = await fetch(`climate/stations/${id}.sol`);
+  if (!r.ok) throw new Error(`climate/stations/${id}.sol: HTTP ${r.status}`);
+  const S = T.SolarISO52010;
+  window.__P3.station = station;
+  window.__P3.solar = S.hourly(station.meta, S.unpack(await r.arrayBuffer()));
+  return { months: station.months.t_mean.length };
+};
+
+// Per model: the hourly year off / on / on with no ventilation, and the no-gains twins for utilisation
+const HOURLY = () => {
+  const T = window.TEUI;
+  const state = T.ComputationIntegration.getState();
+  const all = state.getAllModels();
+  const ID = {
+    target: (all.find((x) => x.modelType === "target") || {}).id || state.getActiveModelId(),
+    reference: (all.find((x) => x.modelType === "reference") || {}).id
+  };
+  const { station, solar } = window.__P3;
+  const H = T.HourlyBalance;
+  const out = {};
+  for (const m of ["target", "reference"]) {
+    const y = state.getValueForModel(ID[m], "cooling.iso52016");
+    const b = y && y.__b;
+    if (!b) {
+      out[m] = { error: "no building (cooling.iso52016 carries no __b)" };
+      continue;
+    }
+    try {
+      const noGains = { ...b, internalKWh: 0, glazing: b.glazing.map((g) => ({ ...g, A: 0 })) };
+      const eff = (withG, without) => {
+        let usable = 0;
+        let gains = 0;
+        withG.months.forEach((mo, i) => {
+          if (!(mo.heat > 0)) return;
+          usable += without.months[i].heat - mo.heat;
+          gains += mo.gainsInternal + mo.gainsSolar;
+        });
+        return { usable, gains, utilisation: gains > 0 ? usable / gains : null };
+      };
+      const run = (venting) => {
+        const r = H.year(b, station, solar, { venting });
+        const ng = H.year(noGains, station, solar, { venting });
+        return {
+          ted: r.ted,
+          vented: r.vented,
+          hoursAboveLimit: r.hoursAboveLimit,
+          tedEnvelope: H.year(b, station, solar, { venting, ventilation: false }).ted,
+          monthsHeat: r.months.map((x) => x.heat),
+          monthsVent: r.months.map((x) => x.vent),
+          monthsHeatNoGains: ng.months.map((x) => x.heat),
+          monthsGainsInternal: r.months.map((x) => x.gainsInternal),
+          monthsGainsSolar: r.months.map((x) => x.gainsSolar),
+          gainsInternal: r.months.reduce((s, x) => s + x.gainsInternal, 0),
+          gainsSolar: r.months.reduce((s, x) => s + x.gainsSolar, 0),
+          ...eff(r, ng)
+        };
+      };
+      out[m] = { typology: b.typology, floorArea: b.floorArea, off: run(false), on: run(true) };
+    } catch (e) {
+      out[m] = { error: String(e && e.message ? e.message : e) };
+    }
+  }
+  return out;
+};
+
+const SET_D80 = (value) => {
+  const s = document.querySelector(`select[data-field-id="d_80"], [data-field-id="d_80"] select`);
+  if (!s) throw new Error("S10 has no d_80 select");
+  if (![...s.options].some((o) => o.value === value)) throw new Error(`d_80 offers no "${value}"`);
+  s.value = value;
+  s.dispatchEvent(new Event("change", { bubbles: true }));
+};
+
+async function runCase(browser, file) {
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(String(e)));
+  await page.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  const defaultCase = page.waitForResponse((r) => /src\/template\/case-studies\/.+\.csv/.test(r.url()), {
+    timeout: 60000
+  });
+  await page.goto(URL, { waitUntil: "load" });
+  await page.waitForFunction(
+    () => window.TEUI?.ComputationIntegration?.isInitialized?.() && window.TEUI?.CoolingISO52016?.annual,
+    null,
+    { timeout: 60000 }
+  );
+  await defaultCase;
+  for (const f of ["SolarISO52010", "HourlyISO52016", "HourlyBalance"]) {
+    await page.addScriptTag({ path: path.join(ROOT, `src/core/${f}.js`) });
+  }
+  await page.evaluate(WRAP);
+  const settle = async (isOurs, what) => {
+    let last = null;
+    let same = 0;
+    let snap = null;
+    for (let i = 0; i < 200; i++) {
+      await page.waitForTimeout(150);
+      snap = await page.evaluate(READ);
+      const key = JSON.stringify([snap.project, snap.h10, snap.target, snap.reference]);
+      same = key === last ? same + 1 : 0;
+      last = key;
+      if (same >= 6 && isOurs(snap)) return snap;
+    }
+    throw new Error(`${file} ${what}: the figures never settled: ${JSON.stringify(snap)}`);
+  };
+  await settle(() => true, "start-up");
+  const text = fs.readFileSync(path.join(CASES_DIR, file), "utf8");
+  await page.evaluate((csv) => window.TEUI.FileHandler.processImportedCSV(csv, { replaceNotes: true }), text);
+  const today = await settle(
+    (s) => s.target.isoMonthlyTed !== null && s.reference.isoMonthlyTed !== null && s.project !== null,
+    "import"
+  );
+  await page.evaluate(LOAD_SUN, today.station);
+  const hourly = await page.evaluate(HOURLY);
+
+  // the Target's bill ratio under the monthly ISO option, then the hourly year off and on
+  const recalc = async (mode, what) => {
+    await page.evaluate((m) => {
+      window.__P3.mode = m;
+      window.TEUI.Calculator.calculateAll();
+    }, mode);
+    return settle(
+      (s) => s.target.method === "ISO 52016-1" && s.target.hourlyMode === (mode === "pass" ? null : mode),
+      what
+    );
+  };
+  await page.evaluate(SET_D80, "ISO 52016-1");
+  const isoMonthly = await recalc("pass", "monthly ISO");
+  const hourlyOff = await recalc("off", "hourly, venting off");
+  const hourlyOn = await recalc("on", "hourly, venting on");
+  await ctx.close();
+  const ratio = (s) => (s.h10 && s.k10 ? s.h10 / s.k10 : null);
+  return {
+    file,
+    project: today.project,
+    station: today.station,
+    city: today.city,
+    k10: today.k10,
+    billRatio: NO_BILL_RATIO.test(file)
+      ? null
+      : {
+          today: ratio(today),
+          isoMonthly: ratio(isoMonthly),
+          hourlyOff: ratio(hourlyOff),
+          hourlyOn: ratio(hourlyOn)
+        },
+    h10: { today: today.h10, isoMonthly: isoMonthly.h10, hourlyOff: hourlyOff.h10, hourlyOn: hourlyOn.h10 },
+    // TED as the page carried each through (d_127), to check the wrap reached it
+    tedCarried: { isoMonthly: isoMonthly.target.ted, hourlyOff: hourlyOff.target.ted, hourlyOn: hourlyOn.target.ted },
+    // the NRC factor each TED implies in today's degree-day form: (TEL - TED) / e_80, the Target's
+    impliedEta: (() => {
+      const { tel, e80 } = today.target;
+      const eta = (ted) => (e80 > 0 && typeof ted === "number" ? (tel - ted) / e80 : null);
+      const t = hourly.target;
+      return {
+        today: eta(today.target.ted),
+        isoMonthly: eta(today.target.isoMonthlyTed),
+        hourlyOff: eta(t.off && t.off.ted),
+        hourlyOn: eta(t.on && t.on.ted)
+      };
+    })(),
+    today: { target: today.target, reference: today.reference },
+    hourly,
+    page_errors: errors
+  };
+}
+
+(async () => {
+  const browser = await webkit.launch();
+  const queue = [...cases];
+  const done = {};
+  await Promise.all(
+    Array.from({ length: Math.max(1, JOBS) }, async () => {
+      while (queue.length) {
+        const f = queue.shift();
+        try {
+          done[f] = await runCase(browser, f);
+        } catch (e) {
+          done[f] = { file: f, failed: String(e && e.message ? e.message : e) };
+        }
+        const r = done[f];
+        if (r.failed) console.log(`${f}: FAILED ${r.failed}`);
+        else {
+          const t = r.hourly.target;
+          console.log(
+            `${f}: TED today ${r.today.target.ted?.toFixed(0)} (${r.today.target.method}), ISO monthly ` +
+              `${r.today.target.isoMonthlyTed?.toFixed(0)}, hourly off ${t.off ? t.off.ted.toFixed(0) : t.error}, ` +
+              `on ${t.on ? t.on.ted.toFixed(0) : "-"}` +
+              (r.page_errors.length ? ` · ${r.page_errors.length} page error(s)` : "")
+          );
+        }
+      }
+    })
+  );
+  const version = browser.version();
+  await browser.close();
+
+  const rows = cases.map((f) => done[f]);
+  const n = (v, d = 0) => (typeof v === "number" ? v.toFixed(d) : "-");
+  const pct = (v) => (typeof v === "number" ? `${(100 * v).toFixed(0)}%` : "-");
+  console.log("\nTarget. Bill ratio h_10/k_10: today | monthly ISO | hourly off | hourly on");
+  console.log(
+    "TED kWh: d_127 today | monthly ISO | hourly off | hourly on; vented on; utilisation off/on; hours>limit"
+  );
+  for (const r of rows) {
+    if (r.failed) {
+      console.log(`${r.file}: FAILED`);
+      continue;
+    }
+    const b = r.billRatio;
+    const t = r.hourly.target;
+    console.log(
+      [
+        r.file.replace(/\.csv$/, "").padEnd(36),
+        b ? [b.today, b.isoMonthly, b.hourlyOff, b.hourlyOn].map((v) => n(v, 2)).join(" ") : "  (no bill ratio)  ",
+        "|",
+        [r.today.target.ted, r.today.target.isoMonthlyTed, t.off?.ted, t.on?.ted].map((v) => n(v)).join(" "),
+        "| vent",
+        n(t.on?.vented),
+        "| eta",
+        [r.impliedEta.today, r.impliedEta.isoMonthly, r.impliedEta.hourlyOff, r.impliedEta.hourlyOn].map(pct).join(" "),
+        "|",
+        n(t.on?.hoursAboveLimit),
+        "|",
+        r.today.target.typology
+      ].join(" ")
+    );
+  }
+
+  if (JSON_OUT) {
+    const git = (cmd) => {
+      try {
+        return execSync(`git ${cmd}`, { cwd: ROOT, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+      } catch (e) {
+        return null;
+      }
+    };
+    const meta = {
+      what: "O4-VENTING Phase 3a: the hourly heating balance on the case studies (no src change)",
+      run_at: new Date().toISOString(),
+      commit: git("rev-parse HEAD"),
+      branch: git("rev-parse --abbrev-ref HEAD"),
+      working_tree_changes: (git("status --porcelain --untracked-files=no") || "").split("\n").filter(Boolean),
+      page: URL,
+      browser: `WebKit ${version} (Playwright)`
+    };
+    fs.mkdirSync(path.dirname(path.resolve(JSON_OUT)), { recursive: true });
+    fs.writeFileSync(JSON_OUT, JSON.stringify({ meta, cases: rows }, null, 2) + "\n");
+    console.log(`-> ${JSON_OUT}`);
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exit(2);
+});
