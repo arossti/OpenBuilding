@@ -77,8 +77,13 @@
       `radiantGains.row${row}.area`,
       `radiantGains.row${row}.orientation`,
       `radiantGains.row${row}.shgc`,
-      `radiantGains.row${row}.summerShading`
+      `radiantGains.row${row}.summerShading`,
+      `radiantGains.row${row}.winterShading`
     ]),
+    // the heating balance's leakage in F280 Mode: AIM-2's heating-season rate, as S12's i_103
+    "airTightness.infiltrationMethodInEffect",
+    "airTightness.aim2",
+    "volume.conditioned",
     "ventilation.volumetricRate",
     "mechanical.ventilation.summerBoost",
     "mechanical.ventilation.efficiency",
@@ -272,6 +277,12 @@
           U: parseNum(inputs[`transmissionLoss.${key}.uValue`])
         });
         const nFactor = parseNum(inputs["airTightness.nFactor"], 13);
+        // The heating balance's leakage (TED under "ISO 52016-1"): in F280 Mode AIM-2's heating-season mean
+        // rate, as S12's i_103 takes it; AIM-2 unable to run leaves the heating Unavailable (below), never
+        // the N-factor's flow in its place. The cooling keeps the N-factor's flow (two streams, 2026-11-19).
+        const aim2Mode = inputs["airTightness.infiltrationMethodInEffect"] === "AIM2";
+        const aim2 = inputs["airTightness.aim2"];
+        const aim2Ok = !!(aim2 && !aim2.error && aim2.seasonal);
         const b = {
           setpoint,
           heatingSetpoint: parseNum(inputs["climate.heating.setpoint"], 22),
@@ -285,6 +296,7 @@
             A: parseNum(inputs[`radiantGains.row${row}.area`]),
             shgc: parseNum(inputs[`radiantGains.row${row}.shgc`], 0.35),
             summerShading: parseNum(inputs[`radiantGains.row${row}.summerShading`]),
+            winterShading: parseNum(inputs[`radiantGains.row${row}.winterShading`]),
             orientation: inputs[`radiantGains.row${row}.orientation`] || "Average"
           })),
           ventLs: parseNum(inputs["ventilation.volumetricRate"]),
@@ -293,6 +305,9 @@
           leakLs: nFactor > 0
             ? (parseNum(inputs["airTightness.nrl50"]) * parseNum(inputs["envelope.airFacing.area"])) / nFactor
             : 0,
+          ...(aim2Mode && aim2Ok
+            ? { heatLeakLs: (aim2.seasonal.rate * parseNum(inputs["volume.conditioned"])) / 3.6 }
+            : {}),
           internalKWh:
             parseNum(inputs["energy.plugLoads.subtotal"]) +
             parseNum(inputs["internal.occupants.annual"]) +
@@ -306,7 +321,41 @@
         // S08's basis sets the indoor state for latent AND the drier test
         const wIn =
           inputs["building.coolingLatentBasis"] === "Target" ? undefined : ISO.F280_INDOOR_W;
-        return ISO.annual(b, station.months, CS.freeCooling(station, setpoint, indoorRH, wIn));
+        const year = ISO.annual(b, station.months, CS.freeCooling(station, setpoint, indoorRH, wIn));
+        if (aim2Mode && !aim2Ok) year.heating = { unavailable: "AIM-2 (S12) cannot run" };
+        return year;
+      }
+    },
+
+    // ========================================================================
+    // ISO 52016-1 monthly HEATING (O4-140 tranche D; Andy 2026-12-11: "yes to
+    // ISO 52016 as default"): the heating year cooling.iso52016 balances on
+    // the same station (CoolingISO52016.heatingYear). S10's g_80 / i_80 and
+    // S14's TED read it when d_80 is "ISO 52016-1". "Unavailable" when the
+    // station failed to load or AIM-2 cannot run, naming which; null while
+    // the station is still loading (it recalculates on arrival).
+    // ========================================================================
+    {
+      id: "heating.iso52016",
+      dependencies: ["cooling.iso52016", "climate.station"],
+      classification: "C",
+      section: "S10",
+      label: "ISO 52016-1 Monthly Heating",
+      compute: (inputs) => {
+        const year = inputs["cooling.iso52016"];
+        const h = year && year.heating;
+        if (h && !h.unavailable) return h;
+        if (h && h.unavailable) {
+          console.warn(`[CoolingNodes] ISO 52016-1 heating: ${h.unavailable}`);
+          return "Unavailable";
+        }
+        const id = inputs["climate.station"];
+        const CS = window.TEUI?.ClimateStation;
+        if (!id || (CS && CS.failure(id))) {
+          console.warn(`[CoolingNodes] ISO 52016-1 heating: no climate station data (${id || "no station for this city"})`);
+          return "Unavailable";
+        }
+        return null;
       }
     },
 

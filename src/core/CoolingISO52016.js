@@ -220,15 +220,18 @@
    *      {kh, hours, hotKh, hotHours}, 12 each
    * opts = {freeCooling, recovery}
    */
-  /** Month m's gains (kWh) and sky radiation (kWh): the same for heating and cooling. */
-  function monthGains(b, months, m, t) {
+  /**
+   * Month m's gains (kWh) and sky radiation (kWh). The same for heating and
+   * cooling but for the glazing's shading: S10's winter shading (g_73-g_78)
+   * in the heating balance, its summer shading (h_73-h_78) in the cooling.
+   */
+  function monthGains(b, months, m, t, season = "cooling") {
     const gain = { internal: (b.internalKWh * DAYS[m]) / 365 };
     for (const g of b.glazing) {
+      const shading =
+        season === "heating" ? g.winterShading || 0 : g.summerShading;
       gain[g.key] =
-        g.A *
-        g.shgc *
-        (1 - g.summerShading / 100) *
-        irradiation(months, g.orientation, m);
+        g.A * g.shgc * (1 - shading / 100) * irradiation(months, g.orientation, m);
     }
     let sky = 0;
     for (const e of b.air) {
@@ -259,19 +262,33 @@
   }
 
   /**
-   * The monthly HEATING need at b.heatingSetpoint, HRV recovering throughout
-   * - not the app's heating (that stays NRC's, ruled 2026-10-30): only the
-   * share of each month that is cooling, f_C = Q_C,nd / (Q_C,nd + Q_H,nd)
-   * (the workbook's Calc_C_m col. X), which turns months into days of
-   * active cooling.
+   * The monthly HEATING balance at b.heatingSetpoint, ISO 52016-1 6.6.4.2
+   * (the workbook's Calc_H_m), HRV recovering throughout. Since tranche D
+   * (O4-140, Andy 2026-12-11: "yes to ISO 52016 as default") this is O4's
+   * TED when S10's d_80 reads "ISO 52016-1"; under the NRC options and the
+   * PH Method it serves only the cooling's f_C, the share of each month that
+   * is cooling (the workbook's Calc_C_m col. X).
+   *
+   * Its terms, against O4's degree-day rows:
+   *  - ground: U·A × (setpoint - the station's annual mean air), the ground
+   *    the cooling already takes (RULED 2026-12-11; S03's h_21 sets none);
+   *  - leakage: b.heatLeakLs, AIM-2's heating-season rate in F280 Mode (as
+   *    S12's i_103), else the N-factor's flow, b.leakLs (the cooling's);
+   *  - ventilation: S13's rate × (1 - recovery), all year (as m_121);
+   *  - thermal bridges: the % on air and ground conductance (as i_97);
+   *  - glazing solar under S10's WINTER shading.
+   * opts.ventilation = false drops the ventilation term (S14's d_128, "TED
+   * Envelope Only").
+   *   -> [{qht, qgn, usable, gamma, a, tau, eta, need}] x 12, kWh
    */
-  function heatingNeeds(b, months) {
+  function heatingMonths(b, months, opts = {}) {
     const tYear = yearMean(months);
-    const hAir =
-      b.air.reduce((s, e) => s + e.A * e.U, 0) * (1 + b.tbPercent / 100);
-    const hGround =
-      b.ground.reduce((s, e) => s + e.A * e.U, 0) * (1 + b.tbPercent / 100);
-    const hAirflow = RHO_C * (b.ventLs * (1 - b.hrvPercent / 100) + b.leakLs);
+    const tb = 1 + b.tbPercent / 100;
+    const hAir = b.air.reduce((s, e) => s + e.A * e.U, 0) * tb;
+    const hGround = b.ground.reduce((s, e) => s + e.A * e.U, 0) * tb;
+    const ventLs = opts.ventilation === false ? 0 : b.ventLs;
+    const leakLs = b.heatLeakLs ?? b.leakLs;
+    const hAirflow = RHO_C * (ventLs * (1 - b.hrvPercent / 100) + leakLs);
     const cmA = cmPerArea(b.typology) * b.floorArea;
     return DAYS.map((d, m) => {
       const t = d * 24;
@@ -280,11 +297,50 @@
         (((hAir + hAirflow) * dAir + hGround * (b.heatingSetpoint - tYear)) *
           t) /
         1000;
-      const { gain, sky } = monthGains(b, months, m, t);
+      const { gain, sky } = monthGains(b, months, m, t, "heating");
       const qgn = Object.values(gain).reduce((s, v) => s + v, 0) - sky;
-      return heatingBalance({ qht, qgn, cmA, sumH: hAir + hGround + hAirflow })
-        .need;
+      const bal = heatingBalance({
+        qht,
+        qgn,
+        cmA,
+        sumH: hAir + hGround + hAirflow,
+      });
+      return { qht, qgn, usable: qht - bal.need, ...bal };
     });
+  }
+
+  /** The monthly heating need, kWh x 12 (heatingMonths' need). */
+  function heatingNeeds(b, months) {
+    return heatingMonths(b, months).map(mo => mo.need);
+  }
+
+  /**
+   * The heating year, what S10, S14 and the harness read under "ISO 52016-1":
+   *   ted          Σ need (each month's already ≥ 0)              (d_127, m_128)
+   *   tedEnvelope  Σ need with no ventilation                     (d_128)
+   *   losses       Σ Q_H,ht over the months with a need
+   *   gains        Σ Q_H,gn over the same months
+   *   usable       losses - ted: the gains the months could use
+   *   utilisation  usable / gains, the year's effective η_H,gn    (g_80)
+   * Months with no need (summer) carry none of the four: a gain there heats
+   * nothing, so it is neither usable nor counted against the utilisation.
+   */
+  function heatingYear(b, months) {
+    const mo = heatingMonths(b, months);
+    const on = mo.filter(x => x.need > 0);
+    const sum = (list, k) => list.reduce((s, x) => s + x[k], 0);
+    const ted = sum(mo, "need");
+    const losses = sum(on, "qht");
+    const gains = sum(on, "qgn");
+    return {
+      ted,
+      tedEnvelope: sum(heatingMonths(b, months, { ventilation: false }), "need"),
+      losses,
+      gains,
+      usable: losses - ted,
+      utilisation: gains > 0 ? (losses - ted) / gains : 0,
+      months: mo,
+    };
   }
 
   function run(b, months, fc, opts) {
@@ -446,7 +502,8 @@
     const both = run(b, months, fc, { freeCooling: true, recovery: true });
     const sum = r => r.reduce((s, mo) => s + mo.need, 0);
     const extraLs = Math.max(0, b.boost - 1) * b.ventLs;
-    const heating = heatingNeeds(b, months);
+    const heatingYr = heatingYear(b, months);
+    const heating = heatingYr.months.map(mo => mo.need);
     const fC = both.map((mo, m) =>
       mo.need > 0 ? mo.need / (mo.need + heating[m]) : 0
     );
@@ -472,6 +529,7 @@
       rowsSensible,
       rows,
       coolingDays: fC.reduce((s, f, m) => s + f * DAYS[m], 0),
+      heating: heatingYr,
       months: { none, hr, both, heating, fC },
     };
   }
@@ -485,7 +543,9 @@
     gainUtilisation,
     monthBalance,
     heatingBalance,
+    heatingMonths,
     heatingNeeds,
+    heatingYear,
     run,
     attribute,
     latentLoad,

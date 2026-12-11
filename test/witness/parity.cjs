@@ -6,12 +6,21 @@
 //   node test/witness/parity.cjs [ours URL]          compare (default http://localhost:8831/objectivepro.html)
 //   node test/witness/parity.cjs freeze <V3 URL>     read V3's page twice per case and write the fixture
 //                                                     (andy-rnd main: node test/static-server.cjs 8791)
+//   node test/witness/parity.cjs changes <key> <why> [ours URL]
+//                                                     record, under a ruling, every field where O4 now differs
+//                                                     from V3 (read twice per case) in v3-answers/o4-changes.json
+//
+// o4-changes.json holds the answers Andy has ruled away from V3's: per case, per field, V3's value (as frozen)
+// and O4's, and the ruling that moved it. V3's own files stay as V3 answered; compare expects O4's value where a
+// change is recorded, and refuses a record whose V3 value no longer matches the frozen one.
 const { webkit } = require("playwright");
 const fs = require("fs");
 const path = require("path");
 const { execSync } = require("child_process");
 
 const FIXTURE = path.join(__dirname, "v3-answers");
+const CHANGES = path.join(FIXTURE, "o4-changes.json");
+const readChanges = () => (fs.existsSync(CHANGES) ? JSON.parse(fs.readFileSync(CHANGES, "utf8")) : { rulings: {}, cases: {} });
 // Case studies born in O4, with no V3 answer to hold them to (Andy 2026-12-06, the Montréal MURB: "We can jump
 // right to a V4 (O4) case study here, no need to use V3"). Named here, so a V3 case that loses its fixture
 // still fails.
@@ -92,28 +101,50 @@ async function freeze(v3) {
   console.log(`ALL FROZEN: ${cases.length} cases in ${path.relative(process.cwd(), FIXTURE)}/`);
 }
 
+// S21 rounds its mirrored numbers for display since 2026-11-26 (Section21.js displayText): there, ours must be
+// V3's value rounded to the places we show (0.149 for 0.14947683109118085), exactly.
+const matches = (id, ours, want) => ours === want ||
+  (id.startsWith("f280.") && /^-?\d+\.\d+$/.test(ours || "") && /^-?\d+(\.\d+)?$/.test(want || "") &&
+    Number(want).toFixed(ours.split(".")[1].length) === ours);
+
+// V3's answers for a case with the ruled changes laid over them: {expected, changed, stale}
+function expectedFor(file) {
+  const fx = path.join(FIXTURE, file.replace(/\.csv$/, ".json"));
+  if (!fs.existsSync(fx)) return null;
+  const v3 = JSON.parse(fs.readFileSync(fx, "utf8"));
+  const rec = readChanges().cases[file] || {};
+  const expected = { ...v3 };
+  const stale = [];
+  for (const [id, c] of Object.entries(rec)) {
+    if (v3[id] !== c.v3) stale.push(id);
+    else expected[id] = c.o4;
+  }
+  return { v3, expected, changed: Object.keys(rec).length, stale };
+}
+
 async function compare(ours) {
   const browser = await webkit.launch();
   let bad = 0;
   await each(async (file) => {
-    const fx = path.join(FIXTURE, file.replace(/\.csv$/, ".json"));
-    if (!fs.existsSync(fx)) {
+    const ex = expectedFor(file);
+    if (!ex) {
       bad++;
-      return console.log(`${file}: NO FIXTURE (${path.relative(process.cwd(), fx)})`);
+      return console.log(`${file}: NO FIXTURE (${path.relative(process.cwd(), path.join(FIXTURE, file.replace(/\.csv$/, ".json")))})`);
     }
-    const v3 = JSON.parse(fs.readFileSync(fx, "utf8"));
+    if (ex.stale.length) {
+      bad++;
+      return console.log(`${file}: STALE CHANGE RECORD (its V3 value is not the frozen one): ${ex.stale.slice(0, 8).join(", ")}`);
+    }
+    const v3 = ex.expected;
     const a = await read(browser, ours, file);
     const ids = Object.keys(v3);
-    // S21 rounds its mirrored numbers for display since 2026-11-26 (Section21.js displayText): there, ours
-    // must be V3's value rounded to the places we show (0.149 for 0.14947683109118085), exactly.
-    const same = (id) => a.vals[id] === v3[id] ||
-      (id.startsWith("f280.") && /^-?\d+\.\d+$/.test(a.vals[id] || "") && /^-?\d+(\.\d+)?$/.test(v3[id] || "") &&
-        Number(v3[id]).toFixed(a.vals[id].split(".")[1].length) === a.vals[id]);
+    const same = (id) => matches(id, a.vals[id], v3[id]);
     const rounded = ids.filter((id) => a.vals[id] !== v3[id] && same(id)).length;
     const diff = ids.filter((id) => !same(id));
     const extra = Object.keys(a.vals).filter((id) => !(id in v3));
     if (diff.length || a.errors.length) bad++;
     console.log(`${file}: ${ids.length - diff.length} / ${ids.length}` + (extra.length ? ` (+${extra.length} only here)` : "") +
+      (ex.changed ? ` (${ex.changed} by ruling, o4-changes.json)` : "") +
       (rounded ? ` (${rounded} of S21's rounded for display)` : "") +
       (diff.length ? `  DIFF ${diff.slice(0, 8).map((id) => `${id}: ${a.vals[id]} vs ${v3[id]}`).join("; ")}` : "") +
       (a.errors.length ? `  ERRORS ${a.errors.slice(0, 3).join(" | ")}` : ""));
@@ -122,12 +153,53 @@ async function compare(ours) {
   console.log(bad ? `FAILED: ${bad} case(s)` : "ALL MATCH");
 }
 
-const [cmd, arg] = process.argv.slice(2);
+// Record, under ruling `key` (`why` in words), every field where O4 differs from what is expected now. Read twice
+// per case: a value that differs between two loads is refused, as freeze refuses it.
+async function changes(key, why, ours) {
+  const browser = await webkit.launch();
+  const all = readChanges();
+  all.rulings[key] = why;
+  let bad = 0;
+  await each(async (file) => {
+    const ex = expectedFor(file);
+    if (!ex || ex.stale.length) {
+      bad++;
+      return console.log(`${file}: ${ex ? "STALE CHANGE RECORD" : "NO FIXTURE"}; nothing recorded`);
+    }
+    const [a, b] = [await read(browser, ours, file), await read(browser, ours, file)];
+    const unstable = Object.keys(ex.v3).filter((id) => a.vals[id] !== b.vals[id]);
+    if (unstable.length || a.errors.length || b.errors.length) {
+      bad++;
+      return console.log(`${file}: NOT RECORDED` + (unstable.length ? `  UNSTABLE ${unstable.slice(0, 8).join(", ")}` : "") +
+        (a.errors.length + b.errors.length ? `  ERRORS ${[...a.errors, ...b.errors].slice(0, 3).join(" | ")}` : ""));
+    }
+    const rec = (all.cases[file] = all.cases[file] || {});
+    let n = 0;
+    for (const id of Object.keys(ex.v3)) {
+      if (matches(id, a.vals[id], ex.expected[id])) continue;
+      if (matches(id, a.vals[id], ex.v3[id])) delete rec[id]; // back to V3's answer: no change to record
+      else rec[id] = { v3: ex.v3[id], o4: a.vals[id], ruling: key };
+      n++;
+    }
+    console.log(`${file}: ${n} field(s) recorded under ${key}`);
+  });
+  await browser.close();
+  if (bad) return console.log(`FAILED: ${bad} case(s) not recorded; o4-changes.json left as it was`);
+  const sortedCases = Object.fromEntries(Object.keys(all.cases).sort().map((f) => [f, sorted(all.cases[f])]));
+  fs.writeFileSync(CHANGES, JSON.stringify({ rulings: all.rulings, cases: sortedCases }, null, 1) + "\n");
+  console.log(`RECORDED in ${path.relative(process.cwd(), CHANGES)}`);
+}
+
+const [cmd, arg, arg2, arg3] = process.argv.slice(2);
 (cmd === "freeze"
   ? arg
     ? freeze(arg)
     : Promise.resolve(console.log("usage: parity.cjs freeze <V3 URL>"))
-  : compare(cmd || "http://localhost:8831/objectivepro.html")
+  : cmd === "changes"
+    ? arg && arg2
+      ? changes(arg, arg2, arg3 || "http://localhost:8831/objectivepro.html")
+      : Promise.resolve(console.log("usage: parity.cjs changes <ruling key> <why> [ours URL]"))
+    : compare(cmd || "http://localhost:8831/objectivepro.html")
 ).catch((e) => {
   console.error(e);
   process.exit(2);

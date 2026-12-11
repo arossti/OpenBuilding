@@ -1,0 +1,4480 @@
+{
+ "rulings": {
+  "heating-winter-shading": "The monthly ISO 52016-1 heating balance takes S10's WINTER shading (g_73-g_78), not the summer's (h_73-h_78). Before tranche D it served only the cooling's share of each month (f_C = Q_C,nd / (Q_C,nd + Q_H,nd)), so the cooling's latent (d_129) and what follows from it move where a case's winter and summer shading differ",
+  "tranche-d": "O4-140 tranche D (Andy 2026-12-11, 'yes to ISO 52016 as default'): S10 d_80 = 'ISO 52016-1' in every case study, Target and Reference; TED (d_127) is the monthly ISO 52016-1 heating need, g_80 its year's utilisation, d_128 the balance without ventilation; what reads TED follows (S13 heating, fuel, costs, emissions, S01)"
+ },
+ "cases": {
+  "01-assembly-obc-sb10.csv": {
+   "d_114": {
+    "v3": "26,629.45",
+    "o4": "8,199.41",
+    "ruling": "tranche-d"
+   },
+   "d_117": {
+    "v3": "23,065.96",
+    "o4": "23,975.94",
+    "ruling": "heating-winter-shading"
+   },
+   "d_122": {
+    "v3": "36,878.41",
+    "o4": "36,887.99",
+    "ruling": "heating-winter-shading"
+   },
+   "d_127": {
+    "v3": "97,556.98",
+    "o4": "30,038.53",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "55,109.51",
+    "o4": "9,480.19",
+    "ruling": "tranche-d"
+   },
+   "d_129": {
+    "v3": "62,904.10",
+    "o4": "65,327.83",
+    "ruling": "heating-winter-shading"
+   },
+   "d_130": {
+    "v3": "5.03",
+    "o4": "5.23",
+    "ruling": "heating-winter-shading"
+   },
+   "d_132": {
+    "v3": "2,823.42",
+    "o4": "2,823.97",
+    "ruling": "heating-winter-shading"
+   },
+   "d_135": {
+    "v3": "203,776.37",
+    "o4": "137,167.90",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "132,848.84",
+    "o4": "115,328.77",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$26490.93",
+    "o4": "$17831.83",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "190.1",
+    "o4": "153.0",
+    "ruling": "tranche-d"
+   },
+   "d_144": {
+    "v3": "51%",
+    "o4": "47%",
+    "ruling": "tranche-d"
+   },
+   "d_145": {
+    "v3": "0.51",
+    "o4": "0.47",
+    "ruling": "tranche-d"
+   },
+   "d_38": {
+    "v3": "6.78",
+    "o4": "5.88",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "352.94",
+    "o4": "262.64",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "NRC 60%",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "190.1",
+    "o4": "153.0",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "22.7",
+    "o4": "20.8",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "9.7",
+    "o4": "7.8",
+    "ruling": "tranche-d"
+   },
+   "f_117": {
+    "v3": "16.16",
+    "o4": "16.80",
+    "ruling": "heating-winter-shading"
+   },
+   "g_38": {
+    "v3": "4.75",
+    "o4": "4.12",
+    "ruling": "tranche-d"
+   },
+   "g_80": {
+    "v3": "0.60",
+    "o4": "0.44",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "93.1",
+    "o4": "80.8",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "68.36",
+    "o4": "21.05",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "38.61",
+    "o4": "6.64",
+    "ruling": "tranche-d"
+   },
+   "h_129": {
+    "v3": "44.08",
+    "o4": "45.77",
+    "ruling": "heating-winter-shading"
+   },
+   "h_130": {
+    "v3": "4.91",
+    "o4": "5.11",
+    "ruling": "heating-winter-shading"
+   },
+   "h_135": {
+    "v3": "142.78",
+    "o4": "96.11",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "93.08",
+    "o4": "80.81",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$17270.35",
+    "o4": "$14992.74",
+    "ruling": "tranche-d"
+   },
+   "h_142": {
+    "v3": "3.25",
+    "o4": "10.57",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "93.1",
+    "o4": "80.8",
+    "ruling": "tranche-d"
+   },
+   "h_144": {
+    "v3": "100%",
+    "o4": "87%",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "132,848.84",
+    "o4": "115,328.77",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "478.26",
+    "o4": "415.18",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "1,054.36",
+    "o4": "915.31",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "11.6",
+    "o4": "11.0",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "4.7",
+    "o4": "4.1",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "237.36",
+    "o4": "206.06",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "58,812.15",
+    "o4": "43,187.72",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "39,208.10",
+    "o4": "54,832.52",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "132,848.84",
+    "o4": "115,328.77",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "132,848.84",
+    "o4": "115,328.77",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "3.80",
+    "o4": "3.30",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "93.08",
+    "o4": "80.81",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "93.08",
+    "o4": "80.81",
+    "ruling": "tranche-d"
+   },
+   "k_103": {
+    "v3": "2,112.12",
+    "o4": "2,112.67",
+    "ruling": "heating-winter-shading"
+   },
+   "k_27": {
+    "v3": "6,775.29",
+    "o4": "5,881.77",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "6,775.29",
+    "o4": "5,881.77",
+    "ruling": "tranche-d"
+   },
+   "k_64": {
+    "v3": "16,870.49",
+    "o4": "19,284.09",
+    "ruling": "heating-winter-shading"
+   },
+   "k_71": {
+    "v3": "22,470.23",
+    "o4": "24,883.83",
+    "ruling": "heating-winter-shading"
+   },
+   "l_113": {
+    "v3": "70,927.54",
+    "o4": "21,839.13",
+    "ruling": "tranche-d"
+   },
+   "l_114": {
+    "v3": "38,370.23",
+    "o4": "39,883.98",
+    "ruling": "heating-winter-shading"
+   },
+   "l_144": {
+    "v3": "100%",
+    "o4": "115%",
+    "ruling": "tranche-d"
+   },
+   "l_64": {
+    "v3": "75.08%",
+    "o4": "77.50%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_65": {
+    "v3": "12.92%",
+    "o4": "11.67%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_66": {
+    "v3": "2.77%",
+    "o4": "2.50%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_67": {
+    "v3": "9.23%",
+    "o4": "8.33%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_10": {
+    "v3": "49%",
+    "o4": "61%",
+    "ruling": "tranche-d"
+   },
+   "m_117": {
+    "v3": "128%",
+    "o4": "123%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_124": {
+    "v3": "149",
+    "o4": "178",
+    "ruling": "heating-winter-shading"
+   },
+   "m_129": {
+    "v3": "61,436.19",
+    "o4": "63,859.92",
+    "ruling": "heating-winter-shading"
+   },
+   "m_131": {
+    "v3": "1.17",
+    "o4": "3.79",
+    "ruling": "tranche-d"
+   },
+   "m_38": {
+    "v3": "49%",
+    "o4": "53%",
+    "ruling": "tranche-d"
+   },
+   "m_8": {
+    "v3": "49%",
+    "o4": "62%",
+    "ruling": "tranche-d"
+   }
+  },
+  "02-residence-sb12-net-zero-f280.csv": {
+   "d_114": {
+    "v3": "13,157.37",
+    "o4": "4,972.05",
+    "ruling": "tranche-d"
+   },
+   "d_117": {
+    "v3": "347.63",
+    "o4": "374.64",
+    "ruling": "heating-winter-shading"
+   },
+   "d_122": {
+    "v3": "257.16",
+    "o4": "270.61",
+    "ruling": "heating-winter-shading"
+   },
+   "d_127": {
+    "v3": "13,157.37",
+    "o4": "4,972.05",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "12,783.49",
+    "o4": "4,694.60",
+    "ruling": "tranche-d"
+   },
+   "d_129": {
+    "v3": "1,170.25",
+    "o4": "1,259.39",
+    "ruling": "heating-winter-shading"
+   },
+   "d_130": {
+    "v3": "0.45",
+    "o4": "0.49",
+    "ruling": "heating-winter-shading"
+   },
+   "d_132": {
+    "v3": "193.26",
+    "o4": "196.36",
+    "ruling": "heating-winter-shading"
+   },
+   "d_135": {
+    "v3": "30,398.41",
+    "o4": "22,240.11",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "30,398.41",
+    "o4": "22,240.11",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$3951.79",
+    "o4": "$2891.21",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "84.7",
+    "o4": "59.7",
+    "ruling": "tranche-d"
+   },
+   "d_144": {
+    "v3": "-22%",
+    "o4": "-27%",
+    "ruling": "tranche-d"
+   },
+   "d_145": {
+    "v3": "-0.22",
+    "o4": "-0.27",
+    "ruling": "tranche-d"
+   },
+   "d_38": {
+    "v3": "0.88",
+    "o4": "0.64",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "-8.00",
+    "o4": "-6.83",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "NRC 60%",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "84.7",
+    "o4": "59.7",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "15.5",
+    "o4": "14.7",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "2.5",
+    "o4": "1.7",
+    "ruling": "tranche-d"
+   },
+   "f_117": {
+    "v3": "1.18",
+    "o4": "1.27",
+    "ruling": "heating-winter-shading"
+   },
+   "g_38": {
+    "v3": "3.00",
+    "o4": "2.19",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "103.4",
+    "o4": "75.7",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "44.78",
+    "o4": "16.92",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "43.50",
+    "o4": "15.98",
+    "ruling": "tranche-d"
+   },
+   "h_129": {
+    "v3": "3.98",
+    "o4": "4.29",
+    "ruling": "heating-winter-shading"
+   },
+   "h_130": {
+    "v3": "0.45",
+    "o4": "0.48",
+    "ruling": "heating-winter-shading"
+   },
+   "h_132": {
+    "v3": "0.66",
+    "o4": "0.67",
+    "ruling": "heating-winter-shading"
+   },
+   "h_135": {
+    "v3": "103.45",
+    "o4": "75.69",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "103.45",
+    "o4": "75.69",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$3951.79",
+    "o4": "$2891.21",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "103.4",
+    "o4": "75.7",
+    "ruling": "tranche-d"
+   },
+   "h_144": {
+    "v3": "100%",
+    "o4": "73%",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "30,398.41",
+    "o4": "22,240.11",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "109.43",
+    "o4": "80.06",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "15,199.21",
+    "o4": "11,120.06",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "10.6",
+    "o4": "9.8",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "3.0",
+    "o4": "2.2",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "150.00",
+    "o4": "109.74",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "6,790.26",
+    "o4": "6,800.45",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "4,526.84",
+    "o4": "4,516.66",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "30,398.41",
+    "o4": "22,240.11",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "30,398.41",
+    "o4": "22,240.11",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "54.72",
+    "o4": "40.03",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "103.45",
+    "o4": "75.69",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "103.45",
+    "o4": "75.69",
+    "ruling": "tranche-d"
+   },
+   "k_103": {
+    "v3": "59.23",
+    "o4": "62.32",
+    "ruling": "heating-winter-shading"
+   },
+   "k_27": {
+    "v3": "881.55",
+    "o4": "644.96",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "881.55",
+    "o4": "644.96",
+    "ruling": "tranche-d"
+   },
+   "k_64": {
+    "v3": "196.58",
+    "o4": "269.18",
+    "ruling": "heating-winter-shading"
+   },
+   "k_71": {
+    "v3": "719.83",
+    "o4": "792.43",
+    "ruling": "heating-winter-shading"
+   },
+   "l_116": {
+    "v3": "799.54",
+    "o4": "861.68",
+    "ruling": "heating-winter-shading"
+   },
+   "l_144": {
+    "v3": "100%",
+    "o4": "137%",
+    "ruling": "tranche-d"
+   },
+   "l_64": {
+    "v3": "27.31%",
+    "o4": "33.97%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_65": {
+    "v3": "36.99%",
+    "o4": "33.60%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_66": {
+    "v3": "11.10%",
+    "o4": "10.08%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_67": {
+    "v3": "22.19%",
+    "o4": "20.16%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_69": {
+    "v3": "2.41%",
+    "o4": "2.19%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_10": {
+    "v3": "122%",
+    "o4": "173%",
+    "ruling": "tranche-d"
+   },
+   "m_117": {
+    "v3": "9%",
+    "o4": "39%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_124": {
+    "v3": "96",
+    "o4": "141",
+    "ruling": "heating-winter-shading"
+   },
+   "m_129": {
+    "v3": "1,147.17",
+    "o4": "1,236.32",
+    "ruling": "heating-winter-shading"
+   },
+   "m_131": {
+    "v3": "1.49",
+    "o4": "3.94",
+    "ruling": "tranche-d"
+   },
+   "m_38": {
+    "v3": "122%",
+    "o4": "127%",
+    "ruling": "tranche-d"
+   },
+   "m_8": {
+    "v3": "120%",
+    "o4": "176%",
+    "ruling": "tranche-d"
+   }
+  },
+  "02-residence-sb12-net-zero.csv": {
+   "d_114": {
+    "v3": "13,157.37",
+    "o4": "4,972.05",
+    "ruling": "tranche-d"
+   },
+   "d_117": {
+    "v3": "347.63",
+    "o4": "374.64",
+    "ruling": "heating-winter-shading"
+   },
+   "d_122": {
+    "v3": "257.16",
+    "o4": "270.61",
+    "ruling": "heating-winter-shading"
+   },
+   "d_127": {
+    "v3": "13,157.37",
+    "o4": "4,972.05",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "12,783.49",
+    "o4": "4,694.60",
+    "ruling": "tranche-d"
+   },
+   "d_129": {
+    "v3": "1,170.25",
+    "o4": "1,259.39",
+    "ruling": "heating-winter-shading"
+   },
+   "d_130": {
+    "v3": "0.45",
+    "o4": "0.49",
+    "ruling": "heating-winter-shading"
+   },
+   "d_132": {
+    "v3": "193.26",
+    "o4": "196.36",
+    "ruling": "heating-winter-shading"
+   },
+   "d_135": {
+    "v3": "30,398.41",
+    "o4": "22,240.11",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "30,398.41",
+    "o4": "22,240.11",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$3951.79",
+    "o4": "$2891.21",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "179.5",
+    "o4": "153.0",
+    "ruling": "tranche-d"
+   },
+   "d_144": {
+    "v3": "42%",
+    "o4": "51%",
+    "ruling": "tranche-d"
+   },
+   "d_145": {
+    "v3": "0.42",
+    "o4": "0.51",
+    "ruling": "tranche-d"
+   },
+   "d_38": {
+    "v3": "0.88",
+    "o4": "0.64",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "32.41",
+    "o4": "32.92",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "NRC 60%",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "179.5",
+    "o4": "153.0",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "12.2",
+    "o4": "11.4",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "5.2",
+    "o4": "4.4",
+    "ruling": "tranche-d"
+   },
+   "f_117": {
+    "v3": "1.18",
+    "o4": "1.27",
+    "ruling": "heating-winter-shading"
+   },
+   "g_38": {
+    "v3": "3.00",
+    "o4": "2.19",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "103.4",
+    "o4": "75.7",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "44.78",
+    "o4": "16.92",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "43.50",
+    "o4": "15.98",
+    "ruling": "tranche-d"
+   },
+   "h_129": {
+    "v3": "3.98",
+    "o4": "4.29",
+    "ruling": "heating-winter-shading"
+   },
+   "h_130": {
+    "v3": "0.45",
+    "o4": "0.48",
+    "ruling": "heating-winter-shading"
+   },
+   "h_132": {
+    "v3": "0.66",
+    "o4": "0.67",
+    "ruling": "heating-winter-shading"
+   },
+   "h_135": {
+    "v3": "103.45",
+    "o4": "75.69",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "103.45",
+    "o4": "75.69",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$3951.79",
+    "o4": "$2891.21",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "103.4",
+    "o4": "75.7",
+    "ruling": "tranche-d"
+   },
+   "h_144": {
+    "v3": "100%",
+    "o4": "73%",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "30,398.41",
+    "o4": "22,240.11",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "109.43",
+    "o4": "80.06",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "15,199.21",
+    "o4": "11,120.06",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "10.6",
+    "o4": "9.8",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "3.0",
+    "o4": "2.2",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "150.00",
+    "o4": "109.74",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "6,790.26",
+    "o4": "6,800.45",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "4,526.84",
+    "o4": "4,516.66",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "30,398.41",
+    "o4": "22,240.11",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "30,398.41",
+    "o4": "22,240.11",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "54.72",
+    "o4": "40.03",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "103.45",
+    "o4": "75.69",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "103.45",
+    "o4": "75.69",
+    "ruling": "tranche-d"
+   },
+   "k_103": {
+    "v3": "59.23",
+    "o4": "62.32",
+    "ruling": "heating-winter-shading"
+   },
+   "k_27": {
+    "v3": "881.55",
+    "o4": "644.96",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "881.55",
+    "o4": "644.96",
+    "ruling": "tranche-d"
+   },
+   "k_64": {
+    "v3": "196.58",
+    "o4": "269.18",
+    "ruling": "heating-winter-shading"
+   },
+   "k_71": {
+    "v3": "719.83",
+    "o4": "792.43",
+    "ruling": "heating-winter-shading"
+   },
+   "l_116": {
+    "v3": "799.54",
+    "o4": "861.68",
+    "ruling": "heating-winter-shading"
+   },
+   "l_144": {
+    "v3": "100%",
+    "o4": "137%",
+    "ruling": "tranche-d"
+   },
+   "l_64": {
+    "v3": "27.31%",
+    "o4": "33.97%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_65": {
+    "v3": "36.99%",
+    "o4": "33.60%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_66": {
+    "v3": "11.10%",
+    "o4": "10.08%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_67": {
+    "v3": "22.19%",
+    "o4": "20.16%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_69": {
+    "v3": "2.41%",
+    "o4": "2.19%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_10": {
+    "v3": "58%",
+    "o4": "68%",
+    "ruling": "tranche-d"
+   },
+   "m_117": {
+    "v3": "336%",
+    "o4": "313%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_124": {
+    "v3": "96",
+    "o4": "141",
+    "ruling": "heating-winter-shading"
+   },
+   "m_129": {
+    "v3": "1,147.17",
+    "o4": "1,236.32",
+    "ruling": "heating-winter-shading"
+   },
+   "m_131": {
+    "v3": "1.49",
+    "o4": "3.94",
+    "ruling": "tranche-d"
+   },
+   "m_38": {
+    "v3": "58%",
+    "o4": "49%",
+    "ruling": "tranche-d"
+   },
+   "m_8": {
+    "v3": "58%",
+    "o4": "68%",
+    "ruling": "tranche-d"
+   }
+  },
+  "03-residence-phi-classic-f280.csv": {
+   "d_114": {
+    "v3": "2,335.72",
+    "o4": "232.72",
+    "ruling": "tranche-d"
+   },
+   "d_127": {
+    "v3": "2,335.72",
+    "o4": "232.72",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "1,438.23",
+    "o4": "107.60",
+    "ruling": "tranche-d"
+   },
+   "d_135": {
+    "v3": "8,146.99",
+    "o4": "6,044.00",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "8,146.99",
+    "o4": "6,044.00",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$1059.11",
+    "o4": "$785.72",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "57.3",
+    "o4": "37.8",
+    "ruling": "tranche-d"
+   },
+   "d_144": {
+    "v3": "0%",
+    "o4": "-14%",
+    "ruling": "tranche-d"
+   },
+   "d_145": {
+    "v3": "0.90",
+    "o4": "0.92",
+    "ruling": "tranche-d"
+   },
+   "d_35": {
+    "v3": "11,854.56",
+    "o4": "12,696.74",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "3.75",
+    "o4": "3.71",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "PH Method",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "57.3",
+    "o4": "37.8",
+    "ruling": "tranche-d"
+   },
+   "f_36": {
+    "v3": "83.12",
+    "o4": "89.03",
+    "ruling": "tranche-d"
+   },
+   "g_38": {
+    "v3": "0.05",
+    "o4": "0.04",
+    "ruling": "tranche-d"
+   },
+   "g_80": {
+    "v3": "0.90",
+    "o4": "0.28",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "57.1",
+    "o4": "43.2",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "15.42",
+    "o4": "1.54",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "9.49",
+    "o4": "0.71",
+    "ruling": "tranche-d"
+   },
+   "h_135": {
+    "v3": "53.78",
+    "o4": "39.89",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "53.78",
+    "o4": "39.89",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$1059.11",
+    "o4": "$785.72",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "57.1",
+    "o4": "43.2",
+    "ruling": "tranche-d"
+   },
+   "h_144": {
+    "v3": "101%",
+    "o4": "77%",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "8,146.99",
+    "o4": "6,044.00",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "31.13",
+    "o4": "23.56",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "2,882.33",
+    "o4": "2,181.33",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "2.5",
+    "o4": "2.4",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "0.1",
+    "o4": "0.0",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "2.69",
+    "o4": "1.99",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "6,696.55",
+    "o4": "2,104.29",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "710.30",
+    "o4": "5,302.56",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "8,146.99",
+    "o4": "6,044.00",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "8,646.99",
+    "o4": "6,544.00",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "10.38",
+    "o4": "7.85",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "57.08",
+    "o4": "43.19",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "84.27",
+    "o4": "68.30",
+    "ruling": "tranche-d"
+   },
+   "k_27": {
+    "v3": "8.15",
+    "o4": "6.04",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "8.15",
+    "o4": "6.04",
+    "ruling": "tranche-d"
+   },
+   "l_144": {
+    "v3": "99%",
+    "o4": "130%",
+    "ruling": "tranche-d"
+   },
+   "l_35": {
+    "v3": "1.48",
+    "o4": "1.58",
+    "ruling": "tranche-d"
+   },
+   "m_10": {
+    "v3": "98%",
+    "o4": "149%",
+    "ruling": "tranche-d"
+   },
+   "m_131": {
+    "v3": "3.48",
+    "o4": "34.87",
+    "ruling": "tranche-d"
+   },
+   "m_38": {
+    "v3": "10%",
+    "o4": "8%",
+    "ruling": "tranche-d"
+   }
+  },
+  "03-residence-phi-classic.csv": {
+   "d_114": {
+    "v3": "2,335.72",
+    "o4": "232.72",
+    "ruling": "tranche-d"
+   },
+   "d_127": {
+    "v3": "2,335.72",
+    "o4": "232.72",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "1,438.23",
+    "o4": "107.60",
+    "ruling": "tranche-d"
+   },
+   "d_135": {
+    "v3": "8,146.99",
+    "o4": "6,044.00",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "8,146.99",
+    "o4": "6,044.00",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$1059.11",
+    "o4": "$785.72",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "296.0",
+    "o4": "251.3",
+    "ruling": "tranche-d"
+   },
+   "d_144": {
+    "v3": "81%",
+    "o4": "83%",
+    "ruling": "tranche-d"
+   },
+   "d_145": {
+    "v3": "0.93",
+    "o4": "0.95",
+    "ruling": "tranche-d"
+   },
+   "d_35": {
+    "v3": "11,854.56",
+    "o4": "12,696.74",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "5.56",
+    "o4": "5.33",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "PH Method",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "296.0",
+    "o4": "251.3",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "3.3",
+    "o4": "3.2",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "0.8",
+    "o4": "0.7",
+    "ruling": "tranche-d"
+   },
+   "f_36": {
+    "v3": "83.12",
+    "o4": "89.03",
+    "ruling": "tranche-d"
+   },
+   "g_38": {
+    "v3": "0.05",
+    "o4": "0.04",
+    "ruling": "tranche-d"
+   },
+   "g_80": {
+    "v3": "0.90",
+    "o4": "0.28",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "57.1",
+    "o4": "43.2",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "15.42",
+    "o4": "1.54",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "9.49",
+    "o4": "0.71",
+    "ruling": "tranche-d"
+   },
+   "h_135": {
+    "v3": "53.78",
+    "o4": "39.89",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "53.78",
+    "o4": "39.89",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$1059.11",
+    "o4": "$785.72",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "57.1",
+    "o4": "43.2",
+    "ruling": "tranche-d"
+   },
+   "h_144": {
+    "v3": "101%",
+    "o4": "77%",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "8,146.99",
+    "o4": "6,044.00",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "31.13",
+    "o4": "23.56",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "2,882.33",
+    "o4": "2,181.33",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "2.5",
+    "o4": "2.4",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "0.1",
+    "o4": "0.0",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "2.69",
+    "o4": "1.99",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "6,696.55",
+    "o4": "2,104.29",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "710.30",
+    "o4": "5,302.56",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "8,146.99",
+    "o4": "6,044.00",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "8,646.99",
+    "o4": "6,544.00",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "10.38",
+    "o4": "7.85",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "57.08",
+    "o4": "43.19",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "84.27",
+    "o4": "68.30",
+    "ruling": "tranche-d"
+   },
+   "k_27": {
+    "v3": "8.15",
+    "o4": "6.04",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "8.15",
+    "o4": "6.04",
+    "ruling": "tranche-d"
+   },
+   "l_144": {
+    "v3": "99%",
+    "o4": "130%",
+    "ruling": "tranche-d"
+   },
+   "l_35": {
+    "v3": "1.48",
+    "o4": "1.58",
+    "ruling": "tranche-d"
+   },
+   "m_10": {
+    "v3": "19%",
+    "o4": "22%",
+    "ruling": "tranche-d"
+   },
+   "m_131": {
+    "v3": "3.48",
+    "o4": "34.87",
+    "ruling": "tranche-d"
+   },
+   "m_38": {
+    "v3": "7%",
+    "o4": "5%",
+    "ruling": "tranche-d"
+   },
+   "m_8": {
+    "v3": "12%",
+    "o4": "14%",
+    "ruling": "tranche-d"
+   }
+  },
+  "04-apartment-necb-small.csv": {
+   "d_114": {
+    "v3": "10,137.43",
+    "o4": "3,270.05",
+    "ruling": "tranche-d"
+   },
+   "d_127": {
+    "v3": "18,123.69",
+    "o4": "5,846.19",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "7,446.86",
+    "o4": "847.70",
+    "ruling": "tranche-d"
+   },
+   "d_135": {
+    "v3": "157,856.70",
+    "o4": "145,579.19",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "149,870.43",
+    "o4": "143,003.05",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$20521.37",
+    "o4": "$18925.30",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "280.5",
+    "o4": "270.3",
+    "ruling": "tranche-d"
+   },
+   "d_144": {
+    "v3": "37%",
+    "o4": "38%",
+    "ruling": "tranche-d"
+   },
+   "d_145": {
+    "v3": "0.37",
+    "o4": "0.38",
+    "ruling": "tranche-d"
+   },
+   "d_38": {
+    "v3": "10.04",
+    "o4": "9.58",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "294.82",
+    "o4": "288.91",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "NRC 50%",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "280.5",
+    "o4": "270.3",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "29.8",
+    "o4": "29.1",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "18.8",
+    "o4": "18.1",
+    "ruling": "tranche-d"
+   },
+   "g_38": {
+    "v3": "11.84",
+    "o4": "11.30",
+    "ruling": "tranche-d"
+   },
+   "g_80": {
+    "v3": "0.50",
+    "o4": "0.57",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "176.7",
+    "o4": "168.6",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "21.37",
+    "o4": "6.89",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "8.78",
+    "o4": "1.00",
+    "ruling": "tranche-d"
+   },
+   "h_135": {
+    "v3": "186.15",
+    "o4": "171.67",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "176.73",
+    "o4": "168.64",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$19483.16",
+    "o4": "$18590.40",
+    "ruling": "tranche-d"
+   },
+   "h_142": {
+    "v3": "28.90",
+    "o4": "89.58",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "176.7",
+    "o4": "168.6",
+    "ruling": "tranche-d"
+   },
+   "h_144": {
+    "v3": "96%",
+    "o4": "91%",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "149,870.43",
+    "o4": "143,003.05",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "539.53",
+    "o4": "514.81",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "2,172.04",
+    "o4": "2,072.51",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "18.7",
+    "o4": "18.2",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "11.8",
+    "o4": "11.3",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "592.06",
+    "o4": "564.93",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "28,860.59",
+    "o4": "32,866.44",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "28,860.59",
+    "o4": "24,854.74",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "149,870.43",
+    "o4": "143,003.05",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "149,870.43",
+    "o4": "143,003.05",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "7.82",
+    "o4": "7.46",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "176.73",
+    "o4": "168.64",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "176.73",
+    "o4": "168.64",
+    "ruling": "tranche-d"
+   },
+   "k_27": {
+    "v3": "10,041.32",
+    "o4": "9,581.20",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "10,041.32",
+    "o4": "9,581.20",
+    "ruling": "tranche-d"
+   },
+   "l_113": {
+    "v3": "7,986.26",
+    "o4": "2,576.14",
+    "ruling": "tranche-d"
+   },
+   "l_144": {
+    "v3": "104%",
+    "o4": "109%",
+    "ruling": "tranche-d"
+   },
+   "m_10": {
+    "v3": "66%",
+    "o4": "68%",
+    "ruling": "tranche-d"
+   },
+   "m_131": {
+    "v3": "2.00",
+    "o4": "6.21",
+    "ruling": "tranche-d"
+   },
+   "m_38": {
+    "v3": "63%",
+    "o4": "62%",
+    "ruling": "tranche-d"
+   },
+   "m_8": {
+    "v3": "66%",
+    "o4": "69%",
+    "ruling": "tranche-d"
+   }
+  },
+  "05-apartment-necb-large.csv": {
+   "d_114": {
+    "v3": "7,487.68",
+    "o4": "8,927.93",
+    "ruling": "tranche-d"
+   },
+   "d_127": {
+    "v3": "30,723.45",
+    "o4": "36,633.08",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "7,204.17",
+    "o4": "21,298.96",
+    "ruling": "tranche-d"
+   },
+   "d_135": {
+    "v3": "609,063.02",
+    "o4": "614,972.65",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "585,827.26",
+    "o4": "587,267.51",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$79178.19",
+    "o4": "$79946.44",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "197.3",
+    "o4": "192.3",
+    "ruling": "tranche-d"
+   },
+   "d_144": {
+    "v3": "58%",
+    "o4": "57%",
+    "ruling": "tranche-d"
+   },
+   "d_145": {
+    "v3": "0.58",
+    "o4": "0.57",
+    "ruling": "tranche-d"
+   },
+   "d_38": {
+    "v3": "32.81",
+    "o4": "32.91",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "2,271.23",
+    "o4": "2,167.36",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "PH Method",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "197.3",
+    "o4": "192.3",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "24.2",
+    "o4": "23.9",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "13.2",
+    "o4": "12.9",
+    "ruling": "tranche-d"
+   },
+   "g_38": {
+    "v3": "5.55",
+    "o4": "5.56",
+    "ruling": "tranche-d"
+   },
+   "g_80": {
+    "v3": "0.77",
+    "o4": "0.58",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "82.8",
+    "o4": "83.0",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "5.19",
+    "o4": "6.19",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "1.22",
+    "o4": "3.60",
+    "ruling": "tranche-d"
+   },
+   "h_135": {
+    "v3": "102.93",
+    "o4": "103.93",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "99.01",
+    "o4": "99.25",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$76157.54",
+    "o4": "$76344.78",
+    "ruling": "tranche-d"
+   },
+   "h_142": {
+    "v3": "9.93",
+    "o4": "8.33",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "82.8",
+    "o4": "83.0",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "585,827.26",
+    "o4": "587,267.51",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "1,416.91",
+    "o4": "1,422.10",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "1,742.73",
+    "o4": "1,747.86",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "13.5",
+    "o4": "13.6",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "5.5",
+    "o4": "5.6",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "277.26",
+    "o4": "278.07",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "239,534.84",
+    "o4": "180,502.52",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "71,783.75",
+    "o4": "130,816.07",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "489,707.09",
+    "o4": "491,147.34",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "489,707.09",
+    "o4": "491,147.34",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "5.04",
+    "o4": "5.06",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "82.76",
+    "o4": "83.01",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "82.76",
+    "o4": "83.01",
+    "ruling": "tranche-d"
+   },
+   "k_27": {
+    "v3": "32,810.37",
+    "o4": "32,906.87",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "32,810.37",
+    "o4": "32,906.87",
+    "ruling": "tranche-d"
+   },
+   "l_113": {
+    "v3": "23,235.77",
+    "o4": "27,705.15",
+    "ruling": "tranche-d"
+   },
+   "m_10": {
+    "v3": "40%",
+    "o4": "41%",
+    "ruling": "tranche-d"
+   },
+   "m_131": {
+    "v3": "8.03",
+    "o4": "6.74",
+    "ruling": "tranche-d"
+   },
+   "m_38": {
+    "v3": "42%",
+    "o4": "43%",
+    "ruling": "tranche-d"
+   },
+   "m_8": {
+    "v3": "40%",
+    "o4": "41%",
+    "ruling": "tranche-d"
+   }
+  },
+  "06-apartment-necb-mid-rise.csv": {
+   "d_114": {
+    "v3": "14,584.47",
+    "o4": "1,521.40",
+    "ruling": "tranche-d"
+   },
+   "d_127": {
+    "v3": "44,882.25",
+    "o4": "4,681.96",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "24,248.60",
+    "o4": "677.54",
+    "ruling": "tranche-d"
+   },
+   "d_135": {
+    "v3": "224,815.99",
+    "o4": "184,615.69",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "194,518.20",
+    "o4": "181,455.13",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$29226.08",
+    "o4": "$24000.04",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "236.7",
+    "o4": "221.8",
+    "ruling": "tranche-d"
+   },
+   "d_145": {
+    "v3": "0.58",
+    "o4": "0.57",
+    "ruling": "tranche-d"
+   },
+   "d_38": {
+    "v3": "31.36",
+    "o4": "30.48",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "2,134.84",
+    "o4": "2,060.22",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "NRC 40%",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "236.7",
+    "o4": "221.8",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "42.0",
+    "o4": "41.0",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "31.0",
+    "o4": "30.0",
+    "ruling": "tranche-d"
+   },
+   "g_38": {
+    "v3": "13.14",
+    "o4": "12.77",
+    "ruling": "tranche-d"
+   },
+   "g_80": {
+    "v3": "0.40",
+    "o4": "0.51",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "105.8",
+    "o4": "100.3",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "18.81",
+    "o4": "1.96",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "10.16",
+    "o4": "0.28",
+    "ruling": "tranche-d"
+   },
+   "h_135": {
+    "v3": "94.22",
+    "o4": "77.37",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "81.52",
+    "o4": "76.05",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$25287.37",
+    "o4": "$23589.17",
+    "ruling": "tranche-d"
+   },
+   "h_142": {
+    "v3": "12.69",
+    "o4": "121.69",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "105.8",
+    "o4": "100.3",
+    "ruling": "tranche-d"
+   },
+   "h_144": {
+    "v3": "103%",
+    "o4": "97%",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "194,518.20",
+    "o4": "181,455.13",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "678.34",
+    "o4": "631.32",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "2,139.45",
+    "o4": "2,028.75",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "21.1",
+    "o4": "20.8",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "13.1",
+    "o4": "12.8",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "657.07",
+    "o4": "638.73",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "61,824.82",
+    "o4": "78,502.07",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "92,737.23",
+    "o4": "76,059.99",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "130,492.20",
+    "o4": "117,429.13",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "252,455.11",
+    "o4": "239,392.04",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "5.75",
+    "o4": "5.35",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "105.81",
+    "o4": "100.33",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "105.81",
+    "o4": "100.33",
+    "ruling": "tranche-d"
+   },
+   "k_27": {
+    "v3": "8,742.98",
+    "o4": "7,867.75",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "31,355.49",
+    "o4": "30,480.26",
+    "ruling": "tranche-d"
+   },
+   "l_113": {
+    "v3": "30,297.78",
+    "o4": "3,160.56",
+    "ruling": "tranche-d"
+   },
+   "l_144": {
+    "v3": "98%",
+    "o4": "103%",
+    "ruling": "tranche-d"
+   },
+   "m_10": {
+    "v3": "44%",
+    "o4": "47%",
+    "ruling": "tranche-d"
+   },
+   "m_131": {
+    "v3": "1.92",
+    "o4": "18.41",
+    "ruling": "tranche-d"
+   },
+   "m_38": {
+    "v3": "42%",
+    "o4": "43%",
+    "ruling": "tranche-d"
+   },
+   "m_8": {
+    "v3": "41%",
+    "o4": "43%",
+    "ruling": "tranche-d"
+   }
+  },
+  "07-murb-necb-low-rise.csv": {
+   "d_114": {
+    "v3": "49,080.19",
+    "o4": "20,782.30",
+    "ruling": "tranche-d"
+   },
+   "d_127": {
+    "v3": "143,844.22",
+    "o4": "60,908.78",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "128,774.64",
+    "o4": "47,787.98",
+    "ruling": "tranche-d"
+   },
+   "d_135": {
+    "v3": "453,415.98",
+    "o4": "370,480.53",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "358,651.95",
+    "o4": "330,354.06",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$58944.08",
+    "o4": "$48162.47",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "219.5",
+    "o4": "206.4",
+    "ruling": "tranche-d"
+   },
+   "d_144": {
+    "v3": "51%",
+    "o4": "52%",
+    "ruling": "tranche-d"
+   },
+   "d_145": {
+    "v3": "0.62",
+    "o4": "0.63",
+    "ruling": "tranche-d"
+   },
+   "d_38": {
+    "v3": "30.47",
+    "o4": "28.57",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "2,444.06",
+    "o4": "2,395.51",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "NRC 40%",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "219.5",
+    "o4": "206.4",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "35.3",
+    "o4": "34.4",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "24.3",
+    "o4": "23.4",
+    "ruling": "tranche-d"
+   },
+   "g_38": {
+    "v3": "9.33",
+    "o4": "8.75",
+    "ruling": "tranche-d"
+   },
+   "g_80": {
+    "v3": "0.40",
+    "o4": "0.64",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "108.5",
+    "o4": "99.8",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "44.03",
+    "o4": "18.64",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "39.42",
+    "o4": "14.63",
+    "ruling": "tranche-d"
+   },
+   "h_135": {
+    "v3": "138.79",
+    "o4": "113.40",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "109.78",
+    "o4": "101.12",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$46624.75",
+    "o4": "$42946.03",
+    "ruling": "tranche-d"
+   },
+   "h_142": {
+    "v3": "4.06",
+    "o4": "9.59",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "108.5",
+    "o4": "99.8",
+    "ruling": "tranche-d"
+   },
+   "h_144": {
+    "v3": "104%",
+    "o4": "95%",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "358,651.95",
+    "o4": "330,354.06",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "1,056.38",
+    "o4": "954.50",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "3,474.79",
+    "o4": "3,197.36",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "16.3",
+    "o4": "15.7",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "9.3",
+    "o4": "8.7",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "466.30",
+    "o4": "437.29",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "89,394.53",
+    "o4": "143,858.15",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "134,091.80",
+    "o4": "79,628.18",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "297,661.10",
+    "o4": "269,363.21",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "354,428.71",
+    "o4": "326,130.82",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "10.36",
+    "o4": "9.36",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "108.49",
+    "o4": "99.83",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "108.49",
+    "o4": "99.83",
+    "ruling": "tranche-d"
+   },
+   "k_27": {
+    "v3": "19,943.29",
+    "o4": "18,047.34",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "30,468.28",
+    "o4": "28,572.32",
+    "ruling": "tranche-d"
+   },
+   "l_113": {
+    "v3": "94,764.03",
+    "o4": "40,126.47",
+    "ruling": "tranche-d"
+   },
+   "l_144": {
+    "v3": "96%",
+    "o4": "105%",
+    "ruling": "tranche-d"
+   },
+   "m_10": {
+    "v3": "48%",
+    "o4": "51%",
+    "ruling": "tranche-d"
+   },
+   "m_131": {
+    "v3": "1.52",
+    "o4": "3.58",
+    "ruling": "tranche-d"
+   },
+   "m_38": {
+    "v3": "38%",
+    "o4": "37%",
+    "ruling": "tranche-d"
+   },
+   "m_8": {
+    "v3": "37%",
+    "o4": "39%",
+    "ruling": "tranche-d"
+   }
+  },
+  "08-murb-necb-mid-rise.csv": {
+   "d_114": {
+    "v3": "46,142.76",
+    "o4": "16,508.90",
+    "ruling": "tranche-d"
+   },
+   "d_127": {
+    "v3": "96,018.47",
+    "o4": "34,353.38",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "67,138.19",
+    "o4": "17,860.62",
+    "ruling": "tranche-d"
+   },
+   "d_135": {
+    "v3": "532,975.23",
+    "o4": "471,310.13",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "483,099.52",
+    "o4": "453,465.66",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$69286.78",
+    "o4": "$61270.32",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "229.8",
+    "o4": "216.7",
+    "ruling": "tranche-d"
+   },
+   "d_38": {
+    "v3": "63.68",
+    "o4": "62.17",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "3,662.79",
+    "o4": "3,526.59",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "NRC 60%",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "229.8",
+    "o4": "216.7",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "39.4",
+    "o4": "38.5",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "28.4",
+    "o4": "27.5",
+    "ruling": "tranche-d"
+   },
+   "g_38": {
+    "v3": "13.20",
+    "o4": "12.88",
+    "ruling": "tranche-d"
+   },
+   "g_80": {
+    "v3": "0.60",
+    "o4": "0.56",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "129.9",
+    "o4": "123.7",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "19.90",
+    "o4": "7.12",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "13.91",
+    "o4": "3.70",
+    "ruling": "tranche-d"
+   },
+   "h_135": {
+    "v3": "110.44",
+    "o4": "97.66",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "100.10",
+    "o4": "93.96",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$62802.94",
+    "o4": "$58950.54",
+    "ruling": "tranche-d"
+   },
+   "h_142": {
+    "v3": "7.71",
+    "o4": "21.55",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "129.9",
+    "o4": "123.7",
+    "ruling": "tranche-d"
+   },
+   "h_144": {
+    "v3": "108%",
+    "o4": "102%",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "483,099.52",
+    "o4": "453,465.66",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "1,923.71",
+    "o4": "1,817.03",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "3,072.18",
+    "o4": "2,926.92",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "21.2",
+    "o4": "20.9",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "13.2",
+    "o4": "12.9",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "659.77",
+    "o4": "644.11",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "169,073.70",
+    "o4": "158,816.56",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "112,715.80",
+    "o4": "122,972.94",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "390,739.39",
+    "o4": "361,105.53",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "626,725.23",
+    "o4": "597,091.37",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "9.43",
+    "o4": "8.91",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "129.86",
+    "o4": "123.72",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "129.86",
+    "o4": "123.72",
+    "ruling": "tranche-d"
+   },
+   "k_27": {
+    "v3": "19,927.71",
+    "o4": "18,416.38",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "63,680.62",
+    "o4": "62,169.29",
+    "ruling": "tranche-d"
+   },
+   "l_113": {
+    "v3": "49,875.71",
+    "o4": "17,844.47",
+    "ruling": "tranche-d"
+   },
+   "l_144": {
+    "v3": "93%",
+    "o4": "98%",
+    "ruling": "tranche-d"
+   },
+   "m_10": {
+    "v3": "53%",
+    "o4": "56%",
+    "ruling": "tranche-d"
+   },
+   "m_131": {
+    "v3": "2.46",
+    "o4": "6.87",
+    "ruling": "tranche-d"
+   },
+   "m_8": {
+    "v3": "45%",
+    "o4": "46%",
+    "ruling": "tranche-d"
+   }
+  },
+  "09-assembly-necb-recreation.csv": {
+   "d_114": {
+    "v3": "12,279.32",
+    "o4": "5,627.41",
+    "ruling": "tranche-d"
+   },
+   "d_117": {
+    "v3": "7,341.81",
+    "o4": "8,062.89",
+    "ruling": "heating-winter-shading"
+   },
+   "d_122": {
+    "v3": "7,373.30",
+    "o4": "7,375.86",
+    "ruling": "heating-winter-shading"
+   },
+   "d_127": {
+    "v3": "44,985.30",
+    "o4": "20,616.00",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "36,304.28",
+    "o4": "14,707.43",
+    "ruling": "tranche-d"
+   },
+   "d_129": {
+    "v3": "19,637.65",
+    "o4": "21,558.25",
+    "ruling": "heating-winter-shading"
+   },
+   "d_130": {
+    "v3": "4.25",
+    "o4": "4.66",
+    "ruling": "heating-winter-shading"
+   },
+   "d_132": {
+    "v3": "763.68",
+    "o4": "763.85",
+    "ruling": "heating-winter-shading"
+   },
+   "d_135": {
+    "v3": "77,313.44",
+    "o4": "53,665.22",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "44,607.46",
+    "o4": "38,676.63",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$10050.75",
+    "o4": "$6976.48",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "319.4",
+    "o4": "288.4",
+    "ruling": "tranche-d"
+   },
+   "d_144": {
+    "v3": "100%",
+    "o4": "104%",
+    "ruling": "tranche-d"
+   },
+   "d_145": {
+    "v3": "1.00",
+    "o4": "1.03",
+    "ruling": "tranche-d"
+   },
+   "d_38": {
+    "v3": "0.04",
+    "o4": "-0.36",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "562.98",
+    "o4": "527.97",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "NRC 60%",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "319.4",
+    "o4": "288.4",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "34.4",
+    "o4": "32.3",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "21.4",
+    "o4": "19.3",
+    "ruling": "tranche-d"
+   },
+   "f_117": {
+    "v3": "13.90",
+    "o4": "15.27",
+    "ruling": "heating-winter-shading"
+   },
+   "g_38": {
+    "v3": "0.08",
+    "o4": "-0.68",
+    "ruling": "tranche-d"
+   },
+   "g_80": {
+    "v3": "0.60",
+    "o4": "0.41",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "1.2",
+    "o4": "-10.1",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "85.20",
+    "o4": "39.05",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "68.76",
+    "o4": "27.85",
+    "ruling": "tranche-d"
+   },
+   "h_129": {
+    "v3": "37.19",
+    "o4": "40.83",
+    "ruling": "heating-winter-shading"
+   },
+   "h_130": {
+    "v3": "4.23",
+    "o4": "4.64",
+    "ruling": "heating-winter-shading"
+   },
+   "h_135": {
+    "v3": "146.43",
+    "o4": "101.64",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "84.48",
+    "o4": "73.25",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$5798.97",
+    "o4": "$5027.96",
+    "ruling": "tranche-d"
+   },
+   "h_142": {
+    "v3": "11.76",
+    "o4": "25.66",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "1.2",
+    "o4": "-10.1",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "44,607.46",
+    "o4": "38,676.63",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "-156.21",
+    "o4": "-177.56",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "6.07",
+    "o4": "-53.23",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "6.9",
+    "o4": "6.1",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "0.1",
+    "o4": "-0.7",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "3.85",
+    "o4": "-33.78",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "31,680.98",
+    "o4": "21,400.50",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "21,120.66",
+    "o4": "31,401.14",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "607.46",
+    "o4": "-5,323.37",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "607.46",
+    "o4": "-5,323.37",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "-1.56",
+    "o4": "-1.78",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "1.15",
+    "o4": "-10.08",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "1.15",
+    "o4": "-10.08",
+    "ruling": "tranche-d"
+   },
+   "k_103": {
+    "v3": "473.94",
+    "o4": "474.11",
+    "ruling": "heating-winter-shading"
+   },
+   "k_27": {
+    "v3": "40.70",
+    "o4": "-356.67",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "40.70",
+    "o4": "-356.67",
+    "ruling": "tranche-d"
+   },
+   "k_64": {
+    "v3": "9,720.04",
+    "o4": "11,637.91",
+    "ruling": "heating-winter-shading"
+   },
+   "k_71": {
+    "v3": "11,318.16",
+    "o4": "13,236.03",
+    "ruling": "heating-winter-shading"
+   },
+   "l_113": {
+    "v3": "32,705.98",
+    "o4": "14,988.60",
+    "ruling": "tranche-d"
+   },
+   "l_114": {
+    "v3": "12,213.10",
+    "o4": "13,412.62",
+    "ruling": "heating-winter-shading"
+   },
+   "l_144": {
+    "v3": "0%",
+    "o4": "N/A",
+    "ruling": "tranche-d"
+   },
+   "l_64": {
+    "v3": "85.88%",
+    "o4": "87.93%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_65": {
+    "v3": "7.32%",
+    "o4": "6.26%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_66": {
+    "v3": "1.57%",
+    "o4": "1.34%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_67": {
+    "v3": "5.23%",
+    "o4": "4.47%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_117": {
+    "v3": "323%",
+    "o4": "294%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_124": {
+    "v3": "132",
+    "o4": "168",
+    "ruling": "heating-winter-shading"
+   },
+   "m_129": {
+    "v3": "19,554.91",
+    "o4": "21,475.51",
+    "ruling": "heating-winter-shading"
+   },
+   "m_131": {
+    "v3": "1.51",
+    "o4": "3.30",
+    "ruling": "tranche-d"
+   },
+   "m_38": {
+    "v3": "0%",
+    "o4": "-3%",
+    "ruling": "tranche-d"
+   }
+  },
+  "10-residence-sb12-duplex-f280.csv": {
+   "d_114": {
+    "v3": "7,114.19",
+    "o4": "1,871.35",
+    "ruling": "tranche-d"
+   },
+   "d_117": {
+    "v3": "2,577.19",
+    "o4": "2,628.51",
+    "ruling": "heating-winter-shading"
+   },
+   "d_122": {
+    "v3": "194.70",
+    "o4": "194.73",
+    "ruling": "heating-winter-shading"
+   },
+   "d_127": {
+    "v3": "20,850.27",
+    "o4": "5,484.57",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "20,118.75",
+    "o4": "4,988.36",
+    "ruling": "tranche-d"
+   },
+   "d_129": {
+    "v3": "5,030.18",
+    "o4": "5,129.27",
+    "ruling": "heating-winter-shading"
+   },
+   "d_130": {
+    "v3": "1.22",
+    "o4": "1.24",
+    "ruling": "heating-winter-shading"
+   },
+   "d_132": {
+    "v3": "657.93",
+    "o4": "657.97",
+    "ruling": "heating-winter-shading"
+   },
+   "d_135": {
+    "v3": "43,978.86",
+    "o4": "28,664.48",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "30,242.79",
+    "o4": "25,051.27",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$5717.25",
+    "o4": "$3726.38",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "-11.8",
+    "o4": "-22.4",
+    "ruling": "tranche-d"
+   },
+   "d_38": {
+    "v3": "0.42",
+    "o4": "0.07",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "-39.65",
+    "o4": "-39.01",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "NRC 40%",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "-11.8",
+    "o4": "-22.4",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "4.2",
+    "o4": "3.5",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "-0.8",
+    "o4": "-1.5",
+    "ruling": "tranche-d"
+   },
+   "f_117": {
+    "v3": "5.46",
+    "o4": "5.57",
+    "ruling": "heating-winter-shading"
+   },
+   "g_38": {
+    "v3": "0.89",
+    "o4": "0.15",
+    "ruling": "tranche-d"
+   },
+   "g_80": {
+    "v3": "0.40",
+    "o4": "0.50",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "13.2",
+    "o4": "2.2",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "44.16",
+    "o4": "11.62",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "42.61",
+    "o4": "10.57",
+    "ruling": "tranche-d"
+   },
+   "h_129": {
+    "v3": "10.65",
+    "o4": "10.86",
+    "ruling": "heating-winter-shading"
+   },
+   "h_130": {
+    "v3": "1.20",
+    "o4": "1.23",
+    "ruling": "heating-winter-shading"
+   },
+   "h_135": {
+    "v3": "93.15",
+    "o4": "60.72",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "64.06",
+    "o4": "53.06",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$3931.56",
+    "o4": "$3256.67",
+    "ruling": "tranche-d"
+   },
+   "h_142": {
+    "v3": "28.00",
+    "o4": "106.45",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "13.2",
+    "o4": "2.2",
+    "ruling": "tranche-d"
+   },
+   "h_144": {
+    "v3": "89%",
+    "o4": "15%",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "30,242.79",
+    "o4": "25,051.27",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "-63.93",
+    "o4": "-82.62",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "1,560.70",
+    "o4": "262.82",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "5.9",
+    "o4": "5.1",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "0.9",
+    "o4": "0.1",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "44.30",
+    "o4": "7.46",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "7,149.52",
+    "o4": "8,936.90",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "10,724.28",
+    "o4": "8,936.90",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "6,242.79",
+    "o4": "1,051.27",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "6,242.79",
+    "o4": "1,051.27",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "-15.98",
+    "o4": "-20.65",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "13.22",
+    "o4": "2.23",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "13.22",
+    "o4": "2.23",
+    "ruling": "tranche-d"
+   },
+   "k_103": {
+    "v3": "242.78",
+    "o4": "242.81",
+    "ruling": "heating-winter-shading"
+   },
+   "k_27": {
+    "v3": "418.27",
+    "o4": "70.44",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "418.27",
+    "o4": "70.44",
+    "ruling": "tranche-d"
+   },
+   "k_64": {
+    "v3": "757.56",
+    "o4": "856.58",
+    "ruling": "heating-winter-shading"
+   },
+   "k_71": {
+    "v3": "3,237.37",
+    "o4": "3,336.39",
+    "ruling": "heating-winter-shading"
+   },
+   "l_113": {
+    "v3": "13,736.08",
+    "o4": "3,613.21",
+    "ruling": "tranche-d"
+   },
+   "l_114": {
+    "v3": "2,398.85",
+    "o4": "2,446.62",
+    "ruling": "heating-winter-shading"
+   },
+   "l_144": {
+    "v3": "112%",
+    "o4": "673%",
+    "ruling": "tranche-d"
+   },
+   "l_64": {
+    "v3": "23.40%",
+    "o4": "25.67%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_65": {
+    "v3": "40.32%",
+    "o4": "39.12%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_66": {
+    "v3": "12.09%",
+    "o4": "11.74%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_67": {
+    "v3": "24.19%",
+    "o4": "23.47%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_10": {
+    "v3": "-125%",
+    "o4": "-66%",
+    "ruling": "tranche-d"
+   },
+   "m_117": {
+    "v3": "32%",
+    "o4": "34%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_124": {
+    "v3": "155",
+    "o4": "186",
+    "ruling": "heating-winter-shading"
+   },
+   "m_129": {
+    "v3": "4,976.04",
+    "o4": "5,075.12",
+    "ruling": "heating-winter-shading"
+   },
+   "m_131": {
+    "v3": "1.31",
+    "o4": "4.97",
+    "ruling": "tranche-d"
+   },
+   "m_8": {
+    "v3": "-125%",
+    "o4": "-67%",
+    "ruling": "tranche-d"
+   }
+  },
+  "10-residence-sb12-duplex.csv": {
+   "d_114": {
+    "v3": "7,114.19",
+    "o4": "1,871.35",
+    "ruling": "tranche-d"
+   },
+   "d_117": {
+    "v3": "2,577.19",
+    "o4": "2,628.51",
+    "ruling": "heating-winter-shading"
+   },
+   "d_122": {
+    "v3": "194.70",
+    "o4": "194.73",
+    "ruling": "heating-winter-shading"
+   },
+   "d_127": {
+    "v3": "20,850.27",
+    "o4": "5,484.57",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "20,118.75",
+    "o4": "4,988.36",
+    "ruling": "tranche-d"
+   },
+   "d_129": {
+    "v3": "5,030.18",
+    "o4": "5,129.27",
+    "ruling": "heating-winter-shading"
+   },
+   "d_130": {
+    "v3": "1.22",
+    "o4": "1.24",
+    "ruling": "heating-winter-shading"
+   },
+   "d_132": {
+    "v3": "657.93",
+    "o4": "657.97",
+    "ruling": "heating-winter-shading"
+   },
+   "d_135": {
+    "v3": "43,978.86",
+    "o4": "28,664.48",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "30,242.79",
+    "o4": "25,051.27",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$5717.25",
+    "o4": "$3726.38",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "188.4",
+    "o4": "172.5",
+    "ruling": "tranche-d"
+   },
+   "d_144": {
+    "v3": "93%",
+    "o4": "99%",
+    "ruling": "tranche-d"
+   },
+   "d_145": {
+    "v3": "0.93",
+    "o4": "0.99",
+    "ruling": "tranche-d"
+   },
+   "d_38": {
+    "v3": "0.42",
+    "o4": "0.07",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "277.06",
+    "o4": "269.22",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "NRC 40%",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "188.4",
+    "o4": "172.5",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "17.6",
+    "o4": "16.6",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "12.6",
+    "o4": "11.6",
+    "ruling": "tranche-d"
+   },
+   "f_117": {
+    "v3": "5.46",
+    "o4": "5.57",
+    "ruling": "heating-winter-shading"
+   },
+   "g_38": {
+    "v3": "0.89",
+    "o4": "0.15",
+    "ruling": "tranche-d"
+   },
+   "g_80": {
+    "v3": "0.40",
+    "o4": "0.50",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "13.2",
+    "o4": "2.2",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "44.16",
+    "o4": "11.62",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "42.61",
+    "o4": "10.57",
+    "ruling": "tranche-d"
+   },
+   "h_129": {
+    "v3": "10.65",
+    "o4": "10.86",
+    "ruling": "heating-winter-shading"
+   },
+   "h_130": {
+    "v3": "1.20",
+    "o4": "1.23",
+    "ruling": "heating-winter-shading"
+   },
+   "h_135": {
+    "v3": "93.15",
+    "o4": "60.72",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "64.06",
+    "o4": "53.06",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$3931.56",
+    "o4": "$3256.67",
+    "ruling": "tranche-d"
+   },
+   "h_142": {
+    "v3": "28.00",
+    "o4": "106.45",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "13.2",
+    "o4": "2.2",
+    "ruling": "tranche-d"
+   },
+   "h_144": {
+    "v3": "89%",
+    "o4": "15%",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "30,242.79",
+    "o4": "25,051.27",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "-63.93",
+    "o4": "-82.62",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "1,560.70",
+    "o4": "262.82",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "5.9",
+    "o4": "5.1",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "0.9",
+    "o4": "0.1",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "44.30",
+    "o4": "7.46",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "7,149.52",
+    "o4": "8,936.90",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "10,724.28",
+    "o4": "8,936.90",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "6,242.79",
+    "o4": "1,051.27",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "6,242.79",
+    "o4": "1,051.27",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "-15.98",
+    "o4": "-20.65",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "13.22",
+    "o4": "2.23",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "13.22",
+    "o4": "2.23",
+    "ruling": "tranche-d"
+   },
+   "k_103": {
+    "v3": "242.78",
+    "o4": "242.81",
+    "ruling": "heating-winter-shading"
+   },
+   "k_27": {
+    "v3": "418.27",
+    "o4": "70.44",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "418.27",
+    "o4": "70.44",
+    "ruling": "tranche-d"
+   },
+   "k_64": {
+    "v3": "757.56",
+    "o4": "856.58",
+    "ruling": "heating-winter-shading"
+   },
+   "k_71": {
+    "v3": "3,237.37",
+    "o4": "3,336.39",
+    "ruling": "heating-winter-shading"
+   },
+   "l_113": {
+    "v3": "13,736.08",
+    "o4": "3,613.21",
+    "ruling": "tranche-d"
+   },
+   "l_114": {
+    "v3": "2,398.85",
+    "o4": "2,446.62",
+    "ruling": "heating-winter-shading"
+   },
+   "l_144": {
+    "v3": "112%",
+    "o4": "673%",
+    "ruling": "tranche-d"
+   },
+   "l_64": {
+    "v3": "23.40%",
+    "o4": "25.67%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_65": {
+    "v3": "40.32%",
+    "o4": "39.12%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_66": {
+    "v3": "12.09%",
+    "o4": "11.74%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_67": {
+    "v3": "24.19%",
+    "o4": "23.47%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_10": {
+    "v3": "8%",
+    "o4": "9%",
+    "ruling": "tranche-d"
+   },
+   "m_117": {
+    "v3": "196%",
+    "o4": "192%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_124": {
+    "v3": "155",
+    "o4": "186",
+    "ruling": "heating-winter-shading"
+   },
+   "m_129": {
+    "v3": "4,976.04",
+    "o4": "5,075.12",
+    "ruling": "heating-winter-shading"
+   },
+   "m_131": {
+    "v3": "1.31",
+    "o4": "4.97",
+    "ruling": "tranche-d"
+   },
+   "m_38": {
+    "v3": "7%",
+    "o4": "1%",
+    "ruling": "tranche-d"
+   },
+   "m_8": {
+    "v3": "8%",
+    "o4": "9%",
+    "ruling": "tranche-d"
+   }
+  },
+  "11-assembly-community-centre.csv": {
+   "d_114": {
+    "v3": "3,333,277.59",
+    "o4": "2,978,745.08",
+    "ruling": "tranche-d"
+   },
+   "d_115": {
+    "v3": "3,623,127.82",
+    "o4": "3,237,766.39",
+    "ruling": "tranche-d"
+   },
+   "d_127": {
+    "v3": "3,333,277.59",
+    "o4": "2,978,745.08",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "122,696.55",
+    "o4": "466,142.40",
+    "ruling": "tranche-d"
+   },
+   "d_135": {
+    "v3": "5,221,701.76",
+    "o4": "4,867,169.25",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$678821.23",
+    "o4": "$632732.00",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "850.7",
+    "o4": "670.3",
+    "ruling": "tranche-d"
+   },
+   "d_144": {
+    "v3": "39%",
+    "o4": "27%",
+    "ruling": "tranche-d"
+   },
+   "d_145": {
+    "v3": "0.44",
+    "o4": "0.32",
+    "ruling": "tranche-d"
+   },
+   "d_38": {
+    "v3": "856.02",
+    "o4": "784.57",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "33,477.66",
+    "o4": "18,381.68",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "PH Method",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "850.7",
+    "o4": "670.3",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "149.6",
+    "o4": "116.2",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "136.6",
+    "o4": "103.2",
+    "ruling": "tranche-d"
+   },
+   "f_114": {
+    "v3": "671,817.42",
+    "o4": "600,361.89",
+    "ruling": "tranche-d"
+   },
+   "g_38": {
+    "v3": "76.66",
+    "o4": "70.26",
+    "ruling": "tranche-d"
+   },
+   "g_80": {
+    "v3": "1.00",
+    "o4": "0.53",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "521.5",
+    "o4": "486.9",
+    "ruling": "tranche-d"
+   },
+   "h_115": {
+    "v3": "349,722.76",
+    "o4": "312,525.71",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "298.49",
+    "o4": "266.75",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "10.99",
+    "o4": "41.74",
+    "ruling": "tranche-d"
+   },
+   "h_135": {
+    "v3": "467.60",
+    "o4": "435.85",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "521.5",
+    "o4": "486.9",
+    "ruling": "tranche-d"
+   },
+   "h_144": {
+    "v3": "103%",
+    "o4": "96%",
+    "ruling": "tranche-d"
+   },
+   "h_28": {
+    "v3": "379,748.59",
+    "o4": "342,551.54",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "20,962.96",
+    "o4": "19,575.51",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "2,426.27",
+    "o4": "2,265.68",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "89.7",
+    "o4": "83.3",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "76.7",
+    "o4": "70.3",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "3,832.82",
+    "o4": "3,512.88",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "1,739,344.91",
+    "o4": "921,987.36",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "5,521.40",
+    "o4": "822,878.95",
+    "ruling": "tranche-d"
+   },
+   "j_28": {
+    "v3": "3,934,617.61",
+    "o4": "3,549,214.82",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "5,823,041.78",
+    "o4": "5,437,638.98",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "8.73",
+    "o4": "8.16",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "521.45",
+    "o4": "486.94",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "521.45",
+    "o4": "486.94",
+    "ruling": "tranche-d"
+   },
+   "k_28": {
+    "v3": "729,497.03",
+    "o4": "658,041.50",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "856,021.45",
+    "o4": "784,565.92",
+    "ruling": "tranche-d"
+   },
+   "l_115": {
+    "v3": "289,850.23",
+    "o4": "259,021.31",
+    "ruling": "tranche-d"
+   },
+   "l_144": {
+    "v3": "98%",
+    "o4": "104%",
+    "ruling": "tranche-d"
+   },
+   "m_10": {
+    "v3": "60%",
+    "o4": "76%",
+    "ruling": "tranche-d"
+   },
+   "m_131": {
+    "v3": "0.56",
+    "o4": "0.63",
+    "ruling": "tranche-d"
+   },
+   "m_38": {
+    "v3": "56%",
+    "o4": "68%",
+    "ruling": "tranche-d"
+   },
+   "m_8": {
+    "v3": "54%",
+    "o4": "71%",
+    "ruling": "tranche-d"
+   }
+  },
+  "12-residence-phi-low-energy-f280.csv": {
+   "d_114": {
+    "v3": "1,031.28",
+    "o4": "487.86",
+    "ruling": "tranche-d"
+   },
+   "d_117": {
+    "v3": "2,654.97",
+    "o4": "2,672.96",
+    "ruling": "heating-winter-shading"
+   },
+   "d_127": {
+    "v3": "2,780.74",
+    "o4": "1,315.46",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "1,909.09",
+    "o4": "849.83",
+    "ruling": "tranche-d"
+   },
+   "d_129": {
+    "v3": "4,550.95",
+    "o4": "4,581.46",
+    "ruling": "heating-winter-shading"
+   },
+   "d_130": {
+    "v3": "3.85",
+    "o4": "3.87",
+    "ruling": "heating-winter-shading"
+   },
+   "d_135": {
+    "v3": "13,108.20",
+    "o4": "11,660.91",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "11,358.74",
+    "o4": "10,833.30",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$1704.07",
+    "o4": "$1515.92",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "46.6",
+    "o4": "39.5",
+    "ruling": "tranche-d"
+   },
+   "d_144": {
+    "v3": "-36%",
+    "o4": "-51%",
+    "ruling": "tranche-d"
+   },
+   "d_145": {
+    "v3": "-0.36",
+    "o4": "-0.51",
+    "ruling": "tranche-d"
+   },
+   "d_35": {
+    "v3": "11,352.56",
+    "o4": "11,507.85",
+    "ruling": "tranche-d"
+   },
+   "d_38": {
+    "v3": "0.44",
+    "o4": "0.41",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "-5.79",
+    "o4": "-6.91",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "PH Method",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "46.6",
+    "o4": "39.5",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "4.9",
+    "o4": "4.5",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "2.4",
+    "o4": "2.0",
+    "ruling": "tranche-d"
+   },
+   "f_117": {
+    "v3": "19.65",
+    "o4": "19.79",
+    "ruling": "heating-winter-shading"
+   },
+   "f_36": {
+    "v3": "84.03",
+    "o4": "85.18",
+    "ruling": "tranche-d"
+   },
+   "g_38": {
+    "v3": "3.24",
+    "o4": "3.04",
+    "ruling": "tranche-d"
+   },
+   "g_80": {
+    "v3": "0.94",
+    "o4": "0.42",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "63.4",
+    "o4": "59.6",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "20.58",
+    "o4": "9.74",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "14.13",
+    "o4": "6.29",
+    "ruling": "tranche-d"
+   },
+   "h_129": {
+    "v3": "33.69",
+    "o4": "33.91",
+    "ruling": "heating-winter-shading"
+   },
+   "h_130": {
+    "v3": "3.81",
+    "o4": "3.83",
+    "ruling": "heating-winter-shading"
+   },
+   "h_135": {
+    "v3": "97.03",
+    "o4": "86.31",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "84.08",
+    "o4": "80.19",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$1476.64",
+    "o4": "$1408.33",
+    "ruling": "tranche-d"
+   },
+   "h_142": {
+    "v3": "131.91",
+    "o4": "278.84",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "63.4",
+    "o4": "59.6",
+    "ruling": "tranche-d"
+   },
+   "h_144": {
+    "v3": "110%",
+    "o4": "103%",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "11,358.74",
+    "o4": "10,833.30",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "20.83",
+    "o4": "18.93",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "4,285.87",
+    "o4": "4,023.15",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "6.2",
+    "o4": "6.0",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "3.2",
+    "o4": "3.0",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "161.79",
+    "o4": "151.87",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "5,553.48",
+    "o4": "2,500.95",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "351.95",
+    "o4": "3,404.48",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "8,571.74",
+    "o4": "8,046.30",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "8,571.74",
+    "o4": "8,046.30",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "10.41",
+    "o4": "9.47",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "63.45",
+    "o4": "59.56",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "92.30",
+    "o4": "87.82",
+    "ruling": "tranche-d"
+   },
+   "k_27": {
+    "v3": "437.16",
+    "o4": "410.36",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "437.16",
+    "o4": "410.36",
+    "ruling": "tranche-d"
+   },
+   "k_64": {
+    "v3": "627.88",
+    "o4": "658.39",
+    "ruling": "heating-winter-shading"
+   },
+   "k_71": {
+    "v3": "2,161.62",
+    "o4": "2,192.13",
+    "ruling": "heating-winter-shading"
+   },
+   "l_113": {
+    "v3": "1,749.46",
+    "o4": "827.61",
+    "ruling": "tranche-d"
+   },
+   "l_114": {
+    "v3": "1,848.92",
+    "o4": "1,861.45",
+    "ruling": "heating-winter-shading"
+   },
+   "l_144": {
+    "v3": "91%",
+    "o4": "97%",
+    "ruling": "tranche-d"
+   },
+   "l_35": {
+    "v3": "1.45",
+    "o4": "1.47",
+    "ruling": "tranche-d"
+   },
+   "l_64": {
+    "v3": "29.05%",
+    "o4": "30.03%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_65": {
+    "v3": "35.70%",
+    "o4": "35.20%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_66": {
+    "v3": "10.71%",
+    "o4": "10.56%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_67": {
+    "v3": "21.42%",
+    "o4": "21.12%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_69": {
+    "v3": "3.13%",
+    "o4": "3.09%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_10": {
+    "v3": "124%",
+    "o4": "146%",
+    "ruling": "tranche-d"
+   },
+   "m_117": {
+    "v3": "71%",
+    "o4": "72%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_124": {
+    "v3": "224",
+    "o4": "243",
+    "ruling": "heating-winter-shading"
+   },
+   "m_129": {
+    "v3": "4,503.89",
+    "o4": "4,534.40",
+    "ruling": "heating-winter-shading"
+   },
+   "m_131": {
+    "v3": "2.68",
+    "o4": "5.67",
+    "ruling": "tranche-d"
+   },
+   "m_38": {
+    "v3": "136%",
+    "o4": "151%",
+    "ruling": "tranche-d"
+   },
+   "m_8": {
+    "v3": "121%",
+    "o4": "145%",
+    "ruling": "tranche-d"
+   }
+  },
+  "12-residence-phi-low-energy.csv": {
+   "d_114": {
+    "v3": "1,031.28",
+    "o4": "487.86",
+    "ruling": "tranche-d"
+   },
+   "d_117": {
+    "v3": "2,654.97",
+    "o4": "2,672.96",
+    "ruling": "heating-winter-shading"
+   },
+   "d_127": {
+    "v3": "2,780.74",
+    "o4": "1,315.46",
+    "ruling": "tranche-d"
+   },
+   "d_128": {
+    "v3": "1,909.09",
+    "o4": "849.83",
+    "ruling": "tranche-d"
+   },
+   "d_129": {
+    "v3": "4,550.95",
+    "o4": "4,581.46",
+    "ruling": "heating-winter-shading"
+   },
+   "d_130": {
+    "v3": "3.85",
+    "o4": "3.87",
+    "ruling": "heating-winter-shading"
+   },
+   "d_135": {
+    "v3": "13,108.20",
+    "o4": "11,660.91",
+    "ruling": "tranche-d"
+   },
+   "d_136": {
+    "v3": "11,358.74",
+    "o4": "10,833.30",
+    "ruling": "tranche-d"
+   },
+   "d_141": {
+    "v3": "$1704.07",
+    "o4": "$1515.92",
+    "ruling": "tranche-d"
+   },
+   "d_143": {
+    "v3": "181.3",
+    "o4": "157.8",
+    "ruling": "tranche-d"
+   },
+   "d_144": {
+    "v3": "65%",
+    "o4": "62%",
+    "ruling": "tranche-d"
+   },
+   "d_145": {
+    "v3": "0.65",
+    "o4": "0.62",
+    "ruling": "tranche-d"
+   },
+   "d_35": {
+    "v3": "11,352.56",
+    "o4": "11,507.85",
+    "ruling": "tranche-d"
+   },
+   "d_38": {
+    "v3": "0.44",
+    "o4": "0.41",
+    "ruling": "tranche-d"
+   },
+   "d_41": {
+    "v3": "40.60",
+    "o4": "33.83",
+    "ruling": "tranche-d"
+   },
+   "d_80": {
+    "v3": "PH Method",
+    "o4": "ISO 52016-1",
+    "ruling": "tranche-d"
+   },
+   "e_10": {
+    "v3": "181.3",
+    "o4": "157.8",
+    "ruling": "tranche-d"
+   },
+   "e_6": {
+    "v3": "11.7",
+    "o4": "10.5",
+    "ruling": "tranche-d"
+   },
+   "e_8": {
+    "v3": "9.2",
+    "o4": "8.0",
+    "ruling": "tranche-d"
+   },
+   "f_117": {
+    "v3": "19.65",
+    "o4": "19.79",
+    "ruling": "heating-winter-shading"
+   },
+   "f_36": {
+    "v3": "84.03",
+    "o4": "85.18",
+    "ruling": "tranche-d"
+   },
+   "g_38": {
+    "v3": "3.24",
+    "o4": "3.04",
+    "ruling": "tranche-d"
+   },
+   "g_80": {
+    "v3": "0.94",
+    "o4": "0.42",
+    "ruling": "tranche-d"
+   },
+   "h_10": {
+    "v3": "63.4",
+    "o4": "59.6",
+    "ruling": "tranche-d"
+   },
+   "h_127": {
+    "v3": "20.58",
+    "o4": "9.74",
+    "ruling": "tranche-d"
+   },
+   "h_128": {
+    "v3": "14.13",
+    "o4": "6.29",
+    "ruling": "tranche-d"
+   },
+   "h_129": {
+    "v3": "33.69",
+    "o4": "33.91",
+    "ruling": "heating-winter-shading"
+   },
+   "h_130": {
+    "v3": "3.81",
+    "o4": "3.83",
+    "ruling": "heating-winter-shading"
+   },
+   "h_135": {
+    "v3": "97.03",
+    "o4": "86.31",
+    "ruling": "tranche-d"
+   },
+   "h_136": {
+    "v3": "84.08",
+    "o4": "80.19",
+    "ruling": "tranche-d"
+   },
+   "h_141": {
+    "v3": "$1476.64",
+    "o4": "$1408.33",
+    "ruling": "tranche-d"
+   },
+   "h_142": {
+    "v3": "131.91",
+    "o4": "278.84",
+    "ruling": "tranche-d"
+   },
+   "h_143": {
+    "v3": "63.4",
+    "o4": "59.6",
+    "ruling": "tranche-d"
+   },
+   "h_144": {
+    "v3": "110%",
+    "o4": "103%",
+    "ruling": "tranche-d"
+   },
+   "h_27": {
+    "v3": "11,358.74",
+    "o4": "10,833.30",
+    "ruling": "tranche-d"
+   },
+   "h_33": {
+    "v3": "20.83",
+    "o4": "18.93",
+    "ruling": "tranche-d"
+   },
+   "h_34": {
+    "v3": "4,285.87",
+    "o4": "4,023.15",
+    "ruling": "tranche-d"
+   },
+   "h_6": {
+    "v3": "6.2",
+    "o4": "6.0",
+    "ruling": "tranche-d"
+   },
+   "h_8": {
+    "v3": "3.2",
+    "o4": "3.0",
+    "ruling": "tranche-d"
+   },
+   "i_38": {
+    "v3": "161.79",
+    "o4": "151.87",
+    "ruling": "tranche-d"
+   },
+   "i_80": {
+    "v3": "5,553.48",
+    "o4": "2,500.95",
+    "ruling": "tranche-d"
+   },
+   "i_82": {
+    "v3": "351.95",
+    "o4": "3,404.48",
+    "ruling": "tranche-d"
+   },
+   "j_27": {
+    "v3": "8,571.74",
+    "o4": "8,046.30",
+    "ruling": "tranche-d"
+   },
+   "j_32": {
+    "v3": "8,571.74",
+    "o4": "8,046.30",
+    "ruling": "tranche-d"
+   },
+   "j_34": {
+    "v3": "10.41",
+    "o4": "9.47",
+    "ruling": "tranche-d"
+   },
+   "j_35": {
+    "v3": "63.45",
+    "o4": "59.56",
+    "ruling": "tranche-d"
+   },
+   "j_36": {
+    "v3": "92.30",
+    "o4": "87.82",
+    "ruling": "tranche-d"
+   },
+   "k_27": {
+    "v3": "437.16",
+    "o4": "410.36",
+    "ruling": "tranche-d"
+   },
+   "k_32": {
+    "v3": "437.16",
+    "o4": "410.36",
+    "ruling": "tranche-d"
+   },
+   "k_64": {
+    "v3": "627.88",
+    "o4": "658.39",
+    "ruling": "heating-winter-shading"
+   },
+   "k_71": {
+    "v3": "2,161.62",
+    "o4": "2,192.13",
+    "ruling": "heating-winter-shading"
+   },
+   "l_113": {
+    "v3": "1,749.46",
+    "o4": "827.61",
+    "ruling": "tranche-d"
+   },
+   "l_114": {
+    "v3": "1,848.92",
+    "o4": "1,861.45",
+    "ruling": "heating-winter-shading"
+   },
+   "l_144": {
+    "v3": "91%",
+    "o4": "97%",
+    "ruling": "tranche-d"
+   },
+   "l_35": {
+    "v3": "1.45",
+    "o4": "1.47",
+    "ruling": "tranche-d"
+   },
+   "l_64": {
+    "v3": "29.05%",
+    "o4": "30.03%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_65": {
+    "v3": "35.70%",
+    "o4": "35.20%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_66": {
+    "v3": "10.71%",
+    "o4": "10.56%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_67": {
+    "v3": "21.42%",
+    "o4": "21.12%",
+    "ruling": "heating-winter-shading"
+   },
+   "l_69": {
+    "v3": "3.13%",
+    "o4": "3.09%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_10": {
+    "v3": "32%",
+    "o4": "37%",
+    "ruling": "tranche-d"
+   },
+   "m_117": {
+    "v3": "84%",
+    "o4": "83%",
+    "ruling": "heating-winter-shading"
+   },
+   "m_124": {
+    "v3": "224",
+    "o4": "243",
+    "ruling": "heating-winter-shading"
+   },
+   "m_129": {
+    "v3": "4,503.89",
+    "o4": "4,534.40",
+    "ruling": "heating-winter-shading"
+   },
+   "m_131": {
+    "v3": "2.68",
+    "o4": "5.67",
+    "ruling": "tranche-d"
+   },
+   "m_38": {
+    "v3": "35%",
+    "o4": "38%",
+    "ruling": "tranche-d"
+   },
+   "m_8": {
+    "v3": "32%",
+    "o4": "36%",
+    "ruling": "tranche-d"
+   }
+  }
+ }
+}

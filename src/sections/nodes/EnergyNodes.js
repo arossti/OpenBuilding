@@ -38,6 +38,14 @@
     return value === "Unavailable" || value === "N/A";
   }
 
+  // S10's d_80 = "ISO 52016-1" (the default): the heating year (CoolingISO52016.heatingYear), "Unavailable" or
+  // null (station loading). Any other method: undefined, and the degree-day formula applies.
+  function isoHeating(inputs) {
+    if ((inputs["radiantGains.utilizationMethod"] || "ISO 52016-1") !== "ISO 52016-1") return undefined;
+    const h = inputs["heating.iso52016"];
+    return h === undefined ? null : h;
+  }
+
   // ============================================================================
   // INPUT NODES (Upstream values needed for energy calculations)
   // ============================================================================
@@ -111,10 +119,17 @@
     // The heating balance, losses less usable gains, before the floor at zero. It goes negative where usable
     // gains exceed losses over the year (the default house in Las Vegas: about -2,180 kWh). It stays on show
     // beside TED (T.4.9), as Andy asked 2026-12-11: it may suggest gains to spare in the heating season.
+    //
+    // Under S10's "ISO 52016-1" (d_80; O4-140 tranche D, the default since Andy's ruling 2026-12-11: "yes to ISO
+    // 52016 as default"): the monthly ISO 52016-1 heating need, summed (heating.iso52016, CoolingNodes.js). Each
+    // month's need is already >= 0, so the balance and TED agree. S14's loss rows (TEL) stay the degree-day
+    // figures; TED is no longer TEL less i_80 under this method.
     {
       id: "energy.ted.balance",
       legacyId: "m_128",
       dependencies: [
+        "radiantGains.utilizationMethod",
+        "heating.iso52016",
         "transmissionLoss.thermalBridgePenalty.heatLoss",
         "transmissionLoss.components.subtotalHeatLoss",
         "airTightness.heatLoss",
@@ -126,6 +141,8 @@
       label: "Heating Balance, Losses less Usable Gains (Unclamped)",
       unit: "kWh/yr",
       compute: (inputs) => {
+        const iso = isoHeating(inputs);
+        if (iso !== undefined) return iso === "Unavailable" || iso === null ? iso : +iso.ted.toFixed(4);
         // i_97 + i_98 + i_103 + m_121 - i_80 (Section14.js line 1148, Excel's D127)
         const i97 = parseNum(inputs["transmissionLoss.thermalBridgePenalty.heatLoss"], 0);
         const i98 = parseNum(inputs["transmissionLoss.components.subtotalHeatLoss"], 0);
@@ -147,7 +164,11 @@
       section: "S14",
       label: "Total Energy Demand for Heating (TED)",
       unit: "kWh/yr",
-      compute: (inputs) => Math.max(0, parseNum(inputs["energy.ted.balance"], 0))
+      compute: (inputs) => {
+        const balance = inputs["energy.ted.balance"];
+        if (balance === "Unavailable") return "Unavailable";
+        return Math.max(0, parseNum(balance, 0));
+      }
     },
     {
       id: "energy.tedi",
@@ -169,6 +190,8 @@
       id: "energy.ted.envelope",
       legacyId: "d_128",
       dependencies: [
+        "radiantGains.utilizationMethod",
+        "heating.iso52016",
         "transmissionLoss.thermalBridgePenalty.heatLoss",
         "transmissionLoss.components.subtotalHeatLoss",
         "airTightness.heatLoss",
@@ -179,6 +202,9 @@
       label: "TED Envelope Only (no ventilation)",
       unit: "kWh/yr",
       compute: (inputs) => {
+        // "ISO 52016-1": the monthly balance run again with no ventilation
+        const iso = isoHeating(inputs);
+        if (iso !== undefined) return iso === "Unavailable" || iso === null ? iso : +iso.tedEnvelope.toFixed(4);
         // TED Envelope = i_97 + i_98 + i_103 - i_80 (Section14.js line 1156)
         const i97 = parseNum(inputs["transmissionLoss.thermalBridgePenalty.heatLoss"], 0);
         const i98 = parseNum(inputs["transmissionLoss.components.subtotalHeatLoss"], 0);
@@ -304,7 +330,9 @@
         "mechanical.cooling.systemType",
         "envelope.total.heatLoss",
         "ventilation.netHeatLoss",
-        "radiantGains.usableGains"
+        "radiantGains.usableGains",
+        "radiantGains.utilizationMethod",
+        "energy.ted.balance"
       ],
       classification: "C",
       section: "S15",
@@ -320,6 +348,13 @@
         const d117 = coolingType === "No Cooling" ? 0 : parseNum(inputs["mechanical.cooling.electricalDemand"], 0);
         const i104 = parseNum(inputs["envelope.total.heatLoss"], 0);
         const m121 = parseNum(inputs["ventilation.netHeatLoss"], 0);
+        // "ISO 52016-1": the heating term is the monthly balance itself (i_104 + m_121 - i_80 is the
+        // degree-day balance, and i_80 is no longer subtracted under this method)
+        if ((inputs["radiantGains.utilizationMethod"] || "ISO 52016-1") === "ISO 52016-1") {
+          const balance = inputs["energy.ted.balance"];
+          if (balance === "Unavailable") return "Unavailable";
+          return +(m43 + k51 + h70 + d117 + parseNum(balance, 0)).toFixed(4);
+        }
         const i80 = parseNum(inputs["radiantGains.usableGains"], 0);
 
         return +(m43 + k51 + h70 + d117 + i104 + m121 - i80).toFixed(4);
