@@ -67,7 +67,9 @@
         { id: `radiantGains.row${row}.orientation`, legacyId: `e_${row}`, section: "S10", classification: "C", label: `${label} Orientation`, defaultValue: orientation },
         { id: `radiantGains.row${row}.shgc`, legacyId: `f_${row}`, section: "S10", classification: "C", label: `${label} SHGC`, defaultValue: 0.35 },
         { id: `radiantGains.row${row}.winterShading`, legacyId: `g_${row}`, section: "S10", classification: "C", label: `${label} Winter Shading (%)`, defaultValue: 0 },
-        { id: `radiantGains.row${row}.summerShading`, legacyId: `h_${row}`, section: "S10", classification: "C", label: `${label} Summer Shading (%)`, defaultValue: 0 }
+        { id: `radiantGains.row${row}.summerShading`, legacyId: `h_${row}`, section: "S10", classification: "C", label: `${label} Summer Shading (%)`, defaultValue: 0 },
+        // the share of the sun the glass's dirt stops, on every path (Andy 2026-12-11); 0 % moves nothing
+        { id: `radiantGains.row${row}.dirt`, legacyId: `dt_${row}`, section: "S10", classification: "C", label: `${label} Dirt (%)`, defaultValue: 0 }
       );
     });
     // A window's overhang (Andy 2026-11-24, F280 Annex A): H above its head and D projected, in m. They
@@ -123,7 +125,8 @@
           `radiantGains.row${row}.area`,
           `radiantGains.row${row}.gainFactor`,
           `radiantGains.row${row}.shgc`,
-          `radiantGains.row${row}.winterShading`
+          `radiantGains.row${row}.winterShading`,
+          `radiantGains.row${row}.dirt`
         ],
         label: `${label} Heating Gain (kWh/yr)`,
         compute: (inputs) => {
@@ -131,9 +134,10 @@
           const gainFactor = parseNum(inputs[`radiantGains.row${row}.gainFactor`]);
           const shgc = parseNum(inputs[`radiantGains.row${row}.shgc`], 0.35);
           const winterShading = parseNum(inputs[`radiantGains.row${row}.winterShading`]) / 100;
+          const dirt = parseNum(inputs[`radiantGains.row${row}.dirt`]) / 100;
 
           const shgcNormalized = shgc / 0.5;
-          return area * gainFactor * shgcNormalized * (1 - winterShading);
+          return area * gainFactor * shgcNormalized * (1 - winterShading) * (1 - dirt);
         }
       });
     });

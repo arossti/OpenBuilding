@@ -43,6 +43,13 @@ const CONTROLS = [
   [
     "S10",
     "radiant-gains",
+    "dt_73",
+    "Dirt (rows 73 to 78)",
+    "The share of the sun the glass's dirt stops, on every path; 0 % moves nothing."
+  ],
+  [
+    "S10",
+    "radiant-gains",
     "d_80",
     "Gains Utilization Method",
     "NRC 0 to 60 % (the default, bill-calibrated), PH Method, or ISO 52016-1 (monthly)."
@@ -100,14 +107,15 @@ export function renderAshrae140Panel() {
       <ol>
         <li>Winter shading: neighbours, overhangs and obstructions (S10 ${field("radiant-gains", "g_73", "g_73 to g_78")}).</li>
         <li>Self-shading: the window set back in a deep wall.</li>
-        <li>Dirt on the glass.</li>
+        <li>Dirt on the glass (S10 ${field("radiant-gains", "dt_73", "dt_73 to dt_78")}): the share of the sun it stops, on every path, 0 % unless stated.</li>
         <li>Angle of incidence: glass passes less of the sun that strikes it obliquely.</li>
         <li>Frame: the area is the rough opening, and only the glass passes the sun.</li>
         <li>The glazing's solar heat gain coefficient (S10 ${field("radiant-gains", "f_73", "f_73 to f_78")}), or the
         glass's g-value. The frame is counted once: a whole-window SHGC on the rough opening already includes it.</li>
       </ol>
-      <p>The default method's gain factor already holds the angle of incidence, self-shading and the frame. Dirt,
-      self-shading, the angle and the frame are not yet stated inputs on the station-based paths.</p>
+      <p>The default method's gain factor already holds the angle of incidence, self-shading and the frame, and
+      Dirt applies to it as to the station-based paths. Self-shading, the angle and the frame are not yet stated inputs
+      on the station-based paths.</p>
 
       <h4>Where the controls are</h4>
       <table class="op-ref-table">

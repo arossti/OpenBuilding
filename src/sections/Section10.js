@@ -144,6 +144,15 @@ window.TEUI.SectionModules.sect10 = (function () {
   // CONSOLIDATED FIELD DEFINITIONS AND LAYOUT
   //==========================================================================
 
+  // Dirt (Andy 2026-12-11: "build Dirt"): the share of the sun that dirt on the glass stops, per row, on every
+  // path that takes the row's sun (S10's heating gain, the ISO 52016-1 balances, the hourly balance). 0 % moves
+  // nothing; it only ever reduces a gain. The cloned rows (Openings.cloneRow) carry the same hover.
+  const DIRT_TOOLTIP = {
+    title: "Dirt",
+    message:
+      "Dirt: the share of the sun that dirt on the glass stops before it enters (a reduction factor; PHPP takes 5 %). It only reduces solar gains, in winter and in summer.",
+  };
+
   // Define rows with integrated field definitions
   const sectionRows = {
     // UNIT SUBHEADER - MUST COME FIRST
@@ -171,6 +180,11 @@ window.TEUI.SectionModules.sect10 = (function () {
         },
         h: {
           content: "Summer Shading",
+          classes: ["section-subheader", "align-center"],
+          style: "white-space: pre-line;",
+        },
+        dt: {
+          content: "Dirt",
           classes: ["section-subheader", "align-center"],
           style: "white-space: pre-line;",
         },
@@ -280,13 +294,26 @@ window.TEUI.SectionModules.sect10 = (function () {
           classes: ["col-large", "slider-container"],
           label: "Doors: Summer Shading %",
         },
+        dt: {
+          fieldId: "dt_73",
+          semanticPath: "radiant.doors.dirt",
+          type: "percentage",
+          value: "0",
+          min: 0,
+          max: 50,
+          step: 1,
+          section: "envelopeRadiantGains",
+          classes: ["col-large", "slider-container"],
+          label: "Doors: Dirt %",
+          tooltip: DIRT_TOOLTIP,
+        },
         i: {
           fieldId: "i_73",
           semanticPath: "radiant.doors.heatingGain",
           type: "calculated",
           value: "225.00",
           section: "envelopeRadiantGains",
-          dependencies: ["d_73", "f_73", "g_73", "m_73"],
+          dependencies: ["d_73", "f_73", "g_73", "dt_73", "m_73"],
           label: "Doors: Solar Gain Heating: kWh/yr",
         },
         j: {
@@ -304,7 +331,7 @@ window.TEUI.SectionModules.sect10 = (function () {
           type: "calculated",
           value: "0.00",
           section: "envelopeRadiantGains",
-          dependencies: ["d_73", "f_73", "h_73", "m_73"],
+          dependencies: ["d_73", "f_73", "h_73", "dt_73", "m_73"],
           label: "Doors: Solar Gain Cooling kWh/yr",
         },
         l: {
@@ -414,13 +441,26 @@ window.TEUI.SectionModules.sect10 = (function () {
           classes: ["col-large", "slider-container"],
           label: "Window North: Summer Shading %",
         },
+        dt: {
+          fieldId: "dt_74",
+          semanticPath: "radiant.windowNorth.dirt",
+          type: "percentage",
+          value: "0",
+          min: 0,
+          max: 50,
+          step: 1,
+          section: "envelopeRadiantGains",
+          classes: ["col-large", "slider-container"],
+          label: "Window North: Dirt %",
+          tooltip: DIRT_TOOLTIP,
+        },
         i: {
           fieldId: "i_74",
           semanticPath: "radiant.windowNorth.heatingGain",
           type: "calculated",
           value: "106.29",
           section: "envelopeRadiantGains",
-          dependencies: ["d_74", "f_74", "g_74", "m_74"],
+          dependencies: ["d_74", "f_74", "g_74", "dt_74", "m_74"],
           label: "Window Area North: Solar Gain Heating kWh/yr",
         },
         j: {
@@ -438,7 +478,7 @@ window.TEUI.SectionModules.sect10 = (function () {
           type: "calculated",
           value: "0.00",
           section: "envelopeRadiantGains",
-          dependencies: ["d_74", "f_74", "h_74", "m_74"],
+          dependencies: ["d_74", "f_74", "h_74", "dt_74", "m_74"],
           label: "Window Area North: Solar Gain Cooling kWh/yr",
         },
         l: {
@@ -545,13 +585,26 @@ window.TEUI.SectionModules.sect10 = (function () {
           section: "envelopeRadiantGains",
           label: "Window East: Summer Shading %",
         },
+        dt: {
+          fieldId: "dt_75",
+          semanticPath: "radiant.windowEast.dirt",
+          type: "percentage",
+          value: "0",
+          min: 0,
+          max: 50,
+          step: 1,
+          section: "envelopeRadiantGains",
+          classes: ["col-large", "slider-container"],
+          label: "Window East: Dirt %",
+          tooltip: DIRT_TOOLTIP,
+        },
         i: {
           fieldId: "i_75",
           semanticPath: "radiant.windowEast.heatingGain",
           type: "calculated",
           value: "294.68",
           section: "envelopeRadiantGains",
-          dependencies: ["d_75", "f_75", "g_75", "m_75"],
+          dependencies: ["d_75", "f_75", "g_75", "dt_75", "m_75"],
           label: "Window Area East: Solar Gain Heating kWh/yr",
         },
         j: {
@@ -569,7 +622,7 @@ window.TEUI.SectionModules.sect10 = (function () {
           type: "calculated",
           value: "0.00",
           section: "envelopeRadiantGains",
-          dependencies: ["d_75", "f_75", "h_75", "m_75"],
+          dependencies: ["d_75", "f_75", "h_75", "dt_75", "m_75"],
           label: "Window Area East: Solar Gain Cooling kWh/yr",
         },
         l: {
@@ -675,13 +728,26 @@ window.TEUI.SectionModules.sect10 = (function () {
           section: "envelopeRadiantGains",
           label: "Window South: Summer Shading %",
         },
+        dt: {
+          fieldId: "dt_76",
+          semanticPath: "radiant.windowSouth.dirt",
+          type: "percentage",
+          value: "0",
+          min: 0,
+          max: 50,
+          step: 1,
+          section: "envelopeRadiantGains",
+          classes: ["col-large", "slider-container"],
+          label: "Window South: Dirt %",
+          tooltip: DIRT_TOOLTIP,
+        },
         i: {
           fieldId: "i_76",
           semanticPath: "radiant.windowSouth.heatingGain",
           type: "calculated",
           value: "11,247.66",
           section: "envelopeRadiantGains",
-          dependencies: ["d_76", "f_76", "g_76", "m_76"],
+          dependencies: ["d_76", "f_76", "g_76", "dt_76", "m_76"],
           label: "Window Area South: Solar Gain Heating kWh/yr",
         },
         j: {
@@ -699,7 +765,7 @@ window.TEUI.SectionModules.sect10 = (function () {
           type: "calculated",
           value: "0.00",
           section: "envelopeRadiantGains",
-          dependencies: ["d_76", "f_76", "h_76", "m_76"],
+          dependencies: ["d_76", "f_76", "h_76", "dt_76", "m_76"],
           label: "Window Area South: Solar Gain Cooling kWh/yr",
         },
         l: {
@@ -805,13 +871,26 @@ window.TEUI.SectionModules.sect10 = (function () {
           section: "envelopeRadiantGains",
           label: "Window West: Summer Shading %",
         },
+        dt: {
+          fieldId: "dt_77",
+          semanticPath: "radiant.windowWest.dirt",
+          type: "percentage",
+          value: "0",
+          min: 0,
+          max: 50,
+          step: 1,
+          section: "envelopeRadiantGains",
+          classes: ["col-large", "slider-container"],
+          label: "Window West: Dirt %",
+          tooltip: DIRT_TOOLTIP,
+        },
         i: {
           fieldId: "i_77",
           semanticPath: "radiant.windowWest.heatingGain",
           type: "calculated",
           value: "2,603.07",
           section: "envelopeRadiantGains",
-          dependencies: ["d_77", "f_77", "g_77", "m_77"],
+          dependencies: ["d_77", "f_77", "g_77", "dt_77", "m_77"],
           label: "Window Area West: Solar Gain Heating kWh/yr",
         },
         j: {
@@ -829,7 +908,7 @@ window.TEUI.SectionModules.sect10 = (function () {
           type: "calculated",
           value: "130.15",
           section: "envelopeRadiantGains",
-          dependencies: ["d_77", "f_77", "h_77", "m_77"],
+          dependencies: ["d_77", "f_77", "h_77", "dt_77", "m_77"],
           label: "Window Area West: Solar Gain Cooling kWh/yr",
         },
         l: {
@@ -935,13 +1014,26 @@ window.TEUI.SectionModules.sect10 = (function () {
           section: "envelopeRadiantGains",
           label: "Skylights: Summer Shading %",
         },
+        dt: {
+          fieldId: "dt_78",
+          semanticPath: "radiant.skylight.dirt",
+          type: "percentage",
+          value: "0",
+          min: 0,
+          max: 50,
+          step: 1,
+          section: "envelopeRadiantGains",
+          classes: ["col-large", "slider-container"],
+          label: "Skylights: Dirt %",
+          tooltip: DIRT_TOOLTIP,
+        },
         i: {
           fieldId: "i_78",
           semanticPath: "radiant.skylight.heatingGain",
           type: "calculated",
           value: "0.00",
           section: "envelopeRadiantGains",
-          dependencies: ["d_78", "f_78", "g_78", "m_78"],
+          dependencies: ["d_78", "f_78", "g_78", "dt_78", "m_78"],
           label: "Skylights: Solar Gain Heating kWh/yr",
         },
         j: {
@@ -959,7 +1051,7 @@ window.TEUI.SectionModules.sect10 = (function () {
           type: "calculated",
           value: "0.00",
           section: "envelopeRadiantGains",
-          dependencies: ["d_78", "f_78", "h_78", "m_78"],
+          dependencies: ["d_78", "f_78", "h_78", "dt_78", "m_78"],
           label: "Skylights: Solar Gain Cooling kWh/yr",
         },
         l: {
@@ -1357,6 +1449,7 @@ window.TEUI.SectionModules.sect10 = (function () {
       "f",
       "g",
       "h",
+      "dt",
       "i",
       "j",
       "k",
