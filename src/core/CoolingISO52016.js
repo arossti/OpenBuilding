@@ -214,7 +214,7 @@
    *   tbPercent,                                                                S11 thermal bridge %
    *   glazing:[{key, A, shgc, summerShading (%), orientation}],                 S10 rows 73-78
    *   ventLs, boost (≥ 1), hrvPercent, leakLs,
-   *   internalKWh (annual)
+   *   internalKWh (annual), internalMonthsKWh? (12, kWh: S09's by month; else annual x days / 365)
    * }
    * fc = ClimateStation.freeCooling(station, setpoint, indoorRH) -
    *      {kh, hours, hotKh, hotHours}, 12 each
@@ -226,7 +226,10 @@
    * in the heating balance, its summer shading (h_73-h_78) in the cooling.
    */
   function monthGains(b, months, m, t, season = "cooling") {
-    const gain = { internal: (b.internalKWh * DAYS[m]) / 365 };
+    // by month where S09 gives them (internalMonthsKWh, the lighting's season, S09-SCHEDULES §4.3), else by days
+    const gain = {
+      internal: Array.isArray(b.internalMonthsKWh) ? b.internalMonthsKWh[m] : (b.internalKWh * DAYS[m]) / 365
+    };
     for (const g of b.glazing) {
       const shading =
         season === "heating" ? g.winterShading || 0 : g.summerShading;

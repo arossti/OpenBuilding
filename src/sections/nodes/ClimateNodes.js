@@ -257,6 +257,22 @@
       }
     },
 
+    // The location's latitude, degrees north (ClimateStations.js, from the NBC location's geocode): known as soon
+    // as the location is, with no station to wait for. S09's lighting season reads it (S09-SCHEDULES §4.3).
+    {
+      id: "climate.location.latitude",
+      dependencies: ["climate.location.province", "climate.location.city"],
+      classification: "G",
+      section: "S03",
+      label: "Latitude",
+      compute: (inputs) => {
+        const CS = window.TEUI?.ClimateStation;
+        const province = String(inputs["climate.location.province"] || "").trim().toUpperCase();
+        const city = String(inputs["climate.location.city"] || "").trim();
+        return CS && CS.latitudeFor ? CS.latitudeFor(province, city) : null;
+      }
+    },
+
     // ========================================================================
     // SUMMER NIGHT MEAN (l_20) + SUMMER MEAN RH (l_21) - the station's own
     // June-August, day-weighted: the mean daily MINIMUM and the mean RH.

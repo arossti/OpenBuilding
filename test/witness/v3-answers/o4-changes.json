@@ -1,64 +1,80 @@
 {
  "rulings": {
   "heating-winter-shading": "The monthly ISO 52016-1 heating balance takes S10's WINTER shading (g_73-g_78), not the summer's (h_73-h_78) (O4-140 tranche D, #177). Under the NRC default it serves the cooling's share of each month (f_C = Q_C,nd / (Q_C,nd + Q_H,nd)), so the cooling's latent (d_129) and what follows move where a case's winter and summer shading differ",
-  "occupant-sensible": "The ISO 52016-1 monthly balances (the cooling always, the heating under S10's 'ISO 52016-1') take the occupants' SENSIBLE gains only, from S09's new internal.occupants.sensibleAnnual (Excel SCHEDULES D32/D34/D39/D43, Btu/h x 0.29307107: Normal 63.01 of 117.23 W). Their latent was counted as heat and again as F280 Annex B's latent load (O4-140 Q19, Q20, Andy 2026-12-11). The NRC heating gains (i_71) are unchanged"
+  "occupant-sensible": "The ISO 52016-1 monthly balances (the cooling always, the heating under S10's 'ISO 52016-1') take the occupants' SENSIBLE gains only, from S09's new internal.occupants.sensibleAnnual (Excel SCHEDULES D32/D34/D39/D43, Btu/h x 0.29307107: Normal 63.01 of 117.23 W). Their latent was counted as heat and again as F280 Annex B's latent load (O4-140 Q19, Q20, Andy 2026-12-11). The NRC heating gains (i_71) are unchanged",
+  "seasonal-lighting": "S09's lighting (h_66) takes its own season (S09-SCHEDULES §4.3, Andy 2026-12-11: lighting by schedule, winter above summer by latitude; S1: annual totals stay). Its heating-season share i_66 is the share of NECB 2020 Schedule G's lit hours that fall in darkness on the days outside S03's cooling season (m_19 days centred on mid June-September), at the location's latitude; i_71 takes it in place of (365 - m_19) / 365 for the lighting alone. The ISO 52016-1 monthly and hourly balances take S09's gains by month (the lighting by the same season). The year's lighting energy, h_66 and h_70, is unchanged"
  },
  "cases": {
   "01-assembly-obc-sb10.csv": {
+   "d_114": {
+    "v3": "26,629.45",
+    "o4": "26,547.52",
+    "ruling": "seasonal-lighting"
+   },
    "d_117": {
     "v3": "23,065.96",
-    "o4": "22,071.14",
-    "ruling": "occupant-sensible"
+    "o4": "22,004.84",
+    "ruling": "seasonal-lighting"
    },
    "d_122": {
     "v3": "36,878.41",
-    "o4": "36,887.15",
-    "ruling": "occupant-sensible"
+    "o4": "36,887.00",
+    "ruling": "seasonal-lighting"
    },
    "d_123": {
     "v3": "1,467.91",
-    "o4": "1,071.05",
-    "ruling": "occupant-sensible"
+    "o4": "1,042.94",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "97,556.98",
+    "o4": "97,256.83",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "55,109.51",
+    "o4": "54,809.35",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "62,904.10",
-    "o4": "59,857.52",
-    "ruling": "occupant-sensible"
+    "o4": "59,652.83",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "5.03",
-    "o4": "4.79",
-    "ruling": "occupant-sensible"
+    "o4": "4.77",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "2,823.42",
-    "o4": "2,651.55",
-    "ruling": "occupant-sensible"
+    "o4": "2,640.49",
+    "ruling": "seasonal-lighting"
    },
    "d_135": {
     "v3": "203,776.37",
-    "o4": "202,781.54",
-    "ruling": "occupant-sensible"
+    "o4": "202,415.09",
+    "ruling": "seasonal-lighting"
    },
    "d_136": {
     "v3": "132,848.84",
-    "o4": "131,854.01",
-    "ruling": "occupant-sensible"
+    "o4": "131,705.78",
+    "ruling": "seasonal-lighting"
    },
    "d_139": {
     "v3": "25.09",
-    "o4": "24.43",
-    "ruling": "occupant-sensible"
+    "o4": "24.40",
+    "ruling": "seasonal-lighting"
    },
    "d_141": {
     "v3": "$26490.93",
-    "o4": "$26361.60",
-    "ruling": "occupant-sensible"
+    "o4": "$26313.96",
+    "ruling": "seasonal-lighting"
    },
    "d_143": {
     "v3": "190.1",
-    "o4": "188.4",
-    "ruling": "occupant-sensible"
+    "o4": "188.2",
+    "ruling": "seasonal-lighting"
    },
    "d_38": {
     "v3": "6.78",
@@ -67,13 +83,13 @@
    },
    "d_41": {
     "v3": "352.94",
-    "o4": "349.35",
-    "ruling": "occupant-sensible"
+    "o4": "349.06",
+    "ruling": "seasonal-lighting"
    },
    "e_10": {
     "v3": "190.1",
-    "o4": "188.4",
-    "ruling": "occupant-sensible"
+    "o4": "188.2",
+    "ruling": "seasonal-lighting"
    },
    "e_6": {
     "v3": "22.7",
@@ -85,60 +101,90 @@
     "o4": "9.6",
     "ruling": "occupant-sensible"
    },
+   "e_80": {
+    "v3": "98,020.24",
+    "o4": "98,520.50",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "98,020.24",
+    "o4": "98,520.50",
+    "ruling": "seasonal-lighting"
+   },
    "f_117": {
     "v3": "16.16",
-    "o4": "15.46",
-    "ruling": "occupant-sensible"
+    "o4": "15.42",
+    "ruling": "seasonal-lighting"
    },
    "g_38": {
     "v3": "4.75",
     "o4": "4.71",
     "ruling": "occupant-sensible"
    },
+   "g_81": {
+    "v3": "96.16%",
+    "o4": "96.08%",
+    "ruling": "seasonal-lighting"
+   },
    "h_10": {
     "v3": "93.1",
-    "o4": "92.4",
-    "ruling": "occupant-sensible"
+    "o4": "92.3",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "68.36",
+    "o4": "68.15",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "38.61",
+    "o4": "38.40",
+    "ruling": "seasonal-lighting"
    },
    "h_129": {
     "v3": "44.08",
-    "o4": "41.94",
-    "ruling": "occupant-sensible"
+    "o4": "41.80",
+    "ruling": "seasonal-lighting"
    },
    "h_130": {
     "v3": "4.91",
-    "o4": "4.70",
-    "ruling": "occupant-sensible"
+    "o4": "4.69",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "1.98",
-    "o4": "1.86",
-    "ruling": "occupant-sensible"
+    "o4": "1.85",
+    "ruling": "seasonal-lighting"
    },
    "h_135": {
     "v3": "142.78",
-    "o4": "142.08",
-    "ruling": "occupant-sensible"
+    "o4": "141.83",
+    "ruling": "seasonal-lighting"
    },
    "h_136": {
     "v3": "93.08",
-    "o4": "92.39",
-    "ruling": "occupant-sensible"
+    "o4": "92.28",
+    "ruling": "seasonal-lighting"
    },
    "h_139": {
     "v3": "7.13",
-    "o4": "6.95",
-    "ruling": "occupant-sensible"
+    "o4": "6.94",
+    "ruling": "seasonal-lighting"
    },
    "h_141": {
     "v3": "$17270.35",
-    "o4": "$17141.02",
-    "ruling": "occupant-sensible"
+    "o4": "$17121.75",
+    "ruling": "seasonal-lighting"
+   },
+   "h_142": {
+    "v3": "3.25",
+    "o4": "3.26",
+    "ruling": "seasonal-lighting"
    },
    "h_143": {
     "v3": "93.1",
-    "o4": "92.4",
-    "ruling": "occupant-sensible"
+    "o4": "92.3",
+    "ruling": "seasonal-lighting"
    },
    "h_144": {
     "v3": "100%",
@@ -147,58 +193,108 @@
    },
    "h_27": {
     "v3": "132,848.84",
-    "o4": "131,854.01",
-    "ruling": "occupant-sensible"
+    "o4": "131,705.78",
+    "ruling": "seasonal-lighting"
    },
    "h_33": {
     "v3": "478.26",
-    "o4": "474.67",
-    "ruling": "occupant-sensible"
+    "o4": "474.14",
+    "ruling": "seasonal-lighting"
    },
    "h_34": {
     "v3": "1,054.36",
-    "o4": "1,046.46",
-    "ruling": "occupant-sensible"
+    "o4": "1,045.28",
+    "ruling": "seasonal-lighting"
    },
    "i_38": {
     "v3": "237.36",
-    "o4": "235.59",
-    "ruling": "occupant-sensible"
+    "o4": "235.32",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "5,244.96",
+    "o4": "5,745.22",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "47,204.64",
+    "o4": "47,704.90",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "83,393.54",
+    "o4": "83,893.80",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "58,812.15",
+    "o4": "59,112.30",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "94,251.44",
+    "o4": "94,660.38",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "39,208.10",
+    "o4": "39,408.20",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.30",
-    "o4": "0.23",
-    "ruling": "occupant-sensible"
+    "o4": "0.22",
+    "ruling": "seasonal-lighting"
    },
    "j_27": {
     "v3": "132,848.84",
-    "o4": "131,854.01",
-    "ruling": "occupant-sensible"
+    "o4": "131,705.78",
+    "ruling": "seasonal-lighting"
    },
    "j_32": {
     "v3": "132,848.84",
-    "o4": "131,854.01",
-    "ruling": "occupant-sensible"
+    "o4": "131,705.78",
+    "ruling": "seasonal-lighting"
    },
    "j_34": {
     "v3": "3.80",
-    "o4": "3.77",
-    "ruling": "occupant-sensible"
+    "o4": "3.76",
+    "ruling": "seasonal-lighting"
    },
    "j_35": {
     "v3": "93.08",
-    "o4": "92.39",
-    "ruling": "occupant-sensible"
+    "o4": "92.28",
+    "ruling": "seasonal-lighting"
    },
    "j_36": {
     "v3": "93.08",
-    "o4": "92.39",
-    "ruling": "occupant-sensible"
+    "o4": "92.28",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "43.40%",
+    "o4": "43.14%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "29.35%",
+    "o4": "29.18%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "6.29%",
+    "o4": "6.85%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "20.96%",
+    "o4": "20.84%",
+    "ruling": "seasonal-lighting"
    },
    "k_101": {
     "v3": "711.30",
-    "o4": "538.93",
-    "ruling": "occupant-sensible"
+    "o4": "527.88",
+    "ruling": "seasonal-lighting"
    },
    "k_103": {
     "v3": "2,112.12",
@@ -207,88 +303,93 @@
    },
    "k_104": {
     "v3": "711.30",
-    "o4": "538.93",
-    "ruling": "occupant-sensible"
+    "o4": "527.88",
+    "ruling": "seasonal-lighting"
    },
    "k_27": {
     "v3": "6,775.29",
-    "o4": "6,724.55",
-    "ruling": "occupant-sensible"
+    "o4": "6,716.99",
+    "ruling": "seasonal-lighting"
    },
    "k_32": {
     "v3": "6,775.29",
-    "o4": "6,724.55",
-    "ruling": "occupant-sensible"
+    "o4": "6,716.99",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "16,870.49",
-    "o4": "16,402.93",
-    "ruling": "occupant-sensible"
+    "o4": "16,326.12",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "2,903.57",
-    "o4": "1,743.26",
-    "ruling": "occupant-sensible"
+    "o4": "1,688.49",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "622.19",
-    "o4": "373.56",
-    "ruling": "occupant-sensible"
+    "o4": "361.82",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "2,073.98",
-    "o4": "1,245.18",
-    "ruling": "occupant-sensible"
+    "o4": "1,206.06",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "5,599.74",
-    "o4": "3,362.00",
-    "ruling": "occupant-sensible"
+    "o4": "3,256.37",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "22,470.23",
-    "o4": "19,764.93",
-    "ruling": "occupant-sensible"
+    "o4": "19,582.49",
+    "ruling": "seasonal-lighting"
    },
    "k_73": {
     "v3": "286.50",
-    "o4": "216.53",
-    "ruling": "occupant-sensible"
+    "o4": "212.30",
+    "ruling": "seasonal-lighting"
    },
    "k_77": {
     "v3": "445.53",
-    "o4": "337.36",
-    "ruling": "occupant-sensible"
+    "o4": "330.54",
+    "ruling": "seasonal-lighting"
    },
    "k_79": {
     "v3": "732.04",
-    "o4": "553.89",
-    "ruling": "occupant-sensible"
+    "o4": "542.84",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "511.11",
-    "o4": "387.63",
-    "ruling": "occupant-sensible"
+    "o4": "379.53",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "200.19",
-    "o4": "151.30",
-    "ruling": "occupant-sensible"
+    "o4": "148.34",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "711.30",
-    "o4": "538.93",
-    "ruling": "occupant-sensible"
+    "o4": "527.88",
+    "ruling": "seasonal-lighting"
+   },
+   "l_113": {
+    "v3": "70,927.54",
+    "o4": "70,709.31",
+    "ruling": "seasonal-lighting"
    },
    "l_114": {
     "v3": "38,370.23",
-    "o4": "36,715.33",
-    "ruling": "occupant-sensible"
+    "o4": "36,605.05",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "85,608.73",
-    "o4": "83,365.15",
-    "ruling": "occupant-sensible"
+    "o4": "83,256.12",
+    "ruling": "seasonal-lighting"
    },
    "l_144": {
     "v3": "100%",
@@ -297,43 +398,43 @@
    },
    "l_64": {
     "v3": "75.08%",
-    "o4": "82.99%",
-    "ruling": "occupant-sensible"
+    "o4": "83.37%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "12.92%",
-    "o4": "8.82%",
-    "ruling": "occupant-sensible"
+    "o4": "8.62%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "2.77%",
-    "o4": "1.89%",
-    "ruling": "occupant-sensible"
+    "o4": "1.85%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "9.23%",
-    "o4": "6.30%",
-    "ruling": "occupant-sensible"
+    "o4": "6.16%",
+    "ruling": "seasonal-lighting"
    },
    "l_73": {
     "v3": "39.14%",
-    "o4": "39.09%",
-    "ruling": "occupant-sensible"
+    "o4": "39.11%",
+    "ruling": "seasonal-lighting"
    },
    "l_77": {
     "v3": "60.86%",
-    "o4": "60.91%",
-    "ruling": "occupant-sensible"
+    "o4": "60.89%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-71.86%",
-    "o4": "-71.93%",
-    "ruling": "occupant-sensible"
+    "o4": "-71.90%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-28.14%",
-    "o4": "-28.07%",
-    "ruling": "occupant-sensible"
+    "o4": "-28.10%",
+    "ruling": "seasonal-lighting"
    },
    "m_117": {
     "v3": "128%",
@@ -347,8 +448,8 @@
    },
    "m_129": {
     "v3": "61,436.19",
-    "o4": "58,786.47",
-    "ruling": "occupant-sensible"
+    "o4": "58,609.89",
+    "ruling": "seasonal-lighting"
    },
    "m_8": {
     "v3": "49%",
@@ -357,739 +458,1199 @@
    }
   },
   "02-residence-sb12-net-zero-f280.csv": {
+   "d_114": {
+    "v3": "13,157.37",
+    "o4": "13,085.33",
+    "ruling": "seasonal-lighting"
+   },
    "d_117": {
     "v3": "347.63",
-    "o4": "350.62",
-    "ruling": "occupant-sensible"
+    "o4": "333.75",
+    "ruling": "seasonal-lighting"
    },
    "d_122": {
     "v3": "257.16",
-    "o4": "270.52",
-    "ruling": "occupant-sensible"
+    "o4": "270.45",
+    "ruling": "seasonal-lighting"
    },
    "d_123": {
     "v3": "23.08",
-    "o4": "21.71",
-    "ruling": "occupant-sensible"
+    "o4": "20.58",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "13,157.37",
+    "o4": "13,085.33",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "12,783.49",
+    "o4": "12,711.46",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "1,170.25",
-    "o4": "1,178.74",
-    "ruling": "occupant-sensible"
+    "o4": "1,121.95",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "0.45",
-    "o4": "0.46",
-    "ruling": "occupant-sensible"
+    "o4": "0.44",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "193.26",
-    "o4": "185.43",
-    "ruling": "occupant-sensible"
+    "o4": "176.53",
+    "ruling": "seasonal-lighting"
    },
    "d_135": {
     "v3": "30,398.41",
-    "o4": "30,401.40",
-    "ruling": "occupant-sensible"
+    "o4": "30,312.50",
+    "ruling": "seasonal-lighting"
    },
    "d_136": {
     "v3": "30,398.41",
-    "o4": "30,401.40",
-    "ruling": "occupant-sensible"
+    "o4": "30,312.50",
+    "ruling": "seasonal-lighting"
    },
    "d_141": {
     "v3": "$3951.79",
-    "o4": "$3952.18",
-    "ruling": "occupant-sensible"
+    "o4": "$3940.63",
+    "ruling": "seasonal-lighting"
    },
    "d_143": {
     "v3": "84.7",
     "o4": "85.1",
     "ruling": "heating-winter-shading"
+   },
+   "d_144": {
+    "v3": "-22%",
+    "o4": "-21%",
+    "ruling": "seasonal-lighting"
+   },
+   "d_145": {
+    "v3": "-0.22",
+    "o4": "-0.21",
+    "ruling": "seasonal-lighting"
    },
    "d_41": {
     "v3": "-8.00",
-    "o4": "-7.84",
-    "ruling": "occupant-sensible"
+    "o4": "-7.71",
+    "ruling": "seasonal-lighting"
    },
    "e_10": {
     "v3": "84.7",
     "o4": "85.1",
     "ruling": "heating-winter-shading"
    },
+   "e_80": {
+    "v3": "11,317.11",
+    "o4": "11,437.17",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "11,317.11",
+    "o4": "11,437.17",
+    "ruling": "seasonal-lighting"
+   },
    "f_117": {
     "v3": "1.18",
-    "o4": "1.19",
-    "ruling": "occupant-sensible"
+    "o4": "1.14",
+    "ruling": "seasonal-lighting"
+   },
+   "g_38": {
+    "v3": "3.00",
+    "o4": "2.99",
+    "ruling": "seasonal-lighting"
+   },
+   "g_81": {
+    "v3": "97.37%",
+    "o4": "97.26%",
+    "ruling": "seasonal-lighting"
    },
    "h_10": {
     "v3": "103.4",
-    "o4": "103.5",
-    "ruling": "heating-winter-shading"
+    "o4": "103.2",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "44.78",
+    "o4": "44.53",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "43.50",
+    "o4": "43.26",
+    "ruling": "seasonal-lighting"
    },
    "h_129": {
     "v3": "3.98",
-    "o4": "4.01",
-    "ruling": "occupant-sensible"
+    "o4": "3.82",
+    "ruling": "seasonal-lighting"
+   },
+   "h_130": {
+    "v3": "0.45",
+    "o4": "0.43",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "0.66",
-    "o4": "0.63",
-    "ruling": "occupant-sensible"
+    "o4": "0.60",
+    "ruling": "seasonal-lighting"
    },
    "h_135": {
     "v3": "103.45",
-    "o4": "103.46",
-    "ruling": "occupant-sensible"
+    "o4": "103.16",
+    "ruling": "seasonal-lighting"
    },
    "h_136": {
     "v3": "103.45",
-    "o4": "103.46",
-    "ruling": "occupant-sensible"
+    "o4": "103.16",
+    "ruling": "seasonal-lighting"
+   },
+   "h_139": {
+    "v3": "1.00",
+    "o4": "0.99",
+    "ruling": "seasonal-lighting"
    },
    "h_141": {
     "v3": "$3951.79",
-    "o4": "$3952.18",
-    "ruling": "occupant-sensible"
+    "o4": "$3940.63",
+    "ruling": "seasonal-lighting"
    },
    "h_143": {
     "v3": "103.4",
-    "o4": "103.5",
-    "ruling": "heating-winter-shading"
+    "o4": "103.2",
+    "ruling": "seasonal-lighting"
    },
    "h_27": {
     "v3": "30,398.41",
-    "o4": "30,401.40",
-    "ruling": "occupant-sensible"
+    "o4": "30,312.50",
+    "ruling": "seasonal-lighting"
    },
    "h_33": {
     "v3": "109.43",
-    "o4": "109.45",
-    "ruling": "occupant-sensible"
+    "o4": "109.13",
+    "ruling": "seasonal-lighting"
    },
    "h_34": {
     "v3": "15,199.21",
-    "o4": "15,200.70",
-    "ruling": "occupant-sensible"
+    "o4": "15,156.25",
+    "ruling": "seasonal-lighting"
    },
    "i_38": {
     "v3": "150.00",
-    "o4": "150.02",
-    "ruling": "occupant-sensible"
+    "o4": "149.58",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "1,295.88",
+    "o4": "1,415.94",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "8,207.23",
+    "o4": "8,327.29",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "9,178.44",
+    "o4": "9,298.50",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "6,790.26",
+    "o4": "6,862.30",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "11,019.37",
+    "o4": "11,123.68",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "4,526.84",
+    "o4": "4,574.87",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.26",
-    "o4": "0.24",
-    "ruling": "occupant-sensible"
+    "o4": "0.22",
+    "ruling": "seasonal-lighting"
    },
    "j_27": {
     "v3": "30,398.41",
-    "o4": "30,401.40",
-    "ruling": "occupant-sensible"
+    "o4": "30,312.50",
+    "ruling": "seasonal-lighting"
    },
    "j_32": {
     "v3": "30,398.41",
-    "o4": "30,401.40",
-    "ruling": "occupant-sensible"
+    "o4": "30,312.50",
+    "ruling": "seasonal-lighting"
+   },
+   "j_34": {
+    "v3": "54.72",
+    "o4": "54.56",
+    "ruling": "seasonal-lighting"
    },
    "j_35": {
     "v3": "103.45",
-    "o4": "103.46",
-    "ruling": "occupant-sensible"
+    "o4": "103.16",
+    "ruling": "seasonal-lighting"
    },
    "j_36": {
     "v3": "103.45",
-    "o4": "103.46",
-    "ruling": "occupant-sensible"
+    "o4": "103.16",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "7.51%",
+    "o4": "7.41%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "47.06%",
+    "o4": "46.45%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "14.12%",
+    "o4": "15.23%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "28.24%",
+    "o4": "27.87%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_69": {
+    "v3": "3.07%",
+    "o4": "3.03%",
+    "ruling": "seasonal-lighting"
    },
    "k_101": {
     "v3": "134.03",
-    "o4": "123.13",
-    "ruling": "occupant-sensible"
+    "o4": "114.24",
+    "ruling": "seasonal-lighting"
    },
    "k_103": {
     "v3": "59.23",
-    "o4": "62.30",
-    "ruling": "occupant-sensible"
+    "o4": "62.29",
+    "ruling": "seasonal-lighting"
    },
    "k_104": {
     "v3": "134.03",
-    "o4": "123.13",
-    "ruling": "occupant-sensible"
+    "o4": "114.24",
+    "ruling": "seasonal-lighting"
    },
    "k_27": {
     "v3": "881.55",
-    "o4": "881.64",
-    "ruling": "occupant-sensible"
+    "o4": "879.06",
+    "ruling": "seasonal-lighting"
    },
    "k_32": {
     "v3": "881.55",
-    "o4": "881.64",
-    "ruling": "occupant-sensible"
+    "o4": "879.06",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "196.58",
-    "o4": "259.84",
-    "ruling": "occupant-sensible"
+    "o4": "253.79",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "266.25",
-    "o4": "235.57",
-    "ruling": "occupant-sensible"
+    "o4": "214.32",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "79.87",
-    "o4": "70.67",
-    "ruling": "occupant-sensible"
+    "o4": "64.29",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "159.75",
-    "o4": "141.34",
-    "ruling": "occupant-sensible"
+    "o4": "128.59",
+    "ruling": "seasonal-lighting"
    },
    "k_69": {
     "v3": "17.38",
-    "o4": "15.37",
-    "ruling": "occupant-sensible"
+    "o4": "13.99",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "505.87",
-    "o4": "447.58",
-    "ruling": "occupant-sensible"
+    "o4": "407.20",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "719.83",
-    "o4": "722.79",
-    "ruling": "occupant-sensible"
+    "o4": "674.98",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "123.16",
-    "o4": "113.15",
-    "ruling": "occupant-sensible"
+    "o4": "104.95",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "10.87",
-    "o4": "9.98",
-    "ruling": "occupant-sensible"
+    "o4": "9.29",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "134.03",
-    "o4": "123.13",
-    "ruling": "occupant-sensible"
+    "o4": "114.24",
+    "ruling": "seasonal-lighting"
    },
    "l_116": {
     "v3": "799.54",
-    "o4": "806.41",
-    "ruling": "occupant-sensible"
+    "o4": "767.63",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "11,949.47",
-    "o4": "11,943.67",
-    "ruling": "occupant-sensible"
+    "o4": "11,939.65",
+    "ruling": "seasonal-lighting"
    },
    "l_64": {
     "v3": "27.31%",
-    "o4": "35.95%",
-    "ruling": "occupant-sensible"
+    "o4": "37.60%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "36.99%",
-    "o4": "32.59%",
-    "ruling": "occupant-sensible"
+    "o4": "31.75%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "11.10%",
-    "o4": "9.78%",
-    "ruling": "occupant-sensible"
+    "o4": "9.53%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "22.19%",
-    "o4": "19.55%",
-    "ruling": "occupant-sensible"
+    "o4": "19.05%",
+    "ruling": "seasonal-lighting"
    },
    "l_69": {
     "v3": "2.41%",
-    "o4": "2.13%",
-    "ruling": "occupant-sensible"
+    "o4": "2.07%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-91.89%",
-    "o4": "-91.90%",
-    "ruling": "occupant-sensible"
+    "o4": "-91.87%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-8.11%",
-    "o4": "-8.10%",
-    "ruling": "occupant-sensible"
+    "o4": "-8.13%",
+    "ruling": "seasonal-lighting"
    },
    "m_117": {
     "v3": "9%",
-    "o4": "41%",
-    "ruling": "occupant-sensible"
+    "o4": "43%",
+    "ruling": "seasonal-lighting"
    },
    "m_124": {
     "v3": "96",
-    "o4": "138",
-    "ruling": "occupant-sensible"
+    "o4": "137",
+    "ruling": "seasonal-lighting"
    },
    "m_129": {
     "v3": "1,147.17",
-    "o4": "1,157.03",
-    "ruling": "occupant-sensible"
+    "o4": "1,101.38",
+    "ruling": "seasonal-lighting"
+   },
+   "m_131": {
+    "v3": "1.49",
+    "o4": "1.50",
+    "ruling": "seasonal-lighting"
+   },
+   "m_38": {
+    "v3": "122%",
+    "o4": "121%",
+    "ruling": "seasonal-lighting"
    }
   },
   "02-residence-sb12-net-zero.csv": {
+   "d_114": {
+    "v3": "13,157.37",
+    "o4": "13,085.33",
+    "ruling": "seasonal-lighting"
+   },
    "d_117": {
     "v3": "347.63",
-    "o4": "350.62",
-    "ruling": "occupant-sensible"
+    "o4": "333.75",
+    "ruling": "seasonal-lighting"
    },
    "d_122": {
     "v3": "257.16",
-    "o4": "270.52",
-    "ruling": "occupant-sensible"
+    "o4": "270.45",
+    "ruling": "seasonal-lighting"
    },
    "d_123": {
     "v3": "23.08",
-    "o4": "21.71",
-    "ruling": "occupant-sensible"
+    "o4": "20.58",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "13,157.37",
+    "o4": "13,085.33",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "12,783.49",
+    "o4": "12,711.46",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "1,170.25",
-    "o4": "1,178.74",
-    "ruling": "occupant-sensible"
+    "o4": "1,121.95",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "0.45",
-    "o4": "0.46",
-    "ruling": "occupant-sensible"
+    "o4": "0.44",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "193.26",
-    "o4": "185.43",
-    "ruling": "occupant-sensible"
+    "o4": "176.53",
+    "ruling": "seasonal-lighting"
    },
    "d_135": {
     "v3": "30,398.41",
-    "o4": "30,401.40",
-    "ruling": "occupant-sensible"
+    "o4": "30,312.50",
+    "ruling": "seasonal-lighting"
    },
    "d_136": {
     "v3": "30,398.41",
-    "o4": "30,401.40",
-    "ruling": "occupant-sensible"
+    "o4": "30,312.50",
+    "ruling": "seasonal-lighting"
    },
    "d_141": {
     "v3": "$3951.79",
-    "o4": "$3952.18",
-    "ruling": "occupant-sensible"
+    "o4": "$3940.63",
+    "ruling": "seasonal-lighting"
    },
    "d_143": {
     "v3": "179.5",
-    "o4": "179.4",
-    "ruling": "occupant-sensible"
+    "o4": "179.0",
+    "ruling": "seasonal-lighting"
    },
    "d_41": {
     "v3": "32.41",
-    "o4": "32.35",
-    "ruling": "occupant-sensible"
+    "o4": "32.32",
+    "ruling": "seasonal-lighting"
    },
    "e_10": {
     "v3": "179.5",
-    "o4": "179.4",
-    "ruling": "occupant-sensible"
+    "o4": "179.0",
+    "ruling": "seasonal-lighting"
+   },
+   "e_80": {
+    "v3": "11,317.11",
+    "o4": "11,437.17",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "11,317.11",
+    "o4": "11,437.17",
+    "ruling": "seasonal-lighting"
    },
    "f_117": {
     "v3": "1.18",
-    "o4": "1.19",
-    "ruling": "occupant-sensible"
+    "o4": "1.14",
+    "ruling": "seasonal-lighting"
+   },
+   "g_38": {
+    "v3": "3.00",
+    "o4": "2.99",
+    "ruling": "seasonal-lighting"
+   },
+   "g_81": {
+    "v3": "97.37%",
+    "o4": "97.26%",
+    "ruling": "seasonal-lighting"
    },
    "h_10": {
     "v3": "103.4",
-    "o4": "103.5",
-    "ruling": "heating-winter-shading"
+    "o4": "103.2",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "44.78",
+    "o4": "44.53",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "43.50",
+    "o4": "43.26",
+    "ruling": "seasonal-lighting"
    },
    "h_129": {
     "v3": "3.98",
-    "o4": "4.01",
-    "ruling": "occupant-sensible"
+    "o4": "3.82",
+    "ruling": "seasonal-lighting"
+   },
+   "h_130": {
+    "v3": "0.45",
+    "o4": "0.43",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "0.66",
-    "o4": "0.63",
-    "ruling": "occupant-sensible"
+    "o4": "0.60",
+    "ruling": "seasonal-lighting"
    },
    "h_135": {
     "v3": "103.45",
-    "o4": "103.46",
-    "ruling": "occupant-sensible"
+    "o4": "103.16",
+    "ruling": "seasonal-lighting"
    },
    "h_136": {
     "v3": "103.45",
-    "o4": "103.46",
-    "ruling": "occupant-sensible"
+    "o4": "103.16",
+    "ruling": "seasonal-lighting"
+   },
+   "h_139": {
+    "v3": "1.00",
+    "o4": "0.99",
+    "ruling": "seasonal-lighting"
    },
    "h_141": {
     "v3": "$3951.79",
-    "o4": "$3952.18",
-    "ruling": "occupant-sensible"
+    "o4": "$3940.63",
+    "ruling": "seasonal-lighting"
    },
    "h_143": {
     "v3": "103.4",
-    "o4": "103.5",
-    "ruling": "heating-winter-shading"
+    "o4": "103.2",
+    "ruling": "seasonal-lighting"
    },
    "h_27": {
     "v3": "30,398.41",
-    "o4": "30,401.40",
-    "ruling": "occupant-sensible"
+    "o4": "30,312.50",
+    "ruling": "seasonal-lighting"
    },
    "h_33": {
     "v3": "109.43",
-    "o4": "109.45",
-    "ruling": "occupant-sensible"
+    "o4": "109.13",
+    "ruling": "seasonal-lighting"
    },
    "h_34": {
     "v3": "15,199.21",
-    "o4": "15,200.70",
-    "ruling": "occupant-sensible"
+    "o4": "15,156.25",
+    "ruling": "seasonal-lighting"
    },
    "i_38": {
     "v3": "150.00",
-    "o4": "150.02",
-    "ruling": "occupant-sensible"
+    "o4": "149.58",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "1,295.88",
+    "o4": "1,415.94",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "8,207.23",
+    "o4": "8,327.29",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "9,178.44",
+    "o4": "9,298.50",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "6,790.26",
+    "o4": "6,862.30",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "11,019.37",
+    "o4": "11,123.68",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "4,526.84",
+    "o4": "4,574.87",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.26",
-    "o4": "0.24",
-    "ruling": "occupant-sensible"
+    "o4": "0.22",
+    "ruling": "seasonal-lighting"
    },
    "j_27": {
     "v3": "30,398.41",
-    "o4": "30,401.40",
-    "ruling": "occupant-sensible"
+    "o4": "30,312.50",
+    "ruling": "seasonal-lighting"
    },
    "j_32": {
     "v3": "30,398.41",
-    "o4": "30,401.40",
-    "ruling": "occupant-sensible"
+    "o4": "30,312.50",
+    "ruling": "seasonal-lighting"
+   },
+   "j_34": {
+    "v3": "54.72",
+    "o4": "54.56",
+    "ruling": "seasonal-lighting"
    },
    "j_35": {
     "v3": "103.45",
-    "o4": "103.46",
-    "ruling": "occupant-sensible"
+    "o4": "103.16",
+    "ruling": "seasonal-lighting"
    },
    "j_36": {
     "v3": "103.45",
-    "o4": "103.46",
-    "ruling": "occupant-sensible"
+    "o4": "103.16",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "7.51%",
+    "o4": "7.41%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "47.06%",
+    "o4": "46.45%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "14.12%",
+    "o4": "15.23%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "28.24%",
+    "o4": "27.87%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_69": {
+    "v3": "3.07%",
+    "o4": "3.03%",
+    "ruling": "seasonal-lighting"
    },
    "k_101": {
     "v3": "134.03",
-    "o4": "123.13",
-    "ruling": "occupant-sensible"
+    "o4": "114.24",
+    "ruling": "seasonal-lighting"
    },
    "k_103": {
     "v3": "59.23",
-    "o4": "62.30",
-    "ruling": "occupant-sensible"
+    "o4": "62.29",
+    "ruling": "seasonal-lighting"
    },
    "k_104": {
     "v3": "134.03",
-    "o4": "123.13",
-    "ruling": "occupant-sensible"
+    "o4": "114.24",
+    "ruling": "seasonal-lighting"
    },
    "k_27": {
     "v3": "881.55",
-    "o4": "881.64",
-    "ruling": "occupant-sensible"
+    "o4": "879.06",
+    "ruling": "seasonal-lighting"
    },
    "k_32": {
     "v3": "881.55",
-    "o4": "881.64",
-    "ruling": "occupant-sensible"
+    "o4": "879.06",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "196.58",
-    "o4": "259.84",
-    "ruling": "occupant-sensible"
+    "o4": "253.79",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "266.25",
-    "o4": "235.57",
-    "ruling": "occupant-sensible"
+    "o4": "214.32",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "79.87",
-    "o4": "70.67",
-    "ruling": "occupant-sensible"
+    "o4": "64.29",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "159.75",
-    "o4": "141.34",
-    "ruling": "occupant-sensible"
+    "o4": "128.59",
+    "ruling": "seasonal-lighting"
    },
    "k_69": {
     "v3": "17.38",
-    "o4": "15.37",
-    "ruling": "occupant-sensible"
+    "o4": "13.99",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "505.87",
-    "o4": "447.58",
-    "ruling": "occupant-sensible"
+    "o4": "407.20",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "719.83",
-    "o4": "722.79",
-    "ruling": "occupant-sensible"
+    "o4": "674.98",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "123.16",
-    "o4": "113.15",
-    "ruling": "occupant-sensible"
+    "o4": "104.95",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "10.87",
-    "o4": "9.98",
-    "ruling": "occupant-sensible"
+    "o4": "9.29",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "134.03",
-    "o4": "123.13",
-    "ruling": "occupant-sensible"
+    "o4": "114.24",
+    "ruling": "seasonal-lighting"
    },
    "l_116": {
     "v3": "799.54",
-    "o4": "806.41",
-    "ruling": "occupant-sensible"
+    "o4": "767.63",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "11,949.47",
-    "o4": "11,943.67",
-    "ruling": "occupant-sensible"
+    "o4": "11,939.65",
+    "ruling": "seasonal-lighting"
    },
    "l_64": {
     "v3": "27.31%",
-    "o4": "35.95%",
-    "ruling": "occupant-sensible"
+    "o4": "37.60%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "36.99%",
-    "o4": "32.59%",
-    "ruling": "occupant-sensible"
+    "o4": "31.75%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "11.10%",
-    "o4": "9.78%",
-    "ruling": "occupant-sensible"
+    "o4": "9.53%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "22.19%",
-    "o4": "19.55%",
-    "ruling": "occupant-sensible"
+    "o4": "19.05%",
+    "ruling": "seasonal-lighting"
    },
    "l_69": {
     "v3": "2.41%",
-    "o4": "2.13%",
-    "ruling": "occupant-sensible"
+    "o4": "2.07%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-91.89%",
-    "o4": "-91.90%",
-    "ruling": "occupant-sensible"
+    "o4": "-91.87%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-8.11%",
-    "o4": "-8.10%",
-    "ruling": "occupant-sensible"
+    "o4": "-8.13%",
+    "ruling": "seasonal-lighting"
    },
    "m_117": {
     "v3": "336%",
-    "o4": "323%",
-    "ruling": "occupant-sensible"
+    "o4": "328%",
+    "ruling": "seasonal-lighting"
    },
    "m_124": {
     "v3": "96",
-    "o4": "138",
-    "ruling": "occupant-sensible"
+    "o4": "137",
+    "ruling": "seasonal-lighting"
    },
    "m_129": {
     "v3": "1,147.17",
-    "o4": "1,157.03",
-    "ruling": "occupant-sensible"
+    "o4": "1,101.38",
+    "ruling": "seasonal-lighting"
+   },
+   "m_131": {
+    "v3": "1.49",
+    "o4": "1.50",
+    "ruling": "seasonal-lighting"
    }
   },
   "03-residence-phi-classic-f280.csv": {
+   "d_114": {
+    "v3": "2,335.72",
+    "o4": "2,297.45",
+    "ruling": "seasonal-lighting"
+   },
    "d_123": {
     "v3": "47.17",
-    "o4": "47.19",
-    "ruling": "occupant-sensible"
+    "o4": "47.20",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "2,335.72",
+    "o4": "2,297.45",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "1,438.23",
+    "o4": "1,399.96",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "19,703.91",
-    "o4": "19,126.70",
-    "ruling": "occupant-sensible"
+    "o4": "19,086.28",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "14.85",
-    "o4": "14.41",
-    "ruling": "occupant-sensible"
+    "o4": "14.38",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "377.29",
-    "o4": "373.79",
-    "ruling": "occupant-sensible"
+    "o4": "373.76",
+    "ruling": "seasonal-lighting"
+   },
+   "d_135": {
+    "v3": "8,146.99",
+    "o4": "8,108.72",
+    "ruling": "seasonal-lighting"
+   },
+   "d_136": {
+    "v3": "8,146.99",
+    "o4": "8,108.72",
+    "ruling": "seasonal-lighting"
    },
    "d_139": {
     "v3": "6.98",
     "o4": "6.88",
     "ruling": "occupant-sensible"
    },
+   "d_141": {
+    "v3": "$1059.11",
+    "o4": "$1054.13",
+    "ruling": "seasonal-lighting"
+   },
+   "d_144": {
+    "v3": "0%",
+    "o4": "1%",
+    "ruling": "seasonal-lighting"
+   },
+   "d_35": {
+    "v3": "11,854.56",
+    "o4": "11,866.21",
+    "ruling": "seasonal-lighting"
+   },
+   "e_80": {
+    "v3": "7,406.85",
+    "o4": "7,469.98",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "7,406.85",
+    "o4": "7,469.98",
+    "ruling": "seasonal-lighting"
+   },
+   "f_36": {
+    "v3": "83.12",
+    "o4": "83.20",
+    "ruling": "seasonal-lighting"
+   },
+   "g_81": {
+    "v3": "90.41%",
+    "o4": "90.16%",
+    "ruling": "seasonal-lighting"
+   },
+   "h_10": {
+    "v3": "57.1",
+    "o4": "56.8",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "15.42",
+    "o4": "15.16",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "9.49",
+    "o4": "9.24",
+    "ruling": "seasonal-lighting"
+   },
    "h_129": {
     "v3": "130.06",
-    "o4": "126.25",
-    "ruling": "occupant-sensible"
+    "o4": "125.98",
+    "ruling": "seasonal-lighting"
    },
    "h_130": {
     "v3": "14.81",
-    "o4": "14.38",
-    "ruling": "occupant-sensible"
+    "o4": "14.35",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "2.49",
     "o4": "2.47",
     "ruling": "occupant-sensible"
    },
+   "h_135": {
+    "v3": "53.78",
+    "o4": "53.52",
+    "ruling": "seasonal-lighting"
+   },
+   "h_136": {
+    "v3": "53.78",
+    "o4": "53.52",
+    "ruling": "seasonal-lighting"
+   },
    "h_139": {
     "v3": "1.98",
     "o4": "1.96",
     "ruling": "occupant-sensible"
+   },
+   "h_141": {
+    "v3": "$1059.11",
+    "o4": "$1054.13",
+    "ruling": "seasonal-lighting"
+   },
+   "h_143": {
+    "v3": "57.1",
+    "o4": "56.8",
+    "ruling": "seasonal-lighting"
+   },
+   "h_27": {
+    "v3": "8,146.99",
+    "o4": "8,108.72",
+    "ruling": "seasonal-lighting"
+   },
+   "h_33": {
+    "v3": "31.13",
+    "o4": "30.99",
+    "ruling": "seasonal-lighting"
+   },
+   "h_34": {
+    "v3": "2,882.33",
+    "o4": "2,869.57",
+    "ruling": "seasonal-lighting"
+   },
+   "i_38": {
+    "v3": "2.69",
+    "o4": "2.68",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "668.12",
+    "o4": "731.25",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "2,939.71",
+    "o4": "3,002.84",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "4,213.93",
+    "o4": "4,277.06",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "6,696.55",
+    "o4": "6,734.82",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "6,696.55",
+    "o4": "6,734.82",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "710.30",
+    "o4": "735.16",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.78",
     "o4": "0.77",
     "ruling": "occupant-sensible"
    },
+   "j_27": {
+    "v3": "8,146.99",
+    "o4": "8,108.72",
+    "ruling": "seasonal-lighting"
+   },
+   "j_32": {
+    "v3": "8,646.99",
+    "o4": "8,608.72",
+    "ruling": "seasonal-lighting"
+   },
+   "j_34": {
+    "v3": "10.38",
+    "o4": "10.33",
+    "ruling": "seasonal-lighting"
+   },
+   "j_35": {
+    "v3": "57.08",
+    "o4": "56.82",
+    "ruling": "seasonal-lighting"
+   },
+   "j_36": {
+    "v3": "84.27",
+    "o4": "83.97",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "24.54%",
+    "o4": "24.17%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "22.20%",
+    "o4": "21.87%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "15.85%",
+    "o4": "17.10%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "31.71%",
+    "o4": "31.24%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_69": {
+    "v3": "5.70%",
+    "o4": "5.62%",
+    "ruling": "seasonal-lighting"
+   },
    "k_101": {
     "v3": "323.35",
-    "o4": "319.86",
-    "ruling": "occupant-sensible"
+    "o4": "319.82",
+    "ruling": "seasonal-lighting"
    },
    "k_104": {
     "v3": "323.35",
-    "o4": "319.86",
-    "ruling": "occupant-sensible"
+    "o4": "319.82",
+    "ruling": "seasonal-lighting"
+   },
+   "k_27": {
+    "v3": "8.15",
+    "o4": "8.11",
+    "ruling": "seasonal-lighting"
+   },
+   "k_32": {
+    "v3": "8.15",
+    "o4": "8.11",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "1,556.11",
-    "o4": "1,456.02",
-    "ruling": "occupant-sensible"
+    "o4": "1,446.45",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "662.85",
-    "o4": "579.34",
-    "ruling": "occupant-sensible"
+    "o4": "568.19",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "473.47",
-    "o4": "413.82",
-    "ruling": "occupant-sensible"
+    "o4": "405.85",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "946.93",
-    "o4": "827.63",
-    "ruling": "occupant-sensible"
+    "o4": "811.70",
+    "ruling": "seasonal-lighting"
    },
    "k_69": {
     "v3": "170.26",
-    "o4": "148.81",
-    "ruling": "occupant-sensible"
+    "o4": "145.94",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "2,083.25",
-    "o4": "1,820.79",
-    "ruling": "occupant-sensible"
+    "o4": "1,785.73",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "3,809.62",
-    "o4": "3,425.61",
-    "ruling": "occupant-sensible"
+    "o4": "3,378.12",
+    "ruling": "seasonal-lighting"
    },
    "k_73": {
     "v3": "278.56",
-    "o4": "275.78",
-    "ruling": "occupant-sensible"
+    "o4": "275.65",
+    "ruling": "seasonal-lighting"
    },
    "k_74": {
     "v3": "1,181.09",
-    "o4": "1,169.32",
-    "ruling": "occupant-sensible"
+    "o4": "1,168.77",
+    "ruling": "seasonal-lighting"
    },
    "k_75": {
     "v3": "1,339.95",
-    "o4": "1,326.17",
-    "ruling": "occupant-sensible"
+    "o4": "1,325.80",
+    "ruling": "seasonal-lighting"
    },
    "k_76": {
     "v3": "8,970.86",
-    "o4": "8,847.35",
-    "ruling": "occupant-sensible"
+    "o4": "8,856.40",
+    "ruling": "seasonal-lighting"
    },
    "k_77": {
     "v3": "3,599.23",
-    "o4": "3,561.38",
-    "ruling": "occupant-sensible"
+    "o4": "3,560.47",
+    "ruling": "seasonal-lighting"
    },
    "k_79": {
     "v3": "15,369.69",
-    "o4": "15,180.00",
-    "ruling": "occupant-sensible"
+    "o4": "15,187.10",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "94.94",
-    "o4": "94.01",
-    "ruling": "occupant-sensible"
+    "o4": "93.97",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "228.42",
-    "o4": "225.84",
-    "ruling": "occupant-sensible"
+    "o4": "225.85",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "323.35",
-    "o4": "319.86",
-    "ruling": "occupant-sensible"
+    "o4": "319.82",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "23,815.53",
-    "o4": "23,481.41",
-    "ruling": "occupant-sensible"
+    "o4": "23,475.21",
+    "ruling": "seasonal-lighting"
    },
    "l_64": {
     "v3": "40.85%",
-    "o4": "42.50%",
-    "ruling": "occupant-sensible"
+    "o4": "42.82%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "17.40%",
-    "o4": "16.91%",
-    "ruling": "occupant-sensible"
+    "o4": "16.82%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "12.43%",
-    "o4": "12.08%",
-    "ruling": "occupant-sensible"
+    "o4": "12.01%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "24.86%",
-    "o4": "24.16%",
-    "ruling": "occupant-sensible"
+    "o4": "24.03%",
+    "ruling": "seasonal-lighting"
    },
    "l_69": {
     "v3": "4.47%",
-    "o4": "4.34%",
-    "ruling": "occupant-sensible"
+    "o4": "4.32%",
+    "ruling": "seasonal-lighting"
    },
    "l_73": {
     "v3": "1.81%",
@@ -1103,205 +1664,420 @@
    },
    "l_75": {
     "v3": "8.72%",
-    "o4": "8.74%",
-    "ruling": "occupant-sensible"
+    "o4": "8.73%",
+    "ruling": "seasonal-lighting"
    },
    "l_76": {
     "v3": "58.37%",
-    "o4": "58.28%",
-    "ruling": "occupant-sensible"
+    "o4": "58.32%",
+    "ruling": "seasonal-lighting"
    },
    "l_77": {
     "v3": "23.42%",
-    "o4": "23.46%",
-    "ruling": "occupant-sensible"
+    "o4": "23.44%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-29.36%",
-    "o4": "-29.39%",
-    "ruling": "occupant-sensible"
+    "o4": "-29.38%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-70.64%",
-    "o4": "-70.61%",
-    "ruling": "occupant-sensible"
+    "o4": "-70.62%",
+    "ruling": "seasonal-lighting"
    },
    "m_129": {
     "v3": "19,656.74",
-    "o4": "19,079.51",
-    "ruling": "occupant-sensible"
+    "o4": "19,039.08",
+    "ruling": "seasonal-lighting"
+   },
+   "m_131": {
+    "v3": "3.48",
+    "o4": "3.54",
+    "ruling": "seasonal-lighting"
    }
   },
   "03-residence-phi-classic.csv": {
+   "d_114": {
+    "v3": "2,335.72",
+    "o4": "2,297.45",
+    "ruling": "seasonal-lighting"
+   },
    "d_123": {
     "v3": "47.17",
-    "o4": "47.19",
-    "ruling": "occupant-sensible"
+    "o4": "47.20",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "2,335.72",
+    "o4": "2,297.45",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "1,438.23",
+    "o4": "1,399.96",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "19,703.91",
-    "o4": "19,126.70",
-    "ruling": "occupant-sensible"
+    "o4": "19,086.28",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "14.85",
-    "o4": "14.41",
-    "ruling": "occupant-sensible"
+    "o4": "14.38",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "377.29",
-    "o4": "373.79",
-    "ruling": "occupant-sensible"
+    "o4": "373.76",
+    "ruling": "seasonal-lighting"
+   },
+   "d_135": {
+    "v3": "8,146.99",
+    "o4": "8,108.72",
+    "ruling": "seasonal-lighting"
+   },
+   "d_136": {
+    "v3": "8,146.99",
+    "o4": "8,108.72",
+    "ruling": "seasonal-lighting"
    },
    "d_139": {
     "v3": "6.98",
     "o4": "6.88",
     "ruling": "occupant-sensible"
    },
+   "d_141": {
+    "v3": "$1059.11",
+    "o4": "$1054.13",
+    "ruling": "seasonal-lighting"
+   },
+   "d_143": {
+    "v3": "296.0",
+    "o4": "295.9",
+    "ruling": "seasonal-lighting"
+   },
+   "d_35": {
+    "v3": "11,854.56",
+    "o4": "11,866.21",
+    "ruling": "seasonal-lighting"
+   },
+   "e_10": {
+    "v3": "296.0",
+    "o4": "295.9",
+    "ruling": "seasonal-lighting"
+   },
+   "e_80": {
+    "v3": "7,406.85",
+    "o4": "7,469.98",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "7,406.85",
+    "o4": "7,469.98",
+    "ruling": "seasonal-lighting"
+   },
+   "f_36": {
+    "v3": "83.12",
+    "o4": "83.20",
+    "ruling": "seasonal-lighting"
+   },
+   "g_81": {
+    "v3": "90.41%",
+    "o4": "90.16%",
+    "ruling": "seasonal-lighting"
+   },
+   "h_10": {
+    "v3": "57.1",
+    "o4": "56.8",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "15.42",
+    "o4": "15.16",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "9.49",
+    "o4": "9.24",
+    "ruling": "seasonal-lighting"
+   },
    "h_129": {
     "v3": "130.06",
-    "o4": "126.25",
-    "ruling": "occupant-sensible"
+    "o4": "125.98",
+    "ruling": "seasonal-lighting"
    },
    "h_130": {
     "v3": "14.81",
-    "o4": "14.38",
-    "ruling": "occupant-sensible"
+    "o4": "14.35",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "2.49",
     "o4": "2.47",
     "ruling": "occupant-sensible"
    },
+   "h_135": {
+    "v3": "53.78",
+    "o4": "53.52",
+    "ruling": "seasonal-lighting"
+   },
+   "h_136": {
+    "v3": "53.78",
+    "o4": "53.52",
+    "ruling": "seasonal-lighting"
+   },
    "h_139": {
     "v3": "1.98",
     "o4": "1.96",
     "ruling": "occupant-sensible"
+   },
+   "h_141": {
+    "v3": "$1059.11",
+    "o4": "$1054.13",
+    "ruling": "seasonal-lighting"
+   },
+   "h_143": {
+    "v3": "57.1",
+    "o4": "56.8",
+    "ruling": "seasonal-lighting"
+   },
+   "h_27": {
+    "v3": "8,146.99",
+    "o4": "8,108.72",
+    "ruling": "seasonal-lighting"
+   },
+   "h_33": {
+    "v3": "31.13",
+    "o4": "30.99",
+    "ruling": "seasonal-lighting"
+   },
+   "h_34": {
+    "v3": "2,882.33",
+    "o4": "2,869.57",
+    "ruling": "seasonal-lighting"
+   },
+   "i_38": {
+    "v3": "2.69",
+    "o4": "2.68",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "668.12",
+    "o4": "731.25",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "2,939.71",
+    "o4": "3,002.84",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "4,213.93",
+    "o4": "4,277.06",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "6,696.55",
+    "o4": "6,734.82",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "6,696.55",
+    "o4": "6,734.82",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "710.30",
+    "o4": "735.16",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.78",
     "o4": "0.77",
     "ruling": "occupant-sensible"
    },
+   "j_27": {
+    "v3": "8,146.99",
+    "o4": "8,108.72",
+    "ruling": "seasonal-lighting"
+   },
+   "j_32": {
+    "v3": "8,646.99",
+    "o4": "8,608.72",
+    "ruling": "seasonal-lighting"
+   },
+   "j_34": {
+    "v3": "10.38",
+    "o4": "10.33",
+    "ruling": "seasonal-lighting"
+   },
+   "j_35": {
+    "v3": "57.08",
+    "o4": "56.82",
+    "ruling": "seasonal-lighting"
+   },
+   "j_36": {
+    "v3": "84.27",
+    "o4": "83.97",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "24.54%",
+    "o4": "24.17%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "22.20%",
+    "o4": "21.87%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "15.85%",
+    "o4": "17.10%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "31.71%",
+    "o4": "31.24%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_69": {
+    "v3": "5.70%",
+    "o4": "5.62%",
+    "ruling": "seasonal-lighting"
+   },
    "k_101": {
     "v3": "323.35",
-    "o4": "319.86",
-    "ruling": "occupant-sensible"
+    "o4": "319.82",
+    "ruling": "seasonal-lighting"
    },
    "k_104": {
     "v3": "323.35",
-    "o4": "319.86",
-    "ruling": "occupant-sensible"
+    "o4": "319.82",
+    "ruling": "seasonal-lighting"
+   },
+   "k_27": {
+    "v3": "8.15",
+    "o4": "8.11",
+    "ruling": "seasonal-lighting"
+   },
+   "k_32": {
+    "v3": "8.15",
+    "o4": "8.11",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "1,556.11",
-    "o4": "1,456.02",
-    "ruling": "occupant-sensible"
+    "o4": "1,446.45",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "662.85",
-    "o4": "579.34",
-    "ruling": "occupant-sensible"
+    "o4": "568.19",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "473.47",
-    "o4": "413.82",
-    "ruling": "occupant-sensible"
+    "o4": "405.85",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "946.93",
-    "o4": "827.63",
-    "ruling": "occupant-sensible"
+    "o4": "811.70",
+    "ruling": "seasonal-lighting"
    },
    "k_69": {
     "v3": "170.26",
-    "o4": "148.81",
-    "ruling": "occupant-sensible"
+    "o4": "145.94",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "2,083.25",
-    "o4": "1,820.79",
-    "ruling": "occupant-sensible"
+    "o4": "1,785.73",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "3,809.62",
-    "o4": "3,425.61",
-    "ruling": "occupant-sensible"
+    "o4": "3,378.12",
+    "ruling": "seasonal-lighting"
    },
    "k_73": {
     "v3": "278.56",
-    "o4": "275.78",
-    "ruling": "occupant-sensible"
+    "o4": "275.65",
+    "ruling": "seasonal-lighting"
    },
    "k_74": {
     "v3": "1,181.09",
-    "o4": "1,169.32",
-    "ruling": "occupant-sensible"
+    "o4": "1,168.77",
+    "ruling": "seasonal-lighting"
    },
    "k_75": {
     "v3": "1,339.95",
-    "o4": "1,326.17",
-    "ruling": "occupant-sensible"
+    "o4": "1,325.80",
+    "ruling": "seasonal-lighting"
    },
    "k_76": {
     "v3": "8,970.86",
-    "o4": "8,847.35",
-    "ruling": "occupant-sensible"
+    "o4": "8,856.40",
+    "ruling": "seasonal-lighting"
    },
    "k_77": {
     "v3": "3,599.23",
-    "o4": "3,561.38",
-    "ruling": "occupant-sensible"
+    "o4": "3,560.47",
+    "ruling": "seasonal-lighting"
    },
    "k_79": {
     "v3": "15,369.69",
-    "o4": "15,180.00",
-    "ruling": "occupant-sensible"
+    "o4": "15,187.10",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "94.94",
-    "o4": "94.01",
-    "ruling": "occupant-sensible"
+    "o4": "93.97",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "228.42",
-    "o4": "225.84",
-    "ruling": "occupant-sensible"
+    "o4": "225.85",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "323.35",
-    "o4": "319.86",
-    "ruling": "occupant-sensible"
+    "o4": "319.82",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "23,815.53",
-    "o4": "23,481.41",
-    "ruling": "occupant-sensible"
+    "o4": "23,475.21",
+    "ruling": "seasonal-lighting"
    },
    "l_64": {
     "v3": "40.85%",
-    "o4": "42.50%",
-    "ruling": "occupant-sensible"
+    "o4": "42.82%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "17.40%",
-    "o4": "16.91%",
-    "ruling": "occupant-sensible"
+    "o4": "16.82%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "12.43%",
-    "o4": "12.08%",
-    "ruling": "occupant-sensible"
+    "o4": "12.01%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "24.86%",
-    "o4": "24.16%",
-    "ruling": "occupant-sensible"
+    "o4": "24.03%",
+    "ruling": "seasonal-lighting"
    },
    "l_69": {
     "v3": "4.47%",
-    "o4": "4.34%",
-    "ruling": "occupant-sensible"
+    "o4": "4.32%",
+    "ruling": "seasonal-lighting"
    },
    "l_73": {
     "v3": "1.81%",
@@ -1315,40 +2091,50 @@
    },
    "l_75": {
     "v3": "8.72%",
-    "o4": "8.74%",
-    "ruling": "occupant-sensible"
+    "o4": "8.73%",
+    "ruling": "seasonal-lighting"
    },
    "l_76": {
     "v3": "58.37%",
-    "o4": "58.28%",
-    "ruling": "occupant-sensible"
+    "o4": "58.32%",
+    "ruling": "seasonal-lighting"
    },
    "l_77": {
     "v3": "23.42%",
-    "o4": "23.46%",
-    "ruling": "occupant-sensible"
+    "o4": "23.44%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-29.36%",
-    "o4": "-29.39%",
-    "ruling": "occupant-sensible"
+    "o4": "-29.38%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-70.64%",
-    "o4": "-70.61%",
-    "ruling": "occupant-sensible"
+    "o4": "-70.62%",
+    "ruling": "seasonal-lighting"
    },
    "m_129": {
     "v3": "19,656.74",
-    "o4": "19,079.51",
-    "ruling": "occupant-sensible"
+    "o4": "19,039.08",
+    "ruling": "seasonal-lighting"
+   },
+   "m_131": {
+    "v3": "3.48",
+    "o4": "3.54",
+    "ruling": "seasonal-lighting"
    }
   },
   "04-apartment-necb-small.csv": {
+   "d_114": {
+    "v3": "10,137.43",
+    "o4": "10,044.79",
+    "ruling": "seasonal-lighting"
+   },
    "d_117": {
     "v3": "12,921.78",
-    "o4": "10,812.63",
-    "ruling": "occupant-sensible"
+    "o4": "10,735.14",
+    "ruling": "seasonal-lighting"
    },
    "d_122": {
     "v3": "13,952.53",
@@ -1357,63 +2143,73 @@
    },
    "d_123": {
     "v3": "2,204.27",
-    "o4": "2,059.55",
-    "ruling": "occupant-sensible"
+    "o4": "2,045.30",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "18,123.69",
+    "o4": "17,958.07",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "7,446.86",
+    "o4": "7,281.23",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "44,846.16",
-    "o4": "37,741.23",
-    "ruling": "occupant-sensible"
+    "o4": "37,471.25",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "6.04",
-    "o4": "5.08",
-    "ruling": "occupant-sensible"
+    "o4": "5.04",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "934.44",
-    "o4": "826.43",
-    "ruling": "occupant-sensible"
+    "o4": "819.50",
+    "ruling": "seasonal-lighting"
    },
    "d_135": {
     "v3": "157,856.70",
-    "o4": "155,747.54",
-    "ruling": "occupant-sensible"
+    "o4": "155,504.43",
+    "ruling": "seasonal-lighting"
    },
    "d_136": {
     "v3": "149,870.43",
-    "o4": "147,761.28",
-    "ruling": "occupant-sensible"
+    "o4": "147,591.14",
+    "ruling": "seasonal-lighting"
    },
    "d_139": {
     "v3": "14.49",
-    "o4": "13.59",
-    "ruling": "occupant-sensible"
+    "o4": "13.53",
+    "ruling": "seasonal-lighting"
    },
    "d_141": {
     "v3": "$20521.37",
-    "o4": "$20247.18",
-    "ruling": "occupant-sensible"
+    "o4": "$20215.58",
+    "ruling": "seasonal-lighting"
    },
    "d_143": {
     "v3": "280.5",
-    "o4": "276.8",
-    "ruling": "occupant-sensible"
+    "o4": "276.5",
+    "ruling": "seasonal-lighting"
    },
    "d_38": {
     "v3": "10.04",
-    "o4": "9.90",
-    "ruling": "occupant-sensible"
+    "o4": "9.89",
+    "ruling": "seasonal-lighting"
    },
    "d_41": {
     "v3": "294.82",
-    "o4": "291.41",
-    "ruling": "occupant-sensible"
+    "o4": "291.16",
+    "ruling": "seasonal-lighting"
    },
    "e_10": {
     "v3": "280.5",
-    "o4": "276.8",
-    "ruling": "occupant-sensible"
+    "o4": "276.5",
+    "ruling": "seasonal-lighting"
    },
    "e_6": {
     "v3": "29.8",
@@ -1425,30 +2221,55 @@
     "o4": "18.5",
     "ruling": "occupant-sensible"
    },
+   "e_80": {
+    "v3": "57,721.18",
+    "o4": "58,052.42",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "57,721.18",
+    "o4": "58,052.42",
+    "ruling": "seasonal-lighting"
+   },
    "f_117": {
     "v3": "15.24",
-    "o4": "12.75",
-    "ruling": "occupant-sensible"
+    "o4": "12.66",
+    "ruling": "seasonal-lighting"
    },
    "g_38": {
     "v3": "11.84",
-    "o4": "11.67",
-    "ruling": "occupant-sensible"
+    "o4": "11.66",
+    "ruling": "seasonal-lighting"
+   },
+   "g_81": {
+    "v3": "73.77%",
+    "o4": "73.48%",
+    "ruling": "seasonal-lighting"
    },
    "h_10": {
     "v3": "176.7",
-    "o4": "174.2",
-    "ruling": "occupant-sensible"
+    "o4": "174.0",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "21.37",
+    "o4": "21.18",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "8.78",
+    "o4": "8.59",
+    "ruling": "seasonal-lighting"
    },
    "h_129": {
     "v3": "52.88",
-    "o4": "44.51",
-    "ruling": "occupant-sensible"
+    "o4": "44.19",
+    "ruling": "seasonal-lighting"
    },
    "h_130": {
     "v3": "5.74",
-    "o4": "4.80",
-    "ruling": "occupant-sensible"
+    "o4": "4.77",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "1.10",
@@ -1457,28 +2278,33 @@
    },
    "h_135": {
     "v3": "186.15",
-    "o4": "183.66",
-    "ruling": "occupant-sensible"
+    "o4": "183.38",
+    "ruling": "seasonal-lighting"
    },
    "h_136": {
     "v3": "176.73",
-    "o4": "174.25",
-    "ruling": "occupant-sensible"
+    "o4": "174.05",
+    "ruling": "seasonal-lighting"
    },
    "h_139": {
     "v3": "4.12",
-    "o4": "3.86",
-    "ruling": "occupant-sensible"
+    "o4": "3.85",
+    "ruling": "seasonal-lighting"
    },
    "h_141": {
     "v3": "$19483.16",
-    "o4": "$19208.97",
-    "ruling": "occupant-sensible"
+    "o4": "$19186.85",
+    "ruling": "seasonal-lighting"
+   },
+   "h_142": {
+    "v3": "28.90",
+    "o4": "29.16",
+    "ruling": "seasonal-lighting"
    },
    "h_143": {
     "v3": "176.7",
-    "o4": "174.2",
-    "ruling": "occupant-sensible"
+    "o4": "174.0",
+    "ruling": "seasonal-lighting"
    },
    "h_144": {
     "v3": "96%",
@@ -1487,18 +2313,18 @@
    },
    "h_27": {
     "v3": "149,870.43",
-    "o4": "147,761.28",
-    "ruling": "occupant-sensible"
+    "o4": "147,591.14",
+    "ruling": "seasonal-lighting"
    },
    "h_33": {
     "v3": "539.53",
-    "o4": "531.94",
-    "ruling": "occupant-sensible"
+    "o4": "531.33",
+    "ruling": "seasonal-lighting"
    },
    "h_34": {
     "v3": "2,172.04",
-    "o4": "2,141.47",
-    "ruling": "occupant-sensible"
+    "o4": "2,139.00",
+    "ruling": "seasonal-lighting"
    },
    "h_6": {
     "v3": "18.7",
@@ -1512,43 +2338,98 @@
    },
    "i_38": {
     "v3": "592.06",
-    "o4": "583.73",
-    "ruling": "occupant-sensible"
+    "o4": "583.05",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "3,739.68",
+    "o4": "4,070.93",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "26,177.76",
+    "o4": "26,509.01",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "55,263.83",
+    "o4": "55,595.07",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "28,860.59",
+    "o4": "29,026.21",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "42,580.16",
+    "o4": "42,657.42",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "28,860.59",
+    "o4": "29,026.21",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.84",
-    "o4": "0.71",
-    "ruling": "occupant-sensible"
+    "o4": "0.70",
+    "ruling": "seasonal-lighting"
    },
    "j_27": {
     "v3": "149,870.43",
-    "o4": "147,761.28",
-    "ruling": "occupant-sensible"
+    "o4": "147,591.14",
+    "ruling": "seasonal-lighting"
    },
    "j_32": {
     "v3": "149,870.43",
-    "o4": "147,761.28",
-    "ruling": "occupant-sensible"
+    "o4": "147,591.14",
+    "ruling": "seasonal-lighting"
    },
    "j_34": {
     "v3": "7.82",
-    "o4": "7.71",
-    "ruling": "occupant-sensible"
+    "o4": "7.70",
+    "ruling": "seasonal-lighting"
    },
    "j_35": {
     "v3": "176.73",
-    "o4": "174.25",
-    "ruling": "occupant-sensible"
+    "o4": "174.05",
+    "ruling": "seasonal-lighting"
    },
    "j_36": {
     "v3": "176.73",
-    "o4": "174.25",
-    "ruling": "occupant-sensible"
+    "o4": "174.05",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "43.03%",
+    "o4": "42.78%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "22.56%",
+    "o4": "22.42%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "6.77%",
+    "o4": "7.32%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "18.05%",
+    "o4": "17.94%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_69": {
+    "v3": "9.60%",
+    "o4": "9.54%",
+    "ruling": "seasonal-lighting"
    },
    "k_101": {
     "v3": "688.10",
-    "o4": "580.11",
-    "ruling": "occupant-sensible"
+    "o4": "573.18",
+    "ruling": "seasonal-lighting"
    },
    "k_103": {
     "v3": "246.35",
@@ -1557,93 +2438,98 @@
    },
    "k_104": {
     "v3": "688.10",
-    "o4": "580.11",
-    "ruling": "occupant-sensible"
+    "o4": "573.18",
+    "ruling": "seasonal-lighting"
    },
    "k_27": {
     "v3": "10,041.32",
-    "o4": "9,900.01",
-    "ruling": "occupant-sensible"
+    "o4": "9,888.61",
+    "ruling": "seasonal-lighting"
    },
    "k_32": {
     "v3": "10,041.32",
-    "o4": "9,900.01",
-    "ruling": "occupant-sensible"
+    "o4": "9,888.61",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "18,109.69",
-    "o4": "14,349.68",
-    "ruling": "occupant-sensible"
+    "o4": "14,271.48",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "3,091.66",
-    "o4": "2,063.95",
-    "ruling": "occupant-sensible"
+    "o4": "2,006.56",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "927.50",
-    "o4": "619.18",
-    "ruling": "occupant-sensible"
+    "o4": "601.97",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "2,473.33",
-    "o4": "1,651.16",
-    "ruling": "occupant-sensible"
+    "o4": "1,605.25",
+    "ruling": "seasonal-lighting"
    },
    "k_69": {
     "v3": "1,315.67",
-    "o4": "878.32",
-    "ruling": "occupant-sensible"
+    "o4": "853.90",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "6,492.48",
-    "o4": "4,334.29",
-    "ruling": "occupant-sensible"
+    "o4": "4,213.78",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "25,917.84",
-    "o4": "19,562.29",
-    "ruling": "occupant-sensible"
+    "o4": "19,339.16",
+    "ruling": "seasonal-lighting"
    },
    "k_73": {
     "v3": "744.84",
-    "o4": "626.90",
-    "ruling": "occupant-sensible"
+    "o4": "619.54",
+    "ruling": "seasonal-lighting"
    },
    "k_74": {
     "v3": "3,296.51",
-    "o4": "2,774.55",
-    "ruling": "occupant-sensible"
+    "o4": "2,741.99",
+    "ruling": "seasonal-lighting"
    },
    "k_79": {
     "v3": "4,041.35",
-    "o4": "3,401.45",
-    "ruling": "occupant-sensible"
+    "o4": "3,361.53",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "227.87",
-    "o4": "192.75",
-    "ruling": "occupant-sensible"
+    "o4": "190.37",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "460.23",
-    "o4": "387.36",
-    "ruling": "occupant-sensible"
+    "o4": "382.81",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "688.10",
-    "o4": "580.11",
-    "ruling": "occupant-sensible"
+    "o4": "573.18",
+    "ruling": "seasonal-lighting"
+   },
+   "l_113": {
+    "v3": "7,986.26",
+    "o4": "7,913.28",
+    "ruling": "seasonal-lighting"
    },
    "l_116": {
     "v3": "29,720.10",
-    "o4": "24,869.05",
-    "ruling": "occupant-sensible"
+    "o4": "24,690.82",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "49,437.53",
-    "o4": "46,356.53",
-    "ruling": "occupant-sensible"
+    "o4": "46,179.53",
+    "ruling": "seasonal-lighting"
    },
    "l_144": {
     "v3": "104%",
@@ -1652,38 +2538,38 @@
    },
    "l_64": {
     "v3": "69.87%",
-    "o4": "73.35%",
-    "ruling": "occupant-sensible"
+    "o4": "73.80%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "11.93%",
-    "o4": "10.55%",
-    "ruling": "occupant-sensible"
+    "o4": "10.38%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "3.58%",
-    "o4": "3.17%",
-    "ruling": "occupant-sensible"
+    "o4": "3.11%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "9.54%",
-    "o4": "8.44%",
-    "ruling": "occupant-sensible"
+    "o4": "8.30%",
+    "ruling": "seasonal-lighting"
    },
    "l_69": {
     "v3": "5.08%",
-    "o4": "4.49%",
-    "ruling": "occupant-sensible"
+    "o4": "4.42%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-33.12%",
-    "o4": "-33.23%",
-    "ruling": "occupant-sensible"
+    "o4": "-33.21%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-66.88%",
-    "o4": "-66.77%",
-    "ruling": "occupant-sensible"
+    "o4": "-66.79%",
+    "ruling": "seasonal-lighting"
    },
    "m_10": {
     "v3": "66%",
@@ -1692,8 +2578,8 @@
    },
    "m_117": {
     "v3": "92%",
-    "o4": "81%",
-    "ruling": "occupant-sensible"
+    "o4": "80%",
+    "ruling": "seasonal-lighting"
    },
    "m_124": {
     "v3": "220",
@@ -1702,8 +2588,13 @@
    },
    "m_129": {
     "v3": "42,641.89",
-    "o4": "35,681.68",
-    "ruling": "occupant-sensible"
+    "o4": "35,425.96",
+    "ruling": "seasonal-lighting"
+   },
+   "m_131": {
+    "v3": "2.00",
+    "o4": "2.02",
+    "ruling": "seasonal-lighting"
    },
    "m_8": {
     "v3": "66%",
@@ -1712,10 +2603,15 @@
    }
   },
   "05-apartment-necb-large.csv": {
+   "d_114": {
+    "v3": "7,487.68",
+    "o4": "7,327.80",
+    "ruling": "seasonal-lighting"
+   },
    "d_117": {
     "v3": "65,377.38",
-    "o4": "55,623.50",
-    "ruling": "occupant-sensible"
+    "o4": "54,877.61",
+    "ruling": "seasonal-lighting"
    },
    "d_122": {
     "v3": "33,809.23",
@@ -1724,48 +2620,58 @@
    },
    "d_123": {
     "v3": "5,918.27",
-    "o4": "5,850.47",
-    "ruling": "occupant-sensible"
+    "o4": "5,841.63",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "30,723.45",
+    "o4": "30,067.44",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "7,204.17",
+    "o4": "6,548.16",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "221,663.64",
-    "o4": "189,408.02",
-    "ruling": "occupant-sensible"
+    "o4": "186,937.73",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "4.28",
-    "o4": "3.65",
-    "ruling": "occupant-sensible"
+    "o4": "3.61",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "13,442.91",
-    "o4": "12,817.04",
-    "ruling": "occupant-sensible"
+    "o4": "12,754.22",
+    "ruling": "seasonal-lighting"
    },
    "d_135": {
     "v3": "609,063.02",
-    "o4": "599,309.14",
-    "ruling": "occupant-sensible"
+    "o4": "597,907.24",
+    "ruling": "seasonal-lighting"
    },
    "d_136": {
     "v3": "585,827.26",
-    "o4": "576,073.38",
-    "ruling": "occupant-sensible"
+    "o4": "575,167.60",
+    "ruling": "seasonal-lighting"
    },
    "d_139": {
     "v3": "96.33",
-    "o4": "92.41",
-    "ruling": "occupant-sensible"
+    "o4": "92.03",
+    "ruling": "seasonal-lighting"
    },
    "d_141": {
     "v3": "$79178.19",
-    "o4": "$77910.19",
-    "ruling": "occupant-sensible"
+    "o4": "$77727.94",
+    "ruling": "seasonal-lighting"
    },
    "d_143": {
     "v3": "197.3",
-    "o4": "196.2",
-    "ruling": "occupant-sensible"
+    "o4": "195.9",
+    "ruling": "seasonal-lighting"
    },
    "d_144": {
     "v3": "58%",
@@ -1779,18 +2685,18 @@
    },
    "d_38": {
     "v3": "32.81",
-    "o4": "32.16",
-    "ruling": "occupant-sensible"
+    "o4": "32.10",
+    "ruling": "seasonal-lighting"
    },
    "d_41": {
     "v3": "2,271.23",
-    "o4": "2,281.00",
-    "ruling": "occupant-sensible"
+    "o4": "2,278.24",
+    "ruling": "seasonal-lighting"
    },
    "e_10": {
     "v3": "197.3",
-    "o4": "196.2",
-    "ruling": "occupant-sensible"
+    "o4": "195.9",
+    "ruling": "seasonal-lighting"
    },
    "e_6": {
     "v3": "24.2",
@@ -1802,60 +2708,90 @@
     "o4": "13.1",
     "ruling": "occupant-sensible"
    },
+   "e_80": {
+    "v3": "311,318.59",
+    "o4": "313,629.90",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "311,318.59",
+    "o4": "313,629.90",
+    "ruling": "seasonal-lighting"
+   },
    "f_117": {
     "v3": "11.05",
-    "o4": "9.40",
-    "ruling": "occupant-sensible"
+    "o4": "9.27",
+    "ruling": "seasonal-lighting"
    },
    "g_38": {
     "v3": "5.55",
-    "o4": "5.43",
-    "ruling": "occupant-sensible"
+    "o4": "5.42",
+    "ruling": "seasonal-lighting"
+   },
+   "g_81": {
+    "v3": "76.94%",
+    "o4": "76.58%",
+    "ruling": "seasonal-lighting"
    },
    "h_10": {
     "v3": "82.8",
-    "o4": "81.1",
-    "ruling": "occupant-sensible"
+    "o4": "81.0",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "5.19",
+    "o4": "5.08",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "1.22",
+    "o4": "1.11",
+    "ruling": "seasonal-lighting"
    },
    "h_129": {
     "v3": "37.46",
-    "o4": "32.01",
-    "ruling": "occupant-sensible"
+    "o4": "31.59",
+    "ruling": "seasonal-lighting"
    },
    "h_130": {
     "v3": "4.16",
-    "o4": "3.54",
-    "ruling": "occupant-sensible"
+    "o4": "3.49",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "2.27",
-    "o4": "2.17",
-    "ruling": "occupant-sensible"
+    "o4": "2.16",
+    "ruling": "seasonal-lighting"
    },
    "h_135": {
     "v3": "102.93",
-    "o4": "101.29",
-    "ruling": "occupant-sensible"
+    "o4": "101.05",
+    "ruling": "seasonal-lighting"
    },
    "h_136": {
     "v3": "99.01",
-    "o4": "97.36",
-    "ruling": "occupant-sensible"
+    "o4": "97.21",
+    "ruling": "seasonal-lighting"
    },
    "h_139": {
     "v3": "27.39",
-    "o4": "26.28",
-    "ruling": "occupant-sensible"
+    "o4": "26.17",
+    "ruling": "seasonal-lighting"
    },
    "h_141": {
     "v3": "$76157.54",
-    "o4": "$74889.54",
-    "ruling": "occupant-sensible"
+    "o4": "$74771.79",
+    "ruling": "seasonal-lighting"
+   },
+   "h_142": {
+    "v3": "9.93",
+    "o4": "10.15",
+    "ruling": "seasonal-lighting"
    },
    "h_143": {
     "v3": "82.8",
-    "o4": "81.1",
-    "ruling": "occupant-sensible"
+    "o4": "81.0",
+    "ruling": "seasonal-lighting"
    },
    "h_144": {
     "v3": "104%",
@@ -1864,18 +2800,18 @@
    },
    "h_27": {
     "v3": "585,827.26",
-    "o4": "576,073.38",
-    "ruling": "occupant-sensible"
+    "o4": "575,167.60",
+    "ruling": "seasonal-lighting"
    },
    "h_33": {
     "v3": "1,416.91",
-    "o4": "1,381.80",
-    "ruling": "occupant-sensible"
+    "o4": "1,378.54",
+    "ruling": "seasonal-lighting"
    },
    "h_34": {
     "v3": "1,742.73",
-    "o4": "1,708.02",
-    "ruling": "occupant-sensible"
+    "o4": "1,704.80",
+    "ruling": "seasonal-lighting"
    },
    "h_6": {
     "v3": "13.5",
@@ -1889,43 +2825,98 @@
    },
    "i_38": {
     "v3": "277.26",
-    "o4": "271.73",
-    "ruling": "occupant-sensible"
+    "o4": "271.22",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "26,093.97",
+    "o4": "28,405.27",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "182,657.79",
+    "o4": "184,969.09",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "295,348.79",
+    "o4": "297,660.10",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "239,534.84",
+    "o4": "240,190.85",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "239,534.84",
+    "o4": "240,190.85",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "71,783.75",
+    "o4": "73,439.05",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.83",
-    "o4": "0.74",
-    "ruling": "occupant-sensible"
+    "o4": "0.73",
+    "ruling": "seasonal-lighting"
    },
    "j_27": {
     "v3": "489,707.09",
-    "o4": "479,953.21",
-    "ruling": "occupant-sensible"
+    "o4": "479,047.43",
+    "ruling": "seasonal-lighting"
    },
    "j_32": {
     "v3": "489,707.09",
-    "o4": "479,953.21",
-    "ruling": "occupant-sensible"
+    "o4": "479,047.43",
+    "ruling": "seasonal-lighting"
    },
    "j_34": {
     "v3": "5.04",
-    "o4": "4.92",
-    "ruling": "occupant-sensible"
+    "o4": "4.91",
+    "ruling": "seasonal-lighting"
    },
    "j_35": {
     "v3": "82.76",
-    "o4": "81.11",
-    "ruling": "occupant-sensible"
+    "o4": "80.96",
+    "ruling": "seasonal-lighting"
    },
    "j_36": {
     "v3": "82.76",
-    "o4": "81.11",
-    "ruling": "occupant-sensible"
+    "o4": "80.96",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "32.79%",
+    "o4": "32.54%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "29.45%",
+    "o4": "29.22%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "8.83%",
+    "o4": "9.54%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "23.56%",
+    "o4": "23.38%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_69": {
+    "v3": "5.36%",
+    "o4": "5.32%",
+    "ruling": "seasonal-lighting"
    },
    "k_101": {
     "v3": "5,673.42",
-    "o4": "5,047.61",
-    "ruling": "occupant-sensible"
+    "o4": "4,984.80",
+    "ruling": "seasonal-lighting"
    },
    "k_103": {
     "v3": "7,769.49",
@@ -1934,93 +2925,98 @@
    },
    "k_104": {
     "v3": "5,673.42",
-    "o4": "5,047.61",
-    "ruling": "occupant-sensible"
+    "o4": "4,984.80",
+    "ruling": "seasonal-lighting"
    },
    "k_27": {
     "v3": "32,810.37",
-    "o4": "32,156.86",
-    "ruling": "occupant-sensible"
+    "o4": "32,096.18",
+    "ruling": "seasonal-lighting"
    },
    "k_32": {
     "v3": "32,810.37",
-    "o4": "32,156.86",
-    "ruling": "occupant-sensible"
+    "o4": "32,096.18",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "79,676.50",
-    "o4": "67,334.93",
-    "ruling": "occupant-sensible"
+    "o4": "66,753.32",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "27,051.67",
-    "o4": "20,216.44",
-    "ruling": "occupant-sensible"
+    "o4": "19,572.63",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "8,115.50",
-    "o4": "6,064.93",
-    "ruling": "occupant-sensible"
+    "o4": "5,871.79",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "21,641.34",
-    "o4": "16,173.15",
-    "ruling": "occupant-sensible"
+    "o4": "15,658.11",
+    "ruling": "seasonal-lighting"
    },
    "k_69": {
     "v3": "4,927.22",
-    "o4": "3,682.24",
-    "ruling": "occupant-sensible"
+    "o4": "3,564.98",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "56,808.52",
-    "o4": "42,454.53",
-    "ruling": "occupant-sensible"
+    "o4": "41,102.53",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "141,412.24",
-    "o4": "113,471.70",
-    "ruling": "occupant-sensible"
+    "o4": "111,420.83",
+    "ruling": "seasonal-lighting"
    },
    "k_73": {
     "v3": "1,871.70",
-    "o4": "1,662.47",
-    "ruling": "occupant-sensible"
+    "o4": "1,642.24",
+    "ruling": "seasonal-lighting"
    },
    "k_74": {
     "v3": "31,127.55",
-    "o4": "27,647.85",
-    "ruling": "occupant-sensible"
+    "o4": "27,311.47",
+    "ruling": "seasonal-lighting"
    },
    "k_79": {
     "v3": "32,999.25",
-    "o4": "29,310.31",
-    "ruling": "occupant-sensible"
+    "o4": "28,953.71",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "2,161.81",
-    "o4": "1,928.56",
-    "ruling": "occupant-sensible"
+    "o4": "1,903.69",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "3,511.61",
-    "o4": "3,119.05",
-    "ruling": "occupant-sensible"
+    "o4": "3,081.11",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "5,673.42",
-    "o4": "5,047.61",
-    "ruling": "occupant-sensible"
+    "o4": "4,984.80",
+    "ruling": "seasonal-lighting"
+   },
+   "l_113": {
+    "v3": "23,235.77",
+    "o4": "22,739.64",
+    "ruling": "seasonal-lighting"
    },
    "l_116": {
     "v3": "150,367.98",
-    "o4": "127,934.05",
-    "ruling": "occupant-sensible"
+    "o4": "126,218.50",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "328,693.47",
-    "o4": "315,305.94",
-    "ruling": "occupant-sensible"
+    "o4": "314,034.14",
+    "ruling": "seasonal-lighting"
    },
    "l_144": {
     "v3": "96%",
@@ -2029,38 +3025,38 @@
    },
    "l_64": {
     "v3": "56.34%",
-    "o4": "59.34%",
-    "ruling": "occupant-sensible"
+    "o4": "59.91%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "19.13%",
-    "o4": "17.82%",
-    "ruling": "occupant-sensible"
+    "o4": "17.57%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "5.74%",
-    "o4": "5.34%",
-    "ruling": "occupant-sensible"
+    "o4": "5.27%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "15.30%",
-    "o4": "14.25%",
-    "ruling": "occupant-sensible"
+    "o4": "14.05%",
+    "ruling": "seasonal-lighting"
    },
    "l_69": {
     "v3": "3.48%",
-    "o4": "3.25%",
-    "ruling": "occupant-sensible"
+    "o4": "3.20%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-38.10%",
-    "o4": "-38.21%",
-    "ruling": "occupant-sensible"
+    "o4": "-38.19%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-61.90%",
-    "o4": "-61.79%",
-    "ruling": "occupant-sensible"
+    "o4": "-61.81%",
+    "ruling": "seasonal-lighting"
    },
    "m_10": {
     "v3": "40%",
@@ -2074,13 +3070,18 @@
    },
    "m_124": {
     "v3": "219",
-    "o4": "198",
-    "ruling": "occupant-sensible"
+    "o4": "199",
+    "ruling": "seasonal-lighting"
    },
    "m_129": {
     "v3": "215,745.36",
-    "o4": "183,557.55",
-    "ruling": "occupant-sensible"
+    "o4": "181,096.10",
+    "ruling": "seasonal-lighting"
+   },
+   "m_131": {
+    "v3": "8.03",
+    "o4": "8.21",
+    "ruling": "seasonal-lighting"
    },
    "m_38": {
     "v3": "42%",
@@ -2089,60 +3090,75 @@
    }
   },
   "06-apartment-necb-mid-rise.csv": {
+   "d_114": {
+    "v3": "14,584.47",
+    "o4": "14,343.09",
+    "ruling": "seasonal-lighting"
+   },
    "d_117": {
     "v3": "33,624.21",
-    "o4": "29,071.90",
-    "ruling": "occupant-sensible"
+    "o4": "28,700.32",
+    "ruling": "seasonal-lighting"
    },
    "d_122": {
     "v3": "25,716.43",
-    "o4": "25,712.57",
-    "ruling": "occupant-sensible"
+    "o4": "25,712.12",
+    "ruling": "seasonal-lighting"
    },
    "d_123": {
     "v3": "2,332.14",
-    "o4": "2,267.36",
-    "ruling": "occupant-sensible"
+    "o4": "2,246.26",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "44,882.25",
+    "o4": "44,139.44",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "24,248.60",
+    "o4": "23,505.78",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "113,292.04",
-    "o4": "98,204.64",
-    "ruling": "occupant-sensible"
+    "o4": "96,957.32",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "5.42",
-    "o4": "4.70",
-    "ruling": "occupant-sensible"
+    "o4": "4.64",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "2,155.14",
-    "o4": "2,023.25",
-    "ruling": "occupant-sensible"
+    "o4": "2,000.51",
+    "ruling": "seasonal-lighting"
    },
    "d_135": {
     "v3": "224,815.99",
-    "o4": "220,263.68",
-    "ruling": "occupant-sensible"
+    "o4": "219,149.28",
+    "ruling": "seasonal-lighting"
    },
    "d_136": {
     "v3": "194,518.20",
-    "o4": "189,965.89",
-    "ruling": "occupant-sensible"
+    "o4": "189,352.93",
+    "ruling": "seasonal-lighting"
    },
    "d_139": {
     "v3": "45.31",
-    "o4": "43.72",
-    "ruling": "occupant-sensible"
+    "o4": "43.48",
+    "ruling": "seasonal-lighting"
    },
    "d_141": {
     "v3": "$29226.08",
-    "o4": "$28634.28",
-    "ruling": "occupant-sensible"
+    "o4": "$28489.41",
+    "ruling": "seasonal-lighting"
    },
    "d_143": {
     "v3": "236.7",
-    "o4": "235.3",
-    "ruling": "occupant-sensible"
+    "o4": "234.9",
+    "ruling": "seasonal-lighting"
    },
    "d_144": {
     "v3": "55%",
@@ -2151,18 +3167,18 @@
    },
    "d_38": {
     "v3": "31.36",
-    "o4": "31.05",
-    "ruling": "occupant-sensible"
+    "o4": "31.01",
+    "ruling": "seasonal-lighting"
    },
    "d_41": {
     "v3": "2,134.84",
-    "o4": "2,139.02",
-    "ruling": "occupant-sensible"
+    "o4": "2,137.90",
+    "ruling": "seasonal-lighting"
    },
    "e_10": {
     "v3": "236.7",
-    "o4": "235.3",
-    "ruling": "occupant-sensible"
+    "o4": "234.9",
+    "ruling": "seasonal-lighting"
    },
    "e_6": {
     "v3": "42.0",
@@ -2174,80 +3190,110 @@
     "o4": "30.9",
     "ruling": "occupant-sensible"
    },
+   "e_80": {
+    "v3": "154,562.06",
+    "o4": "156,419.10",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "154,562.06",
+    "o4": "156,419.10",
+    "ruling": "seasonal-lighting"
+   },
    "f_117": {
     "v3": "14.09",
-    "o4": "12.18",
-    "ruling": "occupant-sensible"
+    "o4": "12.03",
+    "ruling": "seasonal-lighting"
    },
    "g_38": {
     "v3": "13.14",
-    "o4": "13.01",
-    "ruling": "occupant-sensible"
+    "o4": "13.00",
+    "ruling": "seasonal-lighting"
+   },
+   "g_81": {
+    "v3": "65.28%",
+    "o4": "64.66%",
+    "ruling": "seasonal-lighting"
    },
    "h_10": {
     "v3": "105.8",
-    "o4": "103.9",
-    "ruling": "occupant-sensible"
+    "o4": "103.6",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "18.81",
+    "o4": "18.50",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "10.16",
+    "o4": "9.85",
+    "ruling": "seasonal-lighting"
    },
    "h_129": {
     "v3": "47.48",
-    "o4": "41.16",
-    "ruling": "occupant-sensible"
+    "o4": "40.64",
+    "ruling": "seasonal-lighting"
    },
    "h_130": {
     "v3": "5.31",
-    "o4": "4.59",
-    "ruling": "occupant-sensible"
+    "o4": "4.53",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "0.90",
-    "o4": "0.85",
-    "ruling": "occupant-sensible"
+    "o4": "0.84",
+    "ruling": "seasonal-lighting"
    },
    "h_135": {
     "v3": "94.22",
-    "o4": "92.32",
-    "ruling": "occupant-sensible"
+    "o4": "91.85",
+    "ruling": "seasonal-lighting"
    },
    "h_136": {
     "v3": "81.52",
-    "o4": "79.62",
-    "ruling": "occupant-sensible"
+    "o4": "79.36",
+    "ruling": "seasonal-lighting"
    },
    "h_139": {
     "v3": "12.88",
-    "o4": "12.43",
-    "ruling": "occupant-sensible"
+    "o4": "12.36",
+    "ruling": "seasonal-lighting"
    },
    "h_141": {
     "v3": "$25287.37",
-    "o4": "$24695.57",
-    "ruling": "occupant-sensible"
+    "o4": "$24615.88",
+    "ruling": "seasonal-lighting"
+   },
+   "h_142": {
+    "v3": "12.69",
+    "o4": "12.91",
+    "ruling": "seasonal-lighting"
    },
    "h_143": {
     "v3": "105.8",
-    "o4": "103.9",
-    "ruling": "occupant-sensible"
+    "o4": "103.6",
+    "ruling": "seasonal-lighting"
    },
    "h_144": {
     "v3": "103%",
-    "o4": "101%",
-    "ruling": "occupant-sensible"
+    "o4": "100%",
+    "ruling": "seasonal-lighting"
    },
    "h_27": {
     "v3": "194,518.20",
-    "o4": "189,965.89",
-    "ruling": "occupant-sensible"
+    "o4": "189,352.93",
+    "ruling": "seasonal-lighting"
    },
    "h_33": {
     "v3": "678.34",
-    "o4": "661.96",
-    "ruling": "occupant-sensible"
+    "o4": "659.75",
+    "ruling": "seasonal-lighting"
    },
    "h_34": {
     "v3": "2,139.45",
-    "o4": "2,100.87",
-    "ruling": "occupant-sensible"
+    "o4": "2,095.68",
+    "ruling": "seasonal-lighting"
    },
    "h_6": {
     "v3": "21.1",
@@ -2261,250 +3307,330 @@
    },
    "i_38": {
     "v3": "657.07",
-    "o4": "650.68",
-    "ruling": "occupant-sensible"
+    "o4": "649.82",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "21,044.52",
+    "o4": "22,901.57",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "98,207.76",
+    "o4": "100,064.81",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "146,739.56",
+    "o4": "148,596.60",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "61,824.82",
+    "o4": "62,567.64",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "100,896.22",
+    "o4": "101,134.95",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "92,737.23",
+    "o4": "93,851.46",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.58",
-    "o4": "0.51",
-    "ruling": "occupant-sensible"
+    "o4": "0.50",
+    "ruling": "seasonal-lighting"
    },
    "j_27": {
     "v3": "130,492.20",
-    "o4": "125,939.89",
-    "ruling": "occupant-sensible"
+    "o4": "125,326.93",
+    "ruling": "seasonal-lighting"
    },
    "j_32": {
     "v3": "252,455.11",
-    "o4": "247,902.80",
-    "ruling": "occupant-sensible"
+    "o4": "247,289.84",
+    "ruling": "seasonal-lighting"
    },
    "j_34": {
     "v3": "5.75",
-    "o4": "5.61",
-    "ruling": "occupant-sensible"
+    "o4": "5.59",
+    "ruling": "seasonal-lighting"
    },
    "j_35": {
     "v3": "105.81",
-    "o4": "103.90",
-    "ruling": "occupant-sensible"
+    "o4": "103.64",
+    "ruling": "seasonal-lighting"
    },
    "j_36": {
     "v3": "105.81",
-    "o4": "103.90",
-    "ruling": "occupant-sensible"
+    "o4": "103.64",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "27.72%",
+    "o4": "27.37%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "23.90%",
+    "o4": "23.60%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "14.34%",
+    "o4": "15.41%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "28.68%",
+    "o4": "28.32%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_69": {
+    "v3": "5.36%",
+    "o4": "5.29%",
+    "ruling": "seasonal-lighting"
    },
    "k_101": {
     "v3": "1,154.63",
-    "o4": "1,022.90",
-    "ruling": "occupant-sensible"
+    "o4": "1,000.17",
+    "ruling": "seasonal-lighting"
    },
    "k_103": {
     "v3": "1,000.50",
-    "o4": "1,000.35",
-    "ruling": "occupant-sensible"
+    "o4": "1,000.34",
+    "ruling": "seasonal-lighting"
    },
    "k_104": {
     "v3": "1,154.63",
-    "o4": "1,022.90",
-    "ruling": "occupant-sensible"
+    "o4": "1,000.17",
+    "ruling": "seasonal-lighting"
    },
    "k_27": {
     "v3": "8,742.98",
-    "o4": "8,437.97",
-    "ruling": "occupant-sensible"
+    "o4": "8,396.90",
+    "ruling": "seasonal-lighting"
    },
    "k_32": {
     "v3": "31,355.49",
-    "o4": "31,050.48",
-    "ruling": "occupant-sensible"
+    "o4": "31,009.41",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "39,017.46",
-    "o4": "33,242.88",
-    "ruling": "occupant-sensible"
+    "o4": "33,341.02",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "10,410.68",
-    "o4": "7,949.66",
-    "ruling": "occupant-sensible"
+    "o4": "7,604.39",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "6,246.41",
-    "o4": "4,769.80",
-    "ruling": "occupant-sensible"
+    "o4": "4,562.63",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "12,492.82",
-    "o4": "9,539.59",
-    "ruling": "occupant-sensible"
+    "o4": "9,125.27",
+    "ruling": "seasonal-lighting"
    },
    "k_69": {
     "v3": "2,333.70",
-    "o4": "1,782.03",
-    "ruling": "occupant-sensible"
+    "o4": "1,704.63",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "29,149.91",
-    "o4": "22,259.05",
-    "ruling": "occupant-sensible"
+    "o4": "21,292.29",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "70,501.07",
-    "o4": "57,283.96",
-    "ruling": "occupant-sensible"
+    "o4": "56,337.94",
+    "ruling": "seasonal-lighting"
    },
    "k_73": {
     "v3": "567.40",
-    "o4": "501.44",
-    "ruling": "occupant-sensible"
+    "o4": "490.86",
+    "ruling": "seasonal-lighting"
    },
    "k_74": {
     "v3": "14,351.99",
-    "o4": "12,683.41",
-    "ruling": "occupant-sensible"
+    "o4": "12,415.89",
+    "ruling": "seasonal-lighting"
    },
    "k_79": {
     "v3": "14,919.39",
-    "o4": "13,184.85",
-    "ruling": "occupant-sensible"
+    "o4": "12,906.75",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "580.67",
-    "o4": "515.67",
-    "ruling": "occupant-sensible"
+    "o4": "503.64",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "573.96",
-    "o4": "507.23",
-    "ruling": "occupant-sensible"
+    "o4": "496.53",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "1,154.63",
-    "o4": "1,022.90",
-    "ruling": "occupant-sensible"
+    "o4": "1,000.17",
+    "ruling": "seasonal-lighting"
+   },
+   "l_113": {
+    "v3": "30,297.78",
+    "o4": "29,796.34",
+    "ruling": "seasonal-lighting"
    },
    "l_116": {
     "v3": "77,335.69",
-    "o4": "66,865.37",
-    "ruling": "occupant-sensible"
+    "o4": "66,010.74",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "154,612.41",
-    "o4": "149,176.49",
-    "ruling": "occupant-sensible"
+    "o4": "148,372.67",
+    "ruling": "seasonal-lighting"
    },
    "l_144": {
     "v3": "98%",
-    "o4": "99%",
-    "ruling": "occupant-sensible"
+    "o4": "100%",
+    "ruling": "seasonal-lighting"
    },
    "l_64": {
     "v3": "55.34%",
-    "o4": "58.03%",
-    "ruling": "occupant-sensible"
+    "o4": "59.18%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "14.77%",
-    "o4": "13.88%",
-    "ruling": "occupant-sensible"
+    "o4": "13.50%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "8.86%",
-    "o4": "8.33%",
-    "ruling": "occupant-sensible"
+    "o4": "8.10%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "17.72%",
-    "o4": "16.65%",
-    "ruling": "occupant-sensible"
+    "o4": "16.20%",
+    "ruling": "seasonal-lighting"
    },
    "l_69": {
     "v3": "3.31%",
-    "o4": "3.11%",
-    "ruling": "occupant-sensible"
+    "o4": "3.03%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-50.29%",
-    "o4": "-50.41%",
-    "ruling": "occupant-sensible"
+    "o4": "-50.36%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-49.71%",
-    "o4": "-49.59%",
-    "ruling": "occupant-sensible"
+    "o4": "-49.64%",
+    "ruling": "seasonal-lighting"
    },
    "m_117": {
     "v3": "54%",
-    "o4": "51%",
-    "ruling": "occupant-sensible"
+    "o4": "50%",
+    "ruling": "seasonal-lighting"
    },
    "m_124": {
     "v3": "284",
-    "o4": "253",
-    "ruling": "occupant-sensible"
+    "o4": "258",
+    "ruling": "seasonal-lighting"
    },
    "m_129": {
     "v3": "110,959.90",
-    "o4": "95,937.28",
-    "ruling": "occupant-sensible"
+    "o4": "94,711.06",
+    "ruling": "seasonal-lighting"
+   },
+   "m_131": {
+    "v3": "1.92",
+    "o4": "1.95",
+    "ruling": "seasonal-lighting"
    }
   },
   "07-murb-necb-low-rise.csv": {
+   "d_114": {
+    "v3": "49,080.19",
+    "o4": "48,851.25",
+    "ruling": "seasonal-lighting"
+   },
    "d_117": {
     "v3": "71,080.76",
-    "o4": "62,459.85",
-    "ruling": "occupant-sensible"
+    "o4": "61,708.60",
+    "ruling": "seasonal-lighting"
    },
    "d_122": {
     "v3": "19,699.17",
-    "o4": "19,614.16",
-    "ruling": "occupant-sensible"
+    "o4": "19,604.68",
+    "ruling": "seasonal-lighting"
    },
    "d_123": {
     "v3": "1,850.73",
-    "o4": "1,813.54",
-    "ruling": "occupant-sensible"
+    "o4": "1,804.47",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "143,844.22",
+    "o4": "143,173.24",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "128,774.64",
+    "o4": "128,103.66",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "139,093.45",
-    "o4": "122,411.01",
-    "ruling": "occupant-sensible"
+    "o4": "120,951.43",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "4.86",
-    "o4": "4.28",
-    "ruling": "occupant-sensible"
+    "o4": "4.23",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "8,378.06",
-    "o4": "8,119.03",
-    "ruling": "occupant-sensible"
+    "o4": "8,087.04",
+    "ruling": "seasonal-lighting"
    },
    "d_135": {
     "v3": "453,415.98",
-    "o4": "444,795.07",
-    "ruling": "occupant-sensible"
+    "o4": "443,372.84",
+    "ruling": "seasonal-lighting"
    },
    "d_136": {
     "v3": "358,651.95",
-    "o4": "350,031.04",
-    "ruling": "occupant-sensible"
+    "o4": "349,050.85",
+    "ruling": "seasonal-lighting"
    },
    "d_139": {
     "v3": "61.24",
-    "o4": "59.49",
-    "ruling": "occupant-sensible"
+    "o4": "59.30",
+    "ruling": "seasonal-lighting"
    },
    "d_141": {
     "v3": "$58944.08",
-    "o4": "$57823.36",
-    "ruling": "occupant-sensible"
+    "o4": "$57638.47",
+    "ruling": "seasonal-lighting"
    },
    "d_143": {
     "v3": "219.5",
-    "o4": "218.3",
-    "ruling": "occupant-sensible"
+    "o4": "217.8",
+    "ruling": "seasonal-lighting"
    },
    "d_144": {
     "v3": "51%",
@@ -2513,18 +3639,18 @@
    },
    "d_38": {
     "v3": "30.47",
-    "o4": "29.89",
-    "ruling": "occupant-sensible"
+    "o4": "29.83",
+    "ruling": "seasonal-lighting"
    },
    "d_41": {
     "v3": "2,444.06",
-    "o4": "2,460.44",
-    "ruling": "occupant-sensible"
+    "o4": "2,458.09",
+    "ruling": "seasonal-lighting"
    },
    "e_10": {
     "v3": "219.5",
-    "o4": "218.3",
-    "ruling": "occupant-sensible"
+    "o4": "217.8",
+    "ruling": "seasonal-lighting"
    },
    "e_6": {
     "v3": "35.3",
@@ -2536,60 +3662,90 @@
     "o4": "24.2",
     "ruling": "occupant-sensible"
    },
+   "e_80": {
+    "v3": "223,486.33",
+    "o4": "225,163.78",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "223,486.33",
+    "o4": "225,163.78",
+    "ruling": "seasonal-lighting"
+   },
    "f_117": {
     "v3": "21.76",
-    "o4": "19.12",
-    "ruling": "occupant-sensible"
+    "o4": "18.89",
+    "ruling": "seasonal-lighting"
    },
    "g_38": {
     "v3": "9.33",
-    "o4": "9.15",
-    "ruling": "occupant-sensible"
+    "o4": "9.13",
+    "ruling": "seasonal-lighting"
+   },
+   "g_81": {
+    "v3": "85.06%",
+    "o4": "84.77%",
+    "ruling": "seasonal-lighting"
    },
    "h_10": {
     "v3": "108.5",
-    "o4": "105.8",
-    "ruling": "occupant-sensible"
+    "o4": "105.5",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "44.03",
+    "o4": "43.82",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "39.42",
+    "o4": "39.21",
+    "ruling": "seasonal-lighting"
    },
    "h_129": {
     "v3": "42.58",
-    "o4": "37.47",
-    "ruling": "occupant-sensible"
+    "o4": "37.02",
+    "ruling": "seasonal-lighting"
    },
    "h_130": {
     "v3": "4.80",
-    "o4": "4.21",
-    "ruling": "occupant-sensible"
+    "o4": "4.16",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "2.56",
-    "o4": "2.49",
-    "ruling": "occupant-sensible"
+    "o4": "2.48",
+    "ruling": "seasonal-lighting"
    },
    "h_135": {
     "v3": "138.79",
-    "o4": "136.15",
-    "ruling": "occupant-sensible"
+    "o4": "135.71",
+    "ruling": "seasonal-lighting"
    },
    "h_136": {
     "v3": "109.78",
-    "o4": "107.14",
-    "ruling": "occupant-sensible"
+    "o4": "106.84",
+    "ruling": "seasonal-lighting"
    },
    "h_139": {
     "v3": "17.41",
-    "o4": "16.91",
-    "ruling": "occupant-sensible"
+    "o4": "16.86",
+    "ruling": "seasonal-lighting"
    },
    "h_141": {
     "v3": "$46624.75",
-    "o4": "$45504.03",
-    "ruling": "occupant-sensible"
+    "o4": "$45376.61",
+    "ruling": "seasonal-lighting"
+   },
+   "h_142": {
+    "v3": "4.06",
+    "o4": "4.08",
+    "ruling": "seasonal-lighting"
    },
    "h_143": {
     "v3": "108.5",
-    "o4": "105.8",
-    "ruling": "occupant-sensible"
+    "o4": "105.5",
+    "ruling": "seasonal-lighting"
    },
    "h_144": {
     "v3": "104%",
@@ -2598,18 +3754,18 @@
    },
    "h_27": {
     "v3": "358,651.95",
-    "o4": "350,031.04",
-    "ruling": "occupant-sensible"
+    "o4": "349,050.85",
+    "ruling": "seasonal-lighting"
    },
    "h_33": {
     "v3": "1,056.38",
-    "o4": "1,025.34",
-    "ruling": "occupant-sensible"
+    "o4": "1,021.81",
+    "ruling": "seasonal-lighting"
    },
    "h_34": {
     "v3": "3,474.79",
-    "o4": "3,390.27",
-    "ruling": "occupant-sensible"
+    "o4": "3,380.66",
+    "ruling": "seasonal-lighting"
    },
    "h_6": {
     "v3": "16.3",
@@ -2623,138 +3779,198 @@
    },
    "i_38": {
     "v3": "466.30",
-    "o4": "457.46",
-    "ruling": "occupant-sensible"
+    "o4": "456.46",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "19,209.96",
+    "o4": "20,887.41",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "160,083.00",
+    "o4": "161,760.45",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "210,615.78",
+    "o4": "212,293.23",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "89,394.53",
+    "o4": "90,065.51",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "190,099.86",
+    "o4": "190,862.85",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "134,091.80",
+    "o4": "135,098.27",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.81",
-    "o4": "0.74",
-    "ruling": "occupant-sensible"
+    "o4": "0.73",
+    "ruling": "seasonal-lighting"
    },
    "j_27": {
     "v3": "297,661.10",
-    "o4": "289,040.19",
-    "ruling": "occupant-sensible"
+    "o4": "288,060.00",
+    "ruling": "seasonal-lighting"
    },
    "j_32": {
     "v3": "354,428.71",
-    "o4": "345,807.80",
-    "ruling": "occupant-sensible"
+    "o4": "344,827.60",
+    "ruling": "seasonal-lighting"
    },
    "j_34": {
     "v3": "10.36",
-    "o4": "10.05",
-    "ruling": "occupant-sensible"
+    "o4": "10.02",
+    "ruling": "seasonal-lighting"
    },
    "j_35": {
     "v3": "108.49",
-    "o4": "105.85",
-    "ruling": "occupant-sensible"
+    "o4": "105.55",
+    "ruling": "seasonal-lighting"
    },
    "j_36": {
     "v3": "108.49",
-    "o4": "105.85",
-    "ruling": "occupant-sensible"
+    "o4": "105.55",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "22.26%",
+    "o4": "22.08%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "30.40%",
+    "o4": "30.16%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "9.12%",
+    "o4": "9.84%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "36.48%",
+    "o4": "36.20%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_69": {
+    "v3": "1.74%",
+    "o4": "1.72%",
+    "ruling": "seasonal-lighting"
    },
    "k_101": {
     "v3": "2,554.48",
-    "o4": "2,320.58",
-    "ruling": "occupant-sensible"
+    "o4": "2,291.39",
+    "ruling": "seasonal-lighting"
    },
    "k_103": {
     "v3": "5,823.59",
-    "o4": "5,798.45",
-    "ruling": "occupant-sensible"
+    "o4": "5,795.65",
+    "ruling": "seasonal-lighting"
    },
    "k_104": {
     "v3": "2,554.48",
-    "o4": "2,320.58",
-    "ruling": "occupant-sensible"
+    "o4": "2,291.39",
+    "ruling": "seasonal-lighting"
    },
    "k_27": {
     "v3": "19,943.29",
-    "o4": "19,365.69",
-    "ruling": "occupant-sensible"
+    "o4": "19,300.02",
+    "ruling": "seasonal-lighting"
    },
    "k_32": {
     "v3": "30,468.28",
-    "o4": "29,890.68",
-    "ruling": "occupant-sensible"
+    "o4": "29,825.01",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "36,700.09",
-    "o4": "32,247.66",
-    "ruling": "occupant-sensible"
+    "o4": "32,051.54",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "19,384.06",
-    "o4": "15,641.86",
-    "ruling": "occupant-sensible"
+    "o4": "15,266.85",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "5,815.22",
-    "o4": "4,692.56",
-    "ruling": "occupant-sensible"
+    "o4": "4,580.06",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "23,260.87",
-    "o4": "18,770.23",
-    "ruling": "occupant-sensible"
+    "o4": "18,320.22",
+    "ruling": "seasonal-lighting"
    },
    "k_69": {
     "v3": "1,107.81",
-    "o4": "893.94",
-    "ruling": "occupant-sensible"
+    "o4": "872.51",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "48,460.14",
-    "o4": "39,104.64",
-    "ruling": "occupant-sensible"
+    "o4": "38,167.13",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "86,268.04",
-    "o4": "72,246.24",
-    "ruling": "occupant-sensible"
+    "o4": "71,091.18",
+    "ruling": "seasonal-lighting"
    },
    "k_73": {
     "v3": "1,102.37",
-    "o4": "999.18",
-    "ruling": "occupant-sensible"
+    "o4": "987.47",
+    "ruling": "seasonal-lighting"
    },
    "k_74": {
     "v3": "23,645.80",
-    "o4": "21,432.40",
-    "ruling": "occupant-sensible"
+    "o4": "21,181.07",
+    "ruling": "seasonal-lighting"
    },
    "k_79": {
     "v3": "24,748.17",
-    "o4": "22,431.58",
-    "ruling": "occupant-sensible"
+    "o4": "22,168.53",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "1,416.02",
-    "o4": "1,288.69",
-    "ruling": "occupant-sensible"
+    "o4": "1,271.59",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "1,138.46",
-    "o4": "1,031.89",
-    "ruling": "occupant-sensible"
+    "o4": "1,019.79",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "2,554.48",
-    "o4": "2,320.58",
-    "ruling": "occupant-sensible"
+    "o4": "2,291.39",
+    "ruling": "seasonal-lighting"
+   },
+   "l_113": {
+    "v3": "94,764.03",
+    "o4": "94,321.99",
+    "ruling": "seasonal-lighting"
    },
    "l_114": {
     "v3": "66,161.97",
-    "o4": "58,137.63",
-    "ruling": "occupant-sensible"
+    "o4": "57,438.36",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "208,969.21",
-    "o4": "202,979.08",
-    "ruling": "occupant-sensible"
+    "o4": "202,342.19",
+    "ruling": "seasonal-lighting"
    },
    "l_144": {
     "v3": "96%",
@@ -2763,48 +3979,53 @@
    },
    "l_64": {
     "v3": "42.54%",
-    "o4": "44.64%",
-    "ruling": "occupant-sensible"
+    "o4": "45.09%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "22.47%",
-    "o4": "21.65%",
-    "ruling": "occupant-sensible"
+    "o4": "21.48%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "6.74%",
-    "o4": "6.50%",
-    "ruling": "occupant-sensible"
+    "o4": "6.44%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "26.96%",
-    "o4": "25.98%",
-    "ruling": "occupant-sensible"
+    "o4": "25.77%",
+    "ruling": "seasonal-lighting"
    },
    "l_69": {
     "v3": "1.28%",
-    "o4": "1.24%",
-    "ruling": "occupant-sensible"
+    "o4": "1.23%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-55.43%",
-    "o4": "-55.53%",
-    "ruling": "occupant-sensible"
+    "o4": "-55.49%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-44.57%",
-    "o4": "-44.47%",
-    "ruling": "occupant-sensible"
+    "o4": "-44.51%",
+    "ruling": "seasonal-lighting"
+   },
+   "m_117": {
+    "v3": "39%",
+    "o4": "38%",
+    "ruling": "seasonal-lighting"
    },
    "m_124": {
     "v3": "206",
-    "o4": "190",
-    "ruling": "occupant-sensible"
+    "o4": "191",
+    "ruling": "seasonal-lighting"
    },
    "m_129": {
     "v3": "137,242.73",
-    "o4": "120,597.47",
-    "ruling": "occupant-sensible"
+    "o4": "119,146.96",
+    "ruling": "seasonal-lighting"
    },
    "m_8": {
     "v3": "37%",
@@ -2813,55 +4034,70 @@
    }
   },
   "08-murb-necb-mid-rise.csv": {
+   "d_114": {
+    "v3": "46,142.76",
+    "o4": "45,604.51",
+    "ruling": "seasonal-lighting"
+   },
    "d_117": {
     "v3": "172,733.26",
-    "o4": "151,623.78",
-    "ruling": "occupant-sensible"
+    "o4": "149,786.25",
+    "ruling": "seasonal-lighting"
    },
    "d_123": {
     "v3": "3,734.03",
-    "o4": "3,678.78",
-    "ruling": "occupant-sensible"
+    "o4": "3,671.58",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "96,018.47",
+    "o4": "94,898.42",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "67,138.19",
+    "o4": "66,018.14",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "190,441.40",
-    "o4": "167,568.92",
-    "ruling": "occupant-sensible"
+    "o4": "165,575.54",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "4.50",
-    "o4": "3.96",
-    "ruling": "occupant-sensible"
+    "o4": "3.92",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "7,935.28",
-    "o4": "7,512.36",
-    "ruling": "occupant-sensible"
+    "o4": "7,466.37",
+    "ruling": "seasonal-lighting"
    },
    "d_135": {
     "v3": "532,975.23",
-    "o4": "511,865.75",
-    "ruling": "occupant-sensible"
+    "o4": "508,908.17",
+    "ruling": "seasonal-lighting"
    },
    "d_136": {
     "v3": "483,099.52",
-    "o4": "461,990.04",
-    "ruling": "occupant-sensible"
+    "o4": "459,614.26",
+    "ruling": "seasonal-lighting"
    },
    "d_139": {
     "v3": "91.35",
-    "o4": "88.43",
-    "ruling": "occupant-sensible"
+    "o4": "88.13",
+    "ruling": "seasonal-lighting"
    },
    "d_141": {
     "v3": "$69286.78",
-    "o4": "$66542.55",
-    "ruling": "occupant-sensible"
+    "o4": "$66158.06",
+    "ruling": "seasonal-lighting"
    },
    "d_143": {
     "v3": "229.8",
-    "o4": "228.8",
-    "ruling": "occupant-sensible"
+    "o4": "228.5",
+    "ruling": "seasonal-lighting"
    },
    "d_144": {
     "v3": "43%",
@@ -2875,18 +4111,18 @@
    },
    "d_38": {
     "v3": "63.68",
-    "o4": "62.60",
-    "ruling": "occupant-sensible"
+    "o4": "62.48",
+    "ruling": "seasonal-lighting"
    },
    "d_41": {
     "v3": "3,662.79",
-    "o4": "3,700.27",
-    "ruling": "occupant-sensible"
+    "o4": "3,700.24",
+    "ruling": "seasonal-lighting"
    },
    "e_10": {
     "v3": "229.8",
-    "o4": "228.8",
-    "ruling": "occupant-sensible"
+    "o4": "228.5",
+    "ruling": "seasonal-lighting"
    },
    "e_6": {
     "v3": "39.4",
@@ -2898,60 +4134,90 @@
     "o4": "28.3",
     "ruling": "occupant-sensible"
    },
+   "e_80": {
+    "v3": "281,789.49",
+    "o4": "283,656.25",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "281,789.49",
+    "o4": "283,656.25",
+    "ruling": "seasonal-lighting"
+   },
    "f_117": {
     "v3": "35.79",
-    "o4": "31.42",
-    "ruling": "occupant-sensible"
+    "o4": "31.04",
+    "ruling": "seasonal-lighting"
    },
    "g_38": {
     "v3": "13.20",
-    "o4": "12.97",
-    "ruling": "occupant-sensible"
+    "o4": "12.95",
+    "ruling": "seasonal-lighting"
+   },
+   "g_81": {
+    "v3": "80.69%",
+    "o4": "80.39%",
+    "ruling": "seasonal-lighting"
    },
    "h_10": {
     "v3": "129.9",
-    "o4": "125.5",
-    "ruling": "occupant-sensible"
+    "o4": "125.0",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "19.90",
+    "o4": "19.66",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "13.91",
+    "o4": "13.68",
+    "ruling": "seasonal-lighting"
    },
    "h_129": {
     "v3": "39.46",
-    "o4": "34.72",
-    "ruling": "occupant-sensible"
+    "o4": "34.31",
+    "ruling": "seasonal-lighting"
    },
    "h_130": {
     "v3": "4.42",
-    "o4": "3.88",
-    "ruling": "occupant-sensible"
+    "o4": "3.83",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "1.64",
-    "o4": "1.56",
-    "ruling": "occupant-sensible"
+    "o4": "1.55",
+    "ruling": "seasonal-lighting"
    },
    "h_135": {
     "v3": "110.44",
-    "o4": "106.06",
-    "ruling": "occupant-sensible"
+    "o4": "105.45",
+    "ruling": "seasonal-lighting"
    },
    "h_136": {
     "v3": "100.10",
-    "o4": "95.73",
-    "ruling": "occupant-sensible"
+    "o4": "95.24",
+    "ruling": "seasonal-lighting"
    },
    "h_139": {
     "v3": "25.97",
-    "o4": "25.14",
-    "ruling": "occupant-sensible"
+    "o4": "25.06",
+    "ruling": "seasonal-lighting"
    },
    "h_141": {
     "v3": "$62802.94",
-    "o4": "$60058.70",
-    "ruling": "occupant-sensible"
+    "o4": "$59749.85",
+    "ruling": "seasonal-lighting"
+   },
+   "h_142": {
+    "v3": "7.71",
+    "o4": "7.80",
+    "ruling": "seasonal-lighting"
    },
    "h_143": {
     "v3": "129.9",
-    "o4": "125.5",
-    "ruling": "occupant-sensible"
+    "o4": "125.0",
+    "ruling": "seasonal-lighting"
    },
    "h_144": {
     "v3": "108%",
@@ -2960,198 +4226,258 @@
    },
    "h_27": {
     "v3": "483,099.52",
-    "o4": "461,990.04",
-    "ruling": "occupant-sensible"
+    "o4": "459,614.26",
+    "ruling": "seasonal-lighting"
    },
    "h_33": {
     "v3": "1,923.71",
-    "o4": "1,847.72",
-    "ruling": "occupant-sensible"
+    "o4": "1,839.17",
+    "ruling": "seasonal-lighting"
    },
    "h_34": {
     "v3": "3,072.18",
-    "o4": "2,968.70",
-    "ruling": "occupant-sensible"
+    "o4": "2,957.06",
+    "ruling": "seasonal-lighting"
    },
    "h_6": {
     "v3": "21.2",
-    "o4": "21.0",
-    "ruling": "occupant-sensible"
+    "o4": "20.9",
+    "ruling": "seasonal-lighting"
    },
    "h_8": {
     "v3": "13.2",
-    "o4": "13.0",
-    "ruling": "occupant-sensible"
+    "o4": "12.9",
+    "ruling": "seasonal-lighting"
    },
    "i_38": {
     "v3": "659.77",
-    "o4": "648.61",
-    "ruling": "occupant-sensible"
+    "o4": "647.36",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "21,282.66",
+    "o4": "23,149.42",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "177,355.50",
+    "o4": "179,222.26",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "260,212.34",
+    "o4": "262,079.10",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "169,073.70",
+    "o4": "170,193.75",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "227,372.70",
+    "o4": "228,036.08",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "112,715.80",
+    "o4": "113,462.50",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.97",
-    "o4": "0.88",
-    "ruling": "occupant-sensible"
+    "o4": "0.87",
+    "ruling": "seasonal-lighting"
    },
    "j_27": {
     "v3": "390,739.39",
-    "o4": "369,629.91",
-    "ruling": "occupant-sensible"
+    "o4": "367,254.13",
+    "ruling": "seasonal-lighting"
    },
    "j_32": {
     "v3": "626,725.23",
-    "o4": "605,615.75",
-    "ruling": "occupant-sensible"
+    "o4": "603,239.97",
+    "ruling": "seasonal-lighting"
    },
    "j_34": {
     "v3": "9.43",
-    "o4": "9.06",
-    "ruling": "occupant-sensible"
+    "o4": "9.02",
+    "ruling": "seasonal-lighting"
    },
    "j_35": {
     "v3": "129.86",
-    "o4": "125.49",
-    "ruling": "occupant-sensible"
+    "o4": "125.00",
+    "ruling": "seasonal-lighting"
    },
    "j_36": {
     "v3": "129.86",
-    "o4": "125.49",
-    "ruling": "occupant-sensible"
+    "o4": "125.00",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "27.02%",
+    "o4": "26.83%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "27.26%",
+    "o4": "27.07%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "8.18%",
+    "o4": "8.83%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "32.72%",
+    "o4": "32.48%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_69": {
+    "v3": "4.82%",
+    "o4": "4.79%",
+    "ruling": "seasonal-lighting"
    },
    "k_101": {
     "v3": "4,585.06",
-    "o4": "4,162.15",
-    "ruling": "occupant-sensible"
+    "o4": "4,116.16",
+    "ruling": "seasonal-lighting"
    },
    "k_104": {
     "v3": "4,585.06",
-    "o4": "4,162.15",
-    "ruling": "occupant-sensible"
+    "o4": "4,116.16",
+    "ruling": "seasonal-lighting"
    },
    "k_27": {
     "v3": "19,927.71",
-    "o4": "18,851.13",
-    "ruling": "occupant-sensible"
+    "o4": "18,729.96",
+    "ruling": "seasonal-lighting"
    },
    "k_32": {
     "v3": "63,680.62",
-    "o4": "62,604.04",
-    "ruling": "occupant-sensible"
+    "o4": "62,482.87",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "58,080.08",
-    "o4": "51,585.20",
-    "ruling": "occupant-sensible"
+    "o4": "51,265.19",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "21,085.09",
-    "o4": "16,609.92",
-    "ruling": "occupant-sensible"
+    "o4": "16,157.03",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "6,325.53",
-    "o4": "4,982.98",
-    "ruling": "occupant-sensible"
+    "o4": "4,847.11",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "25,302.11",
-    "o4": "19,931.91",
-    "ruling": "occupant-sensible"
+    "o4": "19,388.44",
+    "ruling": "seasonal-lighting"
    },
    "k_69": {
     "v3": "3,729.15",
-    "o4": "2,937.66",
-    "ruling": "occupant-sensible"
+    "o4": "2,857.57",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "52,712.73",
-    "o4": "41,524.80",
-    "ruling": "occupant-sensible"
+    "o4": "40,392.58",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "114,521.97",
-    "o4": "96,047.67",
-    "ruling": "occupant-sensible"
+    "o4": "94,515.34",
+    "ruling": "seasonal-lighting"
    },
    "k_73": {
     "v3": "1,903.45",
-    "o4": "1,725.35",
-    "ruling": "occupant-sensible"
+    "o4": "1,706.75",
+    "ruling": "seasonal-lighting"
    },
    "k_74": {
     "v3": "40,582.34",
-    "o4": "36,785.19",
-    "ruling": "occupant-sensible"
+    "o4": "36,388.71",
+    "ruling": "seasonal-lighting"
    },
    "k_79": {
     "v3": "42,485.79",
-    "o4": "38,510.54",
-    "ruling": "occupant-sensible"
+    "o4": "38,095.47",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "1,980.43",
-    "o4": "1,801.22",
-    "ruling": "occupant-sensible"
+    "o4": "1,780.68",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "2,604.64",
-    "o4": "2,360.93",
-    "ruling": "occupant-sensible"
+    "o4": "2,335.48",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "4,585.06",
-    "o4": "4,162.15",
-    "ruling": "occupant-sensible"
+    "o4": "4,116.16",
+    "ruling": "seasonal-lighting"
+   },
+   "l_113": {
+    "v3": "49,875.71",
+    "o4": "49,293.91",
+    "ruling": "seasonal-lighting"
    },
    "l_114": {
     "v3": "13,974.12",
-    "o4": "12,266.36",
-    "ruling": "occupant-sensible"
+    "o4": "12,117.71",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "311,687.62",
-    "o4": "301,723.05",
-    "ruling": "occupant-sensible"
+    "o4": "300,699.50",
+    "ruling": "seasonal-lighting"
    },
    "l_144": {
     "v3": "93%",
-    "o4": "96%",
-    "ruling": "occupant-sensible"
+    "o4": "97%",
+    "ruling": "seasonal-lighting"
    },
    "l_64": {
     "v3": "50.72%",
-    "o4": "53.71%",
-    "ruling": "occupant-sensible"
+    "o4": "54.24%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "18.41%",
-    "o4": "17.29%",
-    "ruling": "occupant-sensible"
+    "o4": "17.09%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "5.52%",
-    "o4": "5.19%",
-    "ruling": "occupant-sensible"
+    "o4": "5.13%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "22.09%",
-    "o4": "20.75%",
-    "ruling": "occupant-sensible"
+    "o4": "20.51%",
+    "ruling": "seasonal-lighting"
    },
    "l_69": {
     "v3": "3.26%",
-    "o4": "3.06%",
-    "ruling": "occupant-sensible"
+    "o4": "3.02%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-43.19%",
-    "o4": "-43.28%",
-    "ruling": "occupant-sensible"
+    "o4": "-43.26%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-56.81%",
-    "o4": "-56.72%",
-    "ruling": "occupant-sensible"
+    "o4": "-56.74%",
+    "ruling": "seasonal-lighting"
    },
    "m_117": {
     "v3": "18%",
@@ -3160,13 +4486,18 @@
    },
    "m_124": {
     "v3": "227",
-    "o4": "214",
-    "ruling": "occupant-sensible"
+    "o4": "215",
+    "ruling": "seasonal-lighting"
    },
    "m_129": {
     "v3": "186,707.38",
-    "o4": "163,890.14",
-    "ruling": "occupant-sensible"
+    "o4": "161,903.96",
+    "ruling": "seasonal-lighting"
+   },
+   "m_131": {
+    "v3": "2.46",
+    "o4": "2.49",
+    "ruling": "seasonal-lighting"
    },
    "m_38": {
     "v3": "47%",
@@ -3175,60 +4506,75 @@
    }
   },
   "09-assembly-necb-recreation.csv": {
+   "d_114": {
+    "v3": "12,279.32",
+    "o4": "12,256.87",
+    "ruling": "seasonal-lighting"
+   },
    "d_117": {
     "v3": "7,341.81",
-    "o4": "6,651.80",
-    "ruling": "occupant-sensible"
+    "o4": "6,632.96",
+    "ruling": "seasonal-lighting"
    },
    "d_122": {
     "v3": "7,373.30",
-    "o4": "7,375.71",
-    "ruling": "occupant-sensible"
+    "o4": "7,375.70",
+    "ruling": "seasonal-lighting"
    },
    "d_123": {
     "v3": "82.74",
-    "o4": "51.62",
-    "ruling": "occupant-sensible"
+    "o4": "50.56",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "44,985.30",
+    "o4": "44,903.03",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "36,304.28",
+    "o4": "36,222.01",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "19,637.65",
-    "o4": "17,768.69",
-    "ruling": "occupant-sensible"
+    "o4": "17,717.46",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "4.25",
-    "o4": "3.84",
-    "ruling": "occupant-sensible"
+    "o4": "3.83",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "763.68",
-    "o4": "648.60",
-    "ruling": "occupant-sensible"
+    "o4": "645.68",
+    "ruling": "seasonal-lighting"
    },
    "d_135": {
     "v3": "77,313.44",
-    "o4": "76,623.43",
-    "ruling": "occupant-sensible"
+    "o4": "76,522.32",
+    "ruling": "seasonal-lighting"
    },
    "d_136": {
     "v3": "44,607.46",
-    "o4": "43,917.45",
-    "ruling": "occupant-sensible"
+    "o4": "43,876.16",
+    "ruling": "seasonal-lighting"
    },
    "d_139": {
     "v3": "11.18",
-    "o4": "10.63",
-    "ruling": "occupant-sensible"
+    "o4": "10.62",
+    "ruling": "seasonal-lighting"
    },
    "d_141": {
     "v3": "$10050.75",
-    "o4": "$9961.05",
-    "ruling": "occupant-sensible"
+    "o4": "$9947.90",
+    "ruling": "seasonal-lighting"
    },
    "d_143": {
     "v3": "319.4",
-    "o4": "315.9",
-    "ruling": "occupant-sensible"
+    "o4": "315.8",
+    "ruling": "seasonal-lighting"
    },
    "d_38": {
     "v3": "0.04",
@@ -3237,13 +4583,13 @@
    },
    "d_41": {
     "v3": "562.98",
-    "o4": "559.08",
-    "ruling": "occupant-sensible"
+    "o4": "558.93",
+    "ruling": "seasonal-lighting"
    },
    "e_10": {
     "v3": "319.4",
-    "o4": "315.9",
-    "ruling": "occupant-sensible"
+    "o4": "315.8",
+    "ruling": "seasonal-lighting"
    },
    "e_6": {
     "v3": "34.4",
@@ -3255,45 +4601,70 @@
     "o4": "21.2",
     "ruling": "occupant-sensible"
    },
+   "e_80": {
+    "v3": "52,801.64",
+    "o4": "52,938.76",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "52,801.64",
+    "o4": "52,938.76",
+    "ruling": "seasonal-lighting"
+   },
    "f_117": {
     "v3": "13.90",
-    "o4": "12.60",
-    "ruling": "occupant-sensible"
+    "o4": "12.56",
+    "ruling": "seasonal-lighting"
    },
    "g_38": {
     "v3": "0.08",
-    "o4": "-0.01",
-    "ruling": "occupant-sensible"
+    "o4": "-0.02",
+    "ruling": "seasonal-lighting"
+   },
+   "g_81": {
+    "v3": "94.60%",
+    "o4": "94.55%",
+    "ruling": "seasonal-lighting"
    },
    "h_10": {
     "v3": "1.2",
     "o4": "-0.2",
     "ruling": "occupant-sensible"
    },
+   "h_127": {
+    "v3": "85.20",
+    "o4": "85.04",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "68.76",
+    "o4": "68.60",
+    "ruling": "seasonal-lighting"
+   },
    "h_129": {
     "v3": "37.19",
-    "o4": "33.65",
-    "ruling": "occupant-sensible"
+    "o4": "33.56",
+    "ruling": "seasonal-lighting"
    },
    "h_130": {
     "v3": "4.23",
-    "o4": "3.83",
-    "ruling": "occupant-sensible"
+    "o4": "3.82",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "1.45",
-    "o4": "1.23",
-    "ruling": "occupant-sensible"
+    "o4": "1.22",
+    "ruling": "seasonal-lighting"
    },
    "h_135": {
     "v3": "146.43",
-    "o4": "145.12",
-    "ruling": "occupant-sensible"
+    "o4": "144.93",
+    "ruling": "seasonal-lighting"
    },
    "h_136": {
     "v3": "84.48",
-    "o4": "83.18",
-    "ruling": "occupant-sensible"
+    "o4": "83.10",
+    "ruling": "seasonal-lighting"
    },
    "h_139": {
     "v3": "3.18",
@@ -3302,8 +4673,13 @@
    },
    "h_141": {
     "v3": "$5798.97",
-    "o4": "$5709.27",
-    "ruling": "occupant-sensible"
+    "o4": "$5703.90",
+    "ruling": "seasonal-lighting"
+   },
+   "h_142": {
+    "v3": "11.76",
+    "o4": "11.78",
+    "ruling": "seasonal-lighting"
    },
    "h_143": {
     "v3": "1.2",
@@ -3312,18 +4688,18 @@
    },
    "h_27": {
     "v3": "44,607.46",
-    "o4": "43,917.45",
-    "ruling": "occupant-sensible"
+    "o4": "43,876.16",
+    "ruling": "seasonal-lighting"
    },
    "h_33": {
     "v3": "-156.21",
-    "o4": "-158.70",
-    "ruling": "occupant-sensible"
+    "o4": "-158.85",
+    "ruling": "seasonal-lighting"
    },
    "h_34": {
     "v3": "6.07",
-    "o4": "-0.83",
-    "ruling": "occupant-sensible"
+    "o4": "-1.24",
+    "ruling": "seasonal-lighting"
    },
    "h_6": {
     "v3": "6.9",
@@ -3337,8 +4713,38 @@
    },
    "i_38": {
     "v3": "3.85",
-    "o4": "-0.52",
-    "ruling": "occupant-sensible"
+    "o4": "-0.79",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "1,552.32",
+    "o4": "1,689.44",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "13,970.88",
+    "o4": "14,108.00",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "36,947.96",
+    "o4": "37,085.08",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "31,680.98",
+    "o4": "31,763.26",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "49,950.45",
+    "o4": "50,054.09",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "21,120.66",
+    "o4": "21,175.50",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.29",
@@ -3347,13 +4753,13 @@
    },
    "j_27": {
     "v3": "607.46",
-    "o4": "-82.55",
-    "ruling": "occupant-sensible"
+    "o4": "-123.84",
+    "ruling": "seasonal-lighting"
    },
    "j_32": {
     "v3": "607.46",
-    "o4": "-82.55",
-    "ruling": "occupant-sensible"
+    "o4": "-123.84",
+    "ruling": "seasonal-lighting"
    },
    "j_34": {
     "v3": "-1.56",
@@ -3362,18 +4768,38 @@
    },
    "j_35": {
     "v3": "1.15",
-    "o4": "-0.16",
-    "ruling": "occupant-sensible"
+    "o4": "-0.23",
+    "ruling": "seasonal-lighting"
    },
    "j_36": {
     "v3": "1.15",
-    "o4": "-0.16",
-    "ruling": "occupant-sensible"
+    "o4": "-0.23",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "62.19%",
+    "o4": "61.96%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "19.61%",
+    "o4": "19.53%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "4.20%",
+    "o4": "4.56%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "14.00%",
+    "o4": "13.95%",
+    "ruling": "seasonal-lighting"
    },
    "k_101": {
     "v3": "289.74",
-    "o4": "174.51",
-    "ruling": "occupant-sensible"
+    "o4": "171.59",
+    "ruling": "seasonal-lighting"
    },
    "k_103": {
     "v3": "473.94",
@@ -3382,83 +4808,88 @@
    },
    "k_104": {
     "v3": "289.74",
-    "o4": "174.51",
-    "ruling": "occupant-sensible"
+    "o4": "171.59",
+    "ruling": "seasonal-lighting"
    },
    "k_27": {
     "v3": "40.70",
-    "o4": "-5.53",
-    "ruling": "occupant-sensible"
+    "o4": "-8.30",
+    "ruling": "seasonal-lighting"
    },
    "k_32": {
     "v3": "40.70",
-    "o4": "-5.53",
-    "ruling": "occupant-sensible"
+    "o4": "-8.30",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "9,720.04",
-    "o4": "8,961.93",
-    "ruling": "occupant-sensible"
+    "o4": "8,929.69",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "828.66",
-    "o4": "348.77",
-    "ruling": "occupant-sensible"
+    "o4": "341.37",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "177.57",
-    "o4": "74.74",
-    "ruling": "occupant-sensible"
+    "o4": "73.15",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "591.90",
-    "o4": "249.12",
-    "ruling": "occupant-sensible"
+    "o4": "243.84",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "1,598.12",
-    "o4": "672.64",
-    "ruling": "occupant-sensible"
+    "o4": "658.36",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "11,318.16",
-    "o4": "9,634.56",
-    "ruling": "occupant-sensible"
+    "o4": "9,588.06",
+    "ruling": "seasonal-lighting"
    },
    "k_77": {
     "v3": "182.51",
-    "o4": "109.81",
-    "ruling": "occupant-sensible"
+    "o4": "108.02",
+    "ruling": "seasonal-lighting"
    },
    "k_79": {
     "v3": "182.51",
-    "o4": "109.81",
-    "ruling": "occupant-sensible"
+    "o4": "108.02",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "268.47",
-    "o4": "161.76",
-    "ruling": "occupant-sensible"
+    "o4": "159.04",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "21.27",
-    "o4": "12.75",
-    "ruling": "occupant-sensible"
+    "o4": "12.55",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "289.74",
-    "o4": "174.51",
-    "ruling": "occupant-sensible"
+    "o4": "171.59",
+    "ruling": "seasonal-lighting"
+   },
+   "l_113": {
+    "v3": "32,705.98",
+    "o4": "32,646.16",
+    "ruling": "seasonal-lighting"
    },
    "l_114": {
     "v3": "12,213.10",
-    "o4": "11,065.27",
-    "ruling": "occupant-sensible"
+    "o4": "11,033.94",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "38,152.73",
-    "o4": "36,263.26",
-    "ruling": "occupant-sensible"
+    "o4": "36,233.34",
+    "ruling": "seasonal-lighting"
    },
    "l_144": {
     "v3": "0%",
@@ -3467,23 +4898,23 @@
    },
    "l_64": {
     "v3": "85.88%",
-    "o4": "93.02%",
-    "ruling": "occupant-sensible"
+    "o4": "93.13%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "7.32%",
-    "o4": "3.62%",
-    "ruling": "occupant-sensible"
+    "o4": "3.56%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "1.57%",
-    "o4": "0.78%",
-    "ruling": "occupant-sensible"
+    "o4": "0.76%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "5.23%",
-    "o4": "2.59%",
-    "ruling": "occupant-sensible"
+    "o4": "2.54%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-92.66%",
@@ -3497,25 +4928,30 @@
    },
    "m_117": {
     "v3": "323%",
-    "o4": "328%",
-    "ruling": "occupant-sensible"
+    "o4": "329%",
+    "ruling": "seasonal-lighting"
    },
    "m_124": {
     "v3": "132",
-    "o4": "147",
-    "ruling": "occupant-sensible"
+    "o4": "146",
+    "ruling": "seasonal-lighting"
    },
    "m_129": {
     "v3": "19,554.91",
-    "o4": "17,717.07",
-    "ruling": "occupant-sensible"
+    "o4": "17,666.90",
+    "ruling": "seasonal-lighting"
    }
   },
   "10-residence-sb12-duplex-f280.csv": {
+   "d_114": {
+    "v3": "7,114.19",
+    "o4": "7,088.74",
+    "ruling": "seasonal-lighting"
+   },
    "d_117": {
     "v3": "2,577.19",
-    "o4": "2,448.91",
-    "ruling": "occupant-sensible"
+    "o4": "2,356.80",
+    "ruling": "seasonal-lighting"
    },
    "d_122": {
     "v3": "194.70",
@@ -3524,43 +4960,53 @@
    },
    "d_123": {
     "v3": "54.15",
-    "o4": "53.19",
-    "ruling": "occupant-sensible"
+    "o4": "52.51",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "20,850.27",
+    "o4": "20,775.68",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "20,118.75",
+    "o4": "20,044.17",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "5,030.18",
-    "o4": "4,781.54",
-    "ruling": "occupant-sensible"
+    "o4": "4,603.02",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "1.22",
-    "o4": "1.16",
-    "ruling": "occupant-sensible"
+    "o4": "1.11",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "657.93",
-    "o4": "636.31",
-    "ruling": "occupant-sensible"
+    "o4": "623.29",
+    "ruling": "seasonal-lighting"
    },
    "d_135": {
     "v3": "43,978.86",
-    "o4": "43,850.58",
-    "ruling": "occupant-sensible"
+    "o4": "43,683.90",
+    "ruling": "seasonal-lighting"
    },
    "d_136": {
     "v3": "30,242.79",
-    "o4": "30,114.51",
-    "ruling": "occupant-sensible"
+    "o4": "29,996.95",
+    "ruling": "seasonal-lighting"
    },
    "d_139": {
     "v3": "5.84",
-    "o4": "5.82",
-    "ruling": "occupant-sensible"
+    "o4": "5.80",
+    "ruling": "seasonal-lighting"
    },
    "d_141": {
     "v3": "$5717.25",
-    "o4": "$5700.58",
-    "ruling": "occupant-sensible"
+    "o4": "$5678.91",
+    "ruling": "seasonal-lighting"
    },
    "d_143": {
     "v3": "-11.8",
@@ -3569,58 +5015,83 @@
    },
    "d_38": {
     "v3": "0.42",
-    "o4": "0.41",
-    "ruling": "occupant-sensible"
+    "o4": "0.40",
+    "ruling": "seasonal-lighting"
    },
    "d_41": {
     "v3": "-39.65",
-    "o4": "-39.02",
-    "ruling": "occupant-sensible"
+    "o4": "-38.63",
+    "ruling": "seasonal-lighting"
    },
    "e_10": {
     "v3": "-11.8",
     "o4": "-11.7",
     "ruling": "heating-winter-shading"
    },
+   "e_80": {
+    "v3": "17,873.80",
+    "o4": "18,060.26",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "17,873.80",
+    "o4": "18,060.26",
+    "ruling": "seasonal-lighting"
+   },
    "f_117": {
     "v3": "5.46",
-    "o4": "5.19",
-    "ruling": "occupant-sensible"
+    "o4": "4.99",
+    "ruling": "seasonal-lighting"
    },
    "g_38": {
     "v3": "0.89",
-    "o4": "0.87",
-    "ruling": "occupant-sensible"
+    "o4": "0.85",
+    "ruling": "seasonal-lighting"
+   },
+   "g_81": {
+    "v3": "95.89%",
+    "o4": "95.73%",
+    "ruling": "seasonal-lighting"
    },
    "h_10": {
     "v3": "13.2",
-    "o4": "13.0",
-    "ruling": "occupant-sensible"
+    "o4": "12.7",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "44.16",
+    "o4": "44.01",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "42.61",
+    "o4": "42.46",
+    "ruling": "seasonal-lighting"
    },
    "h_129": {
     "v3": "10.65",
-    "o4": "10.13",
-    "ruling": "occupant-sensible"
+    "o4": "9.75",
+    "ruling": "seasonal-lighting"
    },
    "h_130": {
     "v3": "1.20",
-    "o4": "1.14",
-    "ruling": "occupant-sensible"
+    "o4": "1.10",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "1.39",
-    "o4": "1.35",
-    "ruling": "occupant-sensible"
+    "o4": "1.32",
+    "ruling": "seasonal-lighting"
    },
    "h_135": {
     "v3": "93.15",
-    "o4": "92.88",
-    "ruling": "occupant-sensible"
+    "o4": "92.53",
+    "ruling": "seasonal-lighting"
    },
    "h_136": {
     "v3": "64.06",
-    "o4": "63.79",
-    "ruling": "occupant-sensible"
+    "o4": "63.54",
+    "ruling": "seasonal-lighting"
    },
    "h_139": {
     "v3": "1.66",
@@ -3629,73 +5100,128 @@
    },
    "h_141": {
     "v3": "$3931.56",
-    "o4": "$3914.89",
-    "ruling": "occupant-sensible"
+    "o4": "$3899.60",
+    "ruling": "seasonal-lighting"
+   },
+   "h_142": {
+    "v3": "28.00",
+    "o4": "28.10",
+    "ruling": "seasonal-lighting"
    },
    "h_143": {
     "v3": "13.2",
-    "o4": "13.0",
-    "ruling": "occupant-sensible"
+    "o4": "12.7",
+    "ruling": "seasonal-lighting"
    },
    "h_144": {
     "v3": "89%",
-    "o4": "88%",
-    "ruling": "occupant-sensible"
+    "o4": "86%",
+    "ruling": "seasonal-lighting"
    },
    "h_27": {
     "v3": "30,242.79",
-    "o4": "30,114.51",
-    "ruling": "occupant-sensible"
+    "o4": "29,996.95",
+    "ruling": "seasonal-lighting"
    },
    "h_33": {
     "v3": "-63.93",
-    "o4": "-64.39",
-    "ruling": "occupant-sensible"
+    "o4": "-64.81",
+    "ruling": "seasonal-lighting"
    },
    "h_34": {
     "v3": "1,560.70",
-    "o4": "1,528.63",
-    "ruling": "occupant-sensible"
+    "o4": "1,499.24",
+    "ruling": "seasonal-lighting"
    },
    "i_38": {
     "v3": "44.30",
-    "o4": "43.39",
-    "ruling": "occupant-sensible"
+    "o4": "42.55",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "2,082.01",
+    "o4": "2,268.46",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "13,186.03",
+    "o4": "13,372.49",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "14,564.66",
+    "o4": "14,751.11",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "7,149.52",
+    "o4": "7,224.10",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "17,138.88",
+    "o4": "17,288.93",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "10,724.28",
+    "o4": "10,836.16",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.59",
-    "o4": "0.56",
-    "ruling": "occupant-sensible"
+    "o4": "0.54",
+    "ruling": "seasonal-lighting"
    },
    "j_27": {
     "v3": "6,242.79",
-    "o4": "6,114.51",
-    "ruling": "occupant-sensible"
+    "o4": "5,996.95",
+    "ruling": "seasonal-lighting"
    },
    "j_32": {
     "v3": "6,242.79",
-    "o4": "6,114.51",
-    "ruling": "occupant-sensible"
+    "o4": "5,996.95",
+    "ruling": "seasonal-lighting"
    },
    "j_34": {
     "v3": "-15.98",
-    "o4": "-16.10",
-    "ruling": "occupant-sensible"
+    "o4": "-16.20",
+    "ruling": "seasonal-lighting"
    },
    "j_35": {
     "v3": "13.22",
-    "o4": "12.95",
-    "ruling": "occupant-sensible"
+    "o4": "12.70",
+    "ruling": "seasonal-lighting"
    },
    "j_36": {
     "v3": "13.22",
-    "o4": "12.95",
-    "ruling": "occupant-sensible"
+    "o4": "12.70",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "9.47%",
+    "o4": "9.35%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "47.65%",
+    "o4": "47.05%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "14.29%",
+    "o4": "15.38%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "28.59%",
+    "o4": "28.23%",
+    "ruling": "seasonal-lighting"
    },
    "k_101": {
     "v3": "415.16",
-    "o4": "393.49",
-    "ruling": "occupant-sensible"
+    "o4": "380.48",
+    "ruling": "seasonal-lighting"
    },
    "k_103": {
     "v3": "242.78",
@@ -3704,153 +5230,158 @@
    },
    "k_104": {
     "v3": "415.16",
-    "o4": "393.49",
-    "ruling": "occupant-sensible"
+    "o4": "380.48",
+    "ruling": "seasonal-lighting"
    },
    "k_27": {
     "v3": "418.27",
-    "o4": "409.67",
-    "ruling": "occupant-sensible"
+    "o4": "401.80",
+    "ruling": "seasonal-lighting"
    },
    "k_32": {
     "v3": "418.27",
-    "o4": "409.67",
-    "ruling": "occupant-sensible"
+    "o4": "401.80",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "757.56",
-    "o4": "818.31",
-    "ruling": "occupant-sensible"
+    "o4": "806.92",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "1,305.16",
-    "o4": "1,180.09",
-    "ruling": "occupant-sensible"
+    "o4": "1,113.39",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "391.55",
-    "o4": "354.03",
-    "ruling": "occupant-sensible"
+    "o4": "334.02",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "783.10",
-    "o4": "708.06",
-    "ruling": "occupant-sensible"
+    "o4": "668.03",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "2,479.81",
-    "o4": "2,242.18",
-    "ruling": "occupant-sensible"
+    "o4": "2,115.43",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "3,237.37",
-    "o4": "3,060.49",
-    "ruling": "occupant-sensible"
+    "o4": "2,922.35",
+    "ruling": "seasonal-lighting"
    },
    "k_74": {
     "v3": "204.65",
-    "o4": "194.04",
-    "ruling": "occupant-sensible"
+    "o4": "187.28",
+    "ruling": "seasonal-lighting"
    },
    "k_75": {
     "v3": "86.74",
-    "o4": "82.26",
-    "ruling": "occupant-sensible"
+    "o4": "79.51",
+    "ruling": "seasonal-lighting"
    },
    "k_76": {
     "v3": "515.97",
-    "o4": "487.85",
-    "ruling": "occupant-sensible"
+    "o4": "474.21",
+    "ruling": "seasonal-lighting"
    },
    "k_77": {
     "v3": "132.82",
-    "o4": "125.86",
-    "ruling": "occupant-sensible"
+    "o4": "121.65",
+    "ruling": "seasonal-lighting"
    },
    "k_79": {
     "v3": "940.18",
-    "o4": "890.02",
-    "ruling": "occupant-sensible"
+    "o4": "862.65",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "164.80",
-    "o4": "156.29",
-    "ruling": "occupant-sensible"
+    "o4": "150.96",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "250.36",
-    "o4": "237.20",
-    "ruling": "occupant-sensible"
+    "o4": "229.52",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "415.16",
-    "o4": "393.49",
-    "ruling": "occupant-sensible"
+    "o4": "380.48",
+    "ruling": "seasonal-lighting"
+   },
+   "l_113": {
+    "v3": "13,736.08",
+    "o4": "13,686.94",
+    "ruling": "seasonal-lighting"
    },
    "l_114": {
     "v3": "2,398.85",
-    "o4": "2,279.44",
-    "ruling": "occupant-sensible"
+    "o4": "2,193.71",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "19,942.18",
-    "o4": "19,853.30",
-    "ruling": "occupant-sensible"
+    "o4": "19,805.18",
+    "ruling": "seasonal-lighting"
    },
    "l_144": {
     "v3": "112%",
-    "o4": "114%",
-    "ruling": "occupant-sensible"
+    "o4": "117%",
+    "ruling": "seasonal-lighting"
    },
    "l_64": {
     "v3": "23.40%",
-    "o4": "26.74%",
-    "ruling": "occupant-sensible"
+    "o4": "27.61%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "40.32%",
-    "o4": "38.56%",
-    "ruling": "occupant-sensible"
+    "o4": "38.10%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "12.09%",
-    "o4": "11.57%",
-    "ruling": "occupant-sensible"
+    "o4": "11.43%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "24.19%",
-    "o4": "23.14%",
-    "ruling": "occupant-sensible"
+    "o4": "22.86%",
+    "ruling": "seasonal-lighting"
    },
    "l_74": {
     "v3": "21.77%",
-    "o4": "21.80%",
-    "ruling": "occupant-sensible"
+    "o4": "21.71%",
+    "ruling": "seasonal-lighting"
    },
    "l_75": {
     "v3": "9.23%",
-    "o4": "9.24%",
-    "ruling": "occupant-sensible"
+    "o4": "9.22%",
+    "ruling": "seasonal-lighting"
    },
    "l_76": {
     "v3": "54.88%",
-    "o4": "54.81%",
-    "ruling": "occupant-sensible"
+    "o4": "54.97%",
+    "ruling": "seasonal-lighting"
    },
    "l_77": {
     "v3": "14.13%",
-    "o4": "14.14%",
-    "ruling": "occupant-sensible"
+    "o4": "14.10%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-39.70%",
-    "o4": "-39.72%",
-    "ruling": "occupant-sensible"
+    "o4": "-39.68%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-60.30%",
-    "o4": "-60.28%",
-    "ruling": "occupant-sensible"
+    "o4": "-60.32%",
+    "ruling": "seasonal-lighting"
    },
    "m_10": {
     "v3": "-125%",
@@ -3859,8 +5390,8 @@
    },
    "m_117": {
     "v3": "32%",
-    "o4": "36%",
-    "ruling": "occupant-sensible"
+    "o4": "37%",
+    "ruling": "seasonal-lighting"
    },
    "m_124": {
     "v3": "155",
@@ -3869,15 +5400,20 @@
    },
    "m_129": {
     "v3": "4,976.04",
-    "o4": "4,728.35",
-    "ruling": "occupant-sensible"
+    "o4": "4,550.51",
+    "ruling": "seasonal-lighting"
    }
   },
   "10-residence-sb12-duplex.csv": {
+   "d_114": {
+    "v3": "7,114.19",
+    "o4": "7,088.74",
+    "ruling": "seasonal-lighting"
+   },
    "d_117": {
     "v3": "2,577.19",
-    "o4": "2,448.91",
-    "ruling": "occupant-sensible"
+    "o4": "2,356.80",
+    "ruling": "seasonal-lighting"
    },
    "d_122": {
     "v3": "194.70",
@@ -3886,103 +5422,138 @@
    },
    "d_123": {
     "v3": "54.15",
-    "o4": "53.19",
-    "ruling": "occupant-sensible"
+    "o4": "52.51",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "20,850.27",
+    "o4": "20,775.68",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "20,118.75",
+    "o4": "20,044.17",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "5,030.18",
-    "o4": "4,781.54",
-    "ruling": "occupant-sensible"
+    "o4": "4,603.02",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "1.22",
-    "o4": "1.16",
-    "ruling": "occupant-sensible"
+    "o4": "1.11",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "657.93",
-    "o4": "636.31",
-    "ruling": "occupant-sensible"
+    "o4": "623.29",
+    "ruling": "seasonal-lighting"
    },
    "d_135": {
     "v3": "43,978.86",
-    "o4": "43,850.58",
-    "ruling": "occupant-sensible"
+    "o4": "43,683.90",
+    "ruling": "seasonal-lighting"
    },
    "d_136": {
     "v3": "30,242.79",
-    "o4": "30,114.51",
-    "ruling": "occupant-sensible"
+    "o4": "29,996.95",
+    "ruling": "seasonal-lighting"
    },
    "d_139": {
     "v3": "5.84",
-    "o4": "5.82",
-    "ruling": "occupant-sensible"
+    "o4": "5.80",
+    "ruling": "seasonal-lighting"
    },
    "d_141": {
     "v3": "$5717.25",
-    "o4": "$5700.58",
-    "ruling": "occupant-sensible"
+    "o4": "$5678.91",
+    "ruling": "seasonal-lighting"
    },
    "d_143": {
     "v3": "188.4",
-    "o4": "188.3",
-    "ruling": "occupant-sensible"
+    "o4": "188.0",
+    "ruling": "seasonal-lighting"
    },
    "d_38": {
     "v3": "0.42",
-    "o4": "0.41",
-    "ruling": "occupant-sensible"
+    "o4": "0.40",
+    "ruling": "seasonal-lighting"
    },
    "d_41": {
     "v3": "277.06",
-    "o4": "277.25",
-    "ruling": "occupant-sensible"
+    "o4": "277.29",
+    "ruling": "seasonal-lighting"
    },
    "e_10": {
     "v3": "188.4",
-    "o4": "188.3",
-    "ruling": "occupant-sensible"
+    "o4": "188.0",
+    "ruling": "seasonal-lighting"
+   },
+   "e_80": {
+    "v3": "17,873.80",
+    "o4": "18,060.26",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "17,873.80",
+    "o4": "18,060.26",
+    "ruling": "seasonal-lighting"
    },
    "f_117": {
     "v3": "5.46",
-    "o4": "5.19",
-    "ruling": "occupant-sensible"
+    "o4": "4.99",
+    "ruling": "seasonal-lighting"
    },
    "g_38": {
     "v3": "0.89",
-    "o4": "0.87",
-    "ruling": "occupant-sensible"
+    "o4": "0.85",
+    "ruling": "seasonal-lighting"
+   },
+   "g_81": {
+    "v3": "95.89%",
+    "o4": "95.73%",
+    "ruling": "seasonal-lighting"
    },
    "h_10": {
     "v3": "13.2",
-    "o4": "13.0",
-    "ruling": "occupant-sensible"
+    "o4": "12.7",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "44.16",
+    "o4": "44.01",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "42.61",
+    "o4": "42.46",
+    "ruling": "seasonal-lighting"
    },
    "h_129": {
     "v3": "10.65",
-    "o4": "10.13",
-    "ruling": "occupant-sensible"
+    "o4": "9.75",
+    "ruling": "seasonal-lighting"
    },
    "h_130": {
     "v3": "1.20",
-    "o4": "1.14",
-    "ruling": "occupant-sensible"
+    "o4": "1.10",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "1.39",
-    "o4": "1.35",
-    "ruling": "occupant-sensible"
+    "o4": "1.32",
+    "ruling": "seasonal-lighting"
    },
    "h_135": {
     "v3": "93.15",
-    "o4": "92.88",
-    "ruling": "occupant-sensible"
+    "o4": "92.53",
+    "ruling": "seasonal-lighting"
    },
    "h_136": {
     "v3": "64.06",
-    "o4": "63.79",
-    "ruling": "occupant-sensible"
+    "o4": "63.54",
+    "ruling": "seasonal-lighting"
    },
    "h_139": {
     "v3": "1.66",
@@ -3991,73 +5562,128 @@
    },
    "h_141": {
     "v3": "$3931.56",
-    "o4": "$3914.89",
-    "ruling": "occupant-sensible"
+    "o4": "$3899.60",
+    "ruling": "seasonal-lighting"
+   },
+   "h_142": {
+    "v3": "28.00",
+    "o4": "28.10",
+    "ruling": "seasonal-lighting"
    },
    "h_143": {
     "v3": "13.2",
-    "o4": "13.0",
-    "ruling": "occupant-sensible"
+    "o4": "12.7",
+    "ruling": "seasonal-lighting"
    },
    "h_144": {
     "v3": "89%",
-    "o4": "88%",
-    "ruling": "occupant-sensible"
+    "o4": "86%",
+    "ruling": "seasonal-lighting"
    },
    "h_27": {
     "v3": "30,242.79",
-    "o4": "30,114.51",
-    "ruling": "occupant-sensible"
+    "o4": "29,996.95",
+    "ruling": "seasonal-lighting"
    },
    "h_33": {
     "v3": "-63.93",
-    "o4": "-64.39",
-    "ruling": "occupant-sensible"
+    "o4": "-64.81",
+    "ruling": "seasonal-lighting"
    },
    "h_34": {
     "v3": "1,560.70",
-    "o4": "1,528.63",
-    "ruling": "occupant-sensible"
+    "o4": "1,499.24",
+    "ruling": "seasonal-lighting"
    },
    "i_38": {
     "v3": "44.30",
-    "o4": "43.39",
-    "ruling": "occupant-sensible"
+    "o4": "42.55",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "2,082.01",
+    "o4": "2,268.46",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "13,186.03",
+    "o4": "13,372.49",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "14,564.66",
+    "o4": "14,751.11",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "7,149.52",
+    "o4": "7,224.10",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "17,138.88",
+    "o4": "17,288.93",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "10,724.28",
+    "o4": "10,836.16",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.59",
-    "o4": "0.56",
-    "ruling": "occupant-sensible"
+    "o4": "0.54",
+    "ruling": "seasonal-lighting"
    },
    "j_27": {
     "v3": "6,242.79",
-    "o4": "6,114.51",
-    "ruling": "occupant-sensible"
+    "o4": "5,996.95",
+    "ruling": "seasonal-lighting"
    },
    "j_32": {
     "v3": "6,242.79",
-    "o4": "6,114.51",
-    "ruling": "occupant-sensible"
+    "o4": "5,996.95",
+    "ruling": "seasonal-lighting"
    },
    "j_34": {
     "v3": "-15.98",
-    "o4": "-16.10",
-    "ruling": "occupant-sensible"
+    "o4": "-16.20",
+    "ruling": "seasonal-lighting"
    },
    "j_35": {
     "v3": "13.22",
-    "o4": "12.95",
-    "ruling": "occupant-sensible"
+    "o4": "12.70",
+    "ruling": "seasonal-lighting"
    },
    "j_36": {
     "v3": "13.22",
-    "o4": "12.95",
-    "ruling": "occupant-sensible"
+    "o4": "12.70",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "9.47%",
+    "o4": "9.35%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "47.65%",
+    "o4": "47.05%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "14.29%",
+    "o4": "15.38%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "28.59%",
+    "o4": "28.23%",
+    "ruling": "seasonal-lighting"
    },
    "k_101": {
     "v3": "415.16",
-    "o4": "393.49",
-    "ruling": "occupant-sensible"
+    "o4": "380.48",
+    "ruling": "seasonal-lighting"
    },
    "k_103": {
     "v3": "242.78",
@@ -4066,158 +5692,163 @@
    },
    "k_104": {
     "v3": "415.16",
-    "o4": "393.49",
-    "ruling": "occupant-sensible"
+    "o4": "380.48",
+    "ruling": "seasonal-lighting"
    },
    "k_27": {
     "v3": "418.27",
-    "o4": "409.67",
-    "ruling": "occupant-sensible"
+    "o4": "401.80",
+    "ruling": "seasonal-lighting"
    },
    "k_32": {
     "v3": "418.27",
-    "o4": "409.67",
-    "ruling": "occupant-sensible"
+    "o4": "401.80",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "757.56",
-    "o4": "818.31",
-    "ruling": "occupant-sensible"
+    "o4": "806.92",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "1,305.16",
-    "o4": "1,180.09",
-    "ruling": "occupant-sensible"
+    "o4": "1,113.39",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "391.55",
-    "o4": "354.03",
-    "ruling": "occupant-sensible"
+    "o4": "334.02",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "783.10",
-    "o4": "708.06",
-    "ruling": "occupant-sensible"
+    "o4": "668.03",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "2,479.81",
-    "o4": "2,242.18",
-    "ruling": "occupant-sensible"
+    "o4": "2,115.43",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "3,237.37",
-    "o4": "3,060.49",
-    "ruling": "occupant-sensible"
+    "o4": "2,922.35",
+    "ruling": "seasonal-lighting"
    },
    "k_74": {
     "v3": "204.65",
-    "o4": "194.04",
-    "ruling": "occupant-sensible"
+    "o4": "187.28",
+    "ruling": "seasonal-lighting"
    },
    "k_75": {
     "v3": "86.74",
-    "o4": "82.26",
-    "ruling": "occupant-sensible"
+    "o4": "79.51",
+    "ruling": "seasonal-lighting"
    },
    "k_76": {
     "v3": "515.97",
-    "o4": "487.85",
-    "ruling": "occupant-sensible"
+    "o4": "474.21",
+    "ruling": "seasonal-lighting"
    },
    "k_77": {
     "v3": "132.82",
-    "o4": "125.86",
-    "ruling": "occupant-sensible"
+    "o4": "121.65",
+    "ruling": "seasonal-lighting"
    },
    "k_79": {
     "v3": "940.18",
-    "o4": "890.02",
-    "ruling": "occupant-sensible"
+    "o4": "862.65",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "164.80",
-    "o4": "156.29",
-    "ruling": "occupant-sensible"
+    "o4": "150.96",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "250.36",
-    "o4": "237.20",
-    "ruling": "occupant-sensible"
+    "o4": "229.52",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "415.16",
-    "o4": "393.49",
-    "ruling": "occupant-sensible"
+    "o4": "380.48",
+    "ruling": "seasonal-lighting"
+   },
+   "l_113": {
+    "v3": "13,736.08",
+    "o4": "13,686.94",
+    "ruling": "seasonal-lighting"
    },
    "l_114": {
     "v3": "2,398.85",
-    "o4": "2,279.44",
-    "ruling": "occupant-sensible"
+    "o4": "2,193.71",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "19,942.18",
-    "o4": "19,853.30",
-    "ruling": "occupant-sensible"
+    "o4": "19,805.18",
+    "ruling": "seasonal-lighting"
    },
    "l_144": {
     "v3": "112%",
-    "o4": "114%",
-    "ruling": "occupant-sensible"
+    "o4": "117%",
+    "ruling": "seasonal-lighting"
    },
    "l_64": {
     "v3": "23.40%",
-    "o4": "26.74%",
-    "ruling": "occupant-sensible"
+    "o4": "27.61%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "40.32%",
-    "o4": "38.56%",
-    "ruling": "occupant-sensible"
+    "o4": "38.10%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "12.09%",
-    "o4": "11.57%",
-    "ruling": "occupant-sensible"
+    "o4": "11.43%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "24.19%",
-    "o4": "23.14%",
-    "ruling": "occupant-sensible"
+    "o4": "22.86%",
+    "ruling": "seasonal-lighting"
    },
    "l_74": {
     "v3": "21.77%",
-    "o4": "21.80%",
-    "ruling": "occupant-sensible"
+    "o4": "21.71%",
+    "ruling": "seasonal-lighting"
    },
    "l_75": {
     "v3": "9.23%",
-    "o4": "9.24%",
-    "ruling": "occupant-sensible"
+    "o4": "9.22%",
+    "ruling": "seasonal-lighting"
    },
    "l_76": {
     "v3": "54.88%",
-    "o4": "54.81%",
-    "ruling": "occupant-sensible"
+    "o4": "54.97%",
+    "ruling": "seasonal-lighting"
    },
    "l_77": {
     "v3": "14.13%",
-    "o4": "14.14%",
-    "ruling": "occupant-sensible"
+    "o4": "14.10%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-39.70%",
-    "o4": "-39.72%",
-    "ruling": "occupant-sensible"
+    "o4": "-39.68%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-60.30%",
-    "o4": "-60.28%",
-    "ruling": "occupant-sensible"
+    "o4": "-60.32%",
+    "ruling": "seasonal-lighting"
    },
    "m_117": {
     "v3": "196%",
-    "o4": "203%",
-    "ruling": "occupant-sensible"
+    "o4": "210%",
+    "ruling": "seasonal-lighting"
    },
    "m_124": {
     "v3": "155",
@@ -4226,65 +5857,85 @@
    },
    "m_129": {
     "v3": "4,976.04",
-    "o4": "4,728.35",
-    "ruling": "occupant-sensible"
+    "o4": "4,550.51",
+    "ruling": "seasonal-lighting"
    }
   },
   "11-assembly-community-centre.csv": {
+   "d_114": {
+    "v3": "3,333,277.59",
+    "o4": "3,329,672.35",
+    "ruling": "seasonal-lighting"
+   },
+   "d_115": {
+    "v3": "3,623,127.82",
+    "o4": "3,619,209.07",
+    "ruling": "seasonal-lighting"
+   },
    "d_117": {
     "v3": "538,170.24",
-    "o4": "340,258.02",
-    "ruling": "occupant-sensible"
+    "o4": "339,349.45",
+    "ruling": "seasonal-lighting"
    },
    "d_122": {
     "v3": "359,701.23",
-    "o4": "359,206.94",
-    "ruling": "occupant-sensible"
+    "o4": "359,188.21",
+    "ruling": "seasonal-lighting"
    },
    "d_123": {
     "v3": "1,506.86",
-    "o4": "999.24",
-    "ruling": "occupant-sensible"
+    "o4": "992.17",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "3,333,277.59",
+    "o4": "3,329,672.35",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "122,696.55",
+    "o4": "119,091.31",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "1,438,421.41",
-    "o4": "909,488.17",
-    "ruling": "occupant-sensible"
+    "o4": "907,055.20",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "14.70",
-    "o4": "9.30",
-    "ruling": "occupant-sensible"
+    "o4": "9.27",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "90,594.71",
-    "o4": "80,994.90",
-    "ruling": "occupant-sensible"
+    "o4": "80,910.95",
+    "ruling": "seasonal-lighting"
    },
    "d_135": {
     "v3": "5,221,701.76",
-    "o4": "5,023,789.54",
-    "ruling": "occupant-sensible"
+    "o4": "5,019,275.72",
+    "ruling": "seasonal-lighting"
    },
    "d_136": {
     "v3": "1,888,424.17",
-    "o4": "1,690,511.95",
-    "ruling": "occupant-sensible"
+    "o4": "1,689,603.37",
+    "ruling": "seasonal-lighting"
    },
    "d_139": {
     "v3": "426.68",
-    "o4": "294.47",
-    "ruling": "occupant-sensible"
+    "o4": "293.85",
+    "ruling": "seasonal-lighting"
    },
    "d_141": {
     "v3": "$678821.23",
-    "o4": "$653092.64",
-    "ruling": "occupant-sensible"
+    "o4": "$652505.84",
+    "ruling": "seasonal-lighting"
    },
    "d_143": {
     "v3": "850.7",
-    "o4": "835.7",
-    "ruling": "occupant-sensible"
+    "o4": "835.5",
+    "ruling": "seasonal-lighting"
    },
    "d_144": {
     "v3": "39%",
@@ -4293,18 +5944,18 @@
    },
    "d_38": {
     "v3": "856.02",
-    "o4": "842.76",
-    "ruling": "occupant-sensible"
+    "o4": "841.97",
+    "ruling": "seasonal-lighting"
    },
    "d_41": {
     "v3": "33,477.66",
-    "o4": "33,582.04",
-    "ruling": "occupant-sensible"
+    "o4": "33,597.82",
+    "ruling": "seasonal-lighting"
    },
    "e_10": {
     "v3": "850.7",
-    "o4": "835.7",
-    "ruling": "occupant-sensible"
+    "o4": "835.5",
+    "ruling": "seasonal-lighting"
    },
    "e_6": {
     "v3": "149.6",
@@ -4316,30 +5967,60 @@
     "o4": "135.6",
     "ruling": "occupant-sensible"
    },
+   "e_80": {
+    "v3": "1,744,866.31",
+    "o4": "1,748,535.53",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "1,744,866.31",
+    "o4": "1,748,535.53",
+    "ruling": "seasonal-lighting"
+   },
+   "f_114": {
+    "v3": "671,817.42",
+    "o4": "671,090.78",
+    "ruling": "seasonal-lighting"
+   },
    "f_117": {
     "v3": "48.19",
-    "o4": "30.47",
-    "ruling": "occupant-sensible"
+    "o4": "30.39",
+    "ruling": "seasonal-lighting"
    },
    "g_38": {
     "v3": "76.66",
-    "o4": "75.47",
-    "ruling": "occupant-sensible"
+    "o4": "75.40",
+    "ruling": "seasonal-lighting"
    },
    "h_10": {
     "v3": "521.5",
-    "o4": "503.7",
-    "ruling": "occupant-sensible"
+    "o4": "503.3",
+    "ruling": "seasonal-lighting"
+   },
+   "h_115": {
+    "v3": "349,722.76",
+    "o4": "349,344.50",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "298.49",
+    "o4": "298.17",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "10.99",
+    "o4": "10.66",
+    "ruling": "seasonal-lighting"
    },
    "h_129": {
     "v3": "128.81",
-    "o4": "81.44",
-    "ruling": "occupant-sensible"
+    "o4": "81.23",
+    "ruling": "seasonal-lighting"
    },
    "h_130": {
     "v3": "14.69",
-    "o4": "9.29",
-    "ruling": "occupant-sensible"
+    "o4": "9.26",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "8.11",
@@ -4348,28 +6029,28 @@
    },
    "h_135": {
     "v3": "467.60",
-    "o4": "449.88",
-    "ruling": "occupant-sensible"
+    "o4": "449.47",
+    "ruling": "seasonal-lighting"
    },
    "h_136": {
     "v3": "169.11",
-    "o4": "151.38",
-    "ruling": "occupant-sensible"
+    "o4": "151.30",
+    "ruling": "seasonal-lighting"
    },
    "h_139": {
     "v3": "121.32",
-    "o4": "83.73",
-    "ruling": "occupant-sensible"
+    "o4": "83.55",
+    "ruling": "seasonal-lighting"
    },
    "h_141": {
     "v3": "$245495.14",
-    "o4": "$219766.55",
-    "ruling": "occupant-sensible"
+    "o4": "$219648.44",
+    "ruling": "seasonal-lighting"
    },
    "h_143": {
     "v3": "521.5",
-    "o4": "503.7",
-    "ruling": "occupant-sensible"
+    "o4": "503.3",
+    "ruling": "seasonal-lighting"
    },
    "h_144": {
     "v3": "103%",
@@ -4378,33 +6059,68 @@
    },
    "h_27": {
     "v3": "1,888,424.17",
-    "o4": "1,690,511.95",
-    "ruling": "occupant-sensible"
+    "o4": "1,689,603.37",
+    "ruling": "seasonal-lighting"
+   },
+   "h_28": {
+    "v3": "379,748.59",
+    "o4": "379,370.33",
+    "ruling": "seasonal-lighting"
    },
    "h_33": {
     "v3": "20,962.96",
-    "o4": "20,250.47",
-    "ruling": "occupant-sensible"
+    "o4": "20,233.09",
+    "ruling": "seasonal-lighting"
    },
    "h_34": {
     "v3": "2,426.27",
-    "o4": "2,343.80",
-    "ruling": "occupant-sensible"
+    "o4": "2,341.79",
+    "ruling": "seasonal-lighting"
    },
    "h_6": {
     "v3": "89.7",
-    "o4": "88.5",
-    "ruling": "occupant-sensible"
+    "o4": "88.4",
+    "ruling": "seasonal-lighting"
    },
    "h_8": {
     "v3": "76.7",
-    "o4": "75.5",
-    "ruling": "occupant-sensible"
+    "o4": "75.4",
+    "ruling": "seasonal-lighting"
    },
    "i_38": {
     "v3": "3,832.82",
-    "o4": "3,773.45",
-    "ruling": "occupant-sensible"
+    "o4": "3,769.92",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "41,038.73",
+    "o4": "44,707.95",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "369,348.53",
+    "o4": "373,017.75",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "1,680,282.77",
+    "o4": "1,683,951.99",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "1,739,344.91",
+    "o4": "1,742,950.15",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "1,739,344.91",
+    "o4": "1,742,950.15",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "5,521.40",
+    "o4": "5,585.38",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "1.54",
@@ -4413,138 +6129,173 @@
    },
    "j_27": {
     "v3": "1,888,424.17",
-    "o4": "1,690,511.95",
-    "ruling": "occupant-sensible"
+    "o4": "1,689,603.37",
+    "ruling": "seasonal-lighting"
+   },
+   "j_28": {
+    "v3": "3,934,617.61",
+    "o4": "3,930,698.42",
+    "ruling": "seasonal-lighting"
    },
    "j_32": {
     "v3": "5,823,041.78",
-    "o4": "5,625,129.56",
-    "ruling": "occupant-sensible"
+    "o4": "5,620,301.79",
+    "ruling": "seasonal-lighting"
    },
    "j_34": {
     "v3": "8.73",
-    "o4": "8.44",
-    "ruling": "occupant-sensible"
+    "o4": "8.43",
+    "ruling": "seasonal-lighting"
    },
    "j_35": {
     "v3": "521.45",
-    "o4": "503.73",
-    "ruling": "occupant-sensible"
+    "o4": "503.30",
+    "ruling": "seasonal-lighting"
    },
    "j_36": {
     "v3": "521.45",
-    "o4": "503.73",
-    "ruling": "occupant-sensible"
+    "o4": "503.30",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "76.92%",
+    "o4": "76.75%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "11.40%",
+    "o4": "11.37%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "2.44%",
+    "o4": "2.65%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "8.14%",
+    "o4": "8.12%",
+    "ruling": "seasonal-lighting"
    },
    "k_101": {
     "v3": "25,686.22",
-    "o4": "16,175.60",
-    "ruling": "occupant-sensible"
+    "o4": "16,095.03",
+    "ruling": "seasonal-lighting"
    },
    "k_103": {
     "v3": "64,908.49",
-    "o4": "64,819.30",
-    "ruling": "occupant-sensible"
+    "o4": "64,815.92",
+    "ruling": "seasonal-lighting"
    },
    "k_104": {
     "v3": "25,686.22",
-    "o4": "16,175.60",
-    "ruling": "occupant-sensible"
+    "o4": "16,095.03",
+    "ruling": "seasonal-lighting"
    },
    "k_27": {
     "v3": "126,524.42",
-    "o4": "113,264.30",
-    "ruling": "occupant-sensible"
+    "o4": "113,203.43",
+    "ruling": "seasonal-lighting"
+   },
+   "k_28": {
+    "v3": "729,497.03",
+    "o4": "728,770.40",
+    "ruling": "seasonal-lighting"
    },
    "k_32": {
     "v3": "856,021.45",
-    "o4": "842,761.34",
-    "ruling": "occupant-sensible"
+    "o4": "841,973.82",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "709,403.06",
-    "o4": "342,383.95",
-    "ruling": "occupant-sensible"
+    "o4": "340,850.84",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "68,066.94",
-    "o4": "19,600.62",
-    "ruling": "occupant-sensible"
+    "o4": "19,392.03",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "14,585.77",
-    "o4": "4,200.13",
-    "ruling": "occupant-sensible"
+    "o4": "4,155.44",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "48,619.24",
-    "o4": "14,000.44",
-    "ruling": "occupant-sensible"
+    "o4": "13,851.45",
+    "ruling": "seasonal-lighting"
    },
    "k_69": {
     "v3": "6,557.92",
-    "o4": "1,888.42",
-    "ruling": "occupant-sensible"
+    "o4": "1,868.33",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "131,271.96",
-    "o4": "37,801.20",
-    "ruling": "occupant-sensible"
+    "o4": "37,398.92",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "847,232.93",
-    "o4": "382,073.57",
-    "ruling": "occupant-sensible"
+    "o4": "380,118.09",
+    "ruling": "seasonal-lighting"
    },
    "k_74": {
     "v3": "27,713.95",
-    "o4": "17,391.98",
-    "ruling": "occupant-sensible"
+    "o4": "17,303.18",
+    "ruling": "seasonal-lighting"
    },
    "k_75": {
     "v3": "50,075.68",
-    "o4": "31,440.26",
-    "ruling": "occupant-sensible"
+    "o4": "31,288.60",
+    "ruling": "seasonal-lighting"
    },
    "k_76": {
     "v3": "55,520.51",
-    "o4": "33,630.41",
-    "ruling": "occupant-sensible"
+    "o4": "33,518.81",
+    "ruling": "seasonal-lighting"
    },
    "k_77": {
     "v3": "7,582.41",
-    "o4": "4,750.11",
-    "ruling": "occupant-sensible"
+    "o4": "4,727.35",
+    "ruling": "seasonal-lighting"
    },
    "k_79": {
     "v3": "140,892.54",
-    "o4": "87,212.76",
-    "ruling": "occupant-sensible"
+    "o4": "86,837.94",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "22,106.13",
-    "o4": "13,949.71",
-    "ruling": "occupant-sensible"
+    "o4": "13,879.10",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "3,580.09",
-    "o4": "2,225.89",
-    "ruling": "occupant-sensible"
+    "o4": "2,215.93",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "25,686.22",
-    "o4": "16,175.60",
-    "ruling": "occupant-sensible"
+    "o4": "16,095.03",
+    "ruling": "seasonal-lighting"
+   },
+   "l_115": {
+    "v3": "289,850.23",
+    "o4": "289,536.72",
+    "ruling": "seasonal-lighting"
    },
    "l_116": {
     "v3": "898,744.31",
-    "o4": "568,230.90",
-    "ruling": "occupant-sensible"
+    "o4": "566,713.58",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "1,455,879.61",
-    "o4": "1,004,757.12",
-    "ruling": "occupant-sensible"
+    "o4": "1,002,645.23",
+    "ruling": "seasonal-lighting"
    },
    "l_144": {
     "v3": "98%",
@@ -4553,23 +6304,23 @@
    },
    "l_64": {
     "v3": "83.73%",
-    "o4": "89.61%",
-    "ruling": "occupant-sensible"
+    "o4": "89.67%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "8.03%",
-    "o4": "5.13%",
-    "ruling": "occupant-sensible"
+    "o4": "5.10%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "1.72%",
-    "o4": "1.10%",
-    "ruling": "occupant-sensible"
+    "o4": "1.09%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "5.74%",
-    "o4": "3.66%",
-    "ruling": "occupant-sensible"
+    "o4": "3.64%",
+    "ruling": "seasonal-lighting"
    },
    "l_69": {
     "v3": "0.77%",
@@ -4578,33 +6329,33 @@
    },
    "l_74": {
     "v3": "19.67%",
-    "o4": "19.94%",
-    "ruling": "occupant-sensible"
+    "o4": "19.93%",
+    "ruling": "seasonal-lighting"
    },
    "l_75": {
     "v3": "35.54%",
-    "o4": "36.05%",
-    "ruling": "occupant-sensible"
+    "o4": "36.03%",
+    "ruling": "seasonal-lighting"
    },
    "l_76": {
     "v3": "39.41%",
-    "o4": "38.56%",
-    "ruling": "occupant-sensible"
+    "o4": "38.60%",
+    "ruling": "seasonal-lighting"
    },
    "l_77": {
     "v3": "5.38%",
-    "o4": "5.45%",
-    "ruling": "occupant-sensible"
+    "o4": "5.44%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-86.06%",
-    "o4": "-86.24%",
-    "ruling": "occupant-sensible"
+    "o4": "-86.23%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-13.94%",
-    "o4": "-13.76%",
-    "ruling": "occupant-sensible"
+    "o4": "-13.77%",
+    "ruling": "seasonal-lighting"
    },
    "m_10": {
     "v3": "60%",
@@ -4623,45 +6374,60 @@
    },
    "m_129": {
     "v3": "1,436,914.55",
-    "o4": "908,488.92",
-    "ruling": "occupant-sensible"
+    "o4": "906,063.03",
+    "ruling": "seasonal-lighting"
    }
   },
   "12-residence-phi-low-energy-f280.csv": {
+   "d_114": {
+    "v3": "1,031.28",
+    "o4": "1,015.69",
+    "ruling": "seasonal-lighting"
+   },
    "d_117": {
     "v3": "2,654.97",
-    "o4": "2,522.25",
-    "ruling": "occupant-sensible"
+    "o4": "2,487.17",
+    "ruling": "seasonal-lighting"
    },
    "d_123": {
     "v3": "47.06",
-    "o4": "46.94",
-    "ruling": "occupant-sensible"
+    "o4": "46.89",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "2,780.74",
+    "o4": "2,738.71",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "1,909.09",
+    "o4": "1,867.05",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "4,550.95",
-    "o4": "4,325.70",
-    "ruling": "occupant-sensible"
+    "o4": "4,266.12",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "3.85",
-    "o4": "3.66",
-    "ruling": "occupant-sensible"
+    "o4": "3.60",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "183.48",
-    "o4": "178.44",
-    "ruling": "occupant-sensible"
+    "o4": "177.18",
+    "ruling": "seasonal-lighting"
    },
    "d_135": {
     "v3": "13,108.20",
-    "o4": "12,975.48",
-    "ruling": "occupant-sensible"
+    "o4": "12,898.36",
+    "ruling": "seasonal-lighting"
    },
    "d_136": {
     "v3": "11,358.74",
-    "o4": "11,226.02",
-    "ruling": "occupant-sensible"
+    "o4": "11,175.35",
+    "ruling": "seasonal-lighting"
    },
    "d_139": {
     "v3": "2.48",
@@ -4670,8 +6436,8 @@
    },
    "d_141": {
     "v3": "$1704.07",
-    "o4": "$1686.81",
-    "ruling": "occupant-sensible"
+    "o4": "$1676.79",
+    "ruling": "seasonal-lighting"
    },
    "d_143": {
     "v3": "46.6",
@@ -4680,18 +6446,18 @@
    },
    "d_144": {
     "v3": "-36%",
-    "o4": "-34%",
-    "ruling": "occupant-sensible"
+    "o4": "-33%",
+    "ruling": "seasonal-lighting"
    },
    "d_145": {
     "v3": "-0.36",
-    "o4": "-0.34",
-    "ruling": "occupant-sensible"
+    "o4": "-0.33",
+    "ruling": "seasonal-lighting"
    },
    "d_35": {
     "v3": "11,352.56",
-    "o4": "11,389.96",
-    "ruling": "occupant-sensible"
+    "o4": "11,404.55",
+    "ruling": "seasonal-lighting"
    },
    "d_38": {
     "v3": "0.44",
@@ -4700,93 +6466,158 @@
    },
    "d_41": {
     "v3": "-5.79",
-    "o4": "-5.40",
-    "ruling": "occupant-sensible"
+    "o4": "-5.27",
+    "ruling": "seasonal-lighting"
    },
    "e_10": {
     "v3": "46.6",
     "o4": "46.8",
     "ruling": "heating-winter-shading"
    },
+   "e_80": {
+    "v3": "5,905.43",
+    "o4": "5,962.87",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "5,905.43",
+    "o4": "5,962.87",
+    "ruling": "seasonal-lighting"
+   },
    "f_117": {
     "v3": "19.65",
-    "o4": "18.67",
-    "ruling": "occupant-sensible"
+    "o4": "18.41",
+    "ruling": "seasonal-lighting"
    },
    "f_36": {
     "v3": "84.03",
-    "o4": "84.31",
-    "ruling": "occupant-sensible"
+    "o4": "84.42",
+    "ruling": "seasonal-lighting"
    },
    "g_38": {
     "v3": "3.24",
-    "o4": "3.19",
-    "ruling": "occupant-sensible"
+    "o4": "3.17",
+    "ruling": "seasonal-lighting"
+   },
+   "g_81": {
+    "v3": "94.04%",
+    "o4": "93.84%",
+    "ruling": "seasonal-lighting"
    },
    "h_10": {
     "v3": "63.4",
-    "o4": "62.5",
-    "ruling": "occupant-sensible"
+    "o4": "62.1",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "20.58",
+    "o4": "20.27",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "14.13",
+    "o4": "13.82",
+    "ruling": "seasonal-lighting"
    },
    "h_129": {
     "v3": "33.69",
-    "o4": "32.02",
-    "ruling": "occupant-sensible"
+    "o4": "31.58",
+    "ruling": "seasonal-lighting"
    },
    "h_130": {
     "v3": "3.81",
-    "o4": "3.62",
-    "ruling": "occupant-sensible"
+    "o4": "3.57",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "1.36",
-    "o4": "1.32",
-    "ruling": "occupant-sensible"
+    "o4": "1.31",
+    "ruling": "seasonal-lighting"
    },
    "h_135": {
     "v3": "97.03",
-    "o4": "96.04",
-    "ruling": "occupant-sensible"
+    "o4": "95.47",
+    "ruling": "seasonal-lighting"
    },
    "h_136": {
     "v3": "84.08",
-    "o4": "83.09",
-    "ruling": "occupant-sensible"
+    "o4": "82.72",
+    "ruling": "seasonal-lighting"
+   },
+   "h_139": {
+    "v3": "0.70",
+    "o4": "0.69",
+    "ruling": "seasonal-lighting"
    },
    "h_141": {
     "v3": "$1476.64",
-    "o4": "$1459.38",
-    "ruling": "occupant-sensible"
+    "o4": "$1452.79",
+    "ruling": "seasonal-lighting"
+   },
+   "h_142": {
+    "v3": "131.91",
+    "o4": "133.93",
+    "ruling": "seasonal-lighting"
    },
    "h_143": {
     "v3": "63.4",
-    "o4": "62.5",
-    "ruling": "occupant-sensible"
+    "o4": "62.1",
+    "ruling": "seasonal-lighting"
    },
    "h_144": {
     "v3": "110%",
-    "o4": "108%",
-    "ruling": "occupant-sensible"
+    "o4": "107%",
+    "ruling": "seasonal-lighting"
    },
    "h_27": {
     "v3": "11,358.74",
-    "o4": "11,226.02",
-    "ruling": "occupant-sensible"
+    "o4": "11,175.35",
+    "ruling": "seasonal-lighting"
    },
    "h_33": {
     "v3": "20.83",
-    "o4": "20.35",
-    "ruling": "occupant-sensible"
+    "o4": "20.16",
+    "ruling": "seasonal-lighting"
    },
    "h_34": {
     "v3": "4,285.87",
-    "o4": "4,219.51",
-    "ruling": "occupant-sensible"
+    "o4": "4,194.17",
+    "ruling": "seasonal-lighting"
    },
    "i_38": {
     "v3": "161.79",
-    "o4": "159.29",
-    "ruling": "occupant-sensible"
+    "o4": "158.33",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "595.79",
+    "o4": "653.23",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "3,773.34",
+    "o4": "3,830.79",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "4,636.92",
+    "o4": "4,694.36",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "5,553.48",
+    "o4": "5,595.52",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "5,553.48",
+    "o4": "5,595.52",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "351.95",
+    "o4": "367.36",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.45",
@@ -4795,138 +6626,168 @@
    },
    "j_27": {
     "v3": "8,571.74",
-    "o4": "8,439.02",
-    "ruling": "occupant-sensible"
+    "o4": "8,388.35",
+    "ruling": "seasonal-lighting"
    },
    "j_32": {
     "v3": "8,571.74",
-    "o4": "8,439.02",
-    "ruling": "occupant-sensible"
+    "o4": "8,388.35",
+    "ruling": "seasonal-lighting"
    },
    "j_34": {
     "v3": "10.41",
-    "o4": "10.17",
-    "ruling": "occupant-sensible"
+    "o4": "10.08",
+    "ruling": "seasonal-lighting"
    },
    "j_35": {
     "v3": "63.45",
-    "o4": "62.46",
-    "ruling": "occupant-sensible"
+    "o4": "62.09",
+    "ruling": "seasonal-lighting"
    },
    "j_36": {
     "v3": "92.30",
-    "o4": "91.17",
-    "ruling": "occupant-sensible"
+    "o4": "90.74",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "14.87%",
+    "o4": "14.68%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "42.83%",
+    "o4": "42.31%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "12.85%",
+    "o4": "13.92%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "25.70%",
+    "o4": "25.38%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_69": {
+    "v3": "3.76%",
+    "o4": "3.71%",
+    "ruling": "seasonal-lighting"
    },
    "k_101": {
     "v3": "172.99",
-    "o4": "167.96",
-    "ruling": "occupant-sensible"
+    "o4": "166.70",
+    "ruling": "seasonal-lighting"
    },
    "k_104": {
     "v3": "172.99",
-    "o4": "167.96",
-    "ruling": "occupant-sensible"
+    "o4": "166.70",
+    "ruling": "seasonal-lighting"
    },
    "k_27": {
     "v3": "437.16",
-    "o4": "430.39",
-    "ruling": "occupant-sensible"
+    "o4": "427.81",
+    "ruling": "seasonal-lighting"
    },
    "k_32": {
     "v3": "437.16",
-    "o4": "430.39",
-    "ruling": "occupant-sensible"
+    "o4": "427.81",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "627.88",
-    "o4": "624.72",
-    "ruling": "occupant-sensible"
+    "o4": "619.81",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "771.59",
-    "o4": "695.58",
-    "ruling": "occupant-sensible"
+    "o4": "675.54",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "231.48",
-    "o4": "208.67",
-    "ruling": "occupant-sensible"
+    "o4": "202.66",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "462.96",
-    "o4": "417.35",
-    "ruling": "occupant-sensible"
+    "o4": "405.32",
+    "ruling": "seasonal-lighting"
    },
    "k_69": {
     "v3": "67.71",
-    "o4": "61.04",
-    "ruling": "occupant-sensible"
+    "o4": "59.28",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "1,466.03",
-    "o4": "1,321.60",
-    "ruling": "occupant-sensible"
+    "o4": "1,283.52",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "2,161.62",
-    "o4": "2,007.35",
-    "ruling": "occupant-sensible"
+    "o4": "1,962.61",
+    "ruling": "seasonal-lighting"
    },
    "k_74": {
     "v3": "207.86",
-    "o4": "202.03",
-    "ruling": "occupant-sensible"
+    "o4": "200.33",
+    "ruling": "seasonal-lighting"
    },
    "k_75": {
     "v3": "81.38",
-    "o4": "79.04",
-    "ruling": "occupant-sensible"
+    "o4": "78.41",
+    "ruling": "seasonal-lighting"
    },
    "k_76": {
     "v3": "1,101.34",
-    "o4": "1,065.73",
-    "ruling": "occupant-sensible"
+    "o4": "1,060.32",
+    "ruling": "seasonal-lighting"
    },
    "k_77": {
     "v3": "771.96",
-    "o4": "749.78",
-    "ruling": "occupant-sensible"
+    "o4": "743.94",
+    "ruling": "seasonal-lighting"
    },
    "k_79": {
     "v3": "2,162.53",
-    "o4": "2,096.58",
-    "ruling": "occupant-sensible"
+    "o4": "2,083.01",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "48.17",
-    "o4": "46.83",
-    "ruling": "occupant-sensible"
+    "o4": "46.44",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "124.82",
-    "o4": "121.13",
-    "ruling": "occupant-sensible"
+    "o4": "120.26",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "172.99",
-    "o4": "167.96",
-    "ruling": "occupant-sensible"
+    "o4": "166.70",
+    "ruling": "seasonal-lighting"
+   },
+   "l_113": {
+    "v3": "1,749.46",
+    "o4": "1,723.02",
+    "ruling": "seasonal-lighting"
    },
    "l_114": {
     "v3": "1,848.92",
-    "o4": "1,756.50",
-    "ruling": "occupant-sensible"
+    "o4": "1,732.06",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "8,451.22",
-    "o4": "8,341.82",
-    "ruling": "occupant-sensible"
+    "o4": "8,317.50",
+    "ruling": "seasonal-lighting"
    },
    "l_144": {
     "v3": "91%",
-    "o4": "92%",
-    "ruling": "occupant-sensible"
+    "o4": "93%",
+    "ruling": "seasonal-lighting"
    },
    "l_35": {
     "v3": "1.45",
@@ -4935,115 +6796,130 @@
    },
    "l_64": {
     "v3": "29.05%",
-    "o4": "31.12%",
-    "ruling": "occupant-sensible"
+    "o4": "31.58%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "35.70%",
-    "o4": "34.65%",
-    "ruling": "occupant-sensible"
+    "o4": "34.42%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "10.71%",
-    "o4": "10.40%",
-    "ruling": "occupant-sensible"
+    "o4": "10.33%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "21.42%",
-    "o4": "20.79%",
-    "ruling": "occupant-sensible"
+    "o4": "20.65%",
+    "ruling": "seasonal-lighting"
    },
    "l_69": {
     "v3": "3.13%",
-    "o4": "3.04%",
-    "ruling": "occupant-sensible"
+    "o4": "3.02%",
+    "ruling": "seasonal-lighting"
    },
    "l_74": {
     "v3": "9.61%",
-    "o4": "9.64%",
-    "ruling": "occupant-sensible"
-   },
-   "l_75": {
-    "v3": "3.76%",
-    "o4": "3.77%",
-    "ruling": "occupant-sensible"
+    "o4": "9.62%",
+    "ruling": "seasonal-lighting"
    },
    "l_76": {
     "v3": "50.93%",
-    "o4": "50.83%",
-    "ruling": "occupant-sensible"
+    "o4": "50.90%",
+    "ruling": "seasonal-lighting"
    },
    "l_77": {
     "v3": "35.70%",
-    "o4": "35.76%",
-    "ruling": "occupant-sensible"
+    "o4": "35.71%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-27.84%",
-    "o4": "-27.88%",
-    "ruling": "occupant-sensible"
+    "o4": "-27.86%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-72.16%",
-    "o4": "-72.12%",
-    "ruling": "occupant-sensible"
+    "o4": "-72.14%",
+    "ruling": "seasonal-lighting"
    },
    "m_117": {
     "v3": "71%",
-    "o4": "76%",
-    "ruling": "occupant-sensible"
+    "o4": "77%",
+    "ruling": "seasonal-lighting"
    },
    "m_124": {
     "v3": "224",
-    "o4": "238",
-    "ruling": "occupant-sensible"
+    "o4": "240",
+    "ruling": "seasonal-lighting"
    },
    "m_129": {
     "v3": "4,503.89",
-    "o4": "4,278.75",
-    "ruling": "occupant-sensible"
+    "o4": "4,219.23",
+    "ruling": "seasonal-lighting"
+   },
+   "m_131": {
+    "v3": "2.68",
+    "o4": "2.73",
+    "ruling": "seasonal-lighting"
    },
    "m_38": {
     "v3": "136%",
-    "o4": "134%",
-    "ruling": "occupant-sensible"
+    "o4": "133%",
+    "ruling": "seasonal-lighting"
    }
   },
   "12-residence-phi-low-energy.csv": {
+   "d_114": {
+    "v3": "1,031.28",
+    "o4": "1,015.69",
+    "ruling": "seasonal-lighting"
+   },
    "d_117": {
     "v3": "2,654.97",
-    "o4": "2,522.25",
-    "ruling": "occupant-sensible"
+    "o4": "2,487.17",
+    "ruling": "seasonal-lighting"
    },
    "d_123": {
     "v3": "47.06",
-    "o4": "46.94",
-    "ruling": "occupant-sensible"
+    "o4": "46.89",
+    "ruling": "seasonal-lighting"
+   },
+   "d_127": {
+    "v3": "2,780.74",
+    "o4": "2,738.71",
+    "ruling": "seasonal-lighting"
+   },
+   "d_128": {
+    "v3": "1,909.09",
+    "o4": "1,867.05",
+    "ruling": "seasonal-lighting"
    },
    "d_129": {
     "v3": "4,550.95",
-    "o4": "4,325.70",
-    "ruling": "occupant-sensible"
+    "o4": "4,266.12",
+    "ruling": "seasonal-lighting"
    },
    "d_130": {
     "v3": "3.85",
-    "o4": "3.66",
-    "ruling": "occupant-sensible"
+    "o4": "3.60",
+    "ruling": "seasonal-lighting"
    },
    "d_132": {
     "v3": "183.48",
-    "o4": "178.44",
-    "ruling": "occupant-sensible"
+    "o4": "177.18",
+    "ruling": "seasonal-lighting"
    },
    "d_135": {
     "v3": "13,108.20",
-    "o4": "12,975.48",
-    "ruling": "occupant-sensible"
+    "o4": "12,898.36",
+    "ruling": "seasonal-lighting"
    },
    "d_136": {
     "v3": "11,358.74",
-    "o4": "11,226.02",
-    "ruling": "occupant-sensible"
+    "o4": "11,175.35",
+    "ruling": "seasonal-lighting"
    },
    "d_139": {
     "v3": "2.48",
@@ -5052,18 +6928,28 @@
    },
    "d_141": {
     "v3": "$1704.07",
-    "o4": "$1686.81",
-    "ruling": "occupant-sensible"
+    "o4": "$1676.79",
+    "ruling": "seasonal-lighting"
    },
    "d_143": {
     "v3": "181.3",
-    "o4": "180.8",
-    "ruling": "occupant-sensible"
+    "o4": "180.4",
+    "ruling": "seasonal-lighting"
+   },
+   "d_144": {
+    "v3": "65%",
+    "o4": "66%",
+    "ruling": "seasonal-lighting"
+   },
+   "d_145": {
+    "v3": "0.65",
+    "o4": "0.66",
+    "ruling": "seasonal-lighting"
    },
    "d_35": {
     "v3": "11,352.56",
-    "o4": "11,389.96",
-    "ruling": "occupant-sensible"
+    "o4": "11,404.55",
+    "ruling": "seasonal-lighting"
    },
    "d_38": {
     "v3": "0.44",
@@ -5072,93 +6958,158 @@
    },
    "d_41": {
     "v3": "40.60",
-    "o4": "40.77",
-    "ruling": "occupant-sensible"
+    "o4": "40.76",
+    "ruling": "seasonal-lighting"
    },
    "e_10": {
     "v3": "181.3",
-    "o4": "180.8",
-    "ruling": "occupant-sensible"
+    "o4": "180.4",
+    "ruling": "seasonal-lighting"
+   },
+   "e_80": {
+    "v3": "5,905.43",
+    "o4": "5,962.87",
+    "ruling": "seasonal-lighting"
+   },
+   "e_81": {
+    "v3": "5,905.43",
+    "o4": "5,962.87",
+    "ruling": "seasonal-lighting"
    },
    "f_117": {
     "v3": "19.65",
-    "o4": "18.67",
-    "ruling": "occupant-sensible"
+    "o4": "18.41",
+    "ruling": "seasonal-lighting"
    },
    "f_36": {
     "v3": "84.03",
-    "o4": "84.31",
-    "ruling": "occupant-sensible"
+    "o4": "84.42",
+    "ruling": "seasonal-lighting"
    },
    "g_38": {
     "v3": "3.24",
-    "o4": "3.19",
-    "ruling": "occupant-sensible"
+    "o4": "3.17",
+    "ruling": "seasonal-lighting"
+   },
+   "g_81": {
+    "v3": "94.04%",
+    "o4": "93.84%",
+    "ruling": "seasonal-lighting"
    },
    "h_10": {
     "v3": "63.4",
-    "o4": "62.5",
-    "ruling": "occupant-sensible"
+    "o4": "62.1",
+    "ruling": "seasonal-lighting"
+   },
+   "h_127": {
+    "v3": "20.58",
+    "o4": "20.27",
+    "ruling": "seasonal-lighting"
+   },
+   "h_128": {
+    "v3": "14.13",
+    "o4": "13.82",
+    "ruling": "seasonal-lighting"
    },
    "h_129": {
     "v3": "33.69",
-    "o4": "32.02",
-    "ruling": "occupant-sensible"
+    "o4": "31.58",
+    "ruling": "seasonal-lighting"
    },
    "h_130": {
     "v3": "3.81",
-    "o4": "3.62",
-    "ruling": "occupant-sensible"
+    "o4": "3.57",
+    "ruling": "seasonal-lighting"
    },
    "h_132": {
     "v3": "1.36",
-    "o4": "1.32",
-    "ruling": "occupant-sensible"
+    "o4": "1.31",
+    "ruling": "seasonal-lighting"
    },
    "h_135": {
     "v3": "97.03",
-    "o4": "96.04",
-    "ruling": "occupant-sensible"
+    "o4": "95.47",
+    "ruling": "seasonal-lighting"
    },
    "h_136": {
     "v3": "84.08",
-    "o4": "83.09",
-    "ruling": "occupant-sensible"
+    "o4": "82.72",
+    "ruling": "seasonal-lighting"
+   },
+   "h_139": {
+    "v3": "0.70",
+    "o4": "0.69",
+    "ruling": "seasonal-lighting"
    },
    "h_141": {
     "v3": "$1476.64",
-    "o4": "$1459.38",
-    "ruling": "occupant-sensible"
+    "o4": "$1452.79",
+    "ruling": "seasonal-lighting"
+   },
+   "h_142": {
+    "v3": "131.91",
+    "o4": "133.93",
+    "ruling": "seasonal-lighting"
    },
    "h_143": {
     "v3": "63.4",
-    "o4": "62.5",
-    "ruling": "occupant-sensible"
+    "o4": "62.1",
+    "ruling": "seasonal-lighting"
    },
    "h_144": {
     "v3": "110%",
-    "o4": "108%",
-    "ruling": "occupant-sensible"
+    "o4": "107%",
+    "ruling": "seasonal-lighting"
    },
    "h_27": {
     "v3": "11,358.74",
-    "o4": "11,226.02",
-    "ruling": "occupant-sensible"
+    "o4": "11,175.35",
+    "ruling": "seasonal-lighting"
    },
    "h_33": {
     "v3": "20.83",
-    "o4": "20.35",
-    "ruling": "occupant-sensible"
+    "o4": "20.16",
+    "ruling": "seasonal-lighting"
    },
    "h_34": {
     "v3": "4,285.87",
-    "o4": "4,219.51",
-    "ruling": "occupant-sensible"
+    "o4": "4,194.17",
+    "ruling": "seasonal-lighting"
    },
    "i_38": {
     "v3": "161.79",
-    "o4": "159.29",
-    "ruling": "occupant-sensible"
+    "o4": "158.33",
+    "ruling": "seasonal-lighting"
+   },
+   "i_66": {
+    "v3": "595.79",
+    "o4": "653.23",
+    "ruling": "seasonal-lighting"
+   },
+   "i_70": {
+    "v3": "3,773.34",
+    "o4": "3,830.79",
+    "ruling": "seasonal-lighting"
+   },
+   "i_71": {
+    "v3": "4,636.92",
+    "o4": "4,694.36",
+    "ruling": "seasonal-lighting"
+   },
+   "i_80": {
+    "v3": "5,553.48",
+    "o4": "5,595.52",
+    "ruling": "seasonal-lighting"
+   },
+   "i_81": {
+    "v3": "5,553.48",
+    "o4": "5,595.52",
+    "ruling": "seasonal-lighting"
+   },
+   "i_82": {
+    "v3": "351.95",
+    "o4": "367.36",
+    "ruling": "seasonal-lighting"
    },
    "j_101": {
     "v3": "0.45",
@@ -5167,138 +7118,168 @@
    },
    "j_27": {
     "v3": "8,571.74",
-    "o4": "8,439.02",
-    "ruling": "occupant-sensible"
+    "o4": "8,388.35",
+    "ruling": "seasonal-lighting"
    },
    "j_32": {
     "v3": "8,571.74",
-    "o4": "8,439.02",
-    "ruling": "occupant-sensible"
+    "o4": "8,388.35",
+    "ruling": "seasonal-lighting"
    },
    "j_34": {
     "v3": "10.41",
-    "o4": "10.17",
-    "ruling": "occupant-sensible"
+    "o4": "10.08",
+    "ruling": "seasonal-lighting"
    },
    "j_35": {
     "v3": "63.45",
-    "o4": "62.46",
-    "ruling": "occupant-sensible"
+    "o4": "62.09",
+    "ruling": "seasonal-lighting"
    },
    "j_36": {
     "v3": "92.30",
-    "o4": "91.17",
-    "ruling": "occupant-sensible"
+    "o4": "90.74",
+    "ruling": "seasonal-lighting"
+   },
+   "j_64": {
+    "v3": "14.87%",
+    "o4": "14.68%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_65": {
+    "v3": "42.83%",
+    "o4": "42.31%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_66": {
+    "v3": "12.85%",
+    "o4": "13.92%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_67": {
+    "v3": "25.70%",
+    "o4": "25.38%",
+    "ruling": "seasonal-lighting"
+   },
+   "j_69": {
+    "v3": "3.76%",
+    "o4": "3.71%",
+    "ruling": "seasonal-lighting"
    },
    "k_101": {
     "v3": "172.99",
-    "o4": "167.96",
-    "ruling": "occupant-sensible"
+    "o4": "166.70",
+    "ruling": "seasonal-lighting"
    },
    "k_104": {
     "v3": "172.99",
-    "o4": "167.96",
-    "ruling": "occupant-sensible"
+    "o4": "166.70",
+    "ruling": "seasonal-lighting"
    },
    "k_27": {
     "v3": "437.16",
-    "o4": "430.39",
-    "ruling": "occupant-sensible"
+    "o4": "427.81",
+    "ruling": "seasonal-lighting"
    },
    "k_32": {
     "v3": "437.16",
-    "o4": "430.39",
-    "ruling": "occupant-sensible"
+    "o4": "427.81",
+    "ruling": "seasonal-lighting"
    },
    "k_64": {
     "v3": "627.88",
-    "o4": "624.72",
-    "ruling": "occupant-sensible"
+    "o4": "619.81",
+    "ruling": "seasonal-lighting"
    },
    "k_65": {
     "v3": "771.59",
-    "o4": "695.58",
-    "ruling": "occupant-sensible"
+    "o4": "675.54",
+    "ruling": "seasonal-lighting"
    },
    "k_66": {
     "v3": "231.48",
-    "o4": "208.67",
-    "ruling": "occupant-sensible"
+    "o4": "202.66",
+    "ruling": "seasonal-lighting"
    },
    "k_67": {
     "v3": "462.96",
-    "o4": "417.35",
-    "ruling": "occupant-sensible"
+    "o4": "405.32",
+    "ruling": "seasonal-lighting"
    },
    "k_69": {
     "v3": "67.71",
-    "o4": "61.04",
-    "ruling": "occupant-sensible"
+    "o4": "59.28",
+    "ruling": "seasonal-lighting"
    },
    "k_70": {
     "v3": "1,466.03",
-    "o4": "1,321.60",
-    "ruling": "occupant-sensible"
+    "o4": "1,283.52",
+    "ruling": "seasonal-lighting"
    },
    "k_71": {
     "v3": "2,161.62",
-    "o4": "2,007.35",
-    "ruling": "occupant-sensible"
+    "o4": "1,962.61",
+    "ruling": "seasonal-lighting"
    },
    "k_74": {
     "v3": "207.86",
-    "o4": "202.03",
-    "ruling": "occupant-sensible"
+    "o4": "200.33",
+    "ruling": "seasonal-lighting"
    },
    "k_75": {
     "v3": "81.38",
-    "o4": "79.04",
-    "ruling": "occupant-sensible"
+    "o4": "78.41",
+    "ruling": "seasonal-lighting"
    },
    "k_76": {
     "v3": "1,101.34",
-    "o4": "1,065.73",
-    "ruling": "occupant-sensible"
+    "o4": "1,060.32",
+    "ruling": "seasonal-lighting"
    },
    "k_77": {
     "v3": "771.96",
-    "o4": "749.78",
-    "ruling": "occupant-sensible"
+    "o4": "743.94",
+    "ruling": "seasonal-lighting"
    },
    "k_79": {
     "v3": "2,162.53",
-    "o4": "2,096.58",
-    "ruling": "occupant-sensible"
+    "o4": "2,083.01",
+    "ruling": "seasonal-lighting"
    },
    "k_85": {
     "v3": "48.17",
-    "o4": "46.83",
-    "ruling": "occupant-sensible"
+    "o4": "46.44",
+    "ruling": "seasonal-lighting"
    },
    "k_86": {
     "v3": "124.82",
-    "o4": "121.13",
-    "ruling": "occupant-sensible"
+    "o4": "120.26",
+    "ruling": "seasonal-lighting"
    },
    "k_98": {
     "v3": "172.99",
-    "o4": "167.96",
-    "ruling": "occupant-sensible"
+    "o4": "166.70",
+    "ruling": "seasonal-lighting"
+   },
+   "l_113": {
+    "v3": "1,749.46",
+    "o4": "1,723.02",
+    "ruling": "seasonal-lighting"
    },
    "l_114": {
     "v3": "1,848.92",
-    "o4": "1,756.50",
-    "ruling": "occupant-sensible"
+    "o4": "1,732.06",
+    "ruling": "seasonal-lighting"
    },
    "l_139": {
     "v3": "8,451.22",
-    "o4": "8,341.82",
-    "ruling": "occupant-sensible"
+    "o4": "8,317.50",
+    "ruling": "seasonal-lighting"
    },
    "l_144": {
     "v3": "91%",
-    "o4": "92%",
-    "ruling": "occupant-sensible"
+    "o4": "93%",
+    "ruling": "seasonal-lighting"
    },
    "l_35": {
     "v3": "1.45",
@@ -5307,58 +7288,53 @@
    },
    "l_64": {
     "v3": "29.05%",
-    "o4": "31.12%",
-    "ruling": "occupant-sensible"
+    "o4": "31.58%",
+    "ruling": "seasonal-lighting"
    },
    "l_65": {
     "v3": "35.70%",
-    "o4": "34.65%",
-    "ruling": "occupant-sensible"
+    "o4": "34.42%",
+    "ruling": "seasonal-lighting"
    },
    "l_66": {
     "v3": "10.71%",
-    "o4": "10.40%",
-    "ruling": "occupant-sensible"
+    "o4": "10.33%",
+    "ruling": "seasonal-lighting"
    },
    "l_67": {
     "v3": "21.42%",
-    "o4": "20.79%",
-    "ruling": "occupant-sensible"
+    "o4": "20.65%",
+    "ruling": "seasonal-lighting"
    },
    "l_69": {
     "v3": "3.13%",
-    "o4": "3.04%",
-    "ruling": "occupant-sensible"
+    "o4": "3.02%",
+    "ruling": "seasonal-lighting"
    },
    "l_74": {
     "v3": "9.61%",
-    "o4": "9.64%",
-    "ruling": "occupant-sensible"
-   },
-   "l_75": {
-    "v3": "3.76%",
-    "o4": "3.77%",
-    "ruling": "occupant-sensible"
+    "o4": "9.62%",
+    "ruling": "seasonal-lighting"
    },
    "l_76": {
     "v3": "50.93%",
-    "o4": "50.83%",
-    "ruling": "occupant-sensible"
+    "o4": "50.90%",
+    "ruling": "seasonal-lighting"
    },
    "l_77": {
     "v3": "35.70%",
-    "o4": "35.76%",
-    "ruling": "occupant-sensible"
+    "o4": "35.71%",
+    "ruling": "seasonal-lighting"
    },
    "l_85": {
     "v3": "-27.84%",
-    "o4": "-27.88%",
-    "ruling": "occupant-sensible"
+    "o4": "-27.86%",
+    "ruling": "seasonal-lighting"
    },
    "l_86": {
     "v3": "-72.16%",
-    "o4": "-72.12%",
-    "ruling": "occupant-sensible"
+    "o4": "-72.14%",
+    "ruling": "seasonal-lighting"
    },
    "m_117": {
     "v3": "84%",
@@ -5367,13 +7343,23 @@
    },
    "m_124": {
     "v3": "224",
-    "o4": "238",
-    "ruling": "occupant-sensible"
+    "o4": "240",
+    "ruling": "seasonal-lighting"
    },
    "m_129": {
     "v3": "4,503.89",
-    "o4": "4,278.75",
-    "ruling": "occupant-sensible"
+    "o4": "4,219.23",
+    "ruling": "seasonal-lighting"
+   },
+   "m_131": {
+    "v3": "2.68",
+    "o4": "2.73",
+    "ruling": "seasonal-lighting"
+   },
+   "m_38": {
+    "v3": "35%",
+    "o4": "34%",
+    "ruling": "seasonal-lighting"
    }
   }
  }

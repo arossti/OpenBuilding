@@ -8,7 +8,50 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-11 (session 1: the trial measured, nothing built)
+### Status as of 2026-12-11 (session 2: S1–S4 ruled yes; tranche 1, seasonal lighting, built)
+
+**The overall goal (Andy, 2026-12-11):** _"our overall goal is to maintain TEUI and TEDI and TELI parity where
+possible, we're adjusting the buckets of values under that."_ ASHRAE 140 and PHPP both suggest O4 under-reports
+usable (mass) and/or solar gains, _"but something has to ADD to loads or the bills make no sense"_. The aim is _"a model
+regime whose actual TEUI is as close to the line of Targeted energy as possible, whIle complying with F280 and AHSRAE
+140 for Part 9 and Part 3 buildings, respectively"_, and _"our goal is to be on the line, not some wild scatterplot
+point"_ (measured EUI against design EUI). Every tranche here is a rebalance under TEUI, checked against the bills.
+
+**Rulings:** S1–S4 yes (§7). **Tranche 1 built** (branch `S09-seasonal-lighting`):
+
+- `ClimateStations.js` carries each NBC location's own latitude (`lat`, from `tools/climate/data/c2-geocode.json`;
+  the generator writes it, 679 of 679), so S03's new `climate.location.latitude` is known with the location, with no
+  station to wait for. The 140 test sites' generator (`tmy_sites.py`) writes theirs too.
+- S09 `internal.lighting.season`: the year's lighting over the days by the darkness inside schedule G's lit hours
+  (§4.3). `i_66` = `h_66` × its heating-season share; `i_71` takes it for the lighting alone. With lighting and no
+  latitude, `i_66`, `i_71`, `e_80` and `i_80` say Unavailable, never a split by days.
+- The ISO 52016-1 monthly balances and the hourly balance take S09's gains by month (`internalMonthsKWh`): the
+  lighting by its season, the rest by days. Annual totals (`h_66`, `h_70`, `d_135`'s plug term) are unchanged.
+- At Toronto: December's lighting 1.9× June's; the heating season's share of lighting 0.73 against 0.67 by days.
+
+| Case (Target) | TEUI `h_10` before → after | Bills, today's path | TED `d_127` | Monthly ISO   | Hourly, venting on |
+| ------------- | -------------------------: | ------------------: | ----------: | ------------- | ------------------ |
+| 01 assembly   |              92.40 → 92.30 |       0.992 → 0.991 |      −0.3 % | 0.865 → 0.864 | 0.853 → 0.851      |
+| 02 residence  |            103.50 → 103.20 |       1.000 → 0.997 |      −0.5 % | 0.735 → 0.731 | 0.727 → 0.722      |
+| 03 residence  |              57.10 → 56.80 |       1.014 → 1.009 |      −1.7 % | 0.771 → 0.769 | 0.750 → 0.748      |
+| 04 apartment  |            174.20 → 174.00 |       0.944 → 0.943 |      −0.9 % | 0.915 → 0.914 | 0.916 → 0.914      |
+| 05 apartment  |              81.10 → 81.00 |       1.019 → 1.018 |      −2.1 % | 1.033 → 1.029 | 1.033 → 1.030      |
+| 06 apartment  |            103.90 → 103.60 |       1.007 → 1.004 |      −1.7 % | 0.957 → 0.955 | 0.950 → 0.948      |
+| 07 MURB       |            105.80 → 105.50 |       1.011 → 1.009 |      −0.5 % | 0.939 → 0.936 | 0.931 → 0.926      |
+| 08 MURB       |            125.50 → 125.00 |       1.040 → 1.036 |      −1.2 % | 0.999 → 0.994 | 1.000 → 0.995      |
+| 11 assembly   |            503.70 → 503.30 |       0.991 → 0.990 |      −0.1 % | 1.034 → 1.033 | 1.014 → 1.013      |
+| 12 residence  |              62.50 → 62.10 |       1.081 → 1.074 |      −1.5 % | 1.016 → 1.009 | 0.991 → 0.984      |
+
+(09, 10, 13: TED −0.2 %, −0.4 %, −0.5 %; no bill ratio.) The 140 counts hold (monthly ISO 18 in, 3 within ±4;
+hourly 13, 6, 1 high, 1 low). Parity: `o4-changes.json` ruling `seasonal-lighting`, ALL MATCH.
+
+- **As expected, a timing change moves little:** more of the year's lighting falls in the heating season, so TED
+  falls 0.1–2 % and TEUI 0.1–0.5 kWh/m²; no bill ratio moves more than 0.007. Like the gains that 140 and PHPP point to,
+  it lowers the load a little; what ADDS load (Andy, above) is still to be found before the larger rebalances.
+- **Next:** tranche 2 (hourly profiles in the hourly path), then the code's figure beside S09's (S1, S3) and the
+  equipment row's hover (S2).
+
+### Earlier: 2026-12-11 (session 1: the trial measured, nothing built)
 
 Andy's ruling and brief (2026-12-11, his words where quoted):
 
@@ -161,21 +204,24 @@ Each tranche: every case on the three paths before and after; parity's fixture c
 
 ## 7. Open questions
 
-- ❓ **S1 Totals or timing.** The trial (§4.2) says the bills support S09's annual plug, lighting and equipment
+_Ruled 2026-12-11 (Andy): S1, S2, S3, S4 yes._
+
+- **S1 Totals or timing.** The trial (§4.2) says the bills support S09's annual plug, lighting and equipment
   energy, and that the codes' hours would cut TEUI by up to 17 % (A) and the bill ratios with it. _Recommend:_ the
   codes anchor the timing (hour, month, heating season), S09's annual totals stay as the energy (bill-supported), and
   S09 shows the code's figure beside its own for the same building, so a difference is seen, not hidden.
-- ❓ **S2 The equipment row.** Cut, the MURBs fall to 0.53–0.76 of their bills. _Recommend:_ keep the SCHEDULES
+- **S2 The equipment row.** Cut, the MURBs fall to 0.53–0.76 of their bills. _Recommend:_ keep the SCHEDULES
   table's equipment row as the building's loads beyond the dwelling units (common areas, elevators, parking), and
   rename its hover to say so. The NECB's receptacle figure covers the suites' appliances; the row covers the rest.
-- ❓ **S3 The NBC's per-dwelling figure.** With only an occupant count in most files, use it where `m_63` is stated
+- **S3 The NBC's per-dwelling figure.** With only an occupant count in most files, use it where `m_63` is stated
   and the occupancy is a Part 9 dwelling, as the code's figure shown beside S09's (S1), not as the energy?
   _Recommend yes._
-- ❓ **S4 Seasonal lighting first.** Build tranche 1 (§4.3) before anything else, since it anchors the timing
+- **S4 Seasonal lighting first.** Build tranche 1 (§4.3) before anything else, since it anchors the timing
   without moving the annual electricity? _Recommend yes._
 
 ## Appendix — Changelog
 
-| Date       | Commit | Change                                                                     |
-| ---------- | ------ | -------------------------------------------------------------------------- |
-| 2026-12-11 | —      | Written after Andy's ruling on Q26; the trial (A, B) measured; S1–S4 asked |
+| Date       | Commit | Change                                                                                       |
+| ---------- | ------ | -------------------------------------------------------------------------------------------- |
+| 2026-12-11 | #198   | Written after Andy's ruling on Q26; the trial (A, B) measured; S1–S4 asked                   |
+| 2026-12-11 | —      | S1–S4 ruled yes; the overall goal recorded; tranche 1 (seasonal lighting) built and measured |

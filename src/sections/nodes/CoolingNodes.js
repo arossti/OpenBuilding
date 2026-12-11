@@ -59,6 +59,21 @@
   // climate zone and with it airTightness.nFactor. d_21 feeds nothing. S03
   // says so (h_20 / d_21 tooltips, d_21 ghosted). Whether to model future
   // cooling is a building-science decision still to be made.
+  // S09's internal gains by month, kWh (S09-SCHEDULES §4.3): the lighting (h_66) by its season, the rest by days.
+  // null where there is lighting and no season to place it (no latitude): the year is then not calculated.
+  const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  function internalMonths(inputs) {
+    const h66 = parseNum(inputs["internal.lighting.annual"]);
+    const rest =
+      parseNum(inputs["energy.plugLoads.subtotal"]) -
+      h66 +
+      parseNum(inputs["internal.occupants.sensibleAnnual"]) +
+      parseNum(inputs["waterHeating.systemLosses"]);
+    const season = inputs["internal.lighting.season"];
+    if (h66 > 0 && !(season && Array.isArray(season.monthly))) return null;
+    return MONTH_DAYS.map((n, m) => (rest * n) / 365 + (h66 > 0 ? h66 * season.monthly[m] : 0));
+  }
+
   const ISO_DEPENDENCIES = [
     "climate.station",
     "climate.cooling.setpoint",
@@ -92,6 +107,8 @@
     "envelope.airFacing.area",
     "airTightness.nFactor",
     "energy.plugLoads.subtotal",
+    "internal.lighting.annual",
+    "internal.lighting.season",
     "internal.occupants.sensibleAnnual",
     "waterHeating.systemLosses",
     "occupancy.occupants",
@@ -284,6 +301,8 @@
         const aim2Mode = inputs["airTightness.infiltrationMethodInEffect"] === "AIM2";
         const aim2 = inputs["airTightness.aim2"];
         const aim2Ok = !!(aim2 && !aim2.error && aim2.seasonal);
+        const months = internalMonths(inputs);
+        if (!months) return null; // lighting with no latitude to place it (S09's i_66 says Unavailable)
         const b = {
           setpoint,
           heatingSetpoint: parseNum(inputs["climate.heating.setpoint"], 22),
@@ -318,6 +337,8 @@
             // the occupants' sensible share only: their latent is the latent load's (O4-140 Q19, Q20)
             parseNum(inputs["internal.occupants.sensibleAnnual"]) +
             parseNum(inputs["waterHeating.systemLosses"]),
+          // by month: every gain by days, the lighting (h_66) by its own season (S09-SCHEDULES §4.3)
+          internalMonthsKWh: months,
           occupants: parseNum(inputs["occupancy.occupants"], 4),
           occupiedHours: parseNum(inputs["occupancy.occupiedHours"], 4380),
           recoveryType: inputs["mechanical.ventilation.recoveryType"] || "HRV",
