@@ -88,58 +88,39 @@
     return b;
   }
 
-  /**
-   * One solve of the network for one hour at a given phi_HC. h: { dt, month (1..12), theta_e,
-   * theta_sup, H_ve, phi_int, I_sol[] }. old: node temperatures at the previous step.
-   * Returns { theta (new array), air, mrt, op }.
-   */
-  function network(m, h, old, phiHC) {
-    const { zone: z, elements: els, first, n } = m;
-    const A = new Float64Array(n * n);
-    const b = new Float64Array(n);
-    const dt = h.dt;
-    let phiSol = 0;
-    els.forEach((e, k) => {
+  /** Solar through the glass, W: the elements' own (tau_sol A I_sol) plus h.phi_sol_extra. */
+  function solarIn(m, h) {
+    let phiSol = h.phi_sol_extra || 0;
+    m.elements.forEach((e, k) => {
       if (e.subtype === "OP" || e.subtype === "W") phiSol += e.tau_sol * e.A * h.I_sol[k];
     });
-    const fHC = phiHC > 0 ? z.f_H_c : z.f_C_c;
+    return phiSol;
+  }
 
-    // Air node.
+  /**
+   * The node matrix for a given H_ve (W/K) and time step dt (s): the same every hour these are.
+   * A ground element (GR) reaches its boundary through e.R_gr_ve when it has one, else the zone's.
+   */
+  function matrix(m, H_ve, dt) {
+    const { zone: z, elements: els, first, n } = m;
+    const A = new Float64Array(n * n);
     let aSum = 0;
     els.forEach((e) => (aSum += e.A * e.h_ci));
-    A[0] = z.C_int / dt + aSum + z.H_tb + h.H_ve;
-    b[0] =
-      z.H_tb * h.theta_e +
-      h.H_ve * h.theta_sup +
-      z.f_int_c * h.phi_int +
-      z.f_sol_c * phiSol +
-      (z.C_int / dt) * old[0] +
-      fHC * phiHC;
+    A[0] = z.C_int / dt + aSum + z.H_tb + H_ve;
     els.forEach((e, k) => (A[first[k] + e.n_nodes - 1] -= e.A * e.h_ci));
-
-    const inner = (1 - z.f_int_c) * h.phi_int + (1 - z.f_sol_c) * phiSol + (1 - fHC) * phiHC;
     els.forEach((e, k) => {
       const np = e.n_nodes;
       for (let p = 0; p < np; p++) {
         const r = first[k] + p;
         const row = r * n;
-        b[r] += e.a_sol_pl[p] * h.I_sol[k] + (e.kappa_pl[p] / dt) * old[r];
         A[row + r] += e.kappa_pl[p] / dt;
         if (p === np - 1) {
-          // Inside surface.
-          b[r] += inner / z.A_tot;
           A[row + r] += e.h_ci + z.h_ri_mn;
           A[row] -= e.h_ci;
           els.forEach((o, j) => (A[row + first[j] + o.n_nodes - 1] -= (o.A / z.A_tot) * o.h_ri));
         } else if (p === 0) {
-          // Outside surface.
-          if (e.subtype === "OP" || e.subtype === "W") {
-            b[r] += (e.h_ce + e.h_re) * h.theta_e - e.F_sk * e.h_re * z.delta_theta_er;
-            A[row + r] += e.h_ce + e.h_re;
-          } else if (e.subtype === "GR") {
-            b[r] += z.theta_gr_ve[h.month - 1] / z.R_gr_ve;
-            A[row + r] += 1 / z.R_gr_ve;
-          }
+          if (e.subtype === "OP" || e.subtype === "W") A[row + r] += e.h_ce + e.h_re;
+          else if (e.subtype === "GR") A[row + r] += 1 / (e.R_gr_ve ?? z.R_gr_ve);
         }
         if (p > 0) {
           A[row + r] += e.h_pl[p - 1];
@@ -151,12 +132,166 @@
         }
       }
     });
+    return A;
+  }
 
-    const theta = solve(A, b, n);
+  /**
+   * The right-hand side for one hour at a given power phiHC, of which the share fHC reaches the
+   * air and the rest the inside surfaces. A ground element's boundary temperature is e.theta_gr
+   * when it has one, else the zone's month (theta_gr_ve).
+   */
+  function rhs(m, h, old, phiHC, fHC) {
+    const { zone: z, elements: els, first, n } = m;
+    const b = new Float64Array(n);
+    const dt = h.dt;
+    const phiSol = solarIn(m, h);
+    b[0] =
+      z.H_tb * h.theta_e +
+      h.H_ve * h.theta_sup +
+      z.f_int_c * h.phi_int +
+      z.f_sol_c * phiSol +
+      (z.C_int / dt) * old[0] +
+      fHC * phiHC;
+    const inner = (1 - z.f_int_c) * h.phi_int + (1 - z.f_sol_c) * phiSol + (1 - fHC) * phiHC;
+    els.forEach((e, k) => {
+      const np = e.n_nodes;
+      for (let p = 0; p < np; p++) {
+        const r = first[k] + p;
+        b[r] += e.a_sol_pl[p] * h.I_sol[k] + (e.kappa_pl[p] / dt) * old[r];
+        if (p === np - 1) b[r] += inner / z.A_tot;
+        else if (p === 0) {
+          if (e.subtype === "OP" || e.subtype === "W") {
+            b[r] += (e.h_ce + e.h_re) * h.theta_e - e.F_sk * e.h_re * z.delta_theta_er;
+          } else if (e.subtype === "GR") {
+            b[r] += (e.theta_gr ?? z.theta_gr_ve[h.month - 1]) / (e.R_gr_ve ?? z.R_gr_ve);
+          }
+        }
+      }
+    });
+    return b;
+  }
+
+  /** The air, mean radiant and operative temperatures of a node vector. */
+  function temps(m, theta) {
     let mrt = 0;
-    els.forEach((e, k) => (mrt += e.A * theta[first[k] + e.n_nodes - 1]));
-    mrt /= z.A_tot;
-    return { theta, air: theta[0], mrt, op: 0.5 * theta[0] + 0.5 * mrt };
+    m.elements.forEach((e, k) => (mrt += e.A * theta[m.first[k] + e.n_nodes - 1]));
+    mrt /= m.zone.A_tot;
+    return { air: theta[0], mrt, op: 0.5 * theta[0] + 0.5 * mrt };
+  }
+
+  /**
+   * One solve of the network for one hour at a given phi_HC. h: { dt, month (1..12), theta_e,
+   * theta_sup, H_ve, phi_int, I_sol[], phi_sol_extra? }. old: node temperatures at the previous
+   * step. Returns { theta (new array), air, mrt, op }.
+   */
+  function network(m, h, old, phiHC) {
+    const fHC = phiHC > 0 ? m.zone.f_H_c : m.zone.f_C_c;
+    const theta = solve(matrix(m, h.H_ve, h.dt), rhs(m, h, old, phiHC, fHC), m.n);
+    return { theta, ...temps(m, theta) };
+  }
+
+  /** LU factors of A (partial pivoting), for many right-hand sides. */
+  function lu(A, n) {
+    const piv = new Int32Array(n);
+    for (let i = 0; i < n; i++) {
+      let p = i;
+      let best = Math.abs(A[i * n + i]);
+      for (let r = i + 1; r < n; r++) {
+        const v = Math.abs(A[r * n + i]);
+        if (v > best) {
+          best = v;
+          p = r;
+        }
+      }
+      if (best === 0) throw new Error("HourlyISO52016: singular node matrix");
+      piv[i] = p;
+      if (p !== i) {
+        for (let c = 0; c < n; c++) {
+          const t = A[i * n + c];
+          A[i * n + c] = A[p * n + c];
+          A[p * n + c] = t;
+        }
+      }
+      const inv = 1 / A[i * n + i];
+      for (let r = i + 1; r < n; r++) {
+        const f = (A[r * n + i] *= inv);
+        if (f === 0) continue;
+        for (let c = i + 1; c < n; c++) A[r * n + c] -= f * A[i * n + c];
+      }
+    }
+    return { A, piv, n };
+  }
+
+  /** Solve with LU factors; b is overwritten and returned. */
+  function luSolve({ A, piv, n }, b) {
+    for (let i = 0; i < n; i++) {
+      const p = piv[i];
+      if (p !== i) {
+        const t = b[i];
+        b[i] = b[p];
+        b[p] = t;
+      }
+      let s = b[i];
+      for (let c = 0; c < i; c++) s -= A[i * n + c] * b[c];
+      b[i] = s;
+    }
+    for (let i = n - 1; i >= 0; i--) {
+      let s = b[i];
+      for (let c = i + 1; c < n; c++) s -= A[i * n + c] * b[c];
+      b[i] = s / A[i * n + i];
+    }
+    return b;
+  }
+
+  /**
+   * The fast run, for ideal (unlimited) power: per (H_ve, dt) the matrix is factorised once,
+   * and since the network is linear in the power, each hour is one solve for the free float
+   * plus a fixed response: theta = theta_free + phi x_unit. Each hour:
+   *  1. operative below theta_H_set: heat to it (share f_H_c to the air);
+   *  2. else, opts.venting and operative above h.theta_V and the outdoor air below theta_V:
+   *     hold the operative at theta_V by removing heat from the AIR (an open window exchanges
+   *     air: all convective); that heat is VENTED, counted, never metered;
+   *  3. else the zone floats.
+   * Returns per hour through onHour(i, { theta, air, mrt, op, heat, vent }) (W, both >= 0).
+   */
+  function runIdeal(m, hours, opts = {}, onHour) {
+    const z = m.zone;
+    const cache = new Map();
+    const unit = (f) => {
+      const r = new Float64Array(m.n);
+      r[0] = f;
+      m.elements.forEach((e, k) => (r[m.first[k] + e.n_nodes - 1] += (1 - f) / z.A_tot));
+      return r;
+    };
+    const factorsFor = (h) => {
+      const key = `${h.H_ve}|${h.dt}`;
+      let f = cache.get(key);
+      if (!f) {
+        const F = lu(matrix(m, h.H_ve, h.dt), m.n);
+        const xH = luSolve(F, unit(z.f_H_c));
+        const xV = luSolve(F, unit(1));
+        f = { F, xH, sH: temps(m, xH).op, xV, sV: temps(m, xV).op };
+        cache.set(key, f);
+      }
+      return f;
+    };
+    let old = new Float64Array(m.n).fill(opts.start ?? 20);
+    hours.forEach((h, i) => {
+      const f = factorsFor(h);
+      const theta = luSolve(f.F, rhs(m, h, old, 0, 0));
+      const t0 = temps(m, theta);
+      let heat = 0;
+      let vent = 0;
+      if (t0.op < h.theta_H_set) {
+        heat = (h.theta_H_set - t0.op) / f.sH;
+        for (let j = 0; j < m.n; j++) theta[j] += heat * f.xH[j];
+      } else if (opts.venting && t0.op > h.theta_V && h.theta_e < h.theta_V) {
+        vent = (t0.op - h.theta_V) / f.sV;
+        for (let j = 0; j < m.n; j++) theta[j] -= vent * f.xV[j];
+      }
+      old = theta;
+      if (onHour) onHour(i, { theta, ...temps(m, theta), heat, vent });
+    });
   }
 
   /**
@@ -218,5 +353,5 @@
     });
   }
 
-  root.TEUI.HourlyISO52016 = { model, network, hour, run, solve };
+  root.TEUI.HourlyISO52016 = { model, matrix, rhs, temps, network, hour, run, runIdeal, solve, lu, luSolve };
 })();

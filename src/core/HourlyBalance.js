@@ -1,0 +1,208 @@
+/**
+ * HourlyBalance.js - O4's hourly heating balance with an explicit venting input (O4-VENTING):
+ * O4's building object `b` (the one CoolingNodes' "cooling.iso52016" builds for the monthly
+ * method) mapped onto ISO 52016-1's hourly network (HourlyISO52016.js) and stepped through the
+ * station's year. The mapping is V13 (Andy, 2026-12-11), O4-VENTING §4.7:
+ *
+ *  - Opaque elements: each `b.air` row with opaque = true; U x (1 + thermal bridge %). Five
+ *    nodes; conductances 6/R_c, 3/R_c, 3/R_c, 6/R_c with R_c = 1/U - 1/(h_ci + h_ri) - 1/(h_ce +
+ *    h_re), so the element's U is kept; all of its kappa_m at the inside node (class I).
+ *    Roof: h_ci 5, sky view 1, the horizontal's sun. Wall: h_ci 2.5, sky view 0.5, the sun on its
+ *    facing ("Average" = the mean of the 8 verticals). Exposed floor: h_ci 0.7, no sun, no sky.
+ *    A wall facing "Garage": no sun, no sky (as monthGains). Absorptance 0.6.
+ *  - Windows and doors: each `b.air` row with opaque = false; two nodes, no capacity, no
+ *    absorbed sun; sky view 1 under a roof (a skylight), 0.5 in a wall, 0 to a garage. The sun
+ *    through glass comes from `b.glazing` (S10's rows), as in the monthly method: A x SHGC x
+ *    (1 - winter shading %) x the hour's sun on its facing, entering the zone directly.
+ *  - Ground rows (`b.ground`): an element whose outside node sits at the station's annual mean
+ *    air (RULED 2026-12-11) through the outside film 1/(h_ce + h_re), so its U is kept; h_ci 0.7
+ *    for a slab, 2.5 for a wall below grade; class I as above.
+ *  - kappa_m: S05's typology, from the row of the standard's table its monthly C_m sits in
+ *    (O4's CM_PER_AREA): Light 75, Medium 110, Heavy 175 kJ/m2K of element area.
+ *  - C_int 10,000 J/m2K x floor area; H_tb 0 (in the U); H_ve the leakage (AIM-2's heating
+ *    season rate in F280 Mode, as S12's i_103, else the N-factor's) plus ventilation x (1 -
+ *    recovery), constant; internal gains flat (V6, sensible only); the workbook's
+ *    coefficients (h_ri 5.13, h_ce 20, h_re 4.14, sky 11 K, f_int_c 0.4, f_sol_c 0.1, f_H_c 0.5).
+ *  - Control on the operative temperature (V14): heat to `b.heatingSetpoint` (S03 h_23);
+ *    vent to `b.setpoint` (S03's cooling set point h_24, V5) when the outdoor air is cooler.
+ *
+ * The year is preceded by its own December as warm-up, from 20 C (as the EPB workbook).
+ * Refuses, naming the row, any element whose U leaves no room for its surface films.
+ */
+(function () {
+  "use strict";
+
+  const root = typeof window !== "undefined" ? window : globalThis;
+  root.TEUI = root.TEUI || {};
+
+  const HOURS = 8760;
+  const WARM = 744; // December
+  const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  const RHO_C = 1.21; // W/K per L/s, as CoolingISO52016
+  const H_RI = 5.13;
+  const H_CE = 20;
+  const H_RE = 4.14;
+  const A_SOL = 0.6;
+  const H_CI = { roof: 5, wall: 2.5, floor: 0.7 };
+  // kappa_m per m2 of element (hourly) from the monthly C_m per m2 of floor, the same row of the
+  // standard's mass-class table (the EPB workbook's Input_0 M12:P16).
+  const KAPPA_FROM_CM = { 80000: 50000, 110000: 75000, 165000: 110000, 260000: 175000, 370000: 250000 };
+  const SURFACE = {
+    North: "sol_N",
+    NorthEast: "sol_NE",
+    East: "sol_E",
+    SouthEast: "sol_SE",
+    South: "sol_S",
+    SouthWest: "sol_SW",
+    West: "sol_W",
+    NorthWest: "sol_NW",
+    Skylight: "sol_H",
+    Horizontal: "sol_H"
+  };
+  const VERTICALS = ["sol_N", "sol_NE", "sol_E", "sol_SE", "sol_S", "sol_SW", "sol_W", "sol_NW"];
+
+  /** The hour's sun on a facing, W/m2: a Float64Array(8760), or null for none. */
+  function sunOn(solar, orientation) {
+    if (orientation === "Garage") return null;
+    const key = SURFACE[orientation];
+    if (key) return solar[key];
+    const avg = new Float64Array(HOURS);
+    for (const k of VERTICALS) for (let i = 0; i < HOURS; i++) avg[i] += solar[k][i] / VERTICALS.length;
+    return avg;
+  }
+
+  function element(name, kind, A, U, hci, fSky, sun, kappa) {
+    const rc = 1 / U - 1 / (hci + H_RI) - 1 / (H_CE + H_RE);
+    if (!(rc > 0)) {
+      throw new Error(`HourlyBalance: ${name}: U ${U.toFixed(3)} W/m2K leaves no resistance after its surface films`);
+    }
+    const base = { name, A, U, h_ci: hci, h_ri: H_RI, h_ce: H_CE, h_re: H_RE, F_sk: fSky, R_c: rc };
+    if (kind === "W") {
+      return { ...base, subtype: "W", n_nodes: 2, h_pl: [1 / rc], kappa_pl: [0, 0], a_sol_pl: [0, 0], tau_sol: 0, sun };
+    }
+    return {
+      ...base,
+      subtype: kind,
+      n_nodes: 5,
+      h_pl: [6 / rc, 3 / rc, 3 / rc, 6 / rc],
+      kappa_pl: [0, 0, 0, 0, kappa],
+      a_sol_pl: [sun ? A_SOL : 0, 0, 0, 0, 0],
+      tau_sol: 0,
+      sun
+    };
+  }
+
+  /**
+   * Build the network and the year's hours. station: ClimateStation's { months, hourly: { t } };
+   * solar: SolarISO52010.hourly(meta, sol), W/m2 per facing. opts.ventilation = false drops
+   * ventilation (S14's d_128). Returns { model, hours } for HourlyISO52016.runIdeal.
+   */
+  function build(b, station, solar, opts = {}) {
+    const H = root.TEUI.HourlyISO52016;
+    const ISO = root.TEUI.CoolingISO52016;
+    const cm = ISO.cmPerArea(b.typology);
+    const kappa = KAPPA_FROM_CM[cm];
+    if (!kappa) throw new Error(`HourlyBalance: no hourly mass class for C_m ${cm} (${b.typology})`);
+    const tb = 1 + b.tbPercent / 100;
+    const tYear = station.months.t_mean.reduce((s, t, m) => s + t * DAYS[m], 0) / 365;
+
+    const elements = [];
+    for (const e of b.air) {
+      if (!(e.A > 0)) continue;
+      const U = e.U * tb;
+      const garage = e.orientation === "Garage";
+      if (e.opaque) {
+        if (e.tilt === "roof") elements.push(element(e.key, "OP", e.A, U, H_CI.roof, 1, solar.sol_H, kappa));
+        else if (e.tilt === "floor") elements.push(element(e.key, "OP", e.A, U, H_CI.floor, 0, null, kappa));
+        else
+          elements.push(
+            element(e.key, "OP", e.A, U, H_CI.wall, garage ? 0 : 0.5, sunOn(solar, e.orientation || "Average"), kappa)
+          );
+      } else {
+        const roof = e.tilt === "roof";
+        elements.push(element(e.key, "W", e.A, U, roof ? H_CI.roof : H_CI.wall, roof ? 1 : garage ? 0 : 0.5, null));
+      }
+    }
+    for (const e of b.ground) {
+      if (!(e.A > 0)) continue;
+      if (e.type !== "slabOnGrade" && e.type !== "wallsBelowGrade") {
+        throw new Error(`HourlyBalance: ground row ${e.key} has no type (slabOnGrade | wallsBelowGrade)`);
+      }
+      const hci = e.type === "slabOnGrade" ? H_CI.floor : H_CI.wall;
+      const el = element(e.key, "GR", e.A, e.U * tb, hci, 0, null, kappa);
+      el.theta_gr = tYear;
+      el.R_gr_ve = 1 / (H_CE + H_RE);
+      elements.push(el);
+    }
+
+    const A_tot = elements.reduce((s, e) => s + e.A, 0);
+    const zone = {
+      A_use: b.floorArea,
+      C_int: 10000 * b.floorArea,
+      A_tot,
+      h_ri_mn: H_RI,
+      H_tb: 0,
+      f_int_c: 0.4,
+      f_sol_c: 0.1,
+      f_H_c: 0.5,
+      f_C_c: 1,
+      delta_theta_er: 11,
+      phi_H_avail: Infinity,
+      phi_C_avail: Infinity
+    };
+    const model = H.model(zone, elements);
+
+    const ventLs = opts.ventilation === false ? 0 : b.ventLs;
+    const H_ve = RHO_C * (ventLs * (1 - b.hrvPercent / 100) + (b.heatLeakLs ?? b.leakLs));
+    const phiInt = (b.internalKWh * 1000) / HOURS;
+    const glass = b.glazing
+      .filter((g) => g.A > 0)
+      .map((g) => ({ k: g.A * g.shgc * (1 - (g.winterShading || 0) / 100), sun: sunOn(solar, g.orientation) }));
+    const S = root.TEUI.SolarISO52010;
+    const hours = [];
+    for (let j = 0; j < WARM + HOURS; j++) {
+      const k = j < WARM ? HOURS - WARM + j : j - WARM;
+      let phiSol = 0;
+      for (const g of glass) if (g.sun) phiSol += g.k * g.sun[k];
+      hours.push({
+        dt: 3600,
+        month: S.hourOf(k).month + 1,
+        theta_e: station.hourly.t[k],
+        theta_sup: station.hourly.t[k],
+        H_ve,
+        phi_int: phiInt,
+        phi_sol_extra: phiSol,
+        I_sol: elements.map((e) => (e.sun ? e.sun[k] : 0)),
+        theta_H_set: b.heatingSetpoint,
+        theta_V: b.setpoint
+      });
+    }
+    return { model, hours };
+  }
+
+  /**
+   * The year, kWh: { ted, vented, months: [{ heat, vent, gainsInternal, gainsSolar }] x 12,
+   * hoursAboveLimit (operative above the venting limit, the warm-up excluded) }.
+   * opts: { venting (default true), ventilation (default true) }.
+   */
+  function year(b, station, solar, opts = {}) {
+    const venting = opts.venting !== false;
+    const { model, hours } = build(b, station, solar, opts);
+    const months = DAYS.map(() => ({ heat: 0, vent: 0, gainsInternal: 0, gainsSolar: 0 }));
+    let hoursAboveLimit = 0;
+    root.TEUI.HourlyISO52016.runIdeal(model, hours, { venting }, (i, r) => {
+      if (i < WARM) return;
+      const h = hours[i];
+      const mo = months[h.month - 1];
+      mo.heat += r.heat / 1000;
+      mo.vent += r.vent / 1000;
+      mo.gainsInternal += h.phi_int / 1000;
+      mo.gainsSolar += h.phi_sol_extra / 1000;
+      if (r.op > h.theta_V + 1e-9) hoursAboveLimit++;
+    });
+    const sum = (k) => months.reduce((s, m) => s + m[k], 0);
+    return { ted: sum("heat"), vented: sum("vent"), months, hoursAboveLimit, nodes: model.n };
+  }
+
+  root.TEUI.HourlyBalance = { build, year, KAPPA_FROM_CM };
+})();
