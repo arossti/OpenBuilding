@@ -85,10 +85,17 @@ window.TEUI.SectionModules.sect03 = (function () {
       );
     },
 
+    // The cities that can be chosen: every entry with climate data. NBC C-2's group headings ("Victoria
+    // Region", "Halifax Region") carry none and are not cities (Andy 2026-12-11: "Regions are not cities
+    // so they cannot be selected"); they were offered until then, and chose a model with no climate.
     getCitiesForProvince: function (province) {
-      if (!window.TEUI?.ClimateData || !window.TEUI.ClimateData[province])
-        return [];
-      return Object.keys(window.TEUI.ClimateData[province]).sort();
+      const entries = window.TEUI?.ClimateData?.[province];
+      if (!entries) return [];
+      const hasData = (v) =>
+        Object.entries(v).some(([k, x]) => k !== "Location" && x !== null);
+      return Object.keys(entries)
+        .filter((city) => hasData(entries[city]))
+        .sort();
     },
 
     getCityData: function (province, city) {
@@ -886,22 +893,18 @@ window.TEUI.SectionModules.sect03 = (function () {
     const cityDropdown = getElement(['[data-dropdown-id="dd_h_19"]']);
     if (!cityDropdown) return;
 
-    // Clear existing options
-    cityDropdown.innerHTML = '<option value="">Select City</option>';
-
-    if (!provinceValue) {
-      cityDropdown.disabled = true;
-      return;
-    }
-
     // Get cities from ClimateDataService
     const cities = ClimateDataService.getCitiesForProvince(provinceValue);
 
+    // No "Select City" once a province has cities (Andy 2026-12-11): a model always has a city, and the
+    // placeholder chose none, every climate value Unavailable. Only a province without cities shows it.
     if (cities.length === 0) {
-      console.log("No cities found for province:", provinceValue);
+      cityDropdown.innerHTML = '<option value="">Select City</option>';
+      if (provinceValue) console.log("No cities found for province:", provinceValue);
       cityDropdown.disabled = true;
       return;
     }
+    cityDropdown.innerHTML = "";
 
     // Add city options
     cities.forEach(city => {
@@ -1648,6 +1651,8 @@ window.TEUI.SectionModules.sect03 = (function () {
     // Utility functions
     showWeatherData: showWeatherData,
     syncLocationDropdowns: syncLocationDropdowns,
+    // The cities S03 offers for a province: FileHandler refuses a file naming any other
+    getCitiesForProvince: ClimateDataService.getCitiesForProvince,
 
   };
 })();

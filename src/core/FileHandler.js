@@ -224,6 +224,18 @@
         return;
       }
 
+      // Before anything on screen changes: a location S03 does not offer, in REPORT or REFERENCE, is refused
+      const xlRefusal = this.locationRefusal({
+        ...importedData,
+        ...(this.excelMapper.mapExcelToReferenceModel(workbook) || {}),
+      });
+      if (xlRefusal) {
+        console.warn(`[FileHandler] Excel import refused: ${xlRefusal}`);
+        this.showStatus(xlRefusal, "warning");
+        alert(xlRefusal);
+        return;
+      }
+
       // 🔒 START IMPORT QUARANTINE - Mute listeners to prevent premature calculations
       console.log(
         "[FileHandler] 🔒 IMPORT QUARANTINE START - Muting listeners"
@@ -344,6 +356,32 @@
         `Reference import complete. ${Object.keys(referenceData).length} reference fields imported.`,
         "success"
       );
+    }
+
+    /**
+     * A file's location, refused unless S03 offers it (Andy 2026-12-11: "refuse it and name the city"):
+     * a city the list does not spell the same way chose no climate, every value Unavailable, with no
+     * word why. Each model's own (Target d_19/h_19, Reference ref_d_19/ref_h_19), where the file has
+     * either; a province without its city takes the one on screen, and the reverse. Returns the
+     * message, or null when every location in the file is on the list.
+     */
+    locationRefusal(data) {
+      const sect03 = window.TEUI?.SectionModules?.sect03;
+      const SM = window.TEUI?.StateManager;
+      if (!sect03?.getCitiesForProvince) return "S03's city list is not loaded; the file cannot be checked.";
+      for (const [prefix, model] of [["", "Target"], ["ref_", "Reference"]]) {
+        const pKey = `${prefix}d_19`;
+        const cKey = `${prefix}h_19`;
+        if (!(pKey in data) && !(cKey in data)) continue;
+        const province = String(data[pKey] ?? SM?.getValue(pKey) ?? "").trim();
+        const city = String(data[cKey] ?? SM?.getValue(cKey) ?? "").trim();
+        if (!province) return `The file's ${model} model names no province (S03 d_19).`;
+        if (!city) return `The file's ${model} model names no city (S03 h_19) in ${province}.`;
+        if (!sect03.getCitiesForProvince(province).includes(city)) {
+          return `${province} has no city "${city}" (the file's ${model} model, S03 h_19). The file was not opened: correct its city to one S03 lists.`;
+        }
+      }
+      return null;
     }
 
     processImportedCSV(csvString, { replaceNotes = false } = {}) {
@@ -473,6 +511,15 @@
               importedData[`ref_${fieldId}`] = refValue;
             }
           }
+        }
+
+        // Before anything on screen changes: a location S03 does not offer is refused, named
+        const csvRefusal = this.locationRefusal(importedData);
+        if (csvRefusal) {
+          console.warn(`[FileHandler] CSV import refused: ${csvRefusal}`);
+          this.showStatus(csvRefusal, "warning");
+          alert(csvRefusal);
+          return;
         }
 
         // Project notes (the last column) belong to Section 20, not the
