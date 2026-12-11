@@ -280,11 +280,11 @@ the period the NRC path credits.
 - **The hourly method needs no factor at all.** It reads each hour's irradiance on each face; the venting, not a
   scaled table, decides how much of it is usable. There the station's sun is the right input as it stands.
 
-**The ruling (V10, Andy 2026-12-11: yes):** the per-station factor is the hourly method's solar input (that is, the irradiance
-itself), and the old table retires, with its two locations, **when the hourly method replaces the NRC path** (V8,
-after Phase 3), not before. Until then the NRC path keeps the table, because its 40–60 % was calibrated with it.
-Phase 4 still measures the NRC path on station factors (in the page, no code edited) so that the bill ratios are
-seen before the ruling.
+**The ruling (V10, Andy 2026-12-11: yes):** the per-station factor is the hourly method's solar input (that is, the
+irradiance itself), and the old table retires, with its two locations, **when the hourly method replaces the NRC
+path** (V8, after Phase 3), not before. Until then the NRC path keeps the table, because its 40–60 % was calibrated
+with it. Phase 4 still measures the NRC path on station factors (in the page, no code edited) so that the bill ratios
+are seen before the ruling.
 
 ## 5. Architecture sketch
 
