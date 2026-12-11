@@ -29,9 +29,8 @@
   1: 0 hours out; setting 2: 1,681; setting 0 fails at hour 59). Without that, the first cooling hours disagreed.
 - **Not one mass node** (the V12 proviso, reported): the standard's hourly method gives every element its own
   chain, 5 nodes opaque and 2 a window, mass placed by a class (I, E, IE, D, M). §4.7 maps O4's inputs onto it;
-  **❓ V13** asks Andy to rule that mapping, **❓ V14** the control temperature. No O4 data enter the solver until
-  then.
-- **NEXT after V13/V14:** the adapter from O4's `b` to elements (`b` → zone + elements + hours, the station's `.sol`
+  **V13** (that mapping) and **V14** (operative control) RULED yes by Andy, 2026-12-11; #186 merged.
+- **NEXT:** the adapter from O4's `b` to elements (`b` → zone + elements + hours, the station's `.sol`
   through `SolarISO52010`); the fast path (H_ve constant → one factorisation a year; two solves an hour, as the
   system is linear in the power), checked against this module; then venting (§4.2 step 3) and Phase 3's table.
 
@@ -449,7 +448,7 @@ for two models and the envelope-only run. With H_ve constant (O4's flows are) th
 factorise once, and two back-substitutions an hour give the free float and the response to power. That fast path
 comes next, checked against this module, not the workbook.
 
-**How O4's inputs would map onto it (❓ V13).** Recommended, each from a field O4 already has:
+**How O4's inputs map onto it (V13, RULED yes 2026-12-11).** Each from a field O4 already has:
 
 | ISO input               | From O4                                                                                                                         |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
@@ -457,7 +456,7 @@ comes next, checked against this module, not the workbook.
 | Windows (W)             | each `b.glazing` row (S10 73–78): A, U, τ_sol = SHGC × (1 − winter shading); faces as S10 says                                  |
 | Ground rows (S11 94–95) | an element whose outside node sits at the station's annual mean air (ruled 2026-12-11), its U as O4 has it; no ISO 13370 layer  |
 | κ_m                     | S05 typology's class, read from the same row of the table: Light 75, Medium 110, Heavy 175 kJ/m²K                               |
-| Mass class              | **I** (at the inside surface) for every opaque element: O4's C_m is the monthly method's _internal_ effective capacity          |
+| Mass class              | **I** (at the inside surface) for every opaque element: O4's C*m is the monthly method's \_internal* effective capacity         |
 | C_int                   | 10,000 J/m²K × floor area (the workbook's default)                                                                              |
 | H_ve                    | leakage (as `i_103`) + ventilation × (1 − recovery), constant; H_tb = 0 (folded into U)                                         |
 | Gains                   | S09 internal, sensible, flat (V6); solar per hour from the station's `.sol` via `SolarISO52010`                                 |
@@ -487,15 +486,15 @@ reading of Phase 3's table starts from it.
 
 ## 6. Phase breakdown
 
-| Phase | Scope                                                                                                                                                                                                                                                                                                                                                                                   | Moves existing results? | Status                                                                                                                      |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------: | --------------------------------------------------------------------------------------------------------------------------- |
-| 0     | Andy rules §7 (V1–V9)                                                                                                                                                                                                                                                                                                                                                                   |            —            | open                                                                                                                        |
-| 1     | **Hourly solar in the station files:** the builder into `tools/climate/`; every station rebuilt with hourly solar (V3); the check against the `.json`'s monthly `sol_*` at every station; the two test sites too (local, Q13)                                                                                                                                                           |           no            | **built**                                                                                                                   |
-| 2     | **`HourlyBalance.js`**, pure and tested in node: energy closes every hour (gains − losses − heating + vented = Δ stored); with no solar and no gains, the year's loss equals Σ U·A × (set point − dry bulb); venting off never vents; a heavier mass never vents more; warm-up settled. A witness for 5R1C itself is to be found (an open implementation or the standard's own example) |           no            | **solver built** (`HourlyISO52016.js`, witnessed ALL MATCH against the EPB workbook, §4.7); the O4 adapter waits on V13/V14 |
-| 3     | **Measurement, no UI:** the module run in the page on every case study (venting on) and the 21 Class II heating cases (venting off), by the measuring tools of O4-140 §0 (in-page, no edit). Tabulated: `h_10` ÷ `k_10`, TED, vented heat, effective utilisation, by S05 typology; 140 figures private. **Andy rules on this table**                                                    |      no (measured)      | not started                                                                                                                 |
-| 4     | **The station factors** (§4.5): the NRC path on station factors, measured in the page beside Phase 3; the table retires per V10                                                                                                                                                                                                                                                         |      no (measured)      | not started                                                                                                                 |
-| 5     | **Surfacing,** as Andy rules (V8): the S10 option and inputs, the nodes wired, parity re-recorded with a key per cause (`node test/witness/parity.cjs changes <key> "<why>"`)                                                                                                                                                                                                           |       per ruling        | not started                                                                                                                 |
-| 6     | O4-140's Q6: if it becomes the default, Kieran's formal run tests it                                                                                                                                                                                                                                                                                                                    |            —            | after 5                                                                                                                     |
+| Phase | Scope                                                                                                                                                                                                                                                                                                                                                                                   | Moves existing results? | Status                                                                                                                         |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------: | ------------------------------------------------------------------------------------------------------------------------------ |
+| 0     | Andy rules §7 (V1–V9)                                                                                                                                                                                                                                                                                                                                                                   |            —            | open                                                                                                                           |
+| 1     | **Hourly solar in the station files:** the builder into `tools/climate/`; every station rebuilt with hourly solar (V3); the check against the `.json`'s monthly `sol_*` at every station; the two test sites too (local, Q13)                                                                                                                                                           |           no            | **built**                                                                                                                      |
+| 2     | **`HourlyBalance.js`**, pure and tested in node: energy closes every hour (gains − losses − heating + vented = Δ stored); with no solar and no gains, the year's loss equals Σ U·A × (set point − dry bulb); venting off never vents; a heavier mass never vents more; warm-up settled. A witness for 5R1C itself is to be found (an open implementation or the standard's own example) |           no            | **solver built** (`HourlyISO52016.js`, witnessed ALL MATCH against the EPB workbook, §4.7); V13/V14 ruled; NEXT the O4 adapter |
+| 3     | **Measurement, no UI:** the module run in the page on every case study (venting on) and the 21 Class II heating cases (venting off), by the measuring tools of O4-140 §0 (in-page, no edit). Tabulated: `h_10` ÷ `k_10`, TED, vented heat, effective utilisation, by S05 typology; 140 figures private. **Andy rules on this table**                                                    |      no (measured)      | not started                                                                                                                    |
+| 4     | **The station factors** (§4.5): the NRC path on station factors, measured in the page beside Phase 3; the table retires per V10                                                                                                                                                                                                                                                         |      no (measured)      | not started                                                                                                                    |
+| 5     | **Surfacing,** as Andy rules (V8): the S10 option and inputs, the nodes wired, parity re-recorded with a key per cause (`node test/witness/parity.cjs changes <key> "<why>"`)                                                                                                                                                                                                           |       per ruling        | not started                                                                                                                    |
+| 6     | O4-140's Q6: if it becomes the default, Kieran's formal run tests it                                                                                                                                                                                                                                                                                                                    |            —            | after 5                                                                                                                        |
 
 **Cost drivers**, named before any estimate:
 
@@ -509,17 +508,15 @@ reading of Phase 3's table starts from it.
 
 ### Still open
 
-- **❓ V13 — the mapping of O4's inputs onto ISO 52016-1's elements** (§4.7's second table): one element per S11 /
-  S10 row; ground rows to the annual mean air; κ_m from S05's class by the standard's table; mass class **I** for
-  every opaque element; C_int and the coefficients the workbook's defaults. Recommend **yes**. The one judgement in it
-  is class I: O4's C_m is an internal effective capacity, and I is the class that puts it there. D (spread through
-  the element) would vent more on a light frame; M (an ICF's concrete) would sit between.
-- **❓ V14 — control on the operative temperature**, as the standard does, for heating and for venting both (§4.2
-  wrote "air"). Recommend **yes**: it is the standard's, and the witness holds only with it; a room's comfort, which
-  is what makes an occupant open a window, is felt as the operative temperature.
+None.
 
 ### Answered
 
+- **V13 ruled yes** (Andy, 2026-12-11): O4's inputs map onto ISO 52016-1's elements as §4.7's second table: one
+  element per S11 / S10 row, ground rows to the annual mean air, κ_m from S05's class, mass class I, the workbook's
+  coefficients.
+- **V14 ruled yes** (Andy, 2026-12-11): heating and venting both controlled on the operative temperature (§4.2's
+  "air" reads "operative").
 - **V10 ruled yes** (Andy, 2026-12-11): the old solar table retires when the hourly method replaces the NRC path,
   not before (§4.5).
 - **V1–V9 ruled yes** (Andy, 2026-12-11):
