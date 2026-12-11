@@ -2164,12 +2164,8 @@ window.TEUI.SectionModules.sect11 = (function () {
         "Overhang (CSA F280 Annex A): H its height above the window's head, D the depth of the shading or soffit, in m. " +
         "With D and the window's H (S11) given, it sets the Summer Shading % (the shaded fraction of the glass). " +
         "In F280's letters, our H is its D and our D its O. The window's own W x H are in S11.";
-      // one microtext caption over two narrow boxes, each saying its letter while empty, as S11's W and H do
-      // (Andy 2026-11-25: width is at a premium; the hover spells each out)
-      const lead = document.createElement("span");
-      lead.className = "overhang-lead";
-      lead.textContent = "Overhang";
-      span.appendChild(lead);
+      // two narrow boxes, each saying its letter while empty, as S11's W and H do (Andy 2026-11-25: width is at a
+      // premium; the hover spells each out); their word, Overhang, stands once in the header (below)
       const pair = document.createElement("span");
       pair.className = "overhang-pair";
       [
@@ -2189,6 +2185,23 @@ window.TEUI.SectionModules.sect11 = (function () {
       span.appendChild(pair);
       cell.appendChild(span);
     });
+    // The word Overhang, once, in S10's header over the boxes (Andy 2026-12-11: "The word 'Overhang' hogs width
+    // and there is space for it in the header"). A hidden "Window" before it, as a window row's name, sets it
+    // where the boxes start in any font.
+    const head = document.querySelector('#envelopeRadiantGains tr[data-id="10-ID"] td.description-cell');
+    if (head && !head.querySelector(".overhang-head")) {
+      const label = document.createElement("span");
+      label.className = "overhang-head";
+      const ghost = document.createElement("span");
+      ghost.className = "overhang-ghost";
+      ghost.textContent = "Window";
+      ghost.setAttribute("aria-hidden", "true");
+      const word = document.createElement("span");
+      word.className = "overhang";
+      word.textContent = "Overhang";
+      label.append(ghost, word);
+      head.appendChild(label);
+    }
     const s10 = document.getElementById("envelopeRadiantGains");
     if (s10 && !s10.hasOverhangListener) {
       s10.addEventListener("change", e => {

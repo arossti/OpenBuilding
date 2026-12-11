@@ -2657,8 +2657,24 @@ body {
 .op-v3 .data-table td.description-cell .opening-host-note {
   margin-left: 8px;
 }
-.op-v3 .data-table td.description-cell .overhang-lead {
-  margin-right: 4px;
+/* S10's header says Overhang once, over the boxes (Section11.js, Andy 2026-12-11): laid over the cell from its
+   left padding, after a hidden "Window", so it starts where a window row's boxes start */
+#envelopeRadiantGains tr[data-id="10-ID"] td.description-cell {
+  position: relative;
+}
+#envelopeRadiantGains td.description-cell .overhang-head {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: inherit;
+  pointer-events: none;
+}
+#envelopeRadiantGains td.description-cell .overhang-ghost {
+  visibility: hidden;
+  /* a row's name, as a body cell sets it (the header's own is 10 px, 600, spaced) */
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: normal;
 }
 .op-v3 .data-table td.description-cell input.overhang-input {
   width: 48px;
@@ -2740,7 +2756,7 @@ body {
 }
 /* Every column but the four sliders' is fixed, so a value that changes moves nothing; the sliders share what
    the window leaves, equally (Andy 2026-12-11: "all the same width"). The name column holds a window's
-   overhang H and D (about 280 px). */
+   overhang H and D boxes (about 216 px; their word is in the header). */
 #envelopeRadiantGains col.col-a {
   width: 54px;
 }
@@ -2748,7 +2764,7 @@ body {
   width: 44px;
 }
 #envelopeRadiantGains col.col-c {
-  width: 276px;
+  width: 216px;
 }
 #envelopeRadiantGains col.col-d {
   width: 68px;
