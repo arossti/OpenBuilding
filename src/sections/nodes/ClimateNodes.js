@@ -443,17 +443,32 @@
     {
       id: "climate.temperature.winterAverage",
       legacyId: "d_25",
-      dependencies: ["climate.location.province", "climate.location.city"],
+      dependencies: [
+        "climate.location.province",
+        "climate.location.city",
+        "climate.heating.degreedays",
+        "climate.coolingDays"
+      ],
       classification: "G",
       section: "S03",
       label: "Winter Average Temperature",
       unit: "°C",
+      // Excel D25 (Andy 2026-12-11): =IFERROR(VLOOKUP(H19, CANADA!A6:AJ699, 36, FALSE), 18 - (D20 / (365 - M19)))
+      // CANADA is ClimateValues.js and its column AJ is Winter_Tdb_Avg; a location without one (Victoria
+      // Region, Halifax Region, the ASHRAE 140 test sites) takes the second branch, as Excel does. Was a
+      // fixed -7 (workplan O4-140, Q10).
       compute: (inputs) => {
         const province = inputs["climate.location.province"];
         const city = inputs["climate.location.city"];
         const data = getClimateData(province, city);
+        const table = data?.Winter_Tdb_Avg;
+        if (typeof table === "number" && table !== 666) return table;
 
-        return data?.Winter_Tdb_Avg ?? -7;
+        const hdd = inputs["climate.heating.degreedays"];
+        if (isUnavailable(hdd)) return "Unavailable";
+        const heatingDays = 365 - parseNum(inputs["climate.coolingDays"], NaN);
+        if (!(heatingDays > 0)) return "Unavailable";
+        return 18 - parseNum(hdd) / heatingDays;
       }
     },
 
