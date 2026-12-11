@@ -24,7 +24,7 @@ const readChanges = () => (fs.existsSync(CHANGES) ? JSON.parse(fs.readFileSync(C
 // Case studies born in O4, with no V3 answer to hold them to (Andy 2026-12-06, the Montréal MURB: "We can jump
 // right to a V4 (O4) case study here, no need to use V3"). Named here, so a V3 case that loses its fixture
 // still fails.
-const O4_ONLY = ["13-murb-nbc-montreal.csv"];
+const O4_ONLY = ["13-murb-necb-montreal.csv"]; // renamed from 13-murb-nbc-montreal.csv (Andy 2026-12-11: Part 3, NECB)
 const cases = fs
   .readdirSync("src/template/case-studies")
   .filter((f) => f.endsWith(".csv") && !O4_ONLY.includes(f))
