@@ -42,7 +42,9 @@
       dependencies: ["occupancy.occupiedHoursPerDay"],
       label: "Occupied Hours per Year",
       compute: (inputs) => {
-        const dailyHours = parseFloat(inputs["occupancy.occupiedHoursPerDay"]) || 12;
+        // S09 offers 0 h/day (ASHRAE 140 L170A: no internal loads); only a blank or non-number takes 12
+        const typed = parseFloat(inputs["occupancy.occupiedHoursPerDay"]);
+        const dailyHours = Number.isFinite(typed) ? typed : 12;
         return dailyHours * 365;
       },
     });
