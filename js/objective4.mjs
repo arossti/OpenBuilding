@@ -13,6 +13,8 @@
 import { GLOSSARY } from "./objective/reference-data.mjs";
 import { StateManager } from "./shared/state-manager.mjs";
 import { esc as escapeHtml } from "./shared/html-utils.mjs";
+import { fillToolsMenu } from "./ob-apps.mjs";
+import { fillDisclaimers } from "./ob-disclaimer.mjs";
 import * as PdfBridge from "./objective/pdf-bridge-import.mjs";
 import { initBuilders } from "./objective-builders.mjs";
 import { initShare, obcCsvRows, obcCsvImport } from "./shared/obc-objective-share.mjs";
@@ -106,6 +108,8 @@ function boot() {
   renderSidebar();
   renderHud(); // before the panels: it takes V3's Key Values out of #op-v3-sections, which the panels then clear
   renderContentShell();
+  fillToolsMenu(document.getElementById("op-view-menu"), "objective");
+  fillDisclaimers();
   wireActionBar();
   wireImportModal();
   wireKeyboard();

@@ -56,6 +56,7 @@
   --blue: #457b9d;
   --teal: #2a9d8f;
   --cyan: #00e5ff;
+  --amber: #f5a524; /* "you are here" (Andy 2026-12-10: amber, so it pops) */
 
   /* Typography (Andy 2026-12-04, docs/workplans/CSS-CONSOLIDATION.md §3–4): the Builders' system sans and SF Mono.
      Each stack names Windows' and Linux's faces too, so a PC never falls through to Arial or Courier New.
@@ -349,6 +350,12 @@ html.theme-dark body {
 }
 #toolbar .op-menu .dropdown-header {
   margin: 0;
+}
+#toolbar .op-menu a.dropdown-item {
+  text-decoration: none;
+}
+#toolbar .op-menu #disclaimerBtn > .ob-icon {
+  color: var(--gold);
 }
 /* A shortcut, at the item's right edge */
 .op-menu-key {
@@ -1001,6 +1008,437 @@ button.sheet-class-chip.by-hand {
 
 #file-input {
   display: none;
+}
+
+/* ── The tools map (Andy 2026-12-10) ─────────────────────
+   The empty panel draws the OpenBuilding.ca tools as a hypergraph, in a drawing set's conventions: a view title
+   with its callout and scale, detail callouts for the tools, keynotes beside them, a sheet border with its zones
+   (js/ecosystem-map.mjs). Line work only: no fills but the ground, no shadows; cyan marks this app and what the
+   pointer lights. The whole panel is still the drop zone. */
+#drop-zone.eco {
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 18px;
+  padding: 22px 34px 14px;
+  overflow: hidden;
+}
+.eco-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--text-dim);
+}
+.eco-title-mark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border: 1.25px solid var(--text);
+  border-radius: 50%;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1;
+  color: var(--text);
+  background: linear-gradient(var(--text), var(--text)) center / 100% 1px no-repeat;
+}
+.eco-title-mark > span {
+  padding: 4px 0;
+}
+.eco-title-mark > span + span {
+  color: var(--text-dim);
+}
+.eco-title-text {
+  flex: 1;
+  min-width: 0;
+}
+.eco-title {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+.eco-lede {
+  max-width: 78ch;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-dim);
+}
+/* The logo the splash had, after the title (Andy 2026-12-10) */
+.eco-logo {
+  flex-shrink: 0;
+  height: 76px;
+  margin-bottom: -2px;
+  filter: brightness(0) invert(1);
+  opacity: 0.8;
+}
+.eco-scale {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-dim);
+}
+/* The map and its keynotes take what the title and the start strip leave; the keynotes scroll on a short screen */
+.eco-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 440px);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+}
+.eco-map {
+  min-width: 0;
+  height: 100%;
+}
+.eco-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  font-family: var(--font-mono);
+}
+.eco-svg a {
+  cursor: pointer;
+  outline: none;
+}
+.eco-frame rect,
+.eco-frame path {
+  fill: none;
+  stroke: var(--ob-line);
+  stroke-width: 0.75;
+}
+.eco-frame text {
+  font-size: 7.5px;
+  fill: var(--ob-faint);
+}
+.eco-line {
+  fill: none;
+  stroke: var(--ob-dim);
+  stroke-width: 1;
+}
+.eco-arrow,
+.eco-dot {
+  fill: var(--ob-dim);
+}
+/* The flow: a short cyan dash travelling each line toward its head (js/ecosystem-map.mjs flow, which sets the
+   dash and moves it); unset, it draws nothing */
+.eco-flow {
+  fill: none;
+  stroke: var(--ob-accent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0 1;
+  opacity: 0.7;
+}
+.eco-elabel {
+  font-size: 8.5px;
+  letter-spacing: 0.02em;
+  fill: var(--text-dim);
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+.eco-hull-path {
+  fill: rgba(34, 211, 238, 0.035);
+  stroke: var(--ob-dim);
+  stroke-width: 0.75;
+  stroke-dasharray: 5 3;
+  animation: eco-ants 3s linear infinite;
+}
+/* Marching ants round OBJECTIVE's family: one dash and gap (8) every 3 s */
+@keyframes eco-ants {
+  to {
+    stroke-dashoffset: -8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eco-hull-path {
+    animation: none;
+  }
+}
+.eco-hull-label,
+.eco-bus-label {
+  font-size: 7.5px;
+  letter-spacing: 0.1em;
+}
+.eco-ring {
+  fill: var(--bg);
+  stroke: var(--text);
+  stroke-width: 1.25;
+}
+.eco-ring2 {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 0.75;
+}
+.eco-split {
+  stroke: var(--text);
+  stroke-width: 1;
+}
+.eco-num {
+  font-size: 11px;
+  fill: var(--text);
+}
+.eco-code {
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+  fill: var(--text-dim);
+}
+.eco-node-sub .eco-num {
+  font-size: 9px;
+}
+.eco-node-sub .eco-code {
+  font-size: 7.5px;
+}
+.eco-name {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--text);
+}
+.eco-node-sub .eco-name {
+  font-size: 9.5px;
+  font-weight: 500;
+}
+.eco-tag {
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  fill: var(--amber);
+}
+.eco-url {
+  font-size: 8px;
+  fill: var(--text-dim);
+}
+.eco-here .eco-ring {
+  stroke: var(--ob-accent);
+  stroke-width: 1.75;
+}
+.eco-here .eco-num {
+  fill: var(--ob-accent);
+}
+/* Lit: a tool, its edges and its neighbours; the rest steps back */
+.eco-edge,
+.eco-node,
+.eco-note {
+  transition: opacity 0.15s;
+}
+.eco-focus .eco-edge:not(.is-lit) {
+  opacity: 0.22;
+}
+.eco-focus .eco-node:not(.is-lit, .is-near) {
+  opacity: 0.32;
+}
+.eco-edge.is-lit .eco-line {
+  stroke: var(--ob-accent);
+}
+.eco-edge.is-lit .eco-arrow,
+.eco-edge.is-lit .eco-dot {
+  fill: var(--ob-accent);
+}
+.eco-edge.is-lit .eco-elabel {
+  fill: var(--text);
+}
+.eco-hull.is-lit .eco-hull-path {
+  fill: rgba(34, 211, 238, 0.07);
+  stroke: var(--ob-accent);
+}
+.eco-node.is-lit .eco-ring,
+.eco-node.is-lit .eco-split,
+.eco-node.is-lit .eco-ring2 {
+  stroke: var(--ob-accent);
+}
+.eco-node.is-lit .eco-name {
+  fill: var(--ob-accent);
+}
+.eco-node:focus-visible .eco-ring {
+  stroke-width: 2.5;
+}
+/* The keynotes, beside the map as a sheet has them */
+.eco-keynotes {
+  align-self: stretch;
+  overflow-y: auto;
+  padding-left: 22px;
+  border-left: 1px solid var(--border);
+}
+.eco-keynotes-title {
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.eco-notes,
+.eco-notes-sub {
+  list-style: none;
+}
+.eco-notes-sub {
+  margin: 5px 0 0;
+}
+.eco-note {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  column-gap: 6px;
+  margin-bottom: 8px;
+}
+.eco-notes-sub {
+  grid-column: 2;
+}
+.eco-notes-sub .eco-note {
+  margin-bottom: 4px;
+}
+.eco-note-num {
+  padding-top: 1px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-dim);
+}
+.eco-note-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: none;
+}
+a.eco-note-name:hover,
+.eco-note.is-lit .eco-note-name {
+  color: var(--ob-accent);
+}
+.eco-note-here {
+  margin-left: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--amber);
+}
+.eco-note p {
+  margin-top: 1px;
+  font-size: 12px;
+  line-height: 1.38;
+  color: var(--text-dim);
+}
+.eco-notes-sub .eco-note-name {
+  font-size: 12px;
+}
+.eco-notes-sub .eco-note p {
+  font-size: 11.5px;
+  line-height: 1.33;
+}
+.eco-start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+.eco-start-keys {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.eco-disclaimer-link {
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: var(--font);
+  font-size: 12px;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+/* Under 1500 px the map takes the panel's width, its keynotes beneath it in two columns, and the panel scrolls
+   under the start strip, which stays at its foot */
+@media (max-width: 1500px) {
+  #drop-zone.eco {
+    overflow-y: auto;
+    padding-bottom: 0;
+  }
+  .eco-body {
+    flex: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .eco-svg {
+    max-height: none;
+  }
+  .eco-keynotes {
+    padding: 14px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    overflow: visible;
+  }
+  .eco-notes {
+    columns: 2 300px;
+    column-gap: 30px;
+  }
+  .eco-notes > .eco-note {
+    break-inside: avoid;
+  }
+  .eco-start {
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    padding-bottom: 12px;
+    background: var(--bg);
+  }
+}
+
+/* ── "Using Take Off, Eh!": the disclaimer, a native <dialog> ── */
+.to-dialog {
+  max-width: 640px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  margin: auto;
+  padding: 22px 26px 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-surface);
+  color: var(--text);
+  font-family: var(--font);
+}
+.to-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.55);
+}
+.to-dialog-title:focus {
+  outline: none;
+}
+.to-dialog-title {
+  margin-bottom: 10px;
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+}
+.to-dialog p {
+  margin-bottom: 10px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.to-dialog .op-disclaimer-h {
+  margin: 14px 0 6px;
+  font-family: var(--font-head);
+  font-size: 13px;
+  font-weight: 700;
+}
+.to-dialog-actions {
+  position: sticky;
+  bottom: -18px;
+  padding: 10px 0 0;
+  background: var(--bg-surface);
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 6px;
 }
 
 /* ── Scale Confirmation Panel ─────────────────────────── */
@@ -2638,6 +3076,82 @@ body {
 /* The Disclaimer keeps the gold of the masthead button it was */
 .op-menu #disclaimerBtn > .ob-icon-em {
   color: var(--gold);
+}
+/* The OpenBuilding.ca tools (js/ob-apps.mjs): the Builders indented under OBJECTIVE, this app's own entry named
+   and not linked */
+.op-menu .ob-tools-sub {
+  padding-left: 32px;
+}
+/* A Builder opened from a tools link (js/builder-popup.mjs, Andy 2026-12-10): a popup over the app, as OBJECTIVE's
+   S11 opens one (#op-builder-modal), with a bar of its own: the Builder's name, its own tab, close */
+.ob-popup {
+  width: min(1440px, calc(100vw - 48px));
+  height: calc(100vh - 48px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+}
+.ob-popup[open] {
+  display: flex;
+  flex-direction: column;
+}
+.ob-popup::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.ob-popup-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 6px 8px 6px 16px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-surface);
+  font-family: var(--font);
+  font-size: 13px;
+}
+.ob-popup-title {
+  flex: 1;
+  font-weight: 600;
+}
+.ob-popup-tab {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.ob-popup-tab:hover {
+  color: var(--ob-accent);
+}
+.ob-popup-close {
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--text-dim);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.ob-popup-close:hover {
+  border-color: var(--border);
+  color: var(--text);
+}
+.ob-popup-frame {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  display: block;
+}
+.op-menu .ob-tools-here,
+.op-menu .ob-tools-here:disabled {
+  color: var(--text-dim);
+  opacity: 1;
+  cursor: default;
 }
 .op-submenu-host {
   position: relative;

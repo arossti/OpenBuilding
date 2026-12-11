@@ -8,6 +8,7 @@
  */
 
 import { esc as escapeHtml } from "./shared/html-utils.mjs";
+import { fillToolsMenu } from "./ob-apps.mjs";
 import { initShare } from "./shared/obc-objective-share.mjs";
 import { initStamp } from "./obc-stamp.mjs";
 
@@ -36,6 +37,7 @@ function pad2(n) {
 function boot() {
   renderSidebar();
   renderContentShell();
+  fillToolsMenu(document.getElementById("op-view-menu"), "obc");
   wireActionBar();
   wireScroll();
   syncToggleAll();
