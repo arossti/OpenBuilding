@@ -12,6 +12,10 @@
 
 ## 0. Cold-start handoff (read this first)
 
+> **⚠️ Correction, 2026-12-11:** V11's pairing "PHPP files = cases 03 and 12" holds for 03 only. The second file,
+> `2020.03.06_KA_PHPP (RDH+EB).xlsx`, is a different house in Tay Valley; case 12 is the Aberdeen House (Vankleek
+> Hill, near Hawkesbury). Phase 3c needs Aberdeen's own PHPP (not on disk; Andy is asking the architect). See O4-140 §0.
+
 ### ▶ START HERE (handoff for session 7: Phase 3b, the 140 heating cases; Phase 3a measured, §4.8)
 
 **Phase 3a is done** (branch `O4-venting-phase3a`): `test/witness/hourly-phase3.cjs` runs the hourly balance in the
@@ -125,11 +129,11 @@ cases; 3c = PHPP and the table.
 - **V11 ruled yes** (Andy): PHPP agreement is a third acceptance test. Andy named the files as 01's and 02's
   (_"Meadow folder is 01, 02 is the other one"_); their first pages (the Verification sheet) say they are **cases 03
   and 12**, confirmed by Andy (2026-12-11):
-  - `TEUI 3.0/Case Study Buildings/Tandem Architecture/PHPP/Meadow Certified PHPP.xlsx` (and `.pdf`): Bouchard-Turner
-    House, Hemmingford QC, Passive House Verification, climate CA0002c-Montréal → **03** Residence: PHI Classic
+  - `TEUI 3.0/Case Study Buildings/Tandem Architecture/PHPP/Meadow Certified PHPP.xlsx` (and `.pdf`): the Meadow House,
+    Hemmingford QC, Passive House Verification, climate CA0002c-Montréal → **03** Residence: PHI Classic
     (Hemmingford, PH Method).
-  - `…/Tandem Architecture/PHPP/2020.03.06_KA_PHPP (RDH+EB).xlsx`: Ransom Hodges & Kuchinad Residence, Tay Valley
-    ON, PHI Low Energy Building Verification, climate CA0004b-Ottawa → **12** Residence: PHI Low Energy (PH Method).
+  - `…/Tandem Architecture/PHPP/2020.03.06_KA_PHPP (RDH+EB).xlsx`: a house in Tay Valley ON
+    (not case 12: see the correction above), PHI Low Energy Building Verification, climate CA0004b-Ottawa → **12** Residence: PHI Low Energy (PH Method).
   - Both in iCloud "2022 | Open Building". Next: tabulate each PHPP's heating demand beside O4's for its case.
 - **Phase 2's reference, found at the end of the session.** No ISO 13790 text is on disk (searched by name; Andy
   remembered a "reference standards" folder, which holds no ISO). What is on disk, in iCloud
