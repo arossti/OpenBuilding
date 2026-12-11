@@ -19,7 +19,7 @@ page on all 17 case-study files, with no change to `src/`, and the result is §4
 to S03's cooling set point (V5) raises the hourly TED by 0–4 % (06: 12 %, 03: +62 kWh), and the bill ratios do not
 move from the monthly ISO option's (02: 0.74 → 0.73, 03: 0.77 → 0.75; today 1.00 and 1.01). Venting off, the hourly TED lands within −17 % to +11 % of the monthly ISO need where that need is sizeable, and far below it where it is small (03, 06, 12). The gap is the heating-season sun through the glass: the
 station's hourly year gives 4–5× S10's heating gain (§4.8). Nothing was tuned to close it (principle 1).
-**❓ V15 is open (§7)**; Andy rules on §4.8's table.
+**V15 ruled yes** (Andy, 2026-12-11): 3b and 3c as planned, the venting rule as ruled. **Then read O4-140 §0** ("PHPP's 140 report, and the Meadow House against PHPP"): PHPP's window reduction factors (frame, shading, dirt, angle; 0.43 on 03) account for the whole 2.35× between O4's sun through the glass and PHPP's; with them, 03's hourly TED goes from 84 to 1,371 kWh (PHPP 2,082). O4-140 ❓ Q22 asks to measure the same on case 12 (3c) and 03 with PHPP's internal gains. `hourly-phase3.cjs --glass "South=…,West=…"` runs that sensitivity.
 
 **Session 7 = 3b** (the recipe of session 6's step 8, below): the 21 Class II heating cases from the private kit
 (`~/Documents/OpenBuilding/ASHRAE140-private/`, `README.md`, `make-cases.cjs`), venting OFF, against the example ranges;
@@ -248,7 +248,7 @@ it one stated input: **above a set temperature the occupants open the windows, a
 
 ### Where to pick up next (cold-start one-liner)
 
-Read ▶ START HERE above. NEXT: V15, then Phase 3b.
+Read ▶ START HERE above, then O4-140 §0 and Q22. NEXT: Phase 3b / 3c.
 
 ---
 
@@ -665,13 +665,11 @@ more than S10's winter shading. Each is a ruling, and none is tuned in (principl
 
 ### Still open
 
-- **❓ V15** (Phase 3a, §4.8): venting to `h_24` raises TED 0–4 % and leaves the residences at 0.73–0.75 of their
-  bills; the gap is the heating-season sun through the glass, 4–5× S10's heating gain. Carry on with 3b (the 140
-  heating cases, venting off) and 3c (PHPP for 03 and 12) as planned, the venting rule left as V4 and V5 ruled, and
-  bring the three results to you together before anything is changed? **Recommendation: yes.** The 140 and PHPP runs
-  say which side of the solar term each reference stands on, which a ruling on the term needs.
+None here; the open question on the window factors is O4-140's Q22.
 
 ### Answered
+
+- **V15 ruled yes** (Andy, 2026-12-11): 3b and 3c as planned, the venting rule as V4 and V5 ruled; the three results together before any change.
 
 - **The method switch** (Andy, 2026-12-11): S10 `d_80` only (V8), no switch in S02; the TED value's hover names
   the method in use.
@@ -740,3 +738,4 @@ harness only (1 MBtu = 293.07107 kWh).
 | 2026-12-11 | —      | V13, V14 ruled; HourlyBalance.js adapter + runIdeal; switch = S10 only |
 | 2026-12-11 | —      | #187 merged; Phase 3 recipe written for the next session               |
 | 2026-12-11 | —      | Phase 3a measured: hourly-phase3.cjs; §4.8 (venting ≠ the gap); V15    |
+| 2026-12-11 | —      | V15 yes; the Meadow PHPP's window factors (O4-140 §0, Q22)             |

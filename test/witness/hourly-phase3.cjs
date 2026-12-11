@@ -2,6 +2,7 @@
 // case studies, in the page, with no change to src/ and no value moved for anyone using it:
 //
 //   node test/witness/hourly-phase3.cjs [--url <page>] [--only <regex on file name>] [--json <out file>] [--jobs <n>]
+//                                       [--glass "South=0.48,West=0.37"]   (a sensitivity: below)
 //
 // Per case, a fresh browser context: the page loads, HourlyISO52016.js and HourlyBalance.js are added with
 // addScriptTag (no page loads them yet), and TEUI.CoolingISO52016.annual is wrapped so the year it returns carries
@@ -35,6 +36,16 @@ const URL = opt("url", "http://localhost:8831/objectivepro.html");
 const ONLY = opt("only", null);
 const JSON_OUT = opt("json", null);
 const JOBS = parseInt(opt("jobs", "3"), 10);
+// --glass "South=0.48,West=0.37,East=0.35,North=0.37": a sensitivity, not a method: every glazing row's SHGC on that
+// facing is multiplied by its factor before the ISO balances see it (the monthly and the hourly; S10's own rows and the
+// degree-day path are untouched). Used to set PHPP's solar reduction factors beside O4's (O4-140 §0, Phase 3a).
+const GLASS = Object.fromEntries(
+  (opt("glass", "") || "")
+    .split(",")
+    .filter(Boolean)
+    .map((kv) => kv.split("="))
+    .map(([k, v]) => [k.trim(), parseFloat(v)])
+);
 const ROOT = path.join(__dirname, "..", "..");
 const CASES_DIR = path.join(ROOT, "src/template/case-studies");
 const NO_BILL_RATIO = /^(09|10)-/;
@@ -46,12 +57,15 @@ const cases = fs
 
 // ---- in the page ---------------------------------------------------------------------------------------------
 // The wrap: pass (the monthly year, carrying b), or "off" / "on" (the heating need replaced by the hourly year's).
-const WRAP = () => {
+const WRAP = (glass) => {
   const T = window.TEUI;
   const ISO = T.CoolingISO52016;
   const f = ISO.annual;
   window.__P3 = { mode: "pass", station: null, solar: null, calls: 0 };
-  ISO.annual = function (b, ...rest) {
+  ISO.annual = function (b0, ...rest) {
+    const b = Object.keys(glass).length
+      ? { ...b0, glazing: b0.glazing.map((g) => ({ ...g, shgc: g.shgc * (glass[g.orientation] ?? 1) })) }
+      : b0;
     const y = f.apply(this, [b, ...rest]);
     const P = window.__P3;
     P.calls++;
@@ -221,7 +235,7 @@ async function runCase(browser, file) {
   for (const f of ["SolarISO52010", "HourlyISO52016", "HourlyBalance"]) {
     await page.addScriptTag({ path: path.join(ROOT, `src/core/${f}.js`) });
   }
-  await page.evaluate(WRAP);
+  await page.evaluate(WRAP, GLASS);
   const settle = async (isOurs, what) => {
     let last = null;
     let same = 0;
