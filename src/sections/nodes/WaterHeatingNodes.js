@@ -15,6 +15,13 @@
 (function () {
   "use strict";
 
+  // S09's occupant count: a 0 is a count (ASHRAE 140 L170A has no internal loads), never "missing"; only a blank
+  // or non-number takes the default 4 (it was parseFloat(x) || 4, which turned a typed 0 into 4)
+  function occupantsOf(inputs) {
+    const n = parseFloat(inputs["occupancy.occupants"]);
+    return Number.isFinite(n) ? n : 4;
+  }
+
   window.TEUI = window.TEUI || {};
   window.TEUI.ComputationNodes = window.TEUI.ComputationNodes || {};
 
@@ -61,7 +68,7 @@
         const method = inputs["waterHeating.method"] || "User Defined";
         const userDefined = parseFloat(inputs["waterHeating.userDefinedLpppd"]) || 40;
         const byEngineer = parseFloat(inputs["waterHeating.byEngineerKwh"]) || 10000;
-        const occupants = parseFloat(inputs["occupancy.occupants"]) || 4;
+        const occupants = occupantsOf(inputs);
 
         if (method === "By Engineer") {
           // Reverse-calculate lpppd from kWh
@@ -87,7 +94,7 @@
         const method = inputs["waterHeating.method"] || "User Defined";
         const lpppd = parseFloat(inputs["waterHeating.lpppd"]) || 40;
         const byEngineer = parseFloat(inputs["waterHeating.byEngineerKwh"]) || 10000;
-        const occupants = parseFloat(inputs["occupancy.occupants"]) || 4;
+        const occupants = occupantsOf(inputs);
 
         if (method === "By Engineer") {
           return byEngineer;
@@ -256,7 +263,7 @@
       label: "Annual Water Use (L/yr)",
       compute: (inputs) => {
         const lpppd = parseFloat(inputs["waterHeating.lpppd"]) || 40;
-        const occupants = parseFloat(inputs["occupancy.occupants"]) || 4;
+        const occupants = occupantsOf(inputs);
         return lpppd * occupants * 365;
       },
     });
@@ -272,7 +279,7 @@
       label: "Annual DHW Use (L/yr)",
       compute: (inputs) => {
         const lpppd = parseFloat(inputs["waterHeating.lpppd"]) || 40;
-        const occupants = parseFloat(inputs["occupancy.occupants"]) || 4;
+        const occupants = occupantsOf(inputs);
         return lpppd * 0.4 * occupants * 365;
       },
     });

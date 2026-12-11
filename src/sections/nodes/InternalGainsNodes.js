@@ -293,8 +293,8 @@
       label: "Occupant Internal Gains (kWh/yr)",
       compute: (inputs) => {
         const watts = parseNum(inputs["internal.occupants.wattsPerPerson"], 117.23); // a 0 stays 0 (|| took it for missing)
-        const occupants = parseFloat(inputs["occupancy.occupants"]) || 4;
-        const hours = parseFloat(inputs["occupancy.occupiedHours"]) || 4380;
+        const occupants = parseNum(inputs["occupancy.occupants"], 4); // a 0 stays 0
+        const hours = parseNum(inputs["occupancy.occupiedHours"], 4380);
         return (watts * occupants * hours) / 1000;
       },
     });
@@ -310,7 +310,7 @@
       compute: (inputs) => {
         const watts = parseNum(inputs["internal.plugLoadDensity"], 7);
         const area = parseNum(inputs["building.conditionedFloorArea"]) || 0;
-        const hours = parseFloat(inputs["occupancy.occupiedHours"]) || 4380;
+        const hours = parseNum(inputs["occupancy.occupiedHours"], 4380);
         return (watts * area * hours) / 1000;
       },
     });
@@ -326,7 +326,7 @@
       compute: (inputs) => {
         const watts = parseNum(inputs["internal.lightingDensity.inEffect"], 1.5);
         const area = parseNum(inputs["building.conditionedFloorArea"]) || 0;
-        const hours = parseFloat(inputs["occupancy.occupiedHours"]) || 4380;
+        const hours = parseNum(inputs["occupancy.occupiedHours"], 4380);
         return (watts * area * hours) / 1000;
       },
     });
@@ -342,7 +342,7 @@
       compute: (inputs) => {
         const watts = parseNum(inputs["internal.equipmentDensity"], 3); // F280 Mode On: 0, never 3
         const area = parseNum(inputs["building.conditionedFloorArea"]) || 0;
-        const hours = parseFloat(inputs["occupancy.occupiedHours"]) || 4380;
+        const hours = parseNum(inputs["occupancy.occupiedHours"], 4380);
         return (watts * area * hours) / 1000;
       },
     });
