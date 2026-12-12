@@ -7,10 +7,26 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-12 (Phase 2a, the plan window)
+### Status as of 2026-12-12 (Phase 2b, the window schedule)
 
-- **Branch / PR**: `Takeoff-plan-window` (Phase 2a). Phase 1 is merged: 1d #225, 1c #224, 1b #223, 1a #222; the
-  workplan #221.
+- **Branch / PR**: `Takeoff-window-schedule` (Phase 2b). Merged: 2a #226, OBJECTIVE's walls contiguous #227;
+  Phase 1 (1d #225, 1c #224, 1b #223, 1a #222); the workplan #221.
+- **What landed in 2b** (`js/shared/window-schedule.mjs`, pure; Project Data in `js/app.mjs`): the "Window
+  schedule" block, one row per tag: width, height, sill, typed in the panel's units (metric: a whole number mm, a
+  decimal m; imperial its marks), kept as `scheduleData.windows`. A duplicate tag and a length that does not read
+  are refused by name; the tags placed on plans that it lacks are listed red under it, with their counts. Each
+  window in the sidebar's "Windows on the plan" shows its row (height, sill) or why it cannot be written:
+  untagged, not in the schedule, its row incomplete, or its jambs more than 2 mm off the row's width (said, not
+  refused). The description still names plan windows only; 2c writes them.
+- **Checks**: WebKit on Florence A203 (page 12): W3 (1681 × 1524, sill 610) and W4 typed; "abc" refused as a sill;
+  a second W3 refused; windows W3 (on its width: ✓ "1524 high, sill 610 mm"), W4 (836 mm wider: said) and W9 (not
+  in the schedule: said, and listed); Imperial shows 5'-6 1/8", 5'-0", 2'-0"; W4's row deleted → W4 listed; the
+  schedule kept in the project's JSON.
+- **Not asked yet**: a product / curtain-wall preset column (§4.2, "when known"), and whether a width mismatch is
+  refused rather than said.
+
+### Phase 2a (merged, #226)
+
 - **What landed in 2a**: `js/plan-window.mjs` (pure) and the Window tool on a plan: two clicks on a traced floor's
   edge, the jambs, on the quantum and on the drawing's jamb lines when near; `plan_window` [jamb, jamb] with
   `win` = { host, tag }, no area (in no area sum, no opening of any wall). The toolbar's Tag box (with the tool)
@@ -111,7 +127,7 @@ grade (S11 `d_94`, basement walls?), for Andy to rule.
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 2b: the window schedule in Project Data (§4.2): tag → width, height, sill (and product or curtain-wall preset); a plan window whose tag is not in it refused by name.
+Phase 2c (§5's table): plan and elevation together (§4.3: one opening when centres lie within 2 quanta, the user arbitrates a disagreement) and the description (§4.4: plan windows written from their schedule rows as elevation windows are; one without a whole row refused by name).
 
 ---
 
@@ -279,3 +295,4 @@ Answered 2026-12-11: _"yes to all four"_.
 | 2026-12-12 | Phase 1c merged (#224); Phase 1d built (`Takeoff-objective-frames`).                       |
 | 2026-12-12 | Phase 1d merged (#225); Phase 2a built (`Takeoff-plan-window`).                            |
 | 2026-12-12 | Phase 2a merged (#226); OBJECTIVE's walls contiguous (Andy), `Objective-walls-contiguous`. |
+| 2026-12-12 | #227 merged; Phase 2b built (`Takeoff-window-schedule`).                                   |

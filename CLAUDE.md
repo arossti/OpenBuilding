@@ -192,7 +192,15 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   [jamb, jamb] with `win` = { host (the floor's id), tag }, no area. The toolbar's Tag box (shown with the tool)
   gives the next windows their tag; each tag is retyped in the sidebar's "Windows on the plan"; an untagged one
   is drawn red. No tag on the plan (#218). Its nodes stretch it along its edge. The description names them and
-  does not write them yet: their heights and sills come from the window schedule (Phases 2b, 2c).
+  does not write them yet: their heights and sills come from the window schedule (Phase 2c).
+- `js/shared/window-schedule.mjs` — Take Off, Eh!'s window schedule (Andy 2026-12-12, TAKEOFF-PROJECTED-HOSTS
+  Phase 2b), pure: typed in Project Data's "Window schedule" block from the architect's schedule, one row per tag
+  { tag, width_m, height_m, sill_m }, kept as `scheduleData.windows` (ProjectStore get/setWindowSchedule). Lengths
+  in the panel's units (metric: a whole number is mm, a decimal m; imperial its marks); a duplicate tag and a length
+  that does not read are refused by name; the tags on the plans it lacks are listed red under it. `checkWindow`
+  reads each plan window against it (untagged / missing / incomplete / width / ok), shown in the sidebar's
+  "Windows on the plan" (`.win-check`): its row's height and sill, or why it cannot be written. A width more than
+  2 mm off the jambs is said, not refused. Nothing is guessed: no row, no window (Phase 2c writes them).
 - The Stair tool [T] (Andy 2026-12-09, ABCD BUILDING-GENERATION §9.13: a stair is said by the HOLE it fits in): two
   clicks inside a traced floor, the FIRST the foot of the first run; kept as a `stair_hole` polygon [foot, far], no
   component, so in no area sum. Refused with "You must set a Floor-to-Floor Height first" while the floor has no
