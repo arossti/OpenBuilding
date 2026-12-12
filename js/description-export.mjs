@@ -27,6 +27,7 @@
  */
 
 import { namesLines } from "./grid-tool.mjs";
+import { productOf } from "./door-plan.mjs";
 import { pitchOf, pitchLabel, degreesRefusal } from "./shared/pitch.mjs";
 
 var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -1455,6 +1456,7 @@ function zonesDescription(c) {
                 'kind = "door"',
                 "swing = " + d.swing,
                 "hinge = " + q(d.hinge),
+                "product = " + q(d.product),
                 "note = " + q(d.note)
               ].join(", ") +
               " },"
@@ -1695,6 +1697,11 @@ function interiorRuns(c, storeys, warn) {
         var hr = byId[p.door.host];
         if (!hr) return void say(p.id, what + ": its host run is not written: not written");
         if (!(p.door.height_m > 0)) return void say(p.id, what + ": no height (door.height_m): not written");
+        // a swing needs a door product (ABCD: its `opens` says which way is out), named in [assemblies] by its id
+        if (!p.door.product) return void say(p.id, what + ": no product (door.product): not written");
+        var std = productOf(p.door.product);
+        if (!std)
+          say("?" + p.door.product, "door product " + p.door.product + " is not one of Take Off's standard doors");
         var tw = p.door.toward;
         if (!tw || (!tw.x && !tw.y)) return void say(p.id, what + ": no swing side (door.toward): not written");
         var H = toF(p.vertices[0]);
@@ -1757,7 +1764,8 @@ function interiorRuns(c, storeys, warn) {
           height: snapN(p.door.height_m, what + "'s height"),
           swing: tf[0] * d[1] - tf[1] * d[0] > 0 ? 0 : 1, // the right of travel d is (d.y, -d.x)
           hinge: th < ts ? "start" : "end",
-          note: (p.label || "door") + ", " + sheet + (p.door.product ? ", " + p.door.product : "")
+          product: c.asm(p.door.product, p.door.product, std ? std.label : "a door product Take Off does not know"),
+          note: (p.label || "door") + ", " + sheet
         };
         hr.zone.doors.push(door);
         if (!said["n" + p.id]) nDoors++;

@@ -163,7 +163,8 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   run, on the quantum. ABCD's standard products (interior wood 36" × 6'-8", exterior hollow metal 36" × 7'). The
   description writes each as an opening of its run's zone (2026-12-11): `wall` its run, `at` the hinge-strike
   midpoint landed exactly on the run's segment, `width` hinge to strike, its `height_m`, `sill = "0"`, `swing` (0 to
-  the run's right in the segment's travel, y up) and `hinge` ("start": the jamb nearer the segment's first point).
+  the run's right in the segment's travel, y up), `hinge` ("start": the jamb nearer the segment's first point) and
+  `product` (its `door.product`, keyed in `[assemblies]` by its id: ABCD needs a product to swing a door).
   One that leaves no wall at a jamb (its hinge on the run's end) is said and dropped: ABCD refuses the file for one.
 - The Stair tool [T] (Andy 2026-12-09, ABCD BUILDING-GENERATION §9.13: a stair is said by the HOLE it fits in): two
   clicks inside a traced floor, the FIRST the foot of the first run; kept as a `stair_hole` polygon [foot, far], no
