@@ -9,7 +9,7 @@
 
 ### Status as of 2026-12-12 (Phase 3a, the list of openings on their walls)
 
-- **Branch / PR**: `Projected-hosts-3a-openings-list` (Phase 3a). Merged: the Phase 3 write-up #230, the overhang
+- **Branch / PR**: `Projected-hosts-3a-openings-list` (Phase 3a), merged as #232 (main c155627). Merged before it: the Phase 3 write-up #230, the overhang
   in whole mm #231.
 - **What landed in 3a** (`js/description-export.mjs`): `wallOpenings` builds the list (§8.2) from the very
   records the description writes, once `zoneOpenings` and `planWindows` (2c's `planOpenings`, renamed) have
@@ -24,7 +24,7 @@
   `plan`; ruled elevation: the same cells, 2 ruled `elevation`. Every entry's lengths whole mm in all 7 projects
   that describe (149 Florence, 175 / 171 Christin, 66 Greystone), each count the description's "N OPENING(S)".
   `notWritten` forced three ways (a tag with no row: 1; a host facing "Up": 12; a frame without level lines: 12).
-- **Open**: §7 Q5–Q7, before 3b.
+- **Open**: nothing before 3b: §7 Q5–Q7 answered by inference from ABCD's rulings ledger (Andy 2026-12-12).
 
 ### Phase 3 written (merged, #230)
 
@@ -173,8 +173,8 @@ grade (S11 `d_94`, basement walls?), for Andy to rule.
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 3a is built (the list, `openingsOnWalls`). Next: Andy answers §7 Q5–Q7, then Phase 3b (§8.4), OBJECTIVE
-reading the list. Still open beside it: a product / curtain-wall preset column in the schedule; a
+Phase 3a is merged (#232). §7 Q5–Q7 are answered by inference from ABCD's rulings ledger. Next: Phase 3b (§8.4),
+OBJECTIVE reading the list. Still open beside it: a product / curtain-wall preset column in the schedule; a
 stepped-down zone's band below its storey's level.
 
 ---
@@ -340,17 +340,34 @@ Answered 2026-12-11: _"yes to all four"_.
 - ✅ Q4, amended: a plan window and an elevation window that disagree are arbitrated by the user in a dialogue
   ("Yes, same as 1. Disagreements need user-arbitration in some form of dialogue"), not settled by the elevation.
 
-Phase 3 (§8), open:
+Phase 3 (§8): answered 2026-12-12 by INFERENCE from ABCD's rulings ledger (`artex-osx/kg/rulings.toml`, read with
+`tools/kg_query.py ruling <text>`), at Andy's word: _"you can probably infer my preferences from docs and the
+previous rulings ledger, most of your questions have likely been answered before on other topics, especially when
+it comes to RT and lattice questions and units preferences"_. Each answer below is the agent's reading; the quoted
+words are Andy's, from the ruling named.
 
-- ❓ Q5. OBJECTIVE's opening sizes in whole mm, the list's own form. Today it reads w, h and the head from the
-  traced rectangle to a tenth of a mm; from the list each moves by half a mm at most (Florence's largest snap is
-  0.48 mm). Recommendation: yes (Andy 2026-12-08: "whole mm as our back of house rule"); 3b tabulates every move.
-- ❓ Q6. Where the list cannot place an opening (no floors' Levels, or a traced host its sheet's grid cannot place),
-  OBJECTIVE today still reads it, from its rectangle and its host's top edge, and names it (`headFromHost`); the
-  description writes it nowhere and says so. Recommendation: the list carries these as UNPLACED entries, from the
-  rectangle on whole mm, and OBJECTIVE reads them as it does now, still named, so no saved project loses a window.
-- ❓ Q7. A plan window and an elevation window left unruled (Escape at Export): OBJECTIVE reads neither, names both
-  in its preview and points to Take Off's Export to rule. Recommendation: yes; the ruling stays Take Off's alone.
+- ✅ Q5 (inferred). OBJECTIVE takes opening sizes in whole mm, the list's own form: each of w, h and the head moves
+  by half a mm at most from today's tenth-of-a-mm reading, and 3b tabulates every move. An opening's size is a
+  construction length, not a physics value: `mm_quantum_is_architecture_only` ("Yes construction assemblies can
+  quantize to mm but physics cosnstants should not"); `lengths_read_and_show_both_units` ("even if calculations run
+  in integer mm"); `a_snap_onto_an_inexact_target_lands_on_the_mm` ("nobody in construction will care about 1mm
+  (but our app does)"); and OB's own (Andy 2026-12-08): "whole mm as our back of house rule". The U-values, SHGC
+  and the rest stay as read.
+- ✅ Q6 (inferred). An opening the list cannot place (no floors' Levels, or a traced host its sheet's grid cannot
+  place) is still read, from its rectangle, landed on the whole mm, and named with how to place it (pull the grid
+  on the elevation, its lines named as the plan's): `offer_a_correction_not_a_refusal` ("correction with
+  advisement otherwise the software feels hostile to the user who is just trying to draw something without an
+  obstinate refusal"), `a_snap_onto_an_inexact_target_lands_on_the_mm` ("landing on a whole mm is better than an
+  outright refusal"). Named, so not a quiet fallback (Andy 2026-12-08: "fallbacks quietly mask error"). So no saved
+  project loses a window.
+- ✅ Q7 (inferred). A plan window and an elevation window left unruled: OBJECTIVE reads neither, names both in its
+  preview, and says where to rule (Take Off's Export): `ambiguity_asks` ("Siri can ask for arbitration", never a
+  silent pick), `window_facing_user_decides_when_unclear` ("a user should be able to set this … when the case is
+  unclear"), and Q4 above ("Disagreements need user-arbitration in some form of dialogue"); the ledger's
+  `floors_mm_apart_are_one_outline` places such arbitration "before a description is written, in Take Off's own
+  tooling". Its 2 mm agreement is the same ruling's ("When they are different by mere mm, they can be the same").
+  Open to Andy: `offer_a_correction_not_a_refusal` would also allow OBJECTIVE's preview to ask the question itself
+  rather than send the user back to Take Off; 3b keeps the ruling in Take Off, one place for it.
 
 ## 8. Phase 3 — one list of openings on their walls
 
@@ -435,3 +452,4 @@ unruled pair is read as neither (§7 Q7); a refused opening is named in the prev
 | 2026-12-12 | Phase 2b merged (#228); Phase 2c built (`Takeoff-plan-elevation-windows`).                         |
 | 2026-12-12 | Phase 2c merged (#229); Phase 3 written (§8, §7 Q5–Q7; Andy: "yes, write up Phase 3").             |
 | 2026-12-12 | #230 and #231 merged; Phase 3a built (`Projected-hosts-3a-openings-list`; Andy: "start Phase 3a"). |
+| 2026-12-12 | #232 merged; §7 Q5–Q7 inferred from ABCD's rulings ledger (Andy: "infer my preferences").          |
