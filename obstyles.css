@@ -684,6 +684,46 @@ button.sheet-class-chip.by-hand {
 .pdf-params-bad {
   outline: 1px solid var(--danger, #e5484d);
 }
+/* the window schedule (Project Data): one row per tag, its lengths in the panel's units */
+.pdf-sched {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+.pdf-sched th {
+  font-weight: 400;
+  color: var(--text-dim);
+  text-align: left;
+  padding: 0 2px 2px;
+}
+.pdf-sched td {
+  padding: 1px 2px;
+}
+.pdf-sched-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 20px;
+  padding: 2px 4px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background-color: var(--ob-input);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  text-align: right;
+}
+.pdf-sched-input.pdf-sched-tag {
+  font-family: var(--font);
+  text-align: left;
+}
+.pdf-sched-input:disabled {
+  opacity: 0.4;
+}
+.pdf-sched-missing {
+  margin-top: 4px;
+  font-size: 10px;
+  color: var(--to-stair-refused);
+}
 .measure-header {
   font-size: 10px;
   color: var(--text-dim);
@@ -790,6 +830,15 @@ button.sheet-class-chip.by-hand {
   color: var(--to-stair);
 }
 .stair-fit-refused {
+  color: var(--to-stair-refused);
+}
+/* a plan window's row in the window schedule (or why it cannot be written), under its row */
+.win-check {
+  white-space: normal;
+  font-size: 10px;
+  color: var(--to-win);
+}
+.win-check-refused {
   color: var(--to-stair-refused);
 }
 /* a dim hint beside a value (Press S, C to verify) */

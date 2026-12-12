@@ -1,0 +1,91 @@
+// window-schedule.mjs
+// The window schedule (docs/workplans/TAKEOFF-PROJECTED-HOSTS.md Phase 2b, Andy 2026-12-12): typed from the
+// architect's schedule in Take Off's Project Data, one row per tag, { tag, width_m, height_m, sill_m }. A window
+// placed on the plan (js/plan-window.mjs) takes its height and sill from its tag's row; its width is the row's,
+// checked against its jambs. A plan window whose tag is not in the schedule is refused by name: nothing is guessed.
+// Kept in the project as `scheduleData.windows`. Pure: no DOM, so node can check it.
+
+export var WIDTH_REACH = 0.002; // metres: 2 quanta (the description's 1 mm); a wider difference is said
+
+/** A schedule as kept: rows with a tag, their lengths numbers or null. */
+export function tidySchedule(rows) {
+  return (rows || [])
+    .map(function (r) {
+      var n = function (v) {
+        return typeof v === "number" && isFinite(v) ? v : null;
+      };
+      return {
+        tag: String((r && r.tag) || "").trim(),
+        width_m: n(r && r.width_m),
+        height_m: n(r && r.height_m),
+        sill_m: n(r && r.sill_m)
+      };
+    })
+    .filter(function (r) {
+      return r.tag;
+    });
+}
+
+/** The row of a tag (exact, as the architect wrote it), or null. */
+export function rowOf(schedule, tag) {
+  if (!tag) return null;
+  return (
+    (schedule || []).filter(function (r) {
+      return r.tag === tag;
+    })[0] || null
+  );
+}
+
+/** What a row still lacks for its windows to be written: ["width", "height", "sill"] (empty when whole). */
+export function rowLacks(row) {
+  var out = [];
+  if (!(row.width_m > 0)) out.push("width");
+  if (!(row.height_m > 0)) out.push("height");
+  if (row.sill_m == null) out.push("sill");
+  return out;
+}
+
+/**
+ * A plan window read against the schedule. widthM: its jambs' width (m), or null without a scale.
+ * → { state: "untagged" | "missing" | "incomplete" | "width" | "ok", row, off (m, traced − schedule), said }
+ */
+export function checkWindow(schedule, tag, widthM) {
+  if (!tag) return { state: "untagged", row: null, said: "untagged: type its tag" };
+  var row = rowOf(schedule, tag);
+  if (!row) return { state: "missing", row: null, said: tag + " is not in the window schedule" };
+  var lacks = rowLacks(row);
+  if (lacks.length) return { state: "incomplete", row: row, said: tag + "'s row has no " + lacks.join(", ") };
+  if (widthM != null) {
+    var off = widthM - row.width_m;
+    if (Math.abs(off) > WIDTH_REACH)
+      return {
+        state: "width",
+        row: row,
+        off: off,
+        said:
+          "its jambs are " +
+          Math.round(Math.abs(off) * 1000) +
+          " mm " +
+          (off > 0 ? "wider" : "narrower") +
+          " than " +
+          tag +
+          "'s"
+      };
+  }
+  return { state: "ok", row: row, said: tag };
+}
+
+/**
+ * The tags placed on plans that the schedule lacks, and each row's count of plan windows.
+ * windows: [{ tag }] → { missing: { tag: count }, used: { tag: count } }
+ */
+export function scheduleUse(schedule, windows) {
+  var missing = {};
+  var used = {};
+  (windows || []).forEach(function (w) {
+    if (!w.tag) return;
+    if (rowOf(schedule, w.tag)) used[w.tag] = (used[w.tag] || 0) + 1;
+    else missing[w.tag] = (missing[w.tag] || 0) + 1;
+  });
+  return { missing: missing, used: used };
+}

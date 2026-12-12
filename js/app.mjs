@@ -50,6 +50,7 @@ import { fitHole } from "./shared/stair-fit.mjs";
 import { snapWallPoint, latticeOf } from "./wall-snap.mjs";
 import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDoor, dragNode } from "./door-plan.mjs";
 import { floorRings, jambAt, secondJamb, tidyTag } from "./plan-window.mjs";
+import { tidySchedule, checkWindow, scheduleUse } from "./shared/window-schedule.mjs";
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
 import { parseLevels, sayLevels } from "./shared/levels.mjs";
 import { storeyLevels, storeyAt, checkLevels, ruledOn, levelFromElevation } from "./shared/level-lines.mjs";
@@ -1475,8 +1476,9 @@ function _renderParamsPanel() {
       "</span>" +
       "</div>";
   }
-  html += "</div></div>";
+  html += "</div>" + _scheduleBlock(imp) + "</div>";
   els.paramsPanel.innerHTML = html;
+  _wireSchedule();
 
   els.paramsPanel.querySelector(".pdf-params-header").addEventListener("click", function (e) {
     if (e.target.closest(".pdf-params-units")) return;
@@ -1581,6 +1583,153 @@ function _renderParamsPanel() {
       Viewer.requestRedraw();
     });
   }
+}
+
+/* ── The window schedule (TAKEOFF-PROJECTED-HOSTS Phase 2b) ── */
+
+// Typed from the architect's schedule: one row per tag, its width, height and sill in the panel's units (metric:
+// mm, a decimal is metres; imperial: its marks). A window placed on a plan takes its row by tag; a tag on the plans
+// that the schedule lacks is listed under it, red.
+var SCHEDULE_KEYS = ["tag", "width_m", "height_m", "sill_m"];
+
+function _sayScheduleLength(m, imp) {
+  if (m == null) return "";
+  return imp ? sayLevels([m], true) : String(Math.round(m * 1000));
+}
+
+function _planWindowsAll() {
+  var out = [];
+  (ProjectStore.getProject().pages || []).forEach(function (pg) {
+    (pg.polygons || []).forEach(function (p) {
+      if (p.type === "plan_window") out.push({ tag: p.win && p.win.tag, page: pg });
+    });
+  });
+  return out;
+}
+
+function _scheduleBlock(imp) {
+  var rows = tidySchedule(ProjectStore.getWindowSchedule());
+  var use = scheduleUse(rows, _planWindowsAll());
+  var unit = imp ? "" : " (mm)";
+  var html =
+    '<div class="pdf-params-sub" title="The architect\'s window schedule, typed: a window placed on a plan takes its height and sill by its tag">Window schedule</div>';
+  html +=
+    '<table class="pdf-sched"><thead><tr><th>Tag</th><th>Width' +
+    unit +
+    "</th><th>Height" +
+    unit +
+    "</th><th>Sill" +
+    unit +
+    "</th><th></th></tr></thead><tbody>";
+  rows.concat([null]).forEach(function (r, i) {
+    var at = r ? String(i) : "new";
+    var n = r && use.used[r.tag] ? use.used[r.tag] : 0;
+    html +=
+      "<tr" + (r ? ' title="' + (n ? n + " window(s) on the plans" : "no window on the plans yet") + '"' : "") + ">";
+    SCHEDULE_KEYS.forEach(function (k) {
+      var v = r ? (k === "tag" ? r.tag : _sayScheduleLength(r[k], imp)) : "";
+      html +=
+        '<td><input class="pdf-sched-input' +
+        (k === "tag" ? " pdf-sched-tag" : "") +
+        '" data-row="' +
+        at +
+        '" data-key="' +
+        k +
+        '" value="' +
+        _esc(v) +
+        '"' +
+        (!r && k === "tag" ? ' placeholder="+ tag"' : "") +
+        (!r && k !== "tag" ? " disabled" : "") +
+        " /></td>";
+    });
+    html += r ? '<td class="del-cell pdf-sched-del" data-row="' + i + '" title="Delete">\u00D7</td>' : "<td></td>";
+    html += "</tr>";
+  });
+  html += "</tbody></table>";
+  var miss = Object.keys(use.missing);
+  if (miss.length)
+    html +=
+      '<div class="pdf-sched-missing">On the plans, not in the schedule: ' +
+      _esc(
+        miss
+          .map(function (t) {
+            return t + " (" + use.missing[t] + ")";
+          })
+          .join(", ")
+      ) +
+      "</div>";
+  return html;
+}
+
+function _wireSchedule() {
+  var put = function (rows, said) {
+    ProjectStore.setWindowSchedule(tidySchedule(rows));
+    _renderParamsPanel();
+    _refreshMeasurements();
+    Viewer.requestRedraw();
+    if (said) setStatus(said, "ready");
+  };
+  els.paramsPanel.querySelectorAll(".pdf-sched-input").forEach(function (inp) {
+    inp.addEventListener("change", function () {
+      var rows = tidySchedule(ProjectStore.getWindowSchedule());
+      var key = this.dataset.key;
+      var at = this.dataset.row;
+      var text = this.value.trim();
+      if (key === "tag") {
+        var tag = tidyTag(text);
+        var dup = rows.some(function (r, i) {
+          return r.tag === tag && String(i) !== at;
+        });
+        if (dup) {
+          setStatus(tag + " is in the schedule already: one row per tag", "error");
+          this.classList.add("pdf-params-bad");
+          return;
+        }
+        if (at === "new") {
+          if (tag) rows.push({ tag: tag, width_m: null, height_m: null, sill_m: null });
+          put(rows, tag ? tag + " added: type its width, height and sill" : null);
+          return;
+        }
+        if (!tag) {
+          setStatus("A row needs its tag: delete the row with its \u00D7", "error");
+          this.classList.add("pdf-params-bad");
+          return;
+        }
+        rows[Number(at)].tag = tag;
+        put(rows, "Tag " + tag);
+        return;
+      }
+      var imp = _panelImperial();
+      var m = null;
+      if (text) {
+        var parsed = parseLevels(text, imp);
+        m = parsed.error || parsed.levels.length !== 1 ? NaN : parsed.levels[0];
+        var what = key === "width_m" ? "width" : key === "height_m" ? "height" : "sill";
+        if (!isFinite(m) || (key === "sill_m" ? m < 0 : m <= 0)) {
+          setStatus(
+            "\u201c" +
+              text +
+              "\u201d is not a " +
+              what +
+              ": " +
+              (imp ? "say 5'-6\" (its marks)" : "say 1676 (mm) or 1.676 (m)"),
+            "error"
+          );
+          this.classList.add("pdf-params-bad");
+          return;
+        }
+      }
+      rows[Number(at)][key] = m;
+      put(rows, null);
+    });
+  });
+  els.paramsPanel.querySelectorAll(".pdf-sched-del").forEach(function (td) {
+    td.addEventListener("click", function () {
+      var rows = tidySchedule(ProjectStore.getWindowSchedule());
+      var gone = rows.splice(Number(this.dataset.row), 1)[0];
+      put(rows, gone ? gone.tag + " deleted from the schedule" : null);
+    });
+  });
 }
 
 // Roof Pitch's row: rise:run typed as ABCD's protractor takes it, its angle a
@@ -2716,6 +2865,7 @@ function _handlePlanWindowClick(e, pt, hitRadius) {
     _winCursor = _winJambAt(pt);
     ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
     _refreshMeasurements();
+    _renderParamsPanel();
     Viewer.requestRedraw();
     setStatus(
       _winTag
@@ -3726,6 +3876,7 @@ function _updateMeasurements() {
   // ── Windows on the plan (js/plan-window.mjs): jamb to jamb on a floor's edge, named by their tag ──
   if (planWindows.length > 0) {
     html += "<div class='measure-header to-win'>Windows on the plan</div>";
+    var schedule = tidySchedule(ProjectStore.getWindowSchedule());
     html += "<table><thead><tr><th>Label</th><th>Width</th><th>Tag</th><th></th></tr></thead><tbody>";
     planWindows.forEach(function (d) {
       var v = d.poly.vertices;
@@ -3742,6 +3893,23 @@ function _updateMeasurements() {
         _escAttr(tag) +
         "'></td>";
       html += "<td class='del-cell' data-poly-idx='" + d.polyIdx + "' title='Delete'>\u00D7</td></tr>";
+      // its row in the window schedule (Phase 2b): its height and sill, or why it cannot be written
+      var chk = checkWindow(schedule, tag || null, wM);
+      var said =
+        chk.state === "ok"
+          ? chk.row.tag +
+            ": " +
+            _sayScheduleLength(chk.row.height_m, _panelImperial()) +
+            " high, sill " +
+            _sayScheduleLength(chk.row.sill_m, _panelImperial()) +
+            (_panelImperial() ? "" : " mm")
+          : chk.said;
+      html +=
+        "<tr><td colspan='4' class='win-check" +
+        (chk.state === "ok" ? "" : " win-check-refused") +
+        "'>" +
+        _esc(said) +
+        "</td></tr>";
     });
     html += "</tbody></table>";
   }
@@ -3862,6 +4030,9 @@ function _updateMeasurements() {
       var tag = tidyTag(this.value);
       PolygonTool.setWindowTag(_currentPage, parseInt(this.dataset.polyIdx, 10), tag);
       ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
+      // its schedule row under it, and the schedule's list of tags it lacks
+      _refreshMeasurements();
+      _renderParamsPanel();
       Viewer.requestRedraw();
       setStatus(tag ? "Window: " + tag : "Window untagged", tag ? "ready" : "warning");
     });

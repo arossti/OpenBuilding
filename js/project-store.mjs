@@ -193,6 +193,18 @@ export function setRoomSchedule(rooms) {
   _touch();
 }
 
+// The window schedule (TAKEOFF-PROJECTED-HOSTS Phase 2b): [{ tag, width_m, height_m, sill_m }], typed in Project Data
+export function setWindowSchedule(rows) {
+  if (!_project.scheduleData) _project.scheduleData = { rooms: null };
+  _project.scheduleData.windows = rows && rows.length ? rows : null;
+  _touch();
+}
+
+export function getWindowSchedule() {
+  var w = _project.scheduleData && _project.scheduleData.windows;
+  return Array.isArray(w) ? w.slice() : [];
+}
+
 // every change counts one: a reader's cache (Take Off's projected faces) keys on it
 var _revision = 0;
 export function revision() {
