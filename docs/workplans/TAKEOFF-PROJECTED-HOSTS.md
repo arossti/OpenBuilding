@@ -7,10 +7,23 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-12 (Phase 1d, OBJECTIVE reads the views)
+### Status as of 2026-12-12 (Phase 2a, the plan window)
 
-- **Branch / PR**: `Takeoff-objective-frames` (Phase 1d). Phase 1c (the view frame): #224, merged. 1b: #223, 1a:
-  #222, the workplan: #221, all merged.
+- **Branch / PR**: `Takeoff-plan-window` (Phase 2a). Phase 1 is merged: 1d #225, 1c #224, 1b #223, 1a #222; the
+  workplan #221.
+- **What landed in 2a**: `js/plan-window.mjs` (pure) and the Window tool on a plan: two clicks on a traced floor's
+  edge, the jambs, on the quantum and on the drawing's jamb lines when near; `plan_window` [jamb, jamb] with
+  `win` = { host, tag }, no area (in no area sum, no opening of any wall). The toolbar's Tag box (with the tool)
+  tags the next ones; the sidebar's "Windows on the plan" retypes each; untagged ones are red. Its nodes stretch
+  it along its edge; ⌘Z undoes each step. The description names them, not written yet (2b, 2c). Also: ⌘Z / ⇧⌘Z
+  on a polygon now reach the project store (an undone change had stayed in the description and the saved project
+  until the page was next saved).
+- **Checks**: WebKit on Florence A203: two windows placed on the floor's south edge (1681 mm, on the drawing's
+  jamb lines), tagged by the box and retyped in the list (W3 → F1.A), one untagged and said, Escape after one jamb,
+  a node stretched to 3342 mm, ⌘Z back to 1681 and ⇧⌘Z to 3342 in the store, the description naming both.
+
+### Phase 1d (merged, #225)
+
 - **What landed in 1d** (`js/objective/inside-faces.mjs`, `pdf-bridge-import.mjs`): OBJECTIVE reads a view frame
   as it reads a host, and a view's level lines as the description does (`readWall` → `viewLevels`). Each facing's
   wall is every inside face of that facing, from its zone's floor (a stepped-up zone's walls are the shorter; a
@@ -87,7 +100,7 @@
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 2a: the plan window tool (§4.1), on Andy's word.
+Phase 2b: the window schedule in Project Data (§4.2): tag → width, height, sill (and product or curtain-wall preset); a plan window whose tag is not in it refused by name.
 
 ---
 
@@ -253,3 +266,4 @@ Answered 2026-12-11: _"yes to all four"_.
 | 2026-12-11 | Phase 1a merged (#222); Phase 1b built (`Takeoff-projected-faces`).                    |
 | 2026-12-11 | Phase 1b merged (#223); Phase 1c built (`Takeoff-view-frame`).                         |
 | 2026-12-12 | Phase 1c merged (#224); Phase 1d built (`Takeoff-objective-frames`).                   |
+| 2026-12-12 | Phase 1d merged (#225); Phase 2a built (`Takeoff-plan-window`).                        |

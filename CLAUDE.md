@@ -185,6 +185,14 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   the run's right in the segment's travel, y up), `hinge` ("start": the jamb nearer the segment's first point) and
   `product` (its `door.product`, keyed in `[assemblies]` by its id: ABCD needs a product to swing a door).
   One that leaves no wall at a jamb (its hinge on the run's end) is said and dropped: ABCD refuses the file for one.
+- `js/plan-window.mjs` — Take Off, Eh!'s windows placed on the plan (`plan_window`, Andy 2026-12-12,
+  docs/workplans/TAKEOFF-PROJECTED-HOSTS.md Phase 2a), for faces no elevation shows: the Window tool [W] on a
+  traced floor's edge (the inside face) takes two clicks, its jambs, each on the edge (a drawn jamb line near it
+  taken first), along a square edge on the quantum, the second held within the edge's ends; kept as
+  [jamb, jamb] with `win` = { host (the floor's id), tag }, no area. The toolbar's Tag box (shown with the tool)
+  gives the next windows their tag; each tag is retyped in the sidebar's "Windows on the plan"; an untagged one
+  is drawn red. No tag on the plan (#218). Its nodes stretch it along its edge. The description names them and
+  does not write them yet: their heights and sills come from the window schedule (Phases 2b, 2c).
 - The Stair tool [T] (Andy 2026-12-09, ABCD BUILDING-GENERATION §9.13: a stair is said by the HOLE it fits in): two
   clicks inside a traced floor, the FIRST the foot of the first run; kept as a `stair_hole` polygon [foot, far], no
   component, so in no area sum. Refused with "You must set a Floor-to-Floor Height first" while the floor has no
