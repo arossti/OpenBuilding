@@ -3968,6 +3968,9 @@ function _updateMeasurements() {
         chk.state === "ok"
           ? chk.row.tag + ": " + _sayPanelLength(chk.row.height_m) + " high, sill " + _sayPanelLength(chk.row.sill_m)
           : chk.said;
+      // its ruling against an elevation's window (Phase 2c)
+      var ruled = d.poly.win && d.poly.win.ruled;
+      if (ruled) said += "; ruled: " + (ruled.by === "plan" ? "the plan's" : "the elevation's") + " stands";
       html +=
         "<tr><td colspan='4' class='win-check" +
         (chk.state === "ok" ? "" : " win-check-refused") +
@@ -6105,38 +6108,184 @@ function exportDescription() {
   var cal = gridPage ? ScaleManager.getCalibration(gridPage.pageNum) : null;
   var imperial = cal && cal.refUnit ? cal.refUnit === "ft" || cal.refUnit === "in" : undefined;
   _loadAssemblyLib().then(function () {
-    var r = toDescription(project, {
-      library: _assemblyLib || [],
-      imperial: imperial,
-      fallbackImperial: _scaleSystem === "imperial"
-    });
-    if (r.refused) {
-      setStatus(r.refused, "error");
-      return;
-    }
-    var base = (project.fileName || "drawing.pdf").replace(/\.pdf$/i, "");
-    ProjectStore.download(r.text, base + "-description.toml", "application/toml");
-    // the grid's largest snap onto the quantum, and a snap near half the
-    // quantum flagged: the scale is off (said by the page-grid export, retired)
-    var g = r.gridLargest;
-    var half = g.snap > 0.4 * r.quantum.m;
-    setStatus(
-      "Description written on the " +
-        r.quantum.label +
-        " quantum: " +
-        (r.gridAlone
-          ? "the grid" +
-            (r.storeys ? " and the Storeys block's " + r.storeys + " storeys" : " alone") +
-            " (no floors traced yet)"
-          : r.plans + " plan(s)") +
-        "; the grid's largest snap " +
-        sayFine(g.snap, r.quantum) +
-        (g.what ? " (" + g.what + ")" : "") +
-        (half ? ": near half the quantum, check the scale" : "") +
-        (r.warnings.length ? "; " + r.warnings.length + " \u26a0 at the top of the file (" + r.warnings[0] + ")" : ""),
-      r.warnings.length || half ? "error" : "ready"
-    );
+    _describe(imperial);
   });
+}
+
+// The description, once each plan window an elevation's window disputes is ruled on (Phase 2c): a dispute opens
+// the dialogue; a ruling writes again (the next dispute asks in turn); Escape writes it as it stands, the disputed
+// windows unwritten and said at the top of the file.
+function _describe(imperial) {
+  var project = ProjectStore.getProject();
+  var r = toDescription(project, {
+    library: _assemblyLib || [],
+    imperial: imperial,
+    fallbackImperial: _scaleSystem === "imperial"
+  });
+  if (r.refused) {
+    setStatus(r.refused, "error");
+    return;
+  }
+  var disputes = r.disputes || [];
+  if (disputes.length) {
+    var first = disputes[0];
+    _windowDialog(
+      disputes.filter(function (d) {
+        return d.page === first.page && d.id === first.id;
+      }),
+      function (ruled) {
+        if (ruled) _describe(imperial);
+        else _writeDescription(project, r);
+      }
+    );
+    return;
+  }
+  _writeDescription(project, r);
+}
+
+function _writeDescription(project, r) {
+  var base = (project.fileName || "drawing.pdf").replace(/\.pdf$/i, "");
+  ProjectStore.download(r.text, base + "-description.toml", "application/toml");
+  // the grid's largest snap onto the quantum, and a snap near half the
+  // quantum flagged: the scale is off (said by the page-grid export, retired)
+  var g = r.gridLargest;
+  var half = g.snap > 0.4 * r.quantum.m;
+  setStatus(
+    "Description written on the " +
+      r.quantum.label +
+      " quantum: " +
+      (r.gridAlone
+        ? "the grid" +
+          (r.storeys ? " and the Storeys block's " + r.storeys + " storeys" : " alone") +
+          " (no floors traced yet)"
+        : r.plans + " plan(s)") +
+      "; the grid's largest snap " +
+      sayFine(g.snap, r.quantum) +
+      (g.what ? " (" + g.what + ")" : "") +
+      (half ? ": near half the quantum, check the scale" : "") +
+      (r.warnings.length ? "; " + r.warnings.length + " \u26a0 at the top of the file (" + r.warnings[0] + ")" : ""),
+    r.warnings.length || half ? "error" : "ready"
+  );
+}
+
+/* ── Plan and elevation windows: the user arbitrates a disagreement (TAKEOFF-PROJECTED-HOSTS.md Phase 2c) ── */
+
+// Andy 2026-12-11, §7 Q4: "Disagreements need user-arbitration in some form of dialogue". A window placed on the
+// plan and an elevation's window that are one opening (the same storey and face line, overlapping along the face
+// and up it) but differ by more than 2 quanta in centre, width, sill or height: the dialogue lays out each storey's
+// evidence and asks which is right. The ruling is kept on the plan window (`win.ruled`); Escape decides nothing.
+function _windowDialog(list, done) {
+  var d0 = list[0];
+  var q = function (n) {
+    return _sayPanelLength(n / 1000);
+  };
+  var esc = function (t) {
+    return String(t).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  };
+  var said = function (o) {
+    return q(o.width) + " wide, " + q(o.height) + " high, sill " + q(o.sill);
+  };
+  var rows = list
+    .map(function (d) {
+      var p = d.plan;
+      var e = d.elevation;
+      var ax = p.ax;
+      var off = p.at[ax] - e.at[ax];
+      var differ = [];
+      if (off)
+        differ.push(
+          "its centre " +
+            q(Math.abs(off)) +
+            " " +
+            (ax === 0 ? (off > 0 ? "east" : "west") : off > 0 ? "north" : "south")
+        );
+      if (p.width !== e.width)
+        differ.push("width " + (p.width > e.width ? "+" : "\u2212") + q(Math.abs(p.width - e.width)));
+      if (p.sill !== e.sill) differ.push("sill " + (p.sill > e.sill ? "+" : "\u2212") + q(Math.abs(p.sill - e.sill)));
+      if (p.height !== e.height)
+        differ.push("height " + (p.height > e.height ? "+" : "\u2212") + q(Math.abs(p.height - e.height)));
+      return (
+        "<li>Storey " +
+        (d.k + 1) +
+        ": the plan " +
+        esc(said(p)) +
+        "; " +
+        esc(e.label) +
+        " " +
+        esc(said(e)) +
+        " (the plan's: " +
+        esc(differ.join(", ")) +
+        ")</li>"
+      );
+    })
+    .join("");
+  var dlg = document.getElementById("to-windows");
+  if (!dlg) {
+    dlg = document.createElement("dialog");
+    dlg.id = "to-windows";
+    dlg.className = "to-dialog";
+    document.body.appendChild(dlg);
+  }
+  dlg.innerHTML =
+    '<form method="dialog">' +
+    '<h2 class="to-dialog-title" tabindex="-1" autofocus>The plan and the elevation disagree</h2>' +
+    "<p>" +
+    esc(d0.tag) +
+    ", placed on " +
+    esc(d0.sheet) +
+    "'s plan with its row in the window schedule, and " +
+    esc(d0.elevation.label) +
+    " stand on one " +
+    esc(d0.plan.facing) +
+    " face as one opening, more than " +
+    esc(q(2)) +
+    " apart:</p>" +
+    "<ul>" +
+    rows +
+    "</ul>" +
+    "<p>Until it is ruled on, neither is written.</p>" +
+    '<div class="to-dialog-actions">' +
+    '<button class="browse-btn" value="elevation">The elevation is right</button>' +
+    '<button class="browse-btn" value="plan">The plan is right</button>' +
+    "</div></form>";
+  dlg.returnValue = "";
+  dlg.onclose = function () {
+    var by = dlg.returnValue;
+    if (by === "plan" || by === "elevation") {
+      var idx = PolygonTool.getPolygons(d0.page).findIndex(function (p) {
+        return p.id === d0.id;
+      });
+      PolygonTool.ruleWindow(d0.page, idx, {
+        by: by,
+        against: list.map(function (d) {
+          return d.elevation.src;
+        })
+      });
+      ProjectStore.savePolygons(d0.page, PolygonTool.getPolygons(d0.page));
+      if (d0.page === _currentPage) _refreshMeasurements();
+      setStatus(
+        d0.tag + " (" + d0.sheet + "): " + (by === "plan" ? "the plan's" : "the elevation's") + " stands",
+        "ready"
+      );
+      done(true);
+    } else {
+      // written as it stands, then said: the disputed windows are not in it
+      done(false);
+      setStatus(
+        "Not ruled: " +
+          d0.tag +
+          " (" +
+          d0.sheet +
+          ") and " +
+          d0.elevation.label +
+          " are not in the description written (Export asks again)",
+        "error"
+      );
+    }
+  };
+  dlg.showModal();
 }
 
 /* ── JSON Import ──────────────────────────────────────── */

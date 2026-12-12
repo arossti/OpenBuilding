@@ -900,6 +900,18 @@ export function setWindowTag(pageNum, polyIdx, tag) {
 }
 
 /**
+ * A plan window's ruling where it and an elevation's window are one opening and disagree (TAKEOFF-PROJECTED-HOSTS
+ * Phase 2c, §4.3): { by: "plan" | "elevation", against: [the elevation windows' "id@page"] }, or null. A retyped
+ * tag clears it (setWindowTag): the row it was ruled on is another.
+ */
+export function ruleWindow(pageNum, polyIdx, ruled) {
+  var p = (_polygons[pageNum] || [])[polyIdx];
+  if (!p || p.type !== "plan_window") return;
+  p.win = { host: p.win ? p.win.host : null, tag: p.win ? p.win.tag : null };
+  if (ruled) p.win.ruled = { by: ruled.by, against: ruled.against.slice() };
+}
+
+/**
  * Add a door in a run, whole (js/door-plan.mjs): [hinge, strike] and
  * door = { host, toward, product, height_m }. Returns its index.
  */

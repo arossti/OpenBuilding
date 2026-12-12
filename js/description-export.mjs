@@ -30,6 +30,7 @@ import { namesLines } from "./grid-tool.mjs";
 import { productOf } from "./door-plan.mjs";
 import { pitchOf, pitchLabel, degreesRefusal } from "./shared/pitch.mjs";
 import { storeyLevels, viewLevels } from "./shared/level-lines.mjs";
+import { tidySchedule, checkWindow } from "./shared/window-schedule.mjs";
 
 var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var INCH = 0.0254;
@@ -490,21 +491,6 @@ export function toDescription(project, opts) {
       walls.push({ page: page, poly: p, upm: upm, frame: p.component === "elevation_view" });
     });
   });
-  // windows placed on the plan (Phase 2a) are written once a schedule gives their heights (Phase 2c): said, not dropped
-  var planWins = [];
-  pages.forEach(function (page) {
-    (page.polygons || []).forEach(function (p) {
-      if (p.type === "plan_window") planWins.push((p.win && p.win.tag) || p.label || "a window");
-    });
-  });
-  if (planWins.length)
-    warn(
-      planWins.length +
-        " window(s) placed on the plan (" +
-        planWins.slice(0, 4).join(", ") +
-        (planWins.length > 4 ? ", …" : "") +
-        ") are not written yet: their heights and sills come from the window schedule (TAKEOFF-PROJECTED-HOSTS Phase 2b, 2c)"
-    );
   var extIds = {};
   walls.forEach(function (w) {
     if (w.poly.assembly_preset) extIds[w.poly.assembly_preset] = true;
@@ -950,7 +936,17 @@ function zonesDescription(c) {
         };
     }
   }
-  var nOpen = zoneOpenings(c, storeys, base, heightN, groundK < 0 ? 0 : groundK);
+  zoneOpenings(c, storeys, base, heightN, groundK < 0 ? 0 : groundK);
+  // the windows placed on the plan, by their schedule rows; one an elevation also shows is one opening (Phase 2c)
+  var disputes = planOpenings(c, storeys, heightN);
+  var nOpen = storeys.reduce(function (t, s) {
+    return (
+      t +
+      s.zones.reduce(function (u, z) {
+        return u + z.openings.length;
+      }, 0)
+    );
+  }, 0);
   storeys.forEach(function (s) {
     s.zones.forEach(function (z) {
       z.openings.sort(function (a, b) {
@@ -1565,7 +1561,8 @@ function zonesDescription(c) {
     refused: null,
     plans: plans.length,
     zones: true,
-    matrix: { entries: mx.entries.length, cells: mx.cells }
+    matrix: { entries: mx.entries.length, cells: mx.cells },
+    disputes: disputes
   };
 }
 
@@ -2042,6 +2039,8 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
           (w.page.sheetId || "page " + w.page.pageNum)
       };
       if (door) rec.kind = "door";
+      // its source, for a plan window's match and its ruling (Phase 2c): not written
+      rec.src = o.id + "@" + w.page.pageNum;
       // for the matrix: the unit's name (the tag less its storey), its face
       // (square or not, and its ends along the line, in quanta), where it was read
       rec.unit = (o.label || (door ? "door" : "window")).replace(/\s*\([^)]*\)\s*$/, "") || (door ? "door" : "window");
@@ -2050,6 +2049,7 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
       rec.ends = [Math.round(best.lo / qu.m), Math.round(best.hi / qu.m)];
       rec.facing = w.poly.facing;
       rec.sheet = w.page.sheetId || "page " + w.page.pageNum;
+      rec.label = (o.label || (door ? "door" : "window")) + " on " + rec.sheet;
       rec.preset = o.assembly_preset || "";
       // a door's threshold within 2 quanta of its floor is on it
       if (door && rec.sill !== 0 && Math.abs(rec.sill) <= 2) rec.sill = 0;
@@ -2094,6 +2094,175 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
         ")"
     );
   return n;
+}
+
+/**
+ * The windows placed on the plan (TAKEOFF-PROJECTED-HOSTS Phase 2c, §4.3, §4.4), for faces no elevation shows:
+ * each `plan_window` [jamb, jamb] on its floor's edge, written on every storey its floor stands on as an elevation
+ * window is (a point on its zone's inside face; the matrix takes it on a square face), its width, height and sill
+ * its tag's row in the window schedule (2b). One the schedule cannot give whole is said by name and not written.
+ * Where an elevation shows the same opening (the same storey and face line, the two overlapping along the face and
+ * up it), the two check each other: within 2 quanta in centre, width, sill and height they are one, the
+ * elevation's; otherwise the user rules which is right (Andy 2026-12-11, §7 Q4: "Disagreements need
+ * user-arbitration in some form of dialogue"), kept on the plan window as `win.ruled` = { by: "plan" |
+ * "elevation", against: [the elevation windows' "id@page"] }. Unruled, neither is written, and said.
+ * Returns the disputes still unruled: [{ page, id, tag, sheet, k, plan: rec, elevation: rec }].
+ */
+function planOpenings(c, storeys, heightN) {
+  var qu = c.qu;
+  var warn = c.warn;
+  var snapN = c.snapN;
+  var REACH = 2; // quanta
+  var FACING = { "1,0": "East", "-1,0": "West", "0,1": "North", "0,-1": "South" };
+  var schedule = tidySchedule(c.project && c.project.scheduleData && c.project.scheduleData.windows);
+  var disputes = [];
+  c.pages.forEach(function (page) {
+    var sheet = page.sheetId || "page " + page.pageNum;
+    (page.polygons || []).forEach(function (p) {
+      if (p.type !== "plan_window" || !p.vertices || p.vertices.length !== 2) return;
+      var tag = (p.win && p.win.tag) || null;
+      var what = (tag || p.label || "a window") + " (" + sheet + ", on the plan)";
+      var upm = page.calibration && page.calibration.pdfUnitsPerMetre;
+      if (!upm) {
+        warn(what + ": its sheet has no scale: not written");
+        return;
+      }
+      var jambs = Math.hypot(p.vertices[1].x - p.vertices[0].x, p.vertices[1].y - p.vertices[0].y) / upm;
+      var chk = checkWindow(schedule, tag, jambs);
+      if (chk.state !== "ok" && chk.state !== "width") {
+        warn(what + ": " + chk.said + ": not written");
+        return;
+      }
+      if (chk.state === "width") warn(what + ": " + chk.said + ": written at the schedule's width");
+      var row = chk.row;
+      // its floor's zone on every storey the floor stands on (a typical plan: several)
+      var hits = [];
+      storeys.forEach(function (s, k) {
+        s.zones.forEach(function (zn) {
+          if (zn.f.page === page && p.win && zn.f.poly.id === p.win.host) hits.push({ k: k, zn: zn });
+        });
+      });
+      if (!hits.length) {
+        warn(what + ": its floor is no storey's traced floor: not written");
+        return;
+      }
+      var fl = hits[0].zn.fl;
+      var A = hits[0].zn.f.toF(p.vertices[0]);
+      var B = hits[0].zn.f.toF(p.vertices[1]);
+      var M = [(A.x + B.x) / 2 / qu.m, (A.y + B.y) / 2 / qu.m];
+      // the floor's edge as written (squared, on the quantum) nearest its jambs' midpoint
+      var e = null;
+      fl.pts.forEach(function (a, i) {
+        var b = fl.pts[(i + 1) % fl.pts.length];
+        var d = [b[0] - a[0], b[1] - a[1]];
+        var L2 = d[0] * d[0] + d[1] * d[1];
+        if (!L2) return;
+        var t = Math.min(1, Math.max(0, ((M[0] - a[0]) * d[0] + (M[1] - a[1]) * d[1]) / L2));
+        var off = Math.hypot(a[0] + t * d[0] - M[0], a[1] + t * d[1] - M[1]);
+        if (!e || off < e.off) e = { a: a, b: b, d: d, t: t, off: off };
+      });
+      // the jambs stand on the trace; writing the floor moved its corners by up to fl.moved
+      if (!e || e.off > fl.moved / qu.m + REACH) {
+        warn(
+          what +
+            ": it stands " +
+            sayFine((e ? e.off : 0) * qu.m, qu) +
+            " off its floor's edge as written: not written (move it onto the edge)"
+        );
+        return;
+      }
+      var nrm = Math.abs(e.d[1]) > Math.abs(e.d[0]) ? [Math.sign(e.d[1]), 0] : [0, Math.sign(-e.d[0])];
+      var facing = FACING[nrm.join(",")];
+      var ax = nrm[0] ? 1 : 0; // the face runs along x (north, south) or y (east, west)
+      var at = [0, 0];
+      at[ax] = snapN((e.a[ax] + e.t * e.d[ax]) * qu.m, what);
+      at[1 - ax] = Math.round(e.a[1 - ax] + e.t * e.d[1 - ax]);
+      var square = e.d[0] === 0 || e.d[1] === 0;
+      var lo = Math.min(e.a[ax], e.b[ax]);
+      var hi = Math.max(e.a[ax], e.b[ax]);
+      var width = snapN(row.width_m, what + "'s width");
+      var height = snapN(row.height_m, what + "'s height");
+      var sill = snapN(row.sill_m, what + "'s sill");
+      var ruled = p.win.ruled || null;
+      hits.forEach(function (h) {
+        var k = h.k;
+        var zn = h.zn;
+        var rec = {
+          at: at.slice(),
+          width: width,
+          height: height,
+          sill: sill,
+          note: tag + ", " + facing + ", " + sheet + " (on the plan)",
+          unit: tag,
+          ax: ax,
+          square: square,
+          ends: [lo, hi],
+          facing: facing,
+          // one matrix entry for a tag across the plan sheets (A203's storeys and A204's): the note says where
+          sheet: "the plans",
+          preset: "",
+          plan: p.id + "@" + page.pageNum,
+          label: tag + " on " + sheet + "'s plan"
+        };
+        if (zn.step) rec.stepped = true;
+        var over = rec.sill + rec.height - (heightN[k] - zn.step);
+        if (over > 0 && over <= REACH) rec.height -= over;
+        else if (over > REACH)
+          warn(what + ": its head is " + sayFine(over * qu.m, qu) + " over storey " + (k + 1) + "'s top");
+        if (square && (2 * rec.at[ax] - rec.width <= 2 * lo || 2 * rec.at[ax] + rec.width >= 2 * hi))
+          warn(what + ": " + sayFine(rec.width * qu.m, qu) + " wide, it reaches its face's end");
+        // the elevation's window on the same face line of this storey, overlapping it along the face and up it
+        var floorOf = function (z) {
+          return z.step || 0;
+        };
+        var mine = { lo: rec.at[ax] - rec.width / 2, hi: rec.at[ax] + rec.width / 2 };
+        var up = [zn.step + rec.sill, zn.step + rec.sill + rec.height];
+        var twin = null;
+        storeys[k].zones.forEach(function (z) {
+          z.openings.forEach(function (o) {
+            if (o.plan || o.kind === "door" || o.facing !== facing || o.ax !== ax) return;
+            if (Math.abs(o.at[1 - ax] - rec.at[1 - ax]) > REACH) return;
+            var oz = [floorOf(z) + o.sill, floorOf(z) + o.sill + o.height];
+            if (o.at[ax] + o.width / 2 <= mine.lo || o.at[ax] - o.width / 2 >= mine.hi) return;
+            if (oz[1] <= up[0] || oz[0] >= up[1]) return;
+            var dist = Math.abs(o.at[ax] - rec.at[ax]);
+            if (!twin || dist < twin.dist) twin = { o: o, z: z, dist: dist, oz: oz };
+          });
+        });
+        if (!twin) {
+          zn.openings.push(rec);
+          return;
+        }
+        var o = twin.o;
+        var same =
+          twin.dist <= REACH &&
+          Math.abs(o.width - rec.width) <= REACH &&
+          Math.abs(twin.oz[0] - up[0]) <= REACH &&
+          Math.abs(o.height - rec.height) <= REACH;
+        if (same) {
+          o.note += "; the plan's " + tag + " agrees";
+          return;
+        }
+        var by = ruled && (ruled.against || []).indexOf(o.src) >= 0 ? ruled.by : null;
+        if (by === "elevation") return;
+        twin.z.openings.splice(twin.z.openings.indexOf(o), 1);
+        if (by === "plan") {
+          zn.openings.push(rec);
+          return;
+        }
+        disputes.push({ page: page.pageNum, id: p.id, tag: tag, sheet: sheet, k: k, plan: rec, elevation: o });
+        warn(
+          what +
+            " and " +
+            o.label +
+            " are one opening on storey " +
+            (k + 1) +
+            " and disagree: neither is written until it is ruled on (Export asks)"
+        );
+      });
+    });
+  });
+  return disputes;
 }
 
 /**
