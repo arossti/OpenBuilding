@@ -934,6 +934,16 @@ button.sheet-class-chip.by-hand {
   border: 1px dashed var(--border);
   border-radius: 3px;
 }
+/* a level line's card: the storey it marks (TAKEOFF-PROJECTED-HOSTS.md Phase 1a) */
+.grid-card select {
+  max-width: 26em;
+  padding: 1px 4px;
+  font: inherit;
+  color: var(--text);
+  background: rgba(10, 14, 20, 0.92);
+  border: 1px dashed var(--border);
+  border-radius: 3px;
+}
 .grid-card button {
   padding: 1px 8px;
   font: inherit;

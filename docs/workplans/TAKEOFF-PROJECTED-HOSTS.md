@@ -7,9 +7,14 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-11 (the workplan, no code)
+### Status as of 2026-12-11 night (Phase 1a, the level line)
 
-- **Branch / PR**: `Takeoff-projected-hosts`, this file only.
+- **Branch / PR**: `Takeoff-level-line` (Phase 1a). The workplan itself: #221, merged.
+- **What landed in 1a**: `js/shared/level-lines.mjs` (the storeys, the check, the elevation's level; pure);
+  `js/grid-tool.mjs` (the `lvl` family: pulled from an elevation's top and bottom margins, named by storey in its
+  card, drawn green or red); `js/app.mjs` (the arbitration dialogue, `#to-levels`, and the retype). The description
+  and OBJECTIVE's import ignore level lines (checked byte for byte on Florence).
+- **Rulings (Andy 2026-12-11)**: "yes to all four" (§7), with the arbitration rule (§3.2) and Q4 amended to it.
 - **Why now**: Andy 2026-12-11: a plan extruded by its storeys' levels is the wall, in Take Off as in ABCD, and
   windows map onto it by projective geometry, from exact floor levels and grid references. The traced host wall
   is a second, hand-drawn copy of that wall. Its only failure is to disagree with the plan, which the description
@@ -39,7 +44,7 @@
 
 ### Where to pick up next (cold-start one-liner)
 
-Andy answers §7. Then Phase 1a: the level line on an elevation (§3.2), then the projected faces drawn (§3.3).
+Phase 1b: the projected faces drawn on an elevation (§3.3), from its level lines and grid.
 
 ---
 
@@ -90,6 +95,17 @@ arithmetic). Drawn like a grid line, kept in the page's `grid` as a third family
 gives every level's page y. A second level line on the same view checks the scale vertically and is said when it
 disagrees by more than 2 quanta, as two grid lines check it horizontally.
 
+**Arbitration (Andy 2026-12-11)**: _"IF the level line differs from the set stories from elsewhere, read or
+user-typed, then some form of arbitration should derive which is correct before proceeding."_ When two neighbouring
+level lines of a view measure a storey's height more than 2 quanta from the storeys' own levels, a dialogue lays out
+the evidence (every neighbouring pair on the sheet, measured against the storeys, and where each storey's level comes
+from) and says what it derives: the sheet's other levels agreeing point at this line or that storey's Level; others
+disagreeing point at the sheet's scale. The user rules: **the storeys are right** (the line is kept where the
+architect drew it, its ruling kept on it), **the elevation is right** (the storey's level is retyped from the sheet
+on every floor, roof plan and host that carries it, refused if it would pass a neighbouring storey), or **remove the
+line**. Unruled, the line stays red, and a later phase does not use it. A sheet of several views is split where the
+levels stop falling down the page (two elevations stacked, as Florence's A401).
+
 ### 3.3 The projected faces
 
 For the view's facing, each storey's zone faces with that outward normal, each from its zone's floor (its `step`
@@ -121,6 +137,10 @@ where they disagree. #219's warning stays for traced hosts.
   window lands on (its storey's top; the top storey's is the roof's level) instead of the host's top edge. This
   moves a calculated value where a host ran past the roof (Christin's to the parapet top, 670 mm): it is Andy's to
   rule (§7 Q3). It counts only with an overhang depth (`ed_`).
+- Christin has no roof overhang (a flat roof, a 670 mm parapet). Its storeys from the 2e up project south past the
+  RDC, 6.01 m² (175–530 mm deep, three bays between x 25 and 34.5 m; ABCD's soffit): an overhang over the RDC's
+  windows under them, at the top of their face. Its depth could be read from the plans (the floor over the window's
+  span) and written as `ed_`; not planned yet.
 
 ## 4. Phase 2 — windows from the plan
 
@@ -139,8 +159,8 @@ is the schedule's, checked against the jambs.
 ### 4.3 Plan and elevation together
 
 Where an elevation shows the same face, its window and the plan's are one opening when their centres lie within 2
-quanta, and they check each other: a width or position that differs is said. Which one is written when they
-disagree is Andy's (§7 Q4).
+quanta, and they check each other. Where they disagree the user arbitrates, in a dialogue like the level line's
+(Andy 2026-12-11, §7 Q4: "Disagreements need user-arbitration in some form of dialogue").
 
 ### 4.4 The description
 
@@ -172,18 +192,18 @@ rows. No new key.
 
 ## 7. Questions for Andy
 
-- ❓ Q1. The level line is named by the storey it marks (L1, L2), not by the drawing's elevation figure (364.00)?
-  Recommended: yes (no datum arithmetic; the storeys already carry their levels).
-- ❓ Q2. The view frame replaces the traced host for new work, and a traced host is read as a frame (old projects
-  untouched)? Recommended: yes.
-- ❓ Q3. `eh_` is measured to the top of the face the window lands on (its storey's top), not the host's top edge?
-  Recommended: yes (the parapet is not the overhang's height; it moves Christin's `eh_` by 670 mm, inert without an
-  overhang depth).
-- ❓ Q4. Where a plan window and an elevation window disagree, the elevation's is written and the difference said?
-  Recommended: yes (the elevation draws the height; the plan only the position).
+Answered 2026-12-11: _"yes to all four"_.
+
+- ✅ Q1. The level line is named by the storey it marks (L1, L2, Roof), not by the drawing's elevation figure. With
+  Andy's rule: where it differs from the storeys, read or typed, the user arbitrates before it is used (§3.2).
+- ✅ Q2. The view frame replaces the traced host for new work; a traced host is read as a frame.
+- ✅ Q3. `eh_` is measured to the top of the face the window lands on (§3.6).
+- ✅ Q4, amended: a plan window and an elevation window that disagree are arbitrated by the user in a dialogue
+  ("Yes, same as 1. Disagreements need user-arbitration in some form of dialogue"), not settled by the elevation.
 
 ## Appendix — Changelog
 
-| Date       | Change                                                             |
-| ---------- | ------------------------------------------------------------------ |
-| 2026-12-11 | Workplan written (Andy: "write the workplan for projected hosts"). |
+| Date       | Change                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------- |
+| 2026-12-11 | Workplan written (Andy: "write the workplan for projected hosts").                     |
+| 2026-12-11 | §7 answered; the arbitration rule (§3.2, §4.3); Phase 1a built (`Takeoff-level-line`). |

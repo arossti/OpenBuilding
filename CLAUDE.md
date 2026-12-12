@@ -98,6 +98,12 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   A set's sheets need not register (Christin's A101 plan sits 49 mm right of A100's on the paper), so each family
   is moved whole, never a line alone, to the offset that sets the most of its lines on this sheet's own lines;
   the status says the move and how many lines stand on the sheet's lines, and warns when most do not.
+  On an elevation or a section the top and bottom margins pull LEVEL lines instead (`fam: "lvl"`, Andy 2026-12-11,
+  docs/workplans/TAKEOFF-PROJECTED-HOSTS.md Phase 1a): each names the storey it marks (L1 … from the lowest, Roof;
+  `level_m` its level, `js/shared/level-lines.mjs`), never the drawing's figure. Two of one view that measure a storey
+  more than 2 mm from the storeys' levels open a dialogue (`#to-levels`) where the user rules: the storeys are right
+  (kept on the line as `ruled`), the elevation is right (the storey's level retyped on every trace carrying it), or
+  remove the line; unruled it stays red. The description and OBJECTIVE do not read them yet.
   Kept per page in the project JSON (`page.grid`). The Building Description writes the grid (`[building] quantum` +
   `[grid]`, ABCD G1): positions from 1/A in whole mm, never bays.
 - `js/description-export.mjs` — Take Off, Eh!'s building description for ABCD (G1 TOML, opened in ABCD by File ▸ Open…):
