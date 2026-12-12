@@ -950,6 +950,13 @@ export function setLevels(pageNum, polyIdx, levels) {
   polys[polyIdx].levels_m = Array.isArray(levels) && levels.length ? levels.slice() : null;
 }
 
+/** A floor's step from its storey's level, signed metres (null or 0: none); ABCD §9.19, Andy 2026-12-11. */
+export function setStep(pageNum, polyIdx, step) {
+  var polys = _polygons[pageNum];
+  if (!polys || !polys[polyIdx]) return;
+  polys[polyIdx].step_m = typeof step === "number" && step !== 0 ? step : null;
+}
+
 export function setScope(pageNum, polyIdx, scope) {
   var polys = _polygons[pageNum];
   if (!polys || !polys[polyIdx]) return;
@@ -1484,6 +1491,7 @@ export function loadPolygons(pageNum, polygons) {
       facing: p.facing || null,
       top_floor: p.top_floor === true,
       levels_m: Array.isArray(p.levels_m) && p.levels_m.length ? p.levels_m.slice() : null,
+      step_m: p.step_m != null ? p.step_m : null,
       same_as: p.same_as || null,
       foundation_preset: p.foundation_preset || null,
       door: p.door || null,

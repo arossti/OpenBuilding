@@ -116,7 +116,11 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   Storeys whose windows differ by 2 quanta or less are one plan; a plan on consecutive storeys of one
   height (not the roof's) writes `[building] typical = "tag"`, built once and tagged to each (ABCD #1143).
   A floor's Level (the summary table, `js/shared/levels.mjs`) stacks it: one storey per level, each writing `level`
-  and `height`; a roof plan's level is the top storey's ceiling.
+  and `height`; a roof plan's level is the top storey's ceiling. A floor's Step (under its Level, `step_m`, signed;
+  Andy 2026-12-11, ABCD §9.19) makes it a stepped ZONE of its storey, never a storey: `step = "-1400mm"` on the
+  zone, its walls from its floor to the storey's top; its openings' sills are measured from its floor, the storey
+  reaches down to its lowest zone, and they stay the zone's rows. A step up to the storey's top, or down to the
+  storey below's level, is refused.
   The roof (Andy 2026-12-08): Roof Pitch is rise:run as ABCD's protractor takes it (`js/shared/pitch.mjs`: X:12 on
   the half-step, kept as `param_roof_rise2`; degrees only a read-only readout; a project's old `param_roof_pitch_deg`
   is never converted, it is refused and named). No pitch: `shape = "flat"`. A pitch and a gable traced on the
