@@ -7,10 +7,18 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-12 (Phase 2c, plan and elevation together, and the description)
+### Status as of 2026-12-12 (Phase 3 planned: one list of openings on their walls)
 
-- **Branch / PR**: `Takeoff-plan-elevation-windows` (Phase 2c). Merged: 2b #228, 2a #226, OBJECTIVE's walls
-  contiguous #227; Phase 1 (#222–#225); the workplan #221.
+- **Phase 3 is written (§8), not built.** Andy 2026-12-12: OBJECTIVE should not learn "plan windows"; _"the window
+  defined within its host wall, which is what OBJECTIVE cares about, not whether a window came from a plan or an
+  elevation, it needs an area, fundamentally"_. Take Off resolves every opening onto its wall once, and the
+  description and OBJECTIVE both read that list. Its questions are §7 Q5–Q7. Branch `Projected-hosts-phase-3-plan`
+  (docs only).
+
+### Phase 2c (merged, #229)
+
+- **Branch / PR**: `Takeoff-plan-elevation-windows` (Phase 2c), merged as #229 (main 69019b9). Merged before it:
+  2b #228, 2a #226, OBJECTIVE's walls contiguous #227; Phase 1 (#222–#225); the workplan #221.
 - **What landed in 2c** (`planOpenings` in `js/description-export.mjs`; `_windowDialog` in `js/app.mjs`;
   `PolygonTool.ruleWindow`): plan windows are written (§4.4) as elevation windows are, on every storey their floor
   stands on, at the floor's edge as written, by their schedule row; one entry per tag across the plan sheets. A
@@ -26,8 +34,8 @@
   (`arb.cjs`): the dialogue, "The plan is right", the download with the plan's W2 at 9285 mm, the ruling in the
   project's JSON and the sidebar; Escape: written with the dispute said. The 10 saved projects export byte for
   byte against main.
-- **Open**: OBJECTIVE does not read plan windows yet (its window rows come from elevations); a ruling holds while
-  its elevation windows stand, even if the plan window is stretched after.
+- **Open**: OBJECTIVE does not read plan windows yet (its window rows come from elevations): Phase 3 (§8). A
+  ruling holds while its elevation windows stand, even if the plan window is stretched after.
 
 ### Phase 2b (merged, #228)
 
@@ -147,7 +155,9 @@ grade (S11 `d_94`, basement walls?), for Andy to rule.
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 2 is done once 2c merges. Next, on Andy's word: OBJECTIVE reads plan windows (§3.6's rows, by the same match), or the questions left open (a product / curtain-wall preset column in the schedule; a stepped-down zone's band below its storey's level).
+Phase 2 is done (#229). Next: Andy answers §7 Q5–Q7, then Phase 3a (§8.4), the description reading the one list
+of openings, byte for byte. Still open beside it: a product / curtain-wall preset column in the schedule; a
+stepped-down zone's band below its storey's level.
 
 ---
 
@@ -272,15 +282,17 @@ rows. No new key.
 
 ## 5. Phases and cost drivers
 
-| Phase | Work                                                                                           | Size         | Cost driver                                                          |
-| ----- | ---------------------------------------------------------------------------------------------- | ------------ | -------------------------------------------------------------------- |
-| 1a    | Level line on an elevation (`fam: "lvl"`), named by storey; the vertical scale check           | small        | the grid tool's horizontal family; snapping to the drawn level line  |
-| 1b    | Projected faces drawn on the elevation (§3.3)                                                  | medium       | inverting `namedAnchor`; solid vs recessed; drawing per storey/zone  |
-| 1c    | View frame kind; openings land on projected faces; old hosts read as frames (§3.1, §3.4, §3.5) | medium       | keeping every saved project's export byte for byte                   |
-| 1d    | OBJECTIVE: faces from frames; `eh_` to the face's top (§3.6)                                   | small–medium | a calculated value moves: witnesses before and after                 |
-| 2a    | Plan window tool (§4.1)                                                                        | small–medium | reuses `door-plan.mjs`'s two-click placement on an edge              |
-| 2b    | Schedule table in Project Data (§4.2)                                                          | medium       | a new editable table; units; refusals by tag                         |
-| 2c    | Plan and elevation together (§4.3) and the description (§4.4)                                  | small–medium | matching rule; the matrix already takes any opening on a square face |
+| Phase | Work                                                                                           | Size         | Cost driver                                                           |
+| ----- | ---------------------------------------------------------------------------------------------- | ------------ | --------------------------------------------------------------------- |
+| 1a    | Level line on an elevation (`fam: "lvl"`), named by storey; the vertical scale check           | small        | the grid tool's horizontal family; snapping to the drawn level line   |
+| 1b    | Projected faces drawn on the elevation (§3.3)                                                  | medium       | inverting `namedAnchor`; solid vs recessed; drawing per storey/zone   |
+| 1c    | View frame kind; openings land on projected faces; old hosts read as frames (§3.1, §3.4, §3.5) | medium       | keeping every saved project's export byte for byte                    |
+| 1d    | OBJECTIVE: faces from frames; `eh_` to the face's top (§3.6)                                   | small–medium | a calculated value moves: witnesses before and after                  |
+| 2a    | Plan window tool (§4.1)                                                                        | small–medium | reuses `door-plan.mjs`'s two-click placement on an edge               |
+| 2b    | Schedule table in Project Data (§4.2)                                                          | medium       | a new editable table; units; refusals by tag                          |
+| 2c    | Plan and elevation together (§4.3) and the description (§4.4)                                  | small–medium | matching rule; the matrix already takes any opening on a square face  |
+| 3a    | One list of openings on their walls; the description writes from it (§8.2, §8.4)               | medium       | separating the resolver from `toDescription`'s closure, byte for byte |
+| 3b    | OBJECTIVE reads the list instead of the rectangles in its hosts (§8.3, §8.4)                   | medium       | a calculated value moves (§7 Q5); two face models agree on facing     |
 
 ## 6. Checks (witnesses)
 
@@ -292,6 +304,12 @@ rows. No new key.
   facing unchanged; `eh_` tabulated before and after (§3.6).
 - Phase 2: a Florence face with its elevation hidden, its windows placed from A202–A204 and a typed schedule, writes
   the same openings as the elevation does.
+- Phase 3a: the 10 saved projects write their descriptions byte for byte against main; `west.mjs`'s five cases
+  (hidden, both kept, 30 mm off, ruled plan, ruled elevation) as in 2c.
+- Phase 3b: OBJECTIVE's S11 window and door rows, its `d_` walls and `eh_` heads, and h_10 / k_10, for Florence,
+  Christin and Greystone (Christin-style), tabulated before and after: the same but for Q5's rounding, each
+  difference named. Florence with A402's West windows hidden and W1 / W2 on A203 and A204 from the schedule: the
+  same S11 rows as with A402. A dispute left unruled: neither read, both named in the import's preview.
 
 ## 7. Questions for Andy
 
@@ -303,6 +321,82 @@ Answered 2026-12-11: _"yes to all four"_.
 - ✅ Q3. `eh_` is measured to the top of the face the window lands on (§3.6).
 - ✅ Q4, amended: a plan window and an elevation window that disagree are arbitrated by the user in a dialogue
   ("Yes, same as 1. Disagreements need user-arbitration in some form of dialogue"), not settled by the elevation.
+
+Phase 3 (§8), open:
+
+- ❓ Q5. OBJECTIVE's opening sizes in whole mm, the list's own form. Today it reads w, h and the head from the
+  traced rectangle to a tenth of a mm; from the list each moves by half a mm at most (Florence's largest snap is
+  0.48 mm). Recommendation: yes (Andy 2026-12-08: "whole mm as our back of house rule"); 3b tabulates every move.
+- ❓ Q6. Where the list cannot place an opening (no floors' Levels, or a traced host its sheet's grid cannot place),
+  OBJECTIVE today still reads it, from its rectangle and its host's top edge, and names it (`headFromHost`); the
+  description writes it nowhere and says so. Recommendation: the list carries these as UNPLACED entries, from the
+  rectangle on whole mm, and OBJECTIVE reads them as it does now, still named, so no saved project loses a window.
+- ❓ Q7. A plan window and an elevation window left unruled (Escape at Export): OBJECTIVE reads neither, names both
+  in its preview and points to Take Off's Export to rule. Recommendation: yes; the ruling stays Take Off's alone.
+
+## 8. Phase 3 — one list of openings on their walls
+
+Andy 2026-12-12, on how OBJECTIVE should take plan windows: _"I'm not sure if the right approach is to teach
+OBJECTIVE to read plan windows, rather than simply have the window defined within its host wall, which is what
+OBJECTIVE cares about, not whether a window came from a plan or an elevation, it needs an area, fundamentally"_.
+
+### 8.1 What each reads today
+
+- **The description** (`js/description-export.mjs`): `zoneOpenings` lands each elevation window and door on its
+  zone's inside face (squared, on the 1 mm quantum, by the view's grid and level lines); `planOpenings` (2c) lands
+  each plan window on its floor's edge, its height and sill its schedule row's, and matches it against the
+  elevation's (§4.3), with the user's ruling (`win.ruled`). Every length is whole mm.
+- **OBJECTIVE** (`envelopeByFacing`, `js/objective/pdf-bridge-import.mjs`): every `window` / `door` polygon whose
+  centre lies inside a faced host or view frame; w × h the rectangle's, in metres to a tenth of a mm; its head
+  below the face's top by `headBelowFace` (`js/objective/inside-faces.mjs`), else below the host's top edge. A plan
+  window has no rectangle, so OBJECTIVE does not see it.
+
+A plan window alone is two jambs and a tag: a width, no height. Its area, its sill and its head exist only once
+its schedule row and its floor's edge resolve it, which is the work 2c does in the description. A second reader in
+OBJECTIVE would do it again, and the two could drift: a window shown on a plan and an elevation counted twice.
+
+### 8.2 The list
+
+Take Off resolves every opening onto its wall ONCE, whatever drew it. One entry per opening per storey:
+
+- `kind` (window | door), its `storey`, its zone and the face it stands on, `facing` (square to the sheet, as the
+  description has it; OBJECTIVE turns it by its North Arrow, as now);
+- `at` (along the face), `width`, `height`, `sill` (from its zone's floor), and `head`, its head below the top of
+  the face (the storey's top less the zone's step, the sill and the height): each a whole number of mm, the
+  lattice's one form (ABCD-EXACTNESS §D.2 rule 1). Metres are made from them only where OBJECTIVE computes
+  (physics, ruling `mm_quantum_is_architecture_only`);
+- `source`: elevation | plan | both (agreed within 2 mm, the elevation's numbers), the polygons' `id@page`, its
+  tag or label, its `family` (`same_as`), its curtain-wall preset and `fills`;
+- beside the entries: the disputes still unruled, the openings refused (each named, with why), and the unplaced
+  ones (§7 Q6).
+
+It is 2c's resolution given its own entry point, not new geometry: `toDescription` writes its zones' openings and
+the `[[openings]]` matrix from the list, as it writes them today. 3a also renames the description's `planOpenings`
+(plan windows) so as not to share a name with OBJECTIVE's `planOpenings` (S11's rows).
+
+### 8.3 OBJECTIVE reads the list
+
+`envelopeByFacing`'s search of the rectangles inside each host gives way to the list: each entry adds
+{ kind, label, w, h, head, family } to its facing's openings. Unchanged: the walls (#227's inside faces, every storey
+whole), the facings, S11's grouping into rows (one per facing, W, H and head; the 1" clustering) and `eh_` / `ed_`.
+A window placed on the plan now reaches S11 with no new code in OBJECTIVE, because it is simply on the list. An
+unruled pair is read as neither (§7 Q7); a refused opening is named in the preview's "not read", as today.
+
+### 8.4 Phases
+
+- **3a: the list, the description from it.** No value moves: every saved project's description byte for byte.
+- **3b: OBJECTIVE from the list.** A calculated value moves (S11's sizes and `eh_`, §7 Q5): Andy rules first, the
+  values are tabulated before and after (§6), and `node test/witness/parity.cjs` still reads ALL MATCH (`src/` is
+  not touched).
+
+### 8.5 Cost drivers and risks
+
+- The description's resolvers live inside `toDescription`'s closure (its zones, storeys, quanta and warnings);
+  giving them an entry point without changing a byte of any description is the work of 3a.
+- Two face models: OBJECTIVE's walls come from `inside-faces.mjs` (metres, as traced), its openings would come
+  from the description's zones (squared, whole mm). An opening's facing must be the facing its wall is counted
+  under; Christin's off-square edges (4 to 12 a storey) are the check, and a disagreement is named, never guessed.
+- Projects without floors' Levels give no list (§7 Q6): OBJECTIVE's older reading stays for them.
 
 ## Appendix — Changelog
 
@@ -317,3 +411,4 @@ Answered 2026-12-11: _"yes to all four"_.
 | 2026-12-12 | Phase 2a merged (#226); OBJECTIVE's walls contiguous (Andy), `Objective-walls-contiguous`. |
 | 2026-12-12 | #227 merged; Phase 2b built (`Takeoff-window-schedule`).                                   |
 | 2026-12-12 | Phase 2b merged (#228); Phase 2c built (`Takeoff-plan-elevation-windows`).                 |
+| 2026-12-12 | Phase 2c merged (#229); Phase 3 written (§8, §7 Q5–Q7; Andy: "yes, write up Phase 3").     |
