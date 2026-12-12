@@ -7,10 +7,30 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-12 (Phase 2b, the window schedule)
+### Status as of 2026-12-12 (Phase 2c, plan and elevation together, and the description)
 
-- **Branch / PR**: `Takeoff-window-schedule` (Phase 2b). Merged: 2a #226, OBJECTIVE's walls contiguous #227;
-  Phase 1 (1d #225, 1c #224, 1b #223, 1a #222); the workplan #221.
+- **Branch / PR**: `Takeoff-plan-elevation-windows` (Phase 2c). Merged: 2b #228, 2a #226, OBJECTIVE's walls
+  contiguous #227; Phase 1 (#222–#225); the workplan #221.
+- **What landed in 2c** (`planOpenings` in `js/description-export.mjs`; `_windowDialog` in `js/app.mjs`;
+  `PolygonTool.ruleWindow`): plan windows are written (§4.4) as elevation windows are, on every storey their floor
+  stands on, at the floor's edge as written, by their schedule row; one entry per tag across the plan sheets. A
+  plan window and an elevation window are ONE opening (§4.3) when they stand on the same storey and face line and
+  overlap along the face and up it: within 2 mm in centre, width, sill and height they agree (the elevation's is
+  written, the description unchanged); otherwise Export asks (`#to-windows`): the plan is right, or the elevation
+  is. The ruling is kept on the plan window (`win.ruled`), cleared by a retyped tag; unruled (Escape), neither is
+  written, said at the top of the file. Reading §4.3's "centres within 2 quanta" as the test of agreement, and
+  overlap as the test of one opening, keeps a window traced 30 mm off from being written twice.
+- **Checks**: node on Florence's West face (`west.mjs`): its A402 windows hidden, W1 / W2 placed on A203 and A204
+  from a typed schedule write the elevation's cells exactly; both kept: byte for byte; one 30 mm off: a dispute on
+  storeys 2 and 3, neither written; ruled plan: the plan's written; ruled elevation: byte for byte. WebKit
+  (`arb.cjs`): the dialogue, "The plan is right", the download with the plan's W2 at 9285 mm, the ruling in the
+  project's JSON and the sidebar; Escape: written with the dispute said. The 10 saved projects export byte for
+  byte against main.
+- **Open**: OBJECTIVE does not read plan windows yet (its window rows come from elevations); a ruling holds while
+  its elevation windows stand, even if the plan window is stretched after.
+
+### Phase 2b (merged, #228)
+
 - **What landed in 2b** (`js/shared/window-schedule.mjs`, pure; Project Data in `js/app.mjs`): the "Window
   schedule" block, one row per tag: width, height, sill, typed in the panel's units (metric: a whole number mm, a
   decimal m; imperial its marks), kept as `scheduleData.windows`. A duplicate tag and a length that does not read
@@ -127,7 +147,7 @@ grade (S11 `d_94`, basement walls?), for Andy to rule.
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 2c (§5's table): plan and elevation together (§4.3: one opening when centres lie within 2 quanta, the user arbitrates a disagreement) and the description (§4.4: plan windows written from their schedule rows as elevation windows are; one without a whole row refused by name).
+Phase 2 is done once 2c merges. Next, on Andy's word: OBJECTIVE reads plan windows (§3.6's rows, by the same match), or the questions left open (a product / curtain-wall preset column in the schedule; a stepped-down zone's band below its storey's level).
 
 ---
 
@@ -296,3 +316,4 @@ Answered 2026-12-11: _"yes to all four"_.
 | 2026-12-12 | Phase 1d merged (#225); Phase 2a built (`Takeoff-plan-window`).                            |
 | 2026-12-12 | Phase 2a merged (#226); OBJECTIVE's walls contiguous (Andy), `Objective-walls-contiguous`. |
 | 2026-12-12 | #227 merged; Phase 2b built (`Takeoff-window-schedule`).                                   |
+| 2026-12-12 | Phase 2b merged (#228); Phase 2c built (`Takeoff-plan-elevation-windows`).                 |

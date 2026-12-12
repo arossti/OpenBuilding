@@ -191,8 +191,18 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   taken first), along a square edge on the quantum, the second held within the edge's ends; kept as
   [jamb, jamb] with `win` = { host (the floor's id), tag }, no area. The toolbar's Tag box (shown with the tool)
   gives the next windows their tag; each tag is retyped in the sidebar's "Windows on the plan"; an untagged one
-  is drawn red. No tag on the plan (#218). Its nodes stretch it along its edge. The description names them and
-  does not write them yet: their heights and sills come from the window schedule (Phase 2c).
+  is drawn red. No tag on the plan (#218). Its nodes stretch it along its edge. The description writes them
+  (Phase 2c, `planOpenings`) as it writes an elevation's windows: on every storey its floor stands on, a point on
+  the floor's edge as written (squared, on the quantum; one further than the squaring moved its corners is refused),
+  its facing that edge's, its width, height and sill its schedule row's (a width off the jambs is said and the
+  row's written); in the matrix one entry per tag across the plan sheets (note "…, the plans"). One the schedule
+  cannot give whole is said by name and not written. Where an elevation's window is the same opening (the same
+  storey and face line, overlapping along the face and up it), they check each other: within 2 mm in centre,
+  width, sill and height they are one, the elevation's (the description byte for byte); otherwise Export opens a
+  dialogue (`#to-windows`, Andy 2026-12-11 §7 Q4: "Disagreements need user-arbitration in some form of dialogue")
+  laying out each storey's evidence: the plan is right or the elevation is right, kept on the plan window as
+  `win.ruled` = { by, against: the elevation windows' "id@page" } (a retyped tag clears it; the sidebar says it).
+  Escape writes the description without either, said at its top.
 - `js/shared/window-schedule.mjs` — Take Off, Eh!'s window schedule (Andy 2026-12-12, TAKEOFF-PROJECTED-HOSTS
   Phase 2b), pure: typed in Project Data's "Window schedule" block from the architect's schedule, one row per tag
   { tag, width_m, height_m, sill_m }, kept as `scheduleData.windows` (ProjectStore get/setWindowSchedule). Lengths
@@ -200,7 +210,8 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   that does not read are refused by name; the tags on the plans it lacks are listed red under it. `checkWindow`
   reads each plan window against it (untagged / missing / incomplete / width / ok), shown in the sidebar's
   "Windows on the plan" (`.win-check`): its row's height and sill, or why it cannot be written. A width more than
-  2 mm off the jambs is said, not refused. Nothing is guessed: no row, no window (Phase 2c writes them).
+  2 mm off the jambs is said, not refused (compared in whole mm); a window on a sheet with no scale is "unscaled",
+  never ok. Nothing is guessed: no row, no window.
 - The Stair tool [T] (Andy 2026-12-09, ABCD BUILDING-GENERATION §9.13: a stair is said by the HOLE it fits in): two
   clicks inside a traced floor, the FIRST the foot of the first run; kept as a `stair_hole` polygon [foot, far], no
   component, so in no area sum. Refused with "You must set a Floor-to-Floor Height first" while the floor has no
