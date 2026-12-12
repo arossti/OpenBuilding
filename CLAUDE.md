@@ -218,6 +218,12 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   "Windows on the plan" (`.win-check`): its row's height and sill, or why it cannot be written. A width more than
   2 mm off the jambs is said, not refused (compared in whole mm); a window on a sheet with no scale is "unscaled",
   never ok. Nothing is guessed: no row, no window.
+  Each row's Product (Andy 2026-12-12), on a line under its lengths: one of the Opening Builder's windows, read from
+  its published page (`windowProducts`: `builders/opening-builder.html` between OPEN-START and OPEN-END, ABCD's seed
+  openings.json), kept as the row's `product` id. The description writes it as the opening's `product` (a zone row's
+  or an `[[openings]]` entry's, its `[assemblies]` row the product's id, a product per matrix entry) on the windows
+  placed on the plan and on an elevation window that is the same opening (agreed, or ruled the elevation's), never
+  on a curtain wall; a product the library lacks stays shown, said at the top of the file.
 - The Stair tool [T] (Andy 2026-12-09, ABCD BUILDING-GENERATION §9.13: a stair is said by the HOLE it fits in): two
   clicks inside a traced floor, the FIRST the foot of the first run; kept as a `stair_hole` polygon [foot, far], no
   component, so in no area sum. Refused with "You must set a Floor-to-Floor Height first" while the floor has no

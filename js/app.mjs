@@ -50,7 +50,7 @@ import { fitHole } from "./shared/stair-fit.mjs";
 import { snapWallPoint, latticeOf } from "./wall-snap.mjs";
 import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDoor, dragNode } from "./door-plan.mjs";
 import { floorRings, jambAt, secondJamb, tidyTag } from "./plan-window.mjs";
-import { tidySchedule, checkWindow, scheduleUse } from "./shared/window-schedule.mjs";
+import { tidySchedule, checkWindow, scheduleUse, windowProducts } from "./shared/window-schedule.mjs";
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
 import { parseLevels, sayLevels } from "./shared/levels.mjs";
 import { storeyLevels, storeyAt, checkLevels, ruledOn, levelFromElevation } from "./shared/level-lines.mjs";
@@ -1651,11 +1651,50 @@ function _scheduleBlock(imp) {
     });
     html += r ? '<td class="del-cell pdf-sched-del" data-row="' + i + '" title="Delete">\u00D7</td>' : "<td></td>";
     html += "</tr>";
+    if (r) html += _scheduleProductRow(r, i);
   });
   html += "</tbody></table>";
   var miss = _scheduleMissingSaid(use);
   html += '<div class="pdf-sched-missing"' + (miss ? "" : " hidden") + ">" + _esc(miss) + "</div>";
   return html;
+}
+
+// A row's Product: one of the Opening Builder's windows, or none (Andy 2026-12-12); a product the library lacks
+// stays shown, said, never swapped for another
+function _scheduleProductRow(r, i) {
+  if (!_openingLib) _loadOpeningLib();
+  var lib = _openingLib || [];
+  var opts = [
+    '<option value="">' + (_openingLib ? "\u2014 no product \u2014" : "loading the Opening Builder\u2026") + "</option>"
+  ];
+  var known = false;
+  lib.forEach(function (o) {
+    if (o.id === r.product) known = true;
+    opts.push(
+      '<option value="' +
+        _escAttr(o.id) +
+        '"' +
+        (o.id === r.product ? " selected" : "") +
+        ">" +
+        _esc(o.label) +
+        "</option>"
+    );
+  });
+  if (r.product && !known)
+    opts.push(
+      '<option value="' +
+        _escAttr(r.product) +
+        '" selected>' +
+        _esc(r.product + (_openingLib ? " (not in the Opening Builder's library)" : "")) +
+        "</option>"
+    );
+  return (
+    '<tr class="pdf-sched-prod-row"><td colspan="5"><select class="pdf-sched-product" data-row="' +
+    i +
+    '" data-key="product" title="Its product: one of the Opening Builder\'s windows, written as the opening\'s product in the building description">' +
+    opts.join("") +
+    "</select></td></tr>"
+  );
 }
 
 function _scheduleRowTitle(n) {
@@ -1751,7 +1790,7 @@ function _wireSchedule() {
           return;
         }
         if (at === "new") {
-          if (tag) rows.push({ tag: tag, width_m: null, height_m: null, sill_m: null });
+          if (tag) rows.push({ tag: tag, width_m: null, height_m: null, sill_m: null, product: "" });
           put(
             rows,
             tag ? tag + " added: type its width, height and sill" : null,
@@ -1790,6 +1829,15 @@ function _wireSchedule() {
       }
       rows[Number(at)][key] = m;
       put(rows, null);
+    });
+  });
+  els.paramsPanel.querySelectorAll(".pdf-sched-product").forEach(function (sel) {
+    sel.addEventListener("change", function () {
+      var rows = tidySchedule(ProjectStore.getWindowSchedule());
+      var r = rows[Number(this.dataset.row)];
+      if (!r) return;
+      r.product = this.value;
+      put(rows, r.tag + ": " + (r.product ? _productLabel(r.product) : "no product"));
     });
   });
   els.paramsPanel.querySelectorAll(".pdf-sched-del").forEach(function (td) {
@@ -3966,7 +4014,12 @@ function _updateMeasurements() {
       var chk = checkWindow(schedule, tag || null, wM, _sayPanelLength);
       var said =
         chk.state === "ok"
-          ? chk.row.tag + ": " + _sayPanelLength(chk.row.height_m) + " high, sill " + _sayPanelLength(chk.row.sill_m)
+          ? chk.row.tag +
+            ": " +
+            _sayPanelLength(chk.row.height_m) +
+            " high, sill " +
+            _sayPanelLength(chk.row.sill_m) +
+            (chk.row.product ? ", " + _productLabel(chk.row.product) : "")
           : chk.said;
       // its ruling against an elevation's window (Phase 2c)
       var ruled = d.poly.win && d.poly.win.ruled;
@@ -4956,6 +5009,32 @@ function _renderStepInput(poly, polyIdx, pageNum, imperial) {
 // The building description (js/description-export.mjs) reads its layers.
 var _assemblyLib = null;
 var _assemblyLibLoad = null;
+// The Opening Builder's windows (its published page, ABCD's seed openings.json), for the schedule's Product column
+var _openingLib = null;
+var _openingLibLoad = null;
+function _loadOpeningLib() {
+  if (_openingLibLoad) return _openingLibLoad;
+  _openingLibLoad = fetch("builders/opening-builder.html")
+    .then(function (r) {
+      return r.ok ? r.text() : "";
+    })
+    .then(function (html) {
+      _openingLib = windowProducts(html);
+      if (els.paramsPanel && els.paramsPanel.querySelector(".pdf-sched-product"))
+        _redrawKeepingFocus(els.paramsPanel, _renderParamsPanel);
+    })
+    .catch(function (e) {
+      _openingLib = [];
+      console.warn("[TakeOffEh] opening library unavailable:", e);
+    });
+  return _openingLibLoad;
+}
+function _productLabel(id) {
+  var hit = (_openingLib || []).filter(function (o) {
+    return o.id === id;
+  })[0];
+  return hit ? hit.label : id;
+}
 function _loadAssemblyLib() {
   if (_assemblyLibLoad) return _assemblyLibLoad;
   _assemblyLib = [];
@@ -6107,7 +6186,7 @@ function exportDescription() {
   // the grid page's calibrated unit, else the sheets' scale labels, else the toggle
   var cal = gridPage ? ScaleManager.getCalibration(gridPage.pageNum) : null;
   var imperial = cal && cal.refUnit ? cal.refUnit === "ft" || cal.refUnit === "in" : undefined;
-  _loadAssemblyLib().then(function () {
+  Promise.all([_loadAssemblyLib(), _loadOpeningLib()]).then(function () {
     _describe(imperial);
   });
 }
@@ -6119,6 +6198,7 @@ function _describe(imperial) {
   var project = ProjectStore.getProject();
   var r = toDescription(project, {
     library: _assemblyLib || [],
+    openings: _openingLib || undefined,
     imperial: imperial,
     fallbackImperial: _scaleSystem === "imperial"
   });

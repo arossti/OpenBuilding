@@ -719,6 +719,22 @@ button.sheet-class-chip.by-hand {
 .pdf-sched-input:disabled {
   opacity: 0.4;
 }
+/* a row's Product, on its own line under its lengths: one of the Opening Builder's windows */
+.pdf-sched-product {
+  box-sizing: border-box;
+  width: 100%;
+  height: 20px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background-color: var(--ob-input);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 10px;
+}
+.pdf-sched-prod-row td {
+  padding-bottom: 4px;
+}
 .pdf-sched-missing {
   margin-top: 4px;
   font-size: 10px;

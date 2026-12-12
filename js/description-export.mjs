@@ -1461,6 +1461,7 @@ function zonesDescription(c) {
             "sill = " + q(sayQ(o.sill, qu)),
             "kind = " + q(o.kind || "window")
           ];
+          if (o.product) parts.push("product = " + q(productName(c, o.product)));
           if (o.fills) parts.push('fills = "face"');
           parts.push("note = " + q(o.note));
           w("  { " + parts.join(", ") + " },");
@@ -1522,6 +1523,7 @@ function zonesDescription(c) {
       w("[[openings]]");
       w("line = { " + (e.ax === 0 ? "y" : "x") + " = " + q(sayQ(e.line, qu)) + " }");
       w("kind = " + q(e.kind));
+      if (e.product) w("product = " + q(productName(c, e.product)));
       w("width = " + q(sayQ(e.width, qu)));
       w("height = " + q(sayQ(e.height, qu)));
       var cl = [];
@@ -1579,6 +1581,24 @@ function zonesDescription(c) {
 }
 
 /**
+ * A window product's name in [assemblies] (its id; the window schedule's Product column, Andy 2026-12-12). With the
+ * Opening Builder's library given (`opts.openings`, [{ id, label }]), a product it lacks is said once, never
+ * swapped for another.
+ */
+function productName(c, id) {
+  var lib = c.opts && c.opts.openings;
+  var hit = (lib || []).filter(function (o) {
+    return o.id === id;
+  })[0];
+  c.productSaid = c.productSaid || {};
+  if (lib && !hit && !c.productSaid[id]) {
+    c.productSaid[id] = true;
+    c.warn("window product " + id + " is not in the Opening Builder's library");
+  }
+  return c.asm(id, id, hit ? hit.label : "an Opening Builder window" + (lib ? " not in its library" : ""));
+}
+
+/**
  * Every opening on its wall (TAKEOFF-PROJECTED-HOSTS Phase 3, §8.2; Andy 2026-12-12: "the window defined within
  * its host wall … it needs an area, fundamentally"), whatever drew it: an elevation's window or door, or a window
  * placed on the plan, once the two are matched and ruled (2c). One entry per opening per storey, each storey its
@@ -1589,7 +1609,7 @@ function zonesDescription(c) {
  *     head_mm (below the top of its face: its storey's top less its zone's step), square, ends [lo, hi] along ax,
  *     face_mm (the face's length), fills (a curtain wall filling its face), source ("elevation" | "plan" | "both"),
  *     elevation (its polygon's "id@page") / plan (the plan windows' "id@page"s), ruled ({ by } when the user ruled between them), label, unit,
- *     family, preset, sheet }
+ *     family, preset, product (an Opening Builder window's id, from the window schedule, or ""), sheet }
  * Read it with `openingsOnWalls`; what was not written is `notWritten` [{ src, what, why }], the unruled pairs
  * `disputes`.
  */
@@ -1623,6 +1643,7 @@ function wallOpenings(storeys, heightN) {
           unit: o.unit,
           family: o.family,
           preset: o.preset || "",
+          product: o.product || "",
           sheet: o.sheet
         });
       });
@@ -2306,6 +2327,8 @@ function planWindows(c, storeys, heightN) {
           sheet: "the plans",
           preset: "",
           plan: src,
+          // the schedule's product (an Opening Builder window), written as the opening's `product`
+          product: row.product || "",
           family: "tag " + tag,
           faceLen: Math.round(Math.hypot(e.d[0], e.d[1])),
           label: tag + " on " + sheet + "'s plan"
@@ -2345,14 +2368,21 @@ function planWindows(c, storeys, heightN) {
           Math.abs(o.width - rec.width) <= REACH &&
           Math.abs(twin.oz[0] - up[0]) <= REACH &&
           Math.abs(o.height - rec.height) <= REACH;
+        // one opening: the elevation's numbers, the schedule's product (an elevation's window carries none; a
+        // curtain wall is a wall assembly, never a product)
+        var takeProduct = function () {
+          if (rec.product && !o.preset && !o.product) o.product = rec.product;
+        };
         if (same) {
           o.note += "; the plan's " + tag + " agrees";
           o.agrees = (o.agrees || []).concat(src);
+          takeProduct();
           return;
         }
         var by = ruled && (ruled.against || []).indexOf(o.src) >= 0 ? ruled.by : null;
         if (by === "elevation") {
           o.ruled = { by: "elevation", plan: src };
+          takeProduct();
           return;
         }
         twin.z.openings.splice(twin.z.openings.indexOf(o), 1);
@@ -2700,7 +2730,16 @@ function openingsMatrix(storeys, groundK, heightN, reach) {
         if (others) return void stay.shared++;
         o.matrix = true;
         var line = o.at[1 - o.ax];
-        var key = JSON.stringify([o.ax, line, o.kind || "window", o.width, o.facing, o.sheet, o.preset]);
+        var key = JSON.stringify([
+          o.ax,
+          line,
+          o.kind || "window",
+          o.width,
+          o.facing,
+          o.sheet,
+          o.preset,
+          o.product || ""
+        ]);
         var e = byKey[key];
         if (!e) {
           e = byKey[key] = {
@@ -2712,6 +2751,7 @@ function openingsMatrix(storeys, groundK, heightN, reach) {
             facing: o.facing,
             sheet: o.sheet,
             preset: o.preset,
+            product: o.product || "",
             cells: []
           };
           entries.push(e);
