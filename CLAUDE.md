@@ -103,12 +103,20 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   `level_m` its level, `js/shared/level-lines.mjs`), never the drawing's figure. Two of one view that measure a storey
   more than 2 mm from the storeys' levels open a dialogue (`#to-levels`) where the user rules: the storeys are right
   (kept on the line as `ruled`), the elevation is right (the storey's level retyped on every trace carrying it), or
-  remove the line; unruled it stays red. The description and OBJECTIVE do not read them yet.
+  remove the line; unruled it stays red. A view's level lines set its vertical (`viewLevels`: those within 1.5 m
+  of the view, named and not left red; the lowest is the datum): the description reads its openings' sills by them
+  (Phase 1c), a host's bottom edge only where the view has none, and says a host whose edge stands more than 2 mm
+  from its Level by the line. OBJECTIVE does not read them yet (Phase 1d).
+  A VIEW FRAME (tag View frame (elevation), `elevation_view`, Phase 1c) is drawn loosely round one view: its
+  facing, its Preset, and which openings and grid lines are its own. It is not the wall (no area: "view frame" in
+  the sidebar and summary, never in the Net Total), so it needs the view's level lines: without one its openings
+  are refused by name. A traced host is read as a frame whose datum is its bottom edge, as before, and only a host
+  is held to the plan (#219). OBJECTIVE names a frame and does not read it until Phase 1d.
   On each elevation View ▸ Plan's Walls on Elevations draws the plan's walls as they stand in that view
-  (`js/projected-faces.mjs`, Phase 1b, pure): each traced host's facing, its zone faces within its span, from the
+  (`js/projected-faces.mjs`, Phase 1b, pure): each view's facing, its zone faces within its span, from the
   zone's floor to its storey's top (solid out front, dashed where recessed), placed by the view's grid and its
-  agreeing level lines (else the host's bottom edge), the parapet over them; its status counts the openings that
-  land on no face. Drawn only: the description and OBJECTIVE still read the traced host.
+  level lines (else a host's bottom edge; a frame without one is refused), the parapet over them; its status counts
+  the openings that land on no face.
   Kept per page in the project JSON (`page.grid`). The Building Description writes the grid (`[building] quantum` +
   `[grid]`, ABCD G1): positions from 1/A in whole mm, never bays.
 - `js/description-export.mjs` — Take Off, Eh!'s building description for ABCD (G1 TOML, opened in ABCD by File ▸ Open…):

@@ -104,6 +104,9 @@ function inside(pt, v) {
 export function envelopeByFacing(projectJson, st = null) {
   const byFacing = new Map();
   const unconfirmed = [];
+  // a view frame (Take Off's Phase 1c) is not the wall: OBJECTIVE reads the plan's faces through it in Phase 1d
+  // (docs/workplans/TAKEOFF-PROJECTED-HOSTS.md §3.6); until then it is named, never read as a wall
+  const frames = [];
   const faced = [];
   for (const page of (projectJson && projectJson.pages) || []) {
     const upm = page.calibration && page.calibration.pdfUnitsPerMetre;
@@ -128,6 +131,9 @@ export function envelopeByFacing(projectJson, st = null) {
         (p.type || "area") === "area" &&
         (p.component === "wall_exterior" || (!p.component && page.classification === "elevation"))
     );
+    for (const p of polys)
+      if (p.component === "elevation_view")
+        frames.push(`${p.label || "a view frame"} on ${page.sheetId || "page " + page.pageNum}`);
     for (const w of walls) {
       if (!w.facing) {
         unconfirmed.push(`${w.label || "wall"} on page ${page.pageNum}`);
@@ -181,6 +187,7 @@ export function envelopeByFacing(projectJson, st = null) {
   return {
     facings: [...byFacing.values()].filter((f) => f.wall > 0),
     unconfirmed,
+    frames,
     inside: shown ? { unanchored: shown.unanchored, unshown: shown.unshown } : null
   };
 }
@@ -410,6 +417,10 @@ export function envelopeSummary(env, plan) {
       );
   }
   if (env.unconfirmed.length) parts.push(` Not imported (no facing set): ${env.unconfirmed.join(", ")}.`);
+  if (env.frames.length)
+    parts.push(
+      ` Not imported (view frames: OBJECTIVE does not read them yet; trace the wall for its area and openings): ${env.frames.join(", ")}.`
+    );
   return parts.join("");
 }
 

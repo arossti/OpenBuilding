@@ -119,3 +119,41 @@ export function levelFromElevation(pair, line, storeys) {
     return { error: "the elevation would put it past the storey " + (level <= below ? "below" : "above") };
   return { level: level };
 }
+
+var VIEW_REACH = 1.5; // metres: a level line this far above or below a view's frame belongs to it
+
+/**
+ * One view's vertical scale (Phase 1c): of a sheet's level lines (`fam: "lvl"`), those within 1.5 m of the view's
+ * top and foot (page y, down) that name a storey and are in no unruled disagreement (an unruled line stays red and
+ * is not used). The lowest is the datum. → { datum (the line), name (its storey's), zOf(y) → level (m),
+ * yOf(level) → page y }, or null when the view has none.
+ */
+export function viewLevels(lines, upm, storeys, top, foot) {
+  var lvl = (lines || []).filter(function (l) {
+    return l.fam === "lvl";
+  });
+  if (!lvl.length) return null;
+  var bad = {};
+  checkLevels(lvl, upm, storeys).pairs.forEach(function (p) {
+    if (!p.agree && !ruledOn(p)) bad[p.upper.pos] = bad[p.lower.pos] = true;
+  });
+  var mine = lvl.filter(function (l) {
+    return (
+      l.pos >= top - VIEW_REACH * upm && l.pos <= foot + VIEW_REACH * upm && storeyAt(storeys, l.level_m) && !bad[l.pos]
+    );
+  });
+  if (!mine.length) return null;
+  var datum = mine.reduce(function (a, b) {
+    return b.level_m < a.level_m ? b : a;
+  });
+  return {
+    datum: datum,
+    name: storeyAt(storeys, datum.level_m).name,
+    zOf: function (y) {
+      return datum.level_m + (datum.pos - y) / upm;
+    },
+    yOf: function (z) {
+      return datum.pos - (z - datum.level_m) * upm;
+    }
+  };
+}

@@ -953,6 +953,7 @@ export function setScope(pageNum, polyIdx, scope) {
 
 var _ASSEMBLY_BEARING_COMPONENTS = {
   wall_exterior: true,
+  elevation_view: true,
   wall_party: true,
   wall_interior: true,
   exterior_perimeter: true,

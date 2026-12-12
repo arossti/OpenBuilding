@@ -29,6 +29,7 @@
 import { namesLines } from "./grid-tool.mjs";
 import { productOf } from "./door-plan.mjs";
 import { pitchOf, pitchLabel, degreesRefusal } from "./shared/pitch.mjs";
+import { storeyLevels, viewLevels } from "./shared/level-lines.mjs";
 
 var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var INCH = 0.0254;
@@ -477,8 +478,7 @@ export function toDescription(project, opts) {
     var upm = page.calibration && page.calibration.pdfUnitsPerMetre;
     (page.polygons || []).forEach(function (p) {
       if (p.closed === false || p.scope === "garage" || (p.type || "area") !== "area") return;
-      var ext = p.component === "wall_exterior" || (!p.component && page.classification === "elevation");
-      if (!ext || !p.vertices || p.vertices.length < 3) return;
+      if (!isView(p, page) || !p.vertices || p.vertices.length < 3) return;
       if (!p.facing) {
         warn((p.label || "a wall") + " on page " + page.pageNum + " has no facing: its openings are not written");
         return;
@@ -487,7 +487,7 @@ export function toDescription(project, opts) {
         warn((p.label || "a wall") + " on page " + page.pageNum + ": the page has no scale");
         return;
       }
-      walls.push({ page: page, poly: p, upm: upm });
+      walls.push({ page: page, poly: p, upm: upm, frame: p.component === "elevation_view" });
     });
   });
   var extIds = {};
@@ -1830,8 +1830,13 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
       }, 0)
     );
   });
+  var levels = storeyLevels(c.project);
   (c.walls || []).forEach(function (w) {
-    var wlabel = (w.poly.label || "a wall") + " (" + (w.page.sheetId || "page " + w.page.pageNum) + ")";
+    var wlabel =
+      (w.poly.label || (w.frame ? "a view frame" : "a wall")) +
+      " (" +
+      (w.page.sheetId || "page " + w.page.pageNum) +
+      ")";
     var nrm = NORMAL[w.poly.facing];
     if (!nrm) {
       warn(wlabel + ": facing " + w.poly.facing + " is not a plan direction: its windows are not written");
@@ -1878,7 +1883,34 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
     var wa = [anchor.at(b.minx), anchor.at(b.maxx)].sort(function (x, y) {
       return x - y;
     });
+    // up the face: the view's level lines (Phase 1c), else a traced host's bottom edge at its Level; a view frame
+    // is drawn loosely, so it has no level of its own
+    var lv = viewLevels(w.page.grid && w.page.grid.lines, w.upm, levels, b.miny, b.maxy);
+    if (w.frame && !lv) {
+      warn(
+        wlabel +
+          ": a view frame is placed by its view's level lines and it has none (pull one from the sheet's top or bottom margin, named by its storey): its " +
+          openings.length +
+          " opening(s) are not written"
+      );
+      return;
+    }
     var bottom = w.poly.levels_m && w.poly.levels_m.length ? w.poly.levels_m[0] : base[groundK] * qu.m;
+    if (lv && !w.frame && Math.abs(lv.zOf(b.maxy) - bottom) > 2 * qu.m)
+      warn(
+        wlabel +
+          ": its bottom edge stands " +
+          sayFine(Math.abs(lv.zOf(b.maxy) - bottom), qu) +
+          (lv.zOf(b.maxy) > bottom ? " above " : " below ") +
+          "its Level by the view's level line " +
+          lv.name +
+          ": its openings are read by the level line"
+      );
+    var zOf = lv
+      ? lv.zOf
+      : function (y) {
+          return bottom + (b.maxy - y) / w.upm;
+        };
     // a host stays within the plan (Andy 2026-12-11: "can't be larger than the elevation, in fact it must be
     // smaller for the topology to be coherent as we take wall areas from the interior or plan dimension"):
     // its ends at the zones' outermost faces, its foot on the lowest zone's floor, its head at the top storey's top
@@ -1893,14 +1925,16 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
       });
     });
     var ends = ax === 0 ? ["west", "east"] : ["south", "north"];
+    // a view frame is loose by design: only a traced host is held to the plan
     if (span[0] - wa[0] > 2 * qu.m) past.push(sayFine(span[0] - wa[0], qu) + " past the " + ends[0] + " face");
     if (wa[1] - span[1] > 2 * qu.m) past.push(sayFine(wa[1] - span[1], qu) + " past the " + ends[1] + " face");
     var foot = low[0] * qu.m;
     var head = (base[base.length - 1] + heightN[heightN.length - 1]) * qu.m;
-    var top = bottom + (b.maxy - b.miny) / w.upm;
-    if (foot - bottom > 2 * qu.m) past.push(sayFine(foot - bottom, qu) + " under the lowest floor");
+    var hostFoot = zOf(b.maxy);
+    var top = zOf(b.miny);
+    if (foot - hostFoot > 2 * qu.m) past.push(sayFine(foot - hostFoot, qu) + " under the lowest floor");
     if (top - head > 2 * qu.m) past.push(sayFine(top - head, qu) + " over the top storey's top");
-    if (past.length)
+    if (past.length && !w.frame)
       warn(
         wlabel +
           ": the host passes the plan, " +
@@ -1912,7 +1946,7 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
       var door = o.type === "door";
       var what = (o.label || (door ? "door" : "window")) + " on " + wlabel;
       var ob = bbox(o.vertices);
-      var z = bottom + (b.maxy - ob.maxy) / w.upm;
+      var z = zOf(ob.maxy);
       var k = -1;
       low.forEach(function (lv, j) {
         if (lv * qu.m <= z + qu.m) k = j;
@@ -2622,6 +2656,20 @@ export function namedAnchor(page, upm, famM, famNames, forward, wall) {
   };
 }
 
+/**
+ * A view on an elevation: a traced host (`wall_exterior`, or an area left untagged on an elevation), or a view frame
+ * (`elevation_view`, docs/workplans/TAKEOFF-PROJECTED-HOSTS.md Phase 1c): a rectangle drawn loosely round one view,
+ * saying its facing, its exterior walls' Preset and which openings and grid lines are its own. A host is the wall as
+ * the elevation draws it; a frame is not the wall at all: the plan's faces are, up to the view's level lines.
+ */
+export function isView(p, page) {
+  return (
+    p.component === "elevation_view" ||
+    p.component === "wall_exterior" ||
+    (!p.component && page.classification === "elevation")
+  );
+}
+
 /** Whether a vertical line at page x belongs to the view of `wall` (see namedAnchor). */
 function viewOf(page, upm, wall) {
   var reach = VIEW_REACH * upm;
@@ -2635,7 +2683,13 @@ function viewOf(page, upm, wall) {
   var own = span(wall);
   var others = (page.polygons || [])
     .filter(function (p) {
-      return p !== wall && p.facing && p.component === "wall_exterior" && p.vertices && p.vertices.length >= 3;
+      return (
+        p !== wall &&
+        p.facing &&
+        (p.component === "wall_exterior" || p.component === "elevation_view") &&
+        p.vertices &&
+        p.vertices.length >= 3
+      );
     })
     .map(span);
   return function (x) {
