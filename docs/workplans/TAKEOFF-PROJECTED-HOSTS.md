@@ -7,7 +7,31 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-12 (Phase 3a, the list of openings on their walls)
+### Status as of 2026-12-12 (Phase 3b, OBJECTIVE reads the list)
+
+- **Branch / PR**: `Objective-reads-openings-list` (Phase 3b). Merged: 3a #232, §7 Q5–Q7 inferred #233 (Andy: "clean
+  export from TakeOff is the right move": the ruling stays at Take Off's Export).
+- **What landed in 3b** (`envelopeByFacing`, `js/objective/pdf-bridge-import.mjs`): with the floors' levels,
+  OBJECTIVE's openings are `openingsOnWalls`' list, each on its own facing, whatever drew it: w × h and the head in
+  whole mm (a curtain wall filling its face takes the face's length). The walls are untouched. An unruled pair is
+  neither, named ("ruled at Take Off's Export"); a plan window the list could not write is named. An elevation
+  opening the list cannot place is read from its rectangle on the whole mm, its head below its host's top edge, and
+  named with why and how to place it (the preview's new "Read from their traced rectangles"); a frame's is not read.
+  Without the floors' levels, or where the description is refused, the older reading stands, on the whole mm.
+- **What moves** (node on the 10 saved projects, main → branch; Trust in WebKit for three): the walls by facing are
+  identical in all 10; every S11 row keeps its count; w, h and head land on the whole mm (half a mm at most). Two
+  more: Christin's one window whose head stood 1.5 mm over its storey's top now stands at the top, 1 mm shorter (the
+  description's rule); a row's head is its windows' most common one, so Christin's East curtain-wall row reads 0.232
+  for 0.228 (the same five windows). After Trust: Florence h_10 / k_10 67.8 / 35.8 → 67.7 / 35.8 (S11's opening
+  area 419.653 → 419.568 m²), Christin 67.8 / 30.4 unchanged, Greystone 74.6 / 89.1 unchanged; no page errors.
+  `src/` untouched.
+- **Plan windows in OBJECTIVE** (Florence's West face, node): both kept: S11's West rows as traced, 9 `both` + 3
+  `elevation`, no double count; A402's West openings hidden and W1 / W2 placed on A203 and A204: 9 windows in S11
+  (W2 × 6, W1 × 3, head 0.67), the ground storey's three gone with their elevation; one 30 mm off: neither of the
+  pair read on storeys 2 and 3, both named. A402's grid taken away: its 73 openings read from their rectangles,
+  named; the West host as a frame without level lines: its 12 not read, named.
+
+### Phase 3a (merged, #232)
 
 - **Branch / PR**: `Projected-hosts-3a-openings-list` (Phase 3a), merged as #232 (main c155627). Merged before it: the Phase 3 write-up #230, the overhang
   in whole mm #231.
@@ -173,8 +197,7 @@ grade (S11 `d_94`, basement walls?), for Andy to rule.
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 3a is merged (#232). §7 Q5–Q7 are answered by inference from ABCD's rulings ledger. Next: Phase 3b (§8.4),
-OBJECTIVE reading the list. Still open beside it: a product / curtain-wall preset column in the schedule; a
+Phase 3 is done once 3b merges. Still open: a product / curtain-wall preset column in the schedule; a
 stepped-down zone's band below its storey's level.
 
 ---
@@ -453,3 +476,4 @@ unruled pair is read as neither (§7 Q7); a refused opening is named in the prev
 | 2026-12-12 | Phase 2c merged (#229); Phase 3 written (§8, §7 Q5–Q7; Andy: "yes, write up Phase 3").             |
 | 2026-12-12 | #230 and #231 merged; Phase 3a built (`Projected-hosts-3a-openings-list`; Andy: "start Phase 3a"). |
 | 2026-12-12 | #232 merged; §7 Q5–Q7 inferred from ABCD's rulings ledger (Andy: "infer my preferences").          |
+| 2026-12-12 | #233 merged; Phase 3b built (`Objective-reads-openings-list`; Andy: "start Phase 3b").             |
