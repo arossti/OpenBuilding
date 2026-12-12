@@ -31,6 +31,8 @@
  */
 
 import { walkStyled, classify } from "./dxf-export.mjs";
+import { storeyAt, checkLevels, ruledOn } from "./shared/level-lines.mjs";
+import { sayLevels } from "./shared/levels.mjs";
 
 var CANVAS_PER_PT = 150 / 72; // canvas-viewer's render DPI / 72
 var ANGLED_PREFIX = "S"; // the angled line's bubble: S1 (G1 refuses a family line's name)
@@ -62,7 +64,15 @@ var _hooks = {
   status: function () {},
   changed: function () {},
   recorded: function () {}, // a grid change took an undo step
-  operators: null // pageNum → Promise<{ ops, vpTx, OPS }>
+  operators: null, // pageNum → Promise<{ ops, vpTx, OPS }>
+  // level lines (TAKEOFF-PROJECTED-HOSTS.md Phase 1a): an elevation's top and bottom margins pull them
+  storeys: function () {
+    return [];
+  }, // → shared/level-lines.mjs storeyLevels(project)
+  levelPage: function () {
+    return false;
+  }, // pageNum → the page is an elevation or a section
+  levelsChanged: function () {} // (pageNum, line): a level line was named or moved; the app arbitrates
 };
 
 export function init(hooks) {
@@ -81,6 +91,17 @@ export function setPage(pageNum, size) {
   closeCard();
   _prepareTargets(pageNum);
   _syncCornerChip();
+  _syncMarginTitles();
+}
+
+/** An elevation's top and bottom margins pull level lines; a plan's, lettered grid lines. */
+function _syncMarginTitles() {
+  if (typeof document === "undefined") return;
+  var lvl = _page && _hooks.levelPage(_page);
+  ["top", "bottom"].forEach(function (side) {
+    var el = document.querySelector(".grid-pull-" + side);
+    if (el) el.title = lvl ? "Pull a level line (it names a storey)" : "Pull a lettered grid line";
+  });
 }
 
 /** The page's scale changed: rebuild its snap targets (wall thickness is real). */
@@ -100,13 +121,25 @@ export function getGrid(pageNum) {
   if (!g || !g.lines.length) return null;
   return {
     corner: g.corner,
-    lines: named(pageNum).map(function (n) {
-      var out = { name: n.name, fam: n.line.fam, pos: n.line.pos };
-      if (n.line.label) out.label = n.line.label;
-      if (n.line.dir) out.dir = n.line.dir;
-      if (n.line.pick) out.pick = n.line.pick;
-      return out;
-    })
+    lines: named(pageNum)
+      .map(function (n) {
+        var out = { name: n.name, fam: n.line.fam, pos: n.line.pos };
+        if (n.line.label) out.label = n.line.label;
+        if (n.line.dir) out.dir = n.line.dir;
+        if (n.line.pick) out.pick = n.line.pick;
+        return out;
+      })
+      .concat(
+        g.lines
+          .filter(function (l) {
+            return l.fam === "lvl";
+          })
+          .map(function (l) {
+            var out = { fam: "lvl", pos: l.pos, level_m: l.level_m };
+            if (l.ruled) out.ruled = l.ruled;
+            return out;
+          })
+      )
   };
 }
 
@@ -127,7 +160,9 @@ function _loadRaw(pageNum, data) {
         pos: l.pos,
         dir: l.dir || null,
         pick: l.pick || null,
-        label: l.label || null
+        label: l.label || null,
+        level_m: l.fam === "lvl" && typeof l.level_m === "number" ? l.level_m : null,
+        ruled: l.ruled || null
       };
     })
   };
@@ -161,7 +196,12 @@ function rawGrid(pageNum) {
   return JSON.stringify({
     corner: g.corner,
     lines: g.lines.map(function (l) {
-      return { fam: l.fam, pos: l.pos, dir: l.dir || null, pick: l.pick || null, label: l.label || null };
+      var r = { fam: l.fam, pos: l.pos, dir: l.dir || null, pick: l.pick || null, label: l.label || null };
+      if (l.fam === "lvl") {
+        r.level_m = l.level_m;
+        r.ruled = l.ruled || null;
+      }
+      return r;
     })
   });
 }
@@ -604,6 +644,7 @@ export function draw(ctx, pageNum) {
       bubble(ctx, p, n.name, colour, active);
     });
   });
+  drawLevels(ctx, pageNum);
   if (_drag && _drag.readout) readout(ctx, _drag);
   if (_anglePick && _anglePick.p1) {
     var p = _anglePick.p1;
@@ -613,6 +654,119 @@ export function draw(ctx, pageNum) {
     ctx.fill();
   }
   ctx.restore();
+}
+
+/* ── Level lines (TAKEOFF-PROJECTED-HOSTS.md Phase 1a) ── */
+
+/** The page's level lines as level-lines.mjs reads them. */
+export function levelLines(pageNum) {
+  var g = _grids[pageNum];
+  return g
+    ? g.lines.filter(function (l) {
+        return l.fam === "lvl";
+      })
+    : [];
+}
+
+/** Each level line's state: "ok", or "bad" (no storey, or a disagreement not yet ruled on). */
+function levelStates(pageNum, extra) {
+  var lines = levelLines(pageNum).slice();
+  if (extra && extra.fam === "lvl" && lines.indexOf(extra) < 0) lines.push(extra);
+  var storeys = _hooks.storeys();
+  var cal = _hooks.calibration(pageNum);
+  var bad = {};
+  if (cal && cal.pdfUnitsPerMetre) {
+    var chk = checkLevels(lines, cal.pdfUnitsPerMetre, storeys);
+    chk.pairs.forEach(function (p) {
+      if (!p.agree && !ruledOn(p)) bad[p.upper.id] = bad[p.lower.id] = true;
+    });
+  }
+  return {
+    lines: lines,
+    storeys: storeys,
+    name: function (l) {
+      var s = storeyAt(storeys, l.level_m);
+      return s ? s.name : "?";
+    },
+    bad: function (l) {
+      return !storeyAt(storeys, l.level_m) || !!bad[l.id];
+    }
+  };
+}
+
+function drawLevels(ctx, pageNum) {
+  var st = levelStates(pageNum, _drag && _drag.line);
+  if (!st.lines.length) return;
+  var k = CANVAS_PER_PT;
+  var px = 1 / Math.max(_hooks.zoom(), 0.05);
+  st.lines.forEach(function (l) {
+    var e = ends(l);
+    if (!e) return;
+    var active = _drag && _drag.line === l;
+    var colour = active ? "#ffb000" : st.bad(l) ? "#ff5252" : "#8bc34a";
+    ctx.strokeStyle = colour;
+    ctx.lineWidth = Math.min(8, Math.max(1, (active ? 2.5 : 1.5) * px));
+    ctx.setLineDash([12 * px, 4 * px]);
+    ctx.beginPath();
+    ctx.moveTo(e[0].x * k, e[0].y * k);
+    ctx.lineTo(e[1].x * k, e[1].y * k);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    e.forEach(function (p) {
+      bubble(ctx, p, st.name(l), colour, active);
+    });
+  });
+}
+
+/** The readout beside a level line: its storey, and the sheet against the storeys to its neighbours. */
+function describeLevel(pageNum, line) {
+  var st = levelStates(pageNum, line);
+  var out = ["Level line " + st.name(line)];
+  var cal = _hooks.calibration(pageNum);
+  if (!cal || !cal.pdfUnitsPerMetre) return out.concat(["set the page's scale"]);
+  checkLevels(st.lines, cal.pdfUnitsPerMetre, st.storeys).pairs.forEach(function (p) {
+    if (p.upper !== line && p.lower !== line) return;
+    out.push(
+      st.name(p.lower) +
+        "→" +
+        st.name(p.upper) +
+        "  " +
+        said(p.measured * cal.pdfUnitsPerMetre, cal) +
+        (p.agree ? ", as the storeys say" : "; the storeys say " + said(p.said * cal.pdfUnitsPerMetre, cal))
+    );
+  });
+  return out;
+}
+
+/** The user's ruling on a level line's disagreement: { by: "storeys", off, with } kept on the line. */
+export function ruleLevel(pageNum, line, ruling) {
+  line.ruled = ruling;
+  commit(pageNum);
+  _hooks.redraw();
+}
+
+export function removeLevelLine(pageNum, line) {
+  var g = _grids[pageNum];
+  if (!g || g.lines.indexOf(line) < 0) return;
+  g.lines.splice(g.lines.indexOf(line), 1);
+  commit(pageNum);
+  _hooks.redraw();
+}
+
+/** A storey's level retyped (the elevation ruled right): every page's level lines naming it follow. */
+export function retypeLevel(from, to) {
+  Object.keys(_grids).forEach(function (pg) {
+    var hit = false;
+    _grids[pg].lines.forEach(function (l) {
+      if (l.fam === "lvl" && typeof l.level_m === "number" && Math.abs(l.level_m - from) <= 1e-6) {
+        l.level_m = to;
+        l.ruled = null;
+        hit = true;
+      }
+    });
+    if (hit) commit(+pg);
+  });
+  _hooks.redraw();
 }
 
 function bubble(ctx, p, name, colour, active) {
@@ -1103,14 +1257,22 @@ function _syncCornerChip() {
 }
 
 export function startPull(fam, e) {
-  var line = { id: _nextId++, fam: fam, pos: 0, dir: null };
+  if (fam === "let" && _hooks.levelPage(_page)) {
+    if (!_hooks.storeys().length) {
+      _hooks.status("Give the floors their Levels first (the summary table): a level line names a storey", "error");
+      return;
+    }
+    fam = "lvl";
+  }
+  var line = { id: _nextId++, fam: fam, pos: 0, dir: null, level_m: null, ruled: null };
   _drag = { line: line, isNew: true };
   _follow(e);
   _bindDragWindow();
 }
 
 function startMove(line, e) {
-  _drag = { line: line, isNew: false, was: line.pos, name: nameOf(_page, line), downX: e.clientX, downY: e.clientY };
+  var name = line.fam === "lvl" ? levelStates(_page).name(line) : nameOf(_page, line);
+  _drag = { line: line, isNew: false, was: line.pos, name: name, downX: e.clientX, downY: e.clientY };
   _follow(e);
   _bindDragWindow();
 }
@@ -1148,7 +1310,7 @@ function _follow(e) {
   _drag.snap = s;
   _drag.cursor = p;
   if (_drag.downX !== undefined && Math.hypot(e.clientX - _drag.downX, e.clientY - _drag.downY) > 4) _drag.moved = true;
-  var r = describe(_page, line) || [];
+  var r = (line.fam === "lvl" ? describeLevel(_page, line) : describe(_page, line)) || [];
   if (s) r.push("snap: " + s.kind);
   if (_drag.off) r = [_drag.isNew ? "release on the sheet to place" : "release here to delete"];
   _drag.readout = r;
@@ -1181,13 +1343,22 @@ function _bindDragWindow() {
       if (!d.isNew) {
         var name = d.name; // as it was when grabbed
         g.lines.splice(g.lines.indexOf(d.line), 1);
-        _hooks.status("Grid " + name + " removed", "ready");
+        _hooks.status((d.line.fam === "lvl" ? "Level line " : "Grid ") + name + " removed", "ready");
         commit(_page);
       }
       _hooks.redraw();
       return;
     }
     if (d.isNew) g.lines.push(d.line);
+    if (d.line.fam === "lvl") {
+      // a new level line names its storey first; a moved one is read against the storeys again
+      d.line.ruled = null;
+      commit(_page);
+      _hooks.redraw();
+      if (d.isNew) openCard(d.line, e);
+      else _hooks.levelsChanged(_page, d.line);
+      return;
+    }
     var desc = describe(_page, d.line) || [];
     _hooks.status(desc.join(" · ") + (d.snap ? " · on the " + d.snap.kind : ""), "ready");
     commit(_page);
@@ -1411,6 +1582,7 @@ function closeCard() {
 function openCard(line, e) {
   closeCard();
   if (typeof document === "undefined") return;
+  if (line.fam === "lvl") return openLevelCard(line, e);
   var wrap = document.getElementById("viewer-wrap");
   if (!wrap) return;
   var r = wrap.getBoundingClientRect();
@@ -1481,6 +1653,76 @@ function openCard(line, e) {
     window.removeEventListener("mousedown", away, true);
     apply();
     closeCard();
+  }
+  window.addEventListener("mousedown", away, true);
+}
+
+/** A level line's card: the storey it marks, picked from the storeys the floors' Levels make. */
+function openLevelCard(line, e) {
+  var wrap = document.getElementById("viewer-wrap");
+  if (!wrap) return;
+  var r = wrap.getBoundingClientRect();
+  var storeys = _hooks.storeys();
+  var cal = _hooks.calibration(_page);
+  var card = document.createElement("div");
+  card.className = "grid-card";
+  card.style.left = Math.max(4, e.clientX - r.left + 12) + "px";
+  card.style.top = Math.max(4, e.clientY - r.top + 12) + "px";
+  var label = document.createElement("label");
+  label.textContent = "Level line";
+  var pick = document.createElement("select");
+  pick.title = "The storey this line marks, as the floors' Levels make them (not the drawing's figure)";
+  var none = document.createElement("option");
+  none.value = "";
+  none.textContent = "the storey it marks…";
+  pick.appendChild(none);
+  storeys.forEach(function (s) {
+    var o = document.createElement("option");
+    o.value = String(s.level);
+    o.textContent = s.name + ", " + sayLevels([s.level], !!(cal && cal.imperial)) + ": " + s.floors[0];
+    if (storeyAt([s], line.level_m)) o.selected = true;
+    pick.appendChild(o);
+  });
+  label.appendChild(pick);
+  card.appendChild(label);
+  var remove = document.createElement("button");
+  remove.type = "button";
+  remove.textContent = "Remove";
+  card.appendChild(remove);
+  pick.addEventListener("change", function () {
+    if (!pick.value) return;
+    line.level_m = +pick.value;
+    line.ruled = null;
+    commit(_page);
+    closeCard();
+    _hooks.redraw();
+    _hooks.status("Level line " + storeyAt(storeys, line.level_m).name + " placed", "ready");
+    _hooks.levelsChanged(_page, line);
+  });
+  remove.addEventListener("click", function () {
+    closeCard();
+    removeLevelLine(_page, line);
+    _hooks.status("Level line removed", "ready");
+  });
+  pick.addEventListener("keydown", function (ev) {
+    ev.stopPropagation();
+    if (ev.key === "Escape") closeCard();
+  });
+  ["mousedown", "click", "dblclick", "wheel"].forEach(function (t) {
+    card.addEventListener(t, function (ev) {
+      ev.stopPropagation();
+    });
+  });
+  wrap.appendChild(card);
+  _card = card;
+  setTimeout(function () {
+    pick.focus();
+  }, 0);
+  function away(ev) {
+    if (!_card || _card.contains(ev.target)) return;
+    window.removeEventListener("mousedown", away, true);
+    closeCard();
+    _hooks.redraw();
   }
   window.addEventListener("mousedown", away, true);
 }

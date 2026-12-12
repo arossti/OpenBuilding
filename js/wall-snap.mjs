@@ -55,6 +55,7 @@ export function snapWallPoint(raw, o) {
     }
     // 0: a grid line of this sheet (a ring stands on them)
     lines.forEach(function (l) {
+      if (l.fam === "lvl") return; // a level line marks a storey on an elevation, never a wall's place
       if ((ax === "x") === (l.fam === "num")) offer(l.pos, 0, "grid", true);
     });
     // 1: another run's centreline across this axis, where it spans

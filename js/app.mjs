@@ -51,6 +51,7 @@ import { snapWallPoint, latticeOf } from "./wall-snap.mjs";
 import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDoor, dragNode } from "./door-plan.mjs";
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
 import { parseLevels, sayLevels } from "./shared/levels.mjs";
+import { storeyLevels, storeyAt, checkLevels, ruledOn, levelFromElevation } from "./shared/level-lines.mjs";
 import { parsePitch2, pitchLabel, pitchDegrees, pitchOf, degreesRefusal, PITCH_TIP } from "./shared/pitch.mjs";
 
 /* ── DOM refs ─────────────────────────────────────────── */
@@ -176,7 +177,15 @@ function init() {
       _undoOrder.push("grid");
       _redoOrder = [];
     },
-    operators: _pageOperators
+    operators: _pageOperators,
+    storeys: function () {
+      return storeyLevels(ProjectStore.getProject());
+    },
+    levelPage: function (pageNum) {
+      var page = ProjectStore.getPage(pageNum);
+      return !!page && (page.classification === "elevation" || page.classification === "section");
+    },
+    levelsChanged: _arbitrateLevels
   });
   Viewer.setDrawCallback(function (ctx, pageNum) {
     GridTool.draw(ctx, pageNum);
@@ -5273,6 +5282,196 @@ function exportJSON() {
 
 // A page's scale and units, or null when it has none: inches for a sheet
 // measured in feet or inches, millimetres otherwise.
+/* ── Level lines: the user arbitrates a disagreement (TAKEOFF-PROJECTED-HOSTS.md Phase 1a) ── */
+
+// Andy 2026-12-11: "IF the level line differs from the set stories from elsewhere, read or user-typed, then some
+// form of arbitration should derive which is correct before proceeding." Two level lines of one view measure a
+// storey's height on the sheet; where it differs from the storeys' own (the floors' Levels) by more than 2 quanta,
+// a dialogue lays out the evidence (each neighbouring pair on the sheet, measured against the storeys) and asks:
+// the storeys are right (the line is ruled, kept where the architect drew it), the elevation is right (the storey's
+// level is retyped from the sheet, on every floor, the roof plan and host that carries it), or the line goes.
+// Escape decides nothing: the line stays red until it is ruled on.
+function _arbitrateLevels(pageNum, line) {
+  var cal = ScaleManager.getCalibration(pageNum);
+  if (!cal || !cal.pdfUnitsPerMetre) {
+    setStatus("Set this sheet's scale: a level line is read against the storeys at the sheet's scale", "error");
+    return;
+  }
+  var storeys = storeyLevels(ProjectStore.getProject());
+  var chk = checkLevels(GridTool.levelLines(pageNum), cal.pdfUnitsPerMetre, storeys);
+  var open = chk.pairs.filter(function (p) {
+    return (p.upper === line || p.lower === line) && !p.agree && !ruledOn(p);
+  });
+  if (!open.length) {
+    var mine = chk.pairs.filter(function (p) {
+      return p.upper === line || p.lower === line;
+    });
+    if (mine.length)
+      setStatus(
+        "Level line " + storeyAt(storeys, line.level_m).name + ": the sheet agrees with the storeys (within 2 mm)",
+        "ready"
+      );
+    return;
+  }
+  _levelDialog(pageNum, line, open[0], chk, storeys, cal);
+}
+
+function _levelDialog(pageNum, line, pair, chk, storeys, cal) {
+  var imperial = _levelsImperial(pageNum);
+  var mm = function (m) {
+    return sayLevels([Math.round(m * 1000) / 1000], imperial) + (imperial ? "" : " mm");
+  };
+  var nm = function (l) {
+    return storeyAt(storeys, l.level_m).name;
+  };
+  var page = ProjectStore.getPage(pageNum) || {};
+  var sheet = page.sheetId || "page " + pageNum;
+  var mine = storeyAt(storeys, line.level_m);
+  var other = line === pair.upper ? pair.lower : pair.upper;
+  var fromSheet = levelFromElevation(pair, line, storeys);
+  var dlg = document.getElementById("to-levels");
+  if (!dlg) {
+    dlg = document.createElement("dialog");
+    dlg.id = "to-levels";
+    dlg.className = "to-dialog";
+    document.body.appendChild(dlg);
+  }
+  var esc = function (t) {
+    return String(t).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  };
+  // the evidence: every neighbouring pair on this sheet, so a line that disagrees alone shows itself
+  var rows = chk.pairs
+    .map(function (p) {
+      return (
+        "<li>" +
+        esc(nm(p.lower) + " → " + nm(p.upper)) +
+        ": the sheet " +
+        esc(mm(p.measured)) +
+        ", the storeys " +
+        esc(mm(p.said)) +
+        (p.agree ? " ✓" : " (" + esc((p.off > 0 ? "+" : "") + mm(p.off)) + ")") +
+        "</li>"
+      );
+    })
+    .join("");
+  var others = chk.pairs.filter(function (p) {
+    return p !== pair;
+  });
+  var lead =
+    others.length &&
+    others.every(function (p) {
+      return p.agree;
+    })
+      ? "The sheet's other levels agree with the storeys, so its scale holds: the likelier fault is this line, or " +
+        mine.name +
+        "'s Level."
+      : others.length
+        ? "Other pairs disagree too: check the sheet's scale before ruling."
+        : "One pair is all the sheet gives: nothing else on it says which is right.";
+  dlg.innerHTML =
+    '<form method="dialog">' +
+    '<h2 class="to-dialog-title" tabindex="-1" autofocus>The elevation and the storeys disagree</h2>' +
+    "<p>On " +
+    esc(sheet) +
+    ", " +
+    esc(nm(pair.lower) + " → " + nm(pair.upper)) +
+    " measures " +
+    esc(mm(pair.measured)) +
+    "; the storeys say " +
+    esc(mm(pair.said)) +
+    ". " +
+    esc(mine.name) +
+    "'s level, " +
+    esc(mm(mine.level)) +
+    ", comes from " +
+    esc(mine.floors.join("; ")) +
+    ".</p>" +
+    "<ul>" +
+    rows +
+    "</ul>" +
+    "<p>" +
+    esc(lead) +
+    "</p>" +
+    '<div class="to-dialog-actions">' +
+    '<button class="browse-btn" value="remove">Remove the line</button>' +
+    (fromSheet.error
+      ? ""
+      : '<button class="browse-btn" value="sheet">The elevation: ' +
+        esc(mine.name) +
+        " becomes " +
+        esc(mm(fromSheet.level)) +
+        "</button>") +
+    '<button class="browse-btn primary" value="storeys">The storeys are right</button>' +
+    "</div></form>";
+  dlg.returnValue = "";
+  dlg.onclose = function () {
+    var v = dlg.returnValue;
+    if (v === "storeys") {
+      GridTool.ruleLevel(pageNum, line, { by: "storeys", off: pair.off, with: other.level_m });
+      setStatus(
+        "The storeys stand: " +
+          sheet +
+          "'s " +
+          mine.name +
+          " line is " +
+          mm(Math.abs(pair.off)) +
+          " off them, kept where the sheet draws it",
+        "ready"
+      );
+    } else if (v === "sheet") {
+      var n = _retypeStoreyLevel(mine.level, fromSheet.level);
+      GridTool.retypeLevel(mine.level, fromSheet.level);
+      setStatus(
+        mine.name +
+          " is now " +
+          mm(fromSheet.level) +
+          " (was " +
+          mm(mine.level) +
+          "), from " +
+          sheet +
+          ": " +
+          n +
+          " trace(s) retyped",
+        "ready"
+      );
+      if (document.getElementById("summary-panel").classList.contains("visible")) _renderSummaryTable();
+    } else if (v === "remove") {
+      GridTool.removeLevelLine(pageNum, line);
+      setStatus("Level line removed", "ready");
+    } else {
+      setStatus(
+        "Not ruled: " + sheet + "'s " + mine.name + " line stays red until it is (move it, or name it again)",
+        "error"
+      );
+    }
+    Viewer.requestRedraw();
+  };
+  dlg.showModal();
+}
+
+/** A storey's level retyped on every trace that carries it (floors, the roof plan, hosts). → the count. */
+function _retypeStoreyLevel(from, to) {
+  var n = 0;
+  (ProjectStore.getProject().pages || []).forEach(function (page) {
+    var polys = PolygonTool.getPolygons(page.pageNum);
+    var hit = false;
+    polys.forEach(function (p, idx) {
+      if (!p.levels_m || !p.levels_m.length) return;
+      var lv = p.levels_m.map(function (v) {
+        return Math.abs(v - from) <= 1e-6 ? to : v;
+      });
+      if (lv.join() === p.levels_m.join()) return;
+      PolygonTool.setLevels(page.pageNum, idx, lv);
+      hit = true;
+      n++;
+    });
+    if (hit) ProjectStore.savePolygons(page.pageNum, polys);
+  });
+  return n;
+}
+
 function _pageUnits(pageNum) {
   var cal = ScaleManager.getCalibration(pageNum);
   if (!cal || !cal.pdfUnitsPerMetre) return null;
