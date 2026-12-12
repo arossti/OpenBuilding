@@ -248,7 +248,13 @@ export function buildAssociationMap(pageNum) {
   // wall/window association.
   for (var i = 0; i < polys.length; i++) {
     if (!polys[i].closed) continue;
-    if (polys[i].type === "polyline" || polys[i].type === "plan_door" || polys[i].type === "stair_hole") continue;
+    if (
+      polys[i].type === "polyline" ||
+      polys[i].type === "plan_door" ||
+      polys[i].type === "plan_window" ||
+      polys[i].type === "stair_hole"
+    )
+      continue;
     var m = getMeasurement(pageNum, i);
     if (!m) continue;
     var entry = { measurement: m, polyIdx: i, vertices: polys[i].vertices };
@@ -318,6 +324,22 @@ export function getMeasurement(pageNum, polyIdx) {
       widthM: wM,
       calibrated: calibrated,
       door: poly.door || null,
+      component: null,
+      scope: bridge.scope
+    };
+  }
+
+  if (poly.type === "plan_window") {
+    // A window on the plan (js/plan-window.mjs): its width, jamb to jamb; no area of its own.
+    var jPdf = computePerimeterPdf(poly.vertices, false);
+    return {
+      id: poly.id,
+      label: poly.label,
+      type: "plan_window",
+      mode: "net",
+      widthM: ScaleManager.pdfToMetres(pageNum, jPdf),
+      calibrated: calibrated,
+      win: poly.win || null,
       component: null,
       scope: bridge.scope
     };
@@ -438,6 +460,11 @@ function _drawPoly(ctx, poly) {
   if (poly.type === "plan_door") {
     // no label on the plan (Andy 2026-12-11: ~60 doors a sheet were illegible); its name stays in the list
     drawPlanDoor(ctx, verts[0], verts[1], (poly.door && poly.door.toward) || null, { nodes: true });
+    return;
+  }
+  if (poly.type === "plan_window") {
+    // no tag on the plan (Andy 2026-12-11, #218: labels on areas or zones only); an untagged one is red
+    drawPlanWindow(ctx, verts[0], verts[1], { nodes: true, untagged: !(poly.win && poly.win.tag) });
     return;
   }
   if (poly.type === "stair_hole") {
@@ -789,6 +816,90 @@ export function drawStairHole(ctx, foot, far, o) {
 }
 
 /**
+ * A window as a plan draws it: two lines along the wall between its jambs (the glazing) and a tick square to the
+ * wall at each jamb, drawn in screen pixels so it reads at any zoom. Page points in; `o` = { nodes, preview,
+ * untagged (drawn red: its tag is still to type) }.
+ */
+export function drawPlanWindow(ctx, a, b, o) {
+  o = o || {};
+  if (!a || !b) return;
+  var p = Viewer.pdfToCanvas(a);
+  var q = Viewer.pdfToCanvas(b);
+  var l = Math.hypot(q.x - p.x, q.y - p.y);
+  if (l < 1) return;
+  var n = { x: -(q.y - p.y) / l, y: (q.x - p.x) / l };
+  ctx.save();
+  ctx.globalAlpha = o.preview ? 0.75 : 1;
+  ctx.strokeStyle = o.untagged ? STAIR_REFUSED : WIN_EDGE;
+  ctx.lineWidth = 1.5;
+  [-3, 3].forEach(function (d) {
+    ctx.beginPath();
+    ctx.moveTo(p.x + n.x * d, p.y + n.y * d);
+    ctx.lineTo(q.x + n.x * d, q.y + n.y * d);
+    ctx.stroke();
+  });
+  ctx.lineWidth = 2;
+  [p, q].forEach(function (c) {
+    ctx.beginPath();
+    ctx.moveTo(c.x - n.x * 7, c.y - n.y * 7);
+    ctx.lineTo(c.x + n.x * 7, c.y + n.y * 7);
+    ctx.stroke();
+  });
+  if (o.nodes) {
+    [p, q].forEach(function (c) {
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#fff";
+      ctx.fill();
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+    });
+  }
+  ctx.restore();
+}
+
+/**
+ * Add a window on the plan, whole (js/plan-window.mjs): [jamb, jamb] and win = { host (the floor's id), tag }.
+ * Returns its index.
+ */
+export function addPlanWindow(pageNum, a, b, win) {
+  if (!_polygons[pageNum]) _polygons[pageNum] = [];
+  _pushUndo(pageNum);
+  _polygons[pageNum].push({
+    id: _newId("pwin_"),
+    label: "Window " + _nextWinId++,
+    vertices: [
+      { x: a.x, y: a.y },
+      { x: b.x, y: b.y }
+    ],
+    closed: true,
+    type: "plan_window",
+    mode: "net",
+    color: WIN_EDGE,
+    component: null,
+    depth_m: null,
+    sheet_id: null,
+    sheet_class: null,
+    assembly_preset: null,
+    scope: "building",
+    same_as: null,
+    win: { host: win.host, tag: win.tag || null },
+    _shrinkCandidates: null,
+    _pageNum: pageNum
+  });
+  return _polygons[pageNum].length - 1;
+}
+
+/** A plan window's tag, typed in the sidebar (null: untagged). */
+export function setWindowTag(pageNum, polyIdx, tag) {
+  var p = (_polygons[pageNum] || [])[polyIdx];
+  if (!p || p.type !== "plan_window") return;
+  _pushUndo(pageNum);
+  p.win = { host: p.win ? p.win.host : null, tag: tag || null };
+}
+
+/**
  * Add a door in a run, whole (js/door-plan.mjs): [hinge, strike] and
  * door = { host, toward, product, height_m }. Returns its index.
  */
@@ -1004,7 +1115,10 @@ export function hitTestVertex(pageNum, pt, radiusPdf, opts) {
       return i;
     })
     .sort(function (a, b) {
-      return (polys[a].type === "plan_door" ? 0 : 1) - (polys[b].type === "plan_door" ? 0 : 1) || a - b;
+      var first = function (t) {
+        return t === "plan_door" || t === "plan_window" ? 0 : 1;
+      };
+      return first(polys[a].type) - first(polys[b].type) || a - b;
     });
   for (var oi = 0; oi < order.length; oi++) {
     var i = order[oi];
@@ -1038,7 +1152,13 @@ export function hitTestEdge(pageNum, pt, radiusPdf, opts) {
 
   for (var i = 0; i < polys.length; i++) {
     // a door's or a stair hole's two points are no edges to insert a vertex on
-    if (!polys[i].closed || polys[i].type === "plan_door" || polys[i].type === "stair_hole") continue;
+    if (
+      !polys[i].closed ||
+      polys[i].type === "plan_door" ||
+      polys[i].type === "plan_window" ||
+      polys[i].type === "stair_hole"
+    )
+      continue;
     if (opts && opts.skipPolylines && polys[i].type === "polyline") continue;
     var verts = polys[i].vertices;
     var n = verts.length;
@@ -1484,6 +1604,7 @@ export function loadPolygons(pageNum, polygons) {
       same_as: p.same_as || null,
       foundation_preset: p.foundation_preset || null,
       door: p.door || null,
+      win: p.win || null,
       stair: p.stair || null,
       _shrinkCandidates: p._shrinkCandidates || null,
       _pageNum: pageNum
@@ -1497,7 +1618,7 @@ export function loadPolygons(pageNum, polygons) {
     stairCount = 0;
   for (var i = 0; i < _polygons[pageNum].length; i++) {
     var t = _polygons[pageNum][i].type;
-    if (t === "window") winCount++;
+    if (t === "window" || t === "plan_window") winCount++;
     else if (t === "door" || t === "plan_door") doorCount++;
     else if (t === "polyline") lineCount++;
     else if (t === "stair_hole") stairCount++;

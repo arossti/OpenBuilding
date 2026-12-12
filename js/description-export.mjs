@@ -490,6 +490,21 @@ export function toDescription(project, opts) {
       walls.push({ page: page, poly: p, upm: upm, frame: p.component === "elevation_view" });
     });
   });
+  // windows placed on the plan (Phase 2a) are written once a schedule gives their heights (Phase 2c): said, not dropped
+  var planWins = [];
+  pages.forEach(function (page) {
+    (page.polygons || []).forEach(function (p) {
+      if (p.type === "plan_window") planWins.push((p.win && p.win.tag) || p.label || "a window");
+    });
+  });
+  if (planWins.length)
+    warn(
+      planWins.length +
+        " window(s) placed on the plan (" +
+        planWins.slice(0, 4).join(", ") +
+        (planWins.length > 4 ? ", …" : "") +
+        ") are not written yet: their heights and sills come from the window schedule (TAKEOFF-PROJECTED-HOSTS Phase 2b, 2c)"
+    );
   var extIds = {};
   walls.forEach(function (w) {
     if (w.poly.assembly_preset) extIds[w.poly.assembly_preset] = true;

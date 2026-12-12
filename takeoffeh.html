@@ -256,9 +256,22 @@
           <option value="rectangle">Rectangle</option>
           <option value="polygon">Polygon</option>
         </select>
-        <button class="tool-btn" data-tool="window" data-tip="Measure Window [W] — subtract from wall area">
+        <button
+          class="tool-btn"
+          data-tool="window"
+          data-tip="Window [W] — on an elevation: measure it, subtracted from its wall; on a floor's edge (a plan): click its two jambs, tagged by the Tag box"
+        >
           <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#abcd-openings-windows" /></svg>
         </button>
+        <input
+          id="plan-window-tag"
+          class="ob-input"
+          size="7"
+          placeholder="Tag (W1)"
+          title="The tag the next windows placed on a plan take, as the architect's schedule names them (W1, F1.A)"
+          onchange="PP.setPlanWindowTag(this.value)"
+          style="display: none"
+        />
         <button
           class="tool-btn"
           data-tool="door"
@@ -550,6 +563,6 @@
     <!-- ── Application ───────────────────────────────── -->
     <!-- Single ESM entry point — imports all modules, including PDF.js 4.x -->
     <!-- Requires: python3 -m http.server 8000 (or ./serve.sh) -->
-    <script type="module" src="js/app.mjs?v=2026-12-11h"></script>
+    <script type="module" src="js/app.mjs?v=2026-12-12a"></script>
   </body>
 </html>

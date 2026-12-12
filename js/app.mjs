@@ -49,6 +49,7 @@ import {
 import { fitHole } from "./shared/stair-fit.mjs";
 import { snapWallPoint, latticeOf } from "./wall-snap.mjs";
 import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDoor, dragNode } from "./door-plan.mjs";
+import { floorRings, jambAt, secondJamb, tidyTag } from "./plan-window.mjs";
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
 import { parseLevels, sayLevels } from "./shared/levels.mjs";
 import { storeyLevels, storeyAt, checkLevels, ruledOn, levelFromElevation } from "./shared/level-lines.mjs";
@@ -88,6 +89,11 @@ var _gridAngleCursor = null;
 var _doorHinge = null;
 var _doorCursor = null;
 var _doorProduct = DOOR_PRODUCTS[0].id;
+// A window on the plan (js/plan-window.mjs, Phase 2a), placed in two clicks on a floor's edge: _winJamb is the
+// first ({ host, a, b, at }), _winCursor where the pointer is; _winTag the tag the next ones take (the toolbar's).
+var _winJamb = null;
+var _winCursor = null;
+var _winTag = null;
 var _rulerStart = null; // first point for ruler/calibrate rubber-band
 var _rulerCurrent = null; // live cursor position for ruler preview
 
@@ -201,6 +207,7 @@ function init() {
     _drawWallPreview(ctx);
     _drawGridAnglePreview(ctx);
     _drawDoorPreview(ctx);
+    _drawWindowPreview(ctx);
   });
   Viewer.onOverlayClick(_handleOverlayClick);
   Viewer.onOverlayMouseMove(_handleOverlayMouseMove);
@@ -797,6 +804,8 @@ function _handleOverlayClick(e) {
 
   // The door tool on a run: the door's two clicks (its own nodes stay draggable)
   if (_currentTool === "door" && _handlePlanDoorClick(e, pt, hitRadius)) return;
+  // The window tool on a floor's edge (a plan): the window's two jambs
+  if (_currentTool === "window" && _handlePlanWindowClick(e, pt, hitRadius)) return;
 
   // Tools that own their click: don't hijack to edit an adjacent polygon.
   // Polyline so interior walls drawn up to a slab edge don't drag/insert
@@ -902,6 +911,17 @@ function _handleDragMove(e) {
   var snap = VectorSnap.findSnap(_currentPage, pt, snapRadius);
   // a door's node stays on its run, on the quantum: pulling it stretches the door
   var dt = PolygonTool.dragTarget();
+  if (dt && dt.poly && dt.poly.type === "plan_window") {
+    var hostFloor = floorRings(PolygonTool.getPolygons(_currentPage)).filter(function (r) {
+      return dt.poly.win && r.id === dt.poly.win.host;
+    })[0];
+    PolygonTool.moveDrag(
+      dragNode(dt.poly, dt.vertIdx, snap || pt, hostFloor ? hostFloor.vertices : null, _doorLattice())
+    );
+    _snapTarget = null;
+    Viewer.requestRedraw();
+    return;
+  }
   if (dt && dt.poly && dt.poly.type === "plan_door") {
     var hostRun = _doorRuns().filter(function (r) {
       return dt.poly.door && r.id === dt.poly.door.host;
@@ -2200,6 +2220,16 @@ function _handleOverlayMouseMove(e) {
     Viewer.requestRedraw();
   }
 
+  if (_currentTool === "window") {
+    var hadWin = !!_winCursor;
+    _winCursor = _winJamb ? { pointer: pt } : _winJambAt(pt);
+    if (_winCursor || hadWin) Viewer.requestRedraw();
+    if (_winJamb) return;
+  } else if (_winCursor) {
+    _winCursor = null;
+    Viewer.requestRedraw();
+  }
+
   // Track snap target for visual indicator
   var prevSnap = _snapTarget;
   _snapTarget = null;
@@ -2653,6 +2683,85 @@ function setDoorProduct(id) {
   if (productOf(id)) _doorProduct = id;
 }
 
+/* ── Windows on the plan (js/plan-window.mjs, Phase 2a) ── */
+
+// A jamb under the pointer: on the nearest floor edge within reach (12 px, at least 0.15 m), at a drawing's point
+// (a jamb line) if one is near, its position along the edge on the quantum.
+function _winJambAt(pt) {
+  var upm = _upm(_currentPage);
+  var px = 12 / (Viewer.getZoom() * (150 / 72));
+  var snap = VectorSnap.findSnap(_currentPage, pt, px);
+  return jambAt(
+    floorRings(PolygonTool.getPolygons(_currentPage)),
+    pt,
+    Math.max(px, upm ? 0.15 * upm : 0),
+    snap ? { x: snap.x, y: snap.y } : null,
+    _doorLattice()
+  );
+}
+
+// The window tool's clicks on a floor's edge. Returns true when it took the click.
+function _handlePlanWindowClick(e, pt, hitRadius) {
+  if (_winJamb) {
+    var px = 12 / (Viewer.getZoom() * (150 / 72));
+    var snap = VectorSnap.findSnap(_currentPage, pt, px);
+    var b = secondJamb(_winJamb, snap ? { x: snap.x, y: snap.y } : pt, _doorLattice());
+    var q = _quantumPt(_currentPage) || 1e-3;
+    if (Math.hypot(b.x - _winJamb.at.x, b.y - _winJamb.at.y) < q) {
+      setStatus("Its second jamb is on its first: click the other jamb along the same edge (Esc cancels)", "error");
+      return true;
+    }
+    PolygonTool.addPlanWindow(_currentPage, _winJamb.at, b, { host: _winJamb.host, tag: _winTag });
+    _winJamb = null;
+    _winCursor = _winJambAt(pt);
+    ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
+    _refreshMeasurements();
+    Viewer.requestRedraw();
+    setStatus(
+      _winTag
+        ? "Window " + _winTag + " placed: pull a node to stretch it. Click a floor edge for the next."
+        : "Window placed, untagged (red): type its tag in the list, or the toolbar's Tag for the next ones",
+      _winTag ? "ready" : "warning"
+    );
+    return true;
+  }
+  if (PolygonTool.isDrawing() || _rectStart) return false;
+  // a window's own node: let the drag take it
+  var hit = PolygonTool.hitTestVertex(_currentPage, pt, hitRadius, { skipPolylines: true });
+  if (hit && hit.poly.type === "plan_window") return false;
+  var j = _winJambAt(pt);
+  if (!j) return false; // not on a floor's edge: the window tool's opening, as before
+  _winJamb = j;
+  _winCursor = { pointer: pt };
+  Viewer.requestRedraw();
+  setStatus("Jamb set. Click the other jamb along the same edge (Esc cancels).", "busy");
+  return true;
+}
+
+function _drawWindowPreview(ctx) {
+  if (_currentTool !== "window" || !_winCursor) return;
+  if (_winJamb) {
+    var b = secondJamb(_winJamb, _winCursor.pointer, _doorLattice());
+    PolygonTool.drawPlanWindow(ctx, _winJamb.at, b, { preview: true, nodes: true, untagged: !_winTag });
+    return;
+  }
+  // before click 1: where the jamb would land
+  var c = Viewer.pdfToCanvas(_winCursor.at);
+  ctx.save();
+  ctx.strokeStyle = WIN_EDGE;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(c.x, c.y, 6, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// The toolbar's Tag: the tag the next windows placed on the plan take
+function setPlanWindowTag(text) {
+  _winTag = tidyTag(text);
+  setStatus(_winTag ? "The next windows are " + _winTag : "The next windows are untagged", "ready");
+}
+
 function toggleOrtho() {
   _orthoLock = !_orthoLock;
   var b = document.getElementById("ortho-toggle");
@@ -2772,6 +2881,8 @@ function setTool(tool) {
   }
   _currentTool = tool;
   _doorHinge = null;
+  _winJamb = null;
+  _winCursor = null;
   _gridAngleP1 = null;
   if (tool === "gridangle") setStatus("Angled gridline: click two points along it, a vertex to a vertex", "busy");
   if (tool !== "stair" && _rectStart && _rectTool === "stair") {
@@ -2787,6 +2898,8 @@ function setTool(tool) {
   _doorCursor = null;
   var dp = document.getElementById("door-product");
   if (dp) dp.style.display = tool === "door" ? "" : "none";
+  var wt = document.getElementById("plan-window-tag");
+  if (wt) wt.style.display = tool === "window" ? "" : "none";
   if (tool === "stamp") setStatus("Same size as\u2026: click the window or door to copy", "busy");
   for (var i = 0; i < els.toolBtns.length; i++) {
     els.toolBtns[i].classList.toggle("active", els.toolBtns[i].dataset.tool === tool);
@@ -2928,7 +3041,9 @@ function undo() {
     Viewer.requestRedraw();
     setStatus("Undo ruler", "ready");
   } else {
-    PolygonTool.undo();
+    // the store too: the description and the saved project read it (an undone change stayed in it until then)
+    var undonePg = PolygonTool.undo();
+    if (undonePg !== false) ProjectStore.savePolygons(undonePg, PolygonTool.getPolygons(undonePg));
     _refreshMeasurements();
     Viewer.requestRedraw();
     setStatus("Undo", "ready");
@@ -2947,7 +3062,8 @@ function redo() {
     Viewer.requestRedraw();
     setStatus("Redo ruler", "ready");
   } else {
-    PolygonTool.redo();
+    var redonePg = PolygonTool.redo();
+    if (redonePg !== false) ProjectStore.savePolygons(redonePg, PolygonTool.getPolygons(redonePg));
     _refreshMeasurements();
     Viewer.requestRedraw();
     setStatus("Redo", "ready");
@@ -2990,6 +3106,13 @@ function _bindKeyboard() {
           _doorCursor = null;
           Viewer.requestRedraw();
           setStatus("Door cancelled", "ready");
+          break;
+        }
+        if (_winJamb) {
+          _winJamb = null;
+          _winCursor = null;
+          Viewer.requestRedraw();
+          setStatus("Window cancelled", "ready");
           break;
         }
         // Cascade: cancel the most immediate in-progress action
@@ -3378,10 +3501,12 @@ function _updateMeasurements() {
   var allMeas = PolygonTool.getAllMeasurements(_currentPage);
   var polylines = [];
   var planDoors = [];
+  var planWindows = [];
   var stairHoles = [];
   var allPolys = PolygonTool.getPolygons(_currentPage);
   allPolys.forEach(function (p, i) {
     if (p.type === "plan_door") planDoors.push({ poly: p, polyIdx: i });
+    if (p.type === "plan_window") planWindows.push({ poly: p, polyIdx: i });
     if (p.type === "stair_hole") stairHoles.push({ poly: p, polyIdx: i });
   });
   for (var pi = 0; pi < allMeas.length; pi++) {
@@ -3401,6 +3526,7 @@ function _updateMeasurements() {
     orphans.length === 0 &&
     polylines.length === 0 &&
     planDoors.length === 0 &&
+    planWindows.length === 0 &&
     stairHoles.length === 0
   ) {
     els.measurePanel.innerHTML =
@@ -3597,6 +3723,29 @@ function _updateMeasurements() {
     html += "</tbody></table>";
   }
 
+  // ── Windows on the plan (js/plan-window.mjs): jamb to jamb on a floor's edge, named by their tag ──
+  if (planWindows.length > 0) {
+    html += "<div class='measure-header to-win'>Windows on the plan</div>";
+    html += "<table><thead><tr><th>Label</th><th>Width</th><th>Tag</th><th></th></tr></thead><tbody>";
+    planWindows.forEach(function (d) {
+      var v = d.poly.vertices;
+      var wM = ScaleManager.pdfToMetres(_currentPage, Math.hypot(v[1].x - v[0].x, v[1].y - v[0].y));
+      var tag = (d.poly.win && d.poly.win.tag) || "";
+      html += "<tr class='to-win'>";
+      html +=
+        "<td class='label-cell' data-poly-idx='" + d.polyIdx + "' title='Click to rename'>" + d.poly.label + "</td>";
+      html += "<td class='num'>" + (wM !== null ? _doorWidthSaid(wM) : "\u2014") + "</td>";
+      html +=
+        "<td><input class='win-tag-cell' data-poly-idx='" +
+        d.polyIdx +
+        "' size='6' placeholder='untagged' value='" +
+        _escAttr(tag) +
+        "'></td>";
+      html += "<td class='del-cell' data-poly-idx='" + d.polyIdx + "' title='Delete'>\u00D7</td></tr>";
+    });
+    html += "</tbody></table>";
+  }
+
   // ── Stair holes: the rectangle each stair fits in (no area: ABCD fills it) ──
   if (stairHoles.length > 0) {
     html += "<div class='measure-header to-stair'>Stair holes</div>";
@@ -3703,6 +3852,18 @@ function _updateMeasurements() {
       PolygonTool.setDoorProduct(_currentPage, parseInt(this.dataset.polyIdx, 10), prod.id, prod.height_m);
       ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
       setStatus("Door: " + prod.label, "ready");
+    });
+  }
+
+  // A plan window's tag (blank: untagged, drawn red)
+  var tagCells = els.measurePanel.querySelectorAll(".win-tag-cell");
+  for (var tc = 0; tc < tagCells.length; tc++) {
+    tagCells[tc].addEventListener("change", function () {
+      var tag = tidyTag(this.value);
+      PolygonTool.setWindowTag(_currentPage, parseInt(this.dataset.polyIdx, 10), tag);
+      ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
+      Viewer.requestRedraw();
+      setStatus(tag ? "Window: " + tag : "Window untagged", tag ? "ready" : "warning");
     });
   }
 
@@ -5895,6 +6056,7 @@ window.PP = {
   },
   toggleOrtho: toggleOrtho,
   setDoorProduct: setDoorProduct,
+  setPlanWindowTag: setPlanWindowTag,
   // Scale panel
   openScalePanel: openScalePanel,
   closeScalePanel: closeScalePanel,
