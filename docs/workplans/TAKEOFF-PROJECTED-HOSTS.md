@@ -7,7 +7,26 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-12 (the schedule's Product column)
+### Status as of 2026-12-12 (the schedule's curtain walls)
+
+- **Branch / PR**: `Takeoff-schedule-curtain-wall`. Merged: the Product column #235 (on every window of its tag).
+- **What landed** (Andy: "add the curtain-wall preset to the schedule"): the row's Product dropdown also offers the
+  Assembly Builder's curtain walls (the library's Wall assemblies named curtain, as the measure panel's Curtain wall
+  select offers them), in their own group; one choice, so a row is a window product or a curtain wall, never both
+  (kept as `product` or `preset`). A tag made a curtain wall is written as a traced one is, on every window of the
+  tag: no product, its note "curtain wall: … (preset)", `fills = "face"` when as wide as its face (the face-end
+  warning then not said), its matrix entry its own unit; the list (§8.2) carries `preset` and `fills`, so OBJECTIVE
+  reads a face-filling one as its face. A window traced with a curtain-wall preset keeps its own where its row says
+  another, or a product: written as traced and counted in one warning per tag. A curtain wall the assembly library
+  lacks stays shown, "(not in the Assembly Builder's library)", and is warned at the top of the file.
+- **Checks**: the 10 saved projects byte for byte; node on Florence: the plans' W2 a curtain wall (zone rows and
+  the West matrix entry noted, no product), the elevations' W2 tag-wide (12 openings), two W2 traced as another
+  curtain wall under a product row and under another preset row (one warning each), a plan window across the whole
+  West face (`fills = "face"`, width 19169 mm = its face in the list, no face-end warning); WebKit on Florence A203:
+  the two groups (9 windows, 2 curtain walls), the pick stored as `preset`, the status and sidebar, an unknown
+  curtain wall shown, the export warned.
+
+### Status as of 2026-12-12 (the schedule's Product column, merged #235)
 
 - **Branch / PR**: `Takeoff-schedule-product`. Merged: Phase 3b #234 (Phase 3 done).
 - **What landed** (Andy: "add the product column to the window schedule"; §4.2's "and the product … when known"):
@@ -112,8 +131,8 @@
   a second W3 refused; windows W3 (on its width: ✓ "1524 high, sill 610 mm"), W4 (836 mm wider: said) and W9 (not
   in the schedule: said, and listed); Imperial shows 5'-6 1/8", 5'-0", 2'-0"; W4's row deleted → W4 listed; the
   schedule kept in the project's JSON.
-- **Not asked yet**: a product / curtain-wall preset column (§4.2, "when known"), and whether a width mismatch is
-  refused rather than said.
+- **Not asked yet**: whether a width mismatch is refused rather than said (the product and curtain-wall columns
+  are built, #235 and `Takeoff-schedule-curtain-wall`).
 
 ### Phase 2a (merged, #226)
 
@@ -217,7 +236,7 @@ grade (S11 `d_94`, basement walls?), for Andy to rule.
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 3 is done (#234); the schedule's Product column is built. Still open: a curtain-wall preset in the schedule; a
+Phase 3 is done (#234); the schedule's Product column (#235) and its curtain walls are built. Still open: a
 stepped-down zone's band below its storey's level.
 
 ---
@@ -482,19 +501,20 @@ unruled pair is read as neither (§7 Q7); a refused opening is named in the prev
 
 ## Appendix — Changelog
 
-| Date       | Change                                                                                             |
-| ---------- | -------------------------------------------------------------------------------------------------- |
-| 2026-12-11 | Workplan written (Andy: "write the workplan for projected hosts").                                 |
-| 2026-12-11 | §7 answered; the arbitration rule (§3.2, §4.3); Phase 1a built (`Takeoff-level-line`).             |
-| 2026-12-11 | Phase 1a merged (#222); Phase 1b built (`Takeoff-projected-faces`).                                |
-| 2026-12-11 | Phase 1b merged (#223); Phase 1c built (`Takeoff-view-frame`).                                     |
-| 2026-12-12 | Phase 1c merged (#224); Phase 1d built (`Takeoff-objective-frames`).                               |
-| 2026-12-12 | Phase 1d merged (#225); Phase 2a built (`Takeoff-plan-window`).                                    |
-| 2026-12-12 | Phase 2a merged (#226); OBJECTIVE's walls contiguous (Andy), `Objective-walls-contiguous`.         |
-| 2026-12-12 | #227 merged; Phase 2b built (`Takeoff-window-schedule`).                                           |
-| 2026-12-12 | Phase 2b merged (#228); Phase 2c built (`Takeoff-plan-elevation-windows`).                         |
-| 2026-12-12 | Phase 2c merged (#229); Phase 3 written (§8, §7 Q5–Q7; Andy: "yes, write up Phase 3").             |
-| 2026-12-12 | #230 and #231 merged; Phase 3a built (`Projected-hosts-3a-openings-list`; Andy: "start Phase 3a"). |
-| 2026-12-12 | #232 merged; §7 Q5–Q7 inferred from ABCD's rulings ledger (Andy: "infer my preferences").          |
-| 2026-12-12 | #233 merged; Phase 3b built (`Objective-reads-openings-list`; Andy: "start Phase 3b").             |
-| 2026-12-12 | #234 merged (Phase 3 done); the schedule's Product column (`Takeoff-schedule-product`).            |
+| Date       | Change                                                                                                                            |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-11 | Workplan written (Andy: "write the workplan for projected hosts").                                                                |
+| 2026-12-11 | §7 answered; the arbitration rule (§3.2, §4.3); Phase 1a built (`Takeoff-level-line`).                                            |
+| 2026-12-11 | Phase 1a merged (#222); Phase 1b built (`Takeoff-projected-faces`).                                                               |
+| 2026-12-11 | Phase 1b merged (#223); Phase 1c built (`Takeoff-view-frame`).                                                                    |
+| 2026-12-12 | Phase 1c merged (#224); Phase 1d built (`Takeoff-objective-frames`).                                                              |
+| 2026-12-12 | Phase 1d merged (#225); Phase 2a built (`Takeoff-plan-window`).                                                                   |
+| 2026-12-12 | Phase 2a merged (#226); OBJECTIVE's walls contiguous (Andy), `Objective-walls-contiguous`.                                        |
+| 2026-12-12 | #227 merged; Phase 2b built (`Takeoff-window-schedule`).                                                                          |
+| 2026-12-12 | Phase 2b merged (#228); Phase 2c built (`Takeoff-plan-elevation-windows`).                                                        |
+| 2026-12-12 | Phase 2c merged (#229); Phase 3 written (§8, §7 Q5–Q7; Andy: "yes, write up Phase 3").                                            |
+| 2026-12-12 | #230 and #231 merged; Phase 3a built (`Projected-hosts-3a-openings-list`; Andy: "start Phase 3a").                                |
+| 2026-12-12 | #232 merged; §7 Q5–Q7 inferred from ABCD's rulings ledger (Andy: "infer my preferences").                                         |
+| 2026-12-12 | #233 merged; Phase 3b built (`Objective-reads-openings-list`; Andy: "start Phase 3b").                                            |
+| 2026-12-12 | #234 merged (Phase 3 done); the schedule's Product column (`Takeoff-schedule-product`).                                           |
+| 2026-12-12 | #235 merged; the schedule's curtain walls (`Takeoff-schedule-curtain-wall`; Andy: "add the curtain-wall preset to the schedule"). |

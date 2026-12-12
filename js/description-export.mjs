@@ -2232,6 +2232,15 @@ function planWindows(c, storeys, heightN) {
   var REACH = 2; // quanta
   var FACING = { "1,0": "East", "-1,0": "West", "0,1": "North", "0,-1": "South" };
   var schedule = tidySchedule(c.project && c.project.scheduleData && c.project.scheduleData.windows);
+  // a row's curtain wall the assembly library lacks is written as named, and said (as a product the Opening
+  // Builder lacks is); with no library given (node), nothing is checked
+  if (c.opts && c.opts.library)
+    schedule.forEach(function (row) {
+      if (row.preset && !c.lib[row.preset])
+        warn(
+          "the window schedule's " + row.tag + " names the curtain wall " + row.preset + ", not in the assembly library"
+        );
+    });
   var disputes = [];
   c.pages.forEach(function (page) {
     var sheet = page.sheetId || "page " + page.pageNum;
@@ -2333,12 +2342,14 @@ function planWindows(c, storeys, heightN) {
           faceLen: Math.round(Math.hypot(e.d[0], e.d[1])),
           label: tag + " on " + sheet + "'s plan"
         };
+        // a tag the schedule makes a curtain wall: written as an elevation's is (Andy 2026-12-12)
+        if (row.preset) asCurtain(rec, row.preset, qu);
         if (zn.step) rec.stepped = true;
         var over = rec.sill + rec.height - (heightN[k] - zn.step);
         if (over > 0 && over <= REACH) rec.height -= over;
         else if (over > REACH)
           warn(what + ": its head is " + sayFine(over * qu.m, qu) + " over storey " + (k + 1) + "'s top");
-        if (square && (2 * rec.at[ax] - rec.width <= 2 * lo || 2 * rec.at[ax] + rec.width >= 2 * hi))
+        if (!rec.fills && square && (2 * rec.at[ax] - rec.width <= 2 * lo || 2 * rec.at[ax] + rec.width >= 2 * hi))
           warn(what + ": " + sayFine(rec.width * qu.m, qu) + " wide, it reaches its face's end");
         // the elevation's window on the same face line of this storey, overlapping it along the face and up it
         var floorOf = function (z) {
@@ -2403,19 +2414,61 @@ function planWindows(c, storeys, heightN) {
       });
     });
   });
-  // a schedule row's product is its tag's (Andy 2026-12-12: "apply it to every window of the tag"): an elevation's
-  // window takes its tag's row by its unit (its label less the storey in brackets: "W1 (L2)" is W1); a curtain
-  // wall is a wall assembly, never a product; a window whose label names no row takes none
+  // a schedule row's product, or its curtain wall, is its tag's (Andy 2026-12-12: "apply it to every window of the
+  // tag"): an elevation's window takes its tag's row by its unit (its label less the storey in brackets: "W1 (L2)"
+  // is W1); a window whose label names no row takes none. A window traced as a curtain wall keeps its own preset
+  // where the schedule says otherwise, and the difference is said.
+  var differ = {};
   storeys.forEach(function (st) {
     st.zones.forEach(function (zn) {
       zn.openings.forEach(function (o) {
-        if (o.product || o.preset || o.kind === "door") return;
+        if (o.kind === "door" || o.plan) return;
         var row = rowOf(schedule, o.unit);
-        if (row && row.product) o.product = row.product;
+        if (!row) return;
+        var said = null;
+        if (row.preset && !o.preset) asCurtain(o, row.preset, qu);
+        else if (row.preset && o.preset !== row.preset) said = "traced as the curtain wall " + o.preset;
+        else if (row.product && o.preset) said = "traced as the curtain wall " + o.preset;
+        else if (row.product && !o.product) o.product = row.product;
+        if (said) {
+          var key = row.tag + "|" + said;
+          differ[key] = differ[key] || { tag: row.tag, said: said, gives: row.preset || row.product, n: 0 };
+          differ[key].n++;
+        }
       });
     });
   });
+  Object.keys(differ).forEach(function (k) {
+    var d = differ[k];
+    warn(
+      d.n +
+        " window(s) of " +
+        d.tag +
+        " " +
+        d.said +
+        ", where the schedule gives " +
+        d.tag +
+        " " +
+        d.gives +
+        ": written as traced"
+    );
+  });
   return disputes;
+}
+
+/**
+ * A window the schedule makes a curtain wall (its row's preset, the Assembly Builder's glazed wall): written as an
+ * elevation's curtain wall is, with NO product (ABCD §8.3), its note "curtain wall: …", and `fills` when it is as
+ * wide as its face or wider (within 2 quanta).
+ */
+function asCurtain(o, preset, qu) {
+  o.preset = preset;
+  o.product = "";
+  o.note = "curtain wall: " + o.note + " (" + preset + ")";
+  if (o.faceLen && o.width + 2 >= o.faceLen) {
+    o.fills = true;
+    o.note += ", fills its face (" + sayFine(o.faceLen * qu.m, qu) + " inside)";
+  }
 }
 
 /**

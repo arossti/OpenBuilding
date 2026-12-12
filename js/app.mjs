@@ -50,7 +50,7 @@ import { fitHole } from "./shared/stair-fit.mjs";
 import { snapWallPoint, latticeOf } from "./wall-snap.mjs";
 import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDoor, dragNode } from "./door-plan.mjs";
 import { floorRings, jambAt, secondJamb, tidyTag } from "./plan-window.mjs";
-import { tidySchedule, checkWindow, scheduleUse, windowProducts } from "./shared/window-schedule.mjs";
+import { tidySchedule, checkWindow, scheduleUse, windowProducts, curtainWalls } from "./shared/window-schedule.mjs";
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
 import { parseLevels, sayLevels } from "./shared/levels.mjs";
 import { storeyLevels, storeyAt, checkLevels, ruledOn, levelFromElevation } from "./shared/level-lines.mjs";
@@ -1659,42 +1659,81 @@ function _scheduleBlock(imp) {
   return html;
 }
 
-// A row's Product: one of the Opening Builder's windows, or none (Andy 2026-12-12); a product the library lacks
-// stays shown, said, never swapped for another
-function _scheduleProductRow(r, i) {
-  if (!_openingLib) _loadOpeningLib();
-  var lib = _openingLib || [];
-  var opts = [
-    '<option value="">' + (_openingLib ? "\u2014 no product \u2014" : "loading the Opening Builder\u2026") + "</option>"
-  ];
-  var known = false;
-  lib.forEach(function (o) {
-    if (o.id === r.product) known = true;
-    opts.push(
-      '<option value="' +
-        _escAttr(o.id) +
-        '"' +
-        (o.id === r.product ? " selected" : "") +
-        ">" +
-        _esc(o.label) +
-        "</option>"
-    );
+// A row's Product (Andy 2026-12-12): one of the Opening Builder's windows, or a curtain wall (the Assembly Builder's
+// glazed wall), or none; one dropdown, its value "product:<id>" or "preset:<id>". One the libraries lack stays shown,
+// said, never swapped for another.
+var _scheduleLibsReady = false;
+function _scheduleLibs() {
+  return Promise.all([_loadOpeningLib(), _loadAssemblyLib()]).then(function () {
+    if (_scheduleLibsReady) return;
+    _scheduleLibsReady = true;
+    if (els.paramsPanel && els.paramsPanel.querySelector(".pdf-sched-product"))
+      _redrawKeepingFocus(els.paramsPanel, _renderParamsPanel);
   });
-  if (r.product && !known)
-    opts.push(
-      '<option value="' +
-        _escAttr(r.product) +
-        '" selected>' +
-        _esc(r.product + (_openingLib ? " (not in the Opening Builder's library)" : "")) +
-        "</option>"
+}
+function _scheduleProductRow(r, i) {
+  if (!_scheduleLibsReady) _scheduleLibs();
+  var ready = _scheduleLibsReady;
+  var cur = r.preset ? "preset:" + r.preset : r.product ? "product:" + r.product : "";
+  var known = !cur;
+  var option = function (value, label) {
+    if (value === cur) known = true;
+    return (
+      '<option value="' + _escAttr(value) + '"' + (value === cur ? " selected" : "") + ">" + _esc(label) + "</option>"
     );
+  };
+  var group = function (label, items, kind) {
+    if (!items.length) return "";
+    return (
+      '<optgroup label="' +
+      _escAttr(label) +
+      '">' +
+      items
+        .map(function (o) {
+          return option(kind + ":" + o.id, o.label);
+        })
+        .join("") +
+      "</optgroup>"
+    );
+  };
+  var html =
+    '<option value="">' +
+    (ready ? "\u2014 no product \u2014" : "loading the Builders\u2019 libraries\u2026") +
+    "</option>";
+  html += group("Windows (the Opening Builder)", _openingLib || [], "product");
+  html += group("Curtain walls (the Assembly Builder)", curtainWalls(_assemblyLib), "preset");
+  if (!known)
+    html +=
+      '<option value="' +
+      _escAttr(cur) +
+      '" selected>' +
+      _esc(
+        (r.preset ? "curtain wall " + r.preset : r.product) +
+          (ready
+            ? r.preset
+              ? " (not in the Assembly Builder's library)"
+              : " (not in the Opening Builder's library)"
+            : "")
+      ) +
+      "</option>";
   return (
     '<tr class="pdf-sched-prod-row"><td colspan="5"><select class="pdf-sched-product" data-row="' +
     i +
-    '" data-key="product" title="Its product: one of the Opening Builder\'s windows, written as the opening\'s product in the building description">' +
-    opts.join("") +
+    '" data-key="product" title="Its product, one of the Opening Builder\'s windows, or its curtain wall, the Assembly Builder\'s glazed wall: written on every window of its tag in the building description">' +
+    html +
     "</select></td></tr>"
   );
+}
+
+/** A row's product or curtain wall, said: "EPAL | Fixed - Aluminium (punched)", "curtain wall: …", or "". */
+function _scheduleProductSaid(r) {
+  if (r.preset) {
+    var cw = curtainWalls(_assemblyLib).filter(function (a) {
+      return a.id === r.preset;
+    })[0];
+    return "curtain wall: " + (cw ? cw.label : r.preset);
+  }
+  return r.product ? _productLabel(r.product) : "";
 }
 
 function _scheduleRowTitle(n) {
@@ -1790,7 +1829,7 @@ function _wireSchedule() {
           return;
         }
         if (at === "new") {
-          if (tag) rows.push({ tag: tag, width_m: null, height_m: null, sill_m: null, product: "" });
+          if (tag) rows.push({ tag: tag, width_m: null, height_m: null, sill_m: null, product: "", preset: "" });
           put(
             rows,
             tag ? tag + " added: type its width, height and sill" : null,
@@ -1836,8 +1875,10 @@ function _wireSchedule() {
       var rows = tidySchedule(ProjectStore.getWindowSchedule());
       var r = rows[Number(this.dataset.row)];
       if (!r) return;
-      r.product = this.value;
-      put(rows, r.tag + ": " + (r.product ? _productLabel(r.product) : "no product"));
+      var v = this.value;
+      r.product = v.indexOf("product:") === 0 ? v.slice(8) : "";
+      r.preset = v.indexOf("preset:") === 0 ? v.slice(7) : "";
+      put(rows, r.tag + ": " + (_scheduleProductSaid(r) || "no product"));
     });
   });
   els.paramsPanel.querySelectorAll(".pdf-sched-del").forEach(function (td) {
@@ -4019,7 +4060,7 @@ function _updateMeasurements() {
             _sayPanelLength(chk.row.height_m) +
             " high, sill " +
             _sayPanelLength(chk.row.sill_m) +
-            (chk.row.product ? ", " + _productLabel(chk.row.product) : "")
+            (_scheduleProductSaid(chk.row) ? ", " + _scheduleProductSaid(chk.row) : "")
           : chk.said;
       // its ruling against an elevation's window (Phase 2c)
       var ruled = d.poly.win && d.poly.win.ruled;
@@ -5020,8 +5061,6 @@ function _loadOpeningLib() {
     })
     .then(function (html) {
       _openingLib = windowProducts(html);
-      if (els.paramsPanel && els.paramsPanel.querySelector(".pdf-sched-product"))
-        _redrawKeepingFocus(els.paramsPanel, _renderParamsPanel);
     })
     .catch(function (e) {
       _openingLib = [];
