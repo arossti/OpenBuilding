@@ -1,7 +1,8 @@
 // window-schedule.mjs
 // The window schedule (docs/workplans/TAKEOFF-PROJECTED-HOSTS.md Phase 2b, Andy 2026-12-12): typed from the
-// architect's schedule in Take Off's Project Data, one row per tag, { tag, width_m, height_m, sill_m, product }
-// (product: an Opening Builder window's id, picked from its published library, or "" when none is said). A window
+// architect's schedule in Take Off's Project Data, one row per tag, { tag, width_m, height_m, sill_m, product, preset }
+// (product: an Opening Builder window's id, picked from its published library; preset: a curtain wall, the Assembly
+// Builder's glazed wall assembly, for a tag that is no product; at most one of the two, "" when none is said). A window
 // placed on the plan (js/plan-window.mjs) takes its height and sill from its tag's row; its width is the row's,
 // checked against its jambs. A plan window whose tag is not in the schedule is refused by name: nothing is guessed.
 // Kept in the project as `scheduleData.windows`. Pure: no DOM, so node can check it.
@@ -20,11 +21,17 @@ export function tidySchedule(rows) {
         width_m: n(r && r.width_m),
         height_m: n(r && r.height_m),
         sill_m: n(r && r.sill_m),
-        product: typeof (r && r.product) === "string" ? r.product.trim() : ""
+        product: typeof (r && r.product) === "string" ? r.product.trim() : "",
+        preset: typeof (r && r.preset) === "string" ? r.preset.trim() : ""
       };
     })
     .filter(function (r) {
       return r.tag;
+    })
+    .map(function (r) {
+      // a curtain wall is a wall assembly, never a product: the two do not stand together
+      if (r.preset) r.product = "";
+      return r;
     });
 }
 
@@ -42,6 +49,20 @@ export function windowProducts(html) {
     })
     .map(function (o) {
       return { id: o.id, label: o.name };
+    });
+}
+
+/**
+ * The curtain walls of the Assembly Builder's library (its walls named curtain, as Take Off's elevation windows
+ * offer them), for the schedule's Product column. assemblies: [{ id, name, cls }] → [{ id, label }].
+ */
+export function curtainWalls(assemblies) {
+  return (assemblies || [])
+    .filter(function (a) {
+      return a.cls === "Wall" && /curtain/i.test(a.id + " " + a.name);
+    })
+    .map(function (a) {
+      return { id: a.id, label: String(a.name || a.id).trim() };
     });
 }
 
