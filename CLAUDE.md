@@ -155,12 +155,17 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   its "From the sheet" reads the page again.
 - `js/wall-snap.mjs` — Take Off, Eh!'s polyline vertices for interior walls: drawn on centrelines, ortho by default
   (Shift releases), snapped to the sheet's grid, other runs' centrelines, the sheet's wall centres, else the quantum
-  from line 1/A. ⚠ Not written in the description since the ring style retired (2026-12-08): zones take interior
-  walls when a demo file needs them.
+  from line 1/A. The description writes each run in the `runs` of the zone whose floor holds its midpoint (Andy
+  2026-12-11, Florence): `{ name = "i{floor}_n", kind, points, note }`, a `[kinds.<k>]` per traced type (its label
+  less its count), every kind `use = "partition"` and undressed for now: a partition cuts no zone (demising later).
 - `js/door-plan.mjs` — Take Off, Eh!'s doors in interior runs (`plan_door`): the door tool on a run takes the hinge,
   then a point in the quarter it swings into; drawn as a leaf at 90° and a quarter arc; its nodes stretch it along the
-  run, on the quantum. ABCD's standard products (interior wood 36" × 6'-8", exterior hollow metal 36" × 7'). ⚠ Not
-  written in the description since the ring style retired (2026-12-08), with the interior runs.
+  run, on the quantum. ABCD's standard products (interior wood 36" × 6'-8", exterior hollow metal 36" × 7'). The
+  description writes each as an opening of its run's zone (2026-12-11): `wall` its run, `at` the hinge-strike
+  midpoint landed exactly on the run's segment, `width` hinge to strike, its `height_m`, `sill = "0"`, `swing` (0 to
+  the run's right in the segment's travel, y up), `hinge` ("start": the jamb nearer the segment's first point) and
+  `product` (its `door.product`, keyed in `[assemblies]` by its id: ABCD needs a product to swing a door).
+  One that leaves no wall at a jamb (its hinge on the run's end) is said and dropped: ABCD refuses the file for one.
 - The Stair tool [T] (Andy 2026-12-09, ABCD BUILDING-GENERATION §9.13: a stair is said by the HOLE it fits in): two
   clicks inside a traced floor, the FIRST the foot of the first run; kept as a `stair_hole` polygon [foot, far], no
   component, so in no area sum. Refused with "You must set a Floor-to-Floor Height first" while the floor has no

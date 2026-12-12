@@ -27,6 +27,7 @@
  */
 
 import { namesLines } from "./grid-tool.mjs";
+import { productOf } from "./door-plan.mjs";
 import { pitchOf, pitchLabel, degreesRefusal } from "./shared/pitch.mjs";
 
 var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -891,6 +892,12 @@ function zonesDescription(c) {
     };
   });
 
+  // the interior runs and their doors (Andy 2026-12-11, Florence; the desktop's format, ABCD's zone reader): each
+  // wall_interior polyline on a floor's sheet is a run of the zone whose floor holds its midpoint, of a kind per
+  // traced type (its label less its count), every kind a partition for now (a partition cuts no zone: the suites
+  // are not zones yet, demising on Andy's word); each plan door an opening on its host run, on its segment exactly
+  var runKinds = interiorRuns(c, storeys, warn);
+
   // the windows, from the elevations, each a point on its zone's inside face
   var base = levelN
     ? levelN
@@ -937,7 +944,18 @@ function zonesDescription(c) {
     });
     s.geomKey = JSON.stringify(
       s.zones.map(function (z) {
-        return [z.fl.pts, z.slab, z.f.poly.label || "", z.step];
+        return [
+          z.fl.pts,
+          z.slab,
+          z.f.poly.label || "",
+          z.step,
+          z.runs.map(function (r) {
+            return [r.kind, r.pts];
+          }),
+          z.doors.map(function (d) {
+            return [d.wall, d.at, d.width, d.height, d.swing, d.hinge];
+          })
+        ];
       })
     );
   });
@@ -1193,8 +1211,6 @@ function zonesDescription(c) {
   var roofPoly = null;
   c.pages.forEach(function (page) {
     (page.polygons || []).forEach(function (p) {
-      if (p.type === "polyline" && p.component === "wall_interior") later["the interior runs"] = true;
-      if (p.type === "plan_door") later["the plan doors"] = true;
       if (p.component === "roof_plan" && !roofPoly) roofPoly = p;
     });
   });
@@ -1295,6 +1311,13 @@ function zonesDescription(c) {
   if (c.extId) w("assembly = " + q(c.asm("exterior", c.extId)) + "   # the faced walls' Preset");
   else w('note = "the exterior walls, undressed: no assembly picked in Take Off\'s Preset column"');
   w("");
+  // the interior runs' kinds: one per traced type, a partition each, undressed (Andy 2026-12-11)
+  runKinds.forEach(function (k) {
+    w("[kinds." + k.name + "]");
+    w('use = "partition"');
+    w("note = " + q(k.type + ": undressed, no assembly picked"));
+    w("");
+  });
   if (roof) {
     if (roof.shape === "flat") {
       w("# the roof: a flat lid on the top storey's rings, at the roof plan's level (its area the top floor's");
@@ -1382,10 +1405,31 @@ function zonesDescription(c) {
           q(z.ring) +
           " }           # the exterior walls: a ring on the floor's edge, its storey's height"
       );
+      if (z.runs.length) {
+        w("runs = [");
+        z.runs.forEach(function (r) {
+          w(
+            "  { name = " +
+              q(r.name) +
+              ", kind = " +
+              q(r.kind) +
+              ", points = [" +
+              r.pts
+                .map(function (pt) {
+                  return "[" + q(c.coordSaid(pt[0], 0)) + ", " + q(c.coordSaid(pt[1], 1)) + "]";
+                })
+                .join(", ") +
+              "], note = " +
+              q(r.note) +
+              " },"
+          );
+        });
+        w("]");
+      }
       var rowsLeft = z.openings.filter(function (o) {
         return !o.matrix;
       });
-      if (rowsLeft.length) {
+      if (rowsLeft.length || z.doors.length) {
         w("openings = [");
         rowsLeft.forEach(function (o) {
           var parts = [
@@ -1399,6 +1443,24 @@ function zonesDescription(c) {
           if (o.fills) parts.push('fills = "face"');
           parts.push("note = " + q(o.note));
           w("  { " + parts.join(", ") + " },");
+        });
+        z.doors.forEach(function (d) {
+          w(
+            "  { " +
+              [
+                "wall = " + q(d.wall),
+                "at = [" + q(sayQ(d.at[0], qu)) + ", " + q(sayQ(d.at[1], qu)) + "]",
+                "width = " + q(sayQ(d.width, qu)),
+                "height = " + q(sayQ(d.height, qu)),
+                'sill = "0"',
+                'kind = "door"',
+                "swing = " + d.swing,
+                "hinge = " + q(d.hinge),
+                "product = " + q(d.product),
+                "note = " + q(d.note)
+              ].join(", ") +
+              " },"
+          );
         });
         w("]");
       }
@@ -1520,6 +1582,237 @@ function zonesDescription(c) {
  *   `fills = "face"` when traced as wide as its inside face or wider.
  * Fills each zone's `openings`; returns how many were written.
  */
+/**
+ * The interior runs and the doors in them (Andy 2026-12-11, Florence; the desktop's format for ABCD's zone
+ * reader). Each `wall_interior` polyline on a storey's floor sheet becomes a run in the `runs` of the zone whose
+ * floor holds its midpoint: { name = "i{floor}_n", kind, points, note }, on the floor's frame and quantum. Its kind
+ * is its traced type (the label less its count), every kind a partition for now: a partition cuts no zone, so the
+ * suites are not zones yet (demising on Andy's word). Each plan door becomes an opening of the same zone on its
+ * host run: `at` the hinge-strike midpoint landed exactly on the run's segment, `width` hinge to strike, `height`
+ * the door's own, `swing` 0 to the run's right in the segment's travel (point k to k+1, y up), 1 to its left,
+ * `hinge` "start" when the hinge is the jamb nearer point k. A door that leaves no wall at a jamb is said and
+ * dropped (ABCD refuses the whole file for one). Fills each zone's `runs` and `doors`; returns the kinds.
+ */
+function interiorRuns(c, storeys, warn) {
+  var qu = c.qu;
+  var snapN = c.snapN;
+  var kinds = [];
+  var said = {};
+  var say = function (key, text) {
+    if (said[key]) return;
+    said[key] = true;
+    warn(text);
+  };
+  var kindOf = function (label) {
+    var type = (label || "").replace(/\s+\d+\s*$/, "").trim() || "partition";
+    var k = kinds.filter(function (x) {
+      return x.type === type;
+    })[0];
+    if (k) return k.name;
+    var base =
+      type
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "") || "partition";
+    if (/^[0-9]/.test(base)) base = "k_" + base;
+    var name = base;
+    var n = 2;
+    while (
+      name === "exterior" ||
+      kinds.some(function (x) {
+        return x.name === name;
+      })
+    )
+      name = base + "_" + n++;
+    kinds.push({ name: name, type: type });
+    return name;
+  };
+  var reach = INCH / qu.m; // a door's node within an inch of its run's line is on it
+  var used = {};
+  var dressed = {};
+  var nRuns = 0;
+  var nDoors = 0;
+  storeys.forEach(function (s, k) {
+    var n = 0;
+    s.zones.forEach(function (zn) {
+      zn.runs = [];
+      zn.doors = [];
+    });
+    var pages = [];
+    s.zones.forEach(function (zn) {
+      if (pages.indexOf(zn.f.page) < 0) pages.push(zn.f.page);
+    });
+    pages.forEach(function (page) {
+      used[page.pageNum] = true;
+      var sheet = page.sheetId || "page " + page.pageNum;
+      var zs = s.zones.filter(function (zn) {
+        return zn.f.page === page;
+      });
+      var toF = zs[0].f.toF;
+      var byId = {};
+      (page.polygons || []).forEach(function (p) {
+        if (p.type !== "polyline" || p.component !== "wall_interior" || p.closed === false) return;
+        if (!p.vertices || p.vertices.length < 2) return;
+        var what = (p.label || "a run") + " (" + sheet + ")";
+        var pts = [];
+        p.vertices.forEach(function (v) {
+          var g = toF(v);
+          var q2 = [snapN(g.x, what), snapN(g.y, what)];
+          var l = pts[pts.length - 1];
+          if (!l || l[0] !== q2[0] || l[1] !== q2[1]) pts.push(q2);
+        });
+        // a corner on a straight line is no corner
+        for (var i = pts.length - 2; i > 0; i--) {
+          var a = pts[i - 1];
+          var b = pts[i];
+          var e = pts[i + 1];
+          if ((b[0] - a[0]) * (e[1] - a[1]) - (b[1] - a[1]) * (e[0] - a[0]) === 0) pts.splice(i, 1);
+        }
+        if (pts.length < 2) return void say(p.id, what + ": no length on the quantum: not written");
+        var mid = halfway(pts);
+        var host =
+          zs.filter(function (zn) {
+            return inside(
+              { x: mid[0], y: mid[1] },
+              zn.fl.pts.map(function (pt) {
+                return { x: pt[0], y: pt[1] };
+              })
+            );
+          })[0] ||
+          zs.filter(function (zn) {
+            return onRing(zn.fl.pts, [Math.round(mid[0]), Math.round(mid[1])]);
+          })[0];
+        if (!host) return void say(p.id, what + ": its midpoint is in no zone of its storey: not written");
+        if (p.assembly_preset) dressed[p.id] = true;
+        n++;
+        var run = { name: "i{floor}_" + n, kind: kindOf(p.label), pts: pts, note: (p.label || "run") + ", " + sheet };
+        host.runs.push(run);
+        byId[p.id] = { run: run, zone: host };
+        if (!said["n" + p.id]) nRuns++;
+        said["n" + p.id] = true;
+      });
+      (page.polygons || []).forEach(function (p) {
+        if (p.type !== "plan_door" || !p.door || !p.vertices || p.vertices.length !== 2) return;
+        var what = (p.label || "a door") + " (" + sheet + ")";
+        var hr = byId[p.door.host];
+        if (!hr) return void say(p.id, what + ": its host run is not written: not written");
+        if (!(p.door.height_m > 0)) return void say(p.id, what + ": no height (door.height_m): not written");
+        // a swing needs a door product (ABCD: its `opens` says which way is out), named in [assemblies] by its id
+        if (!p.door.product) return void say(p.id, what + ": no product (door.product): not written");
+        var std = productOf(p.door.product);
+        if (!std)
+          say("?" + p.door.product, "door product " + p.door.product + " is not one of Take Off's standard doors");
+        var tw = p.door.toward;
+        if (!tw || (!tw.x && !tw.y)) return void say(p.id, what + ": no swing side (door.toward): not written");
+        var H = toF(p.vertices[0]);
+        var S = toF(p.vertices[1]);
+        var h = [H.x / qu.m, H.y / qu.m];
+        var st = [S.x / qu.m, S.y / qu.m];
+        var m = [(h[0] + st[0]) / 2, (h[1] + st[1]) / 2];
+        var pts = hr.run.pts;
+        var seg = -1;
+        var bestD = Infinity;
+        for (var i = 0; i + 1 < pts.length; i++) {
+          var d0 = [pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]];
+          var l2 = d0[0] * d0[0] + d0[1] * d0[1];
+          var t = Math.max(0, Math.min(1, ((m[0] - pts[i][0]) * d0[0] + (m[1] - pts[i][1]) * d0[1]) / l2));
+          var dist = Math.hypot(m[0] - pts[i][0] - t * d0[0], m[1] - pts[i][1] - t * d0[1]);
+          if (dist < bestD) {
+            bestD = dist;
+            seg = i;
+          }
+        }
+        var a = pts[seg];
+        var d = [pts[seg + 1][0] - a[0], pts[seg + 1][1] - a[1]];
+        var L = Math.hypot(d[0], d[1]);
+        var off = function (pt) {
+          return Math.abs((pt[0] - a[0]) * d[1] - (pt[1] - a[1]) * d[0]) / L;
+        };
+        if (off(h) > reach || off(st) > reach)
+          return void say(p.id, what + ": not on its run's line (" + hr.run.note + "): not written");
+        var th = ((h[0] - a[0]) * d[0] + (h[1] - a[1]) * d[1]) / L;
+        var ts = ((st[0] - a[0]) * d[0] + (st[1] - a[1]) * d[1]) / L;
+        var width = Math.round(Math.abs(ts - th));
+        if (!width) return void say(p.id, what + ": no width on the quantum: not written");
+        var along = Math.round((th + ts) / 2);
+        var at;
+        if (d[0] === 0 || d[1] === 0) {
+          var ax = d[0] !== 0 ? 0 : 1;
+          at = [0, 0];
+          at[ax] = a[ax] + Math.sign(d[ax]) * along;
+          at[1 - ax] = a[1 - ax];
+        } else {
+          at = [Math.round(a[0] + (d[0] * along) / L), Math.round(a[1] + (d[1] * along) / L)];
+        }
+        // ABCD refuses an opening that leaves no wall at a jamb, and one refused row fails the file
+        if (!(2 * along > width && 2 * along + width < 2 * L))
+          return void say(
+            p.id,
+            what +
+              ": " +
+              sayFine(width * qu.m, qu) +
+              " wide, it reaches the end of its run's face (" +
+              hr.run.note +
+              "): not written"
+          );
+        var P1 = toF({ x: p.vertices[0].x + tw.x, y: p.vertices[0].y + tw.y });
+        var tf = [P1.x - H.x, P1.y - H.y];
+        var door = {
+          wall: hr.run.name,
+          at: at,
+          width: width,
+          height: snapN(p.door.height_m, what + "'s height"),
+          swing: tf[0] * d[1] - tf[1] * d[0] > 0 ? 0 : 1, // the right of travel d is (d.y, -d.x)
+          hinge: th < ts ? "start" : "end",
+          product: c.asm(p.door.product, p.door.product, std ? std.label : "a door product Take Off does not know"),
+          note: (p.label || "door") + ", " + sheet
+        };
+        hr.zone.doors.push(door);
+        if (!said["n" + p.id]) nDoors++;
+        said["n" + p.id] = true;
+      });
+    });
+  });
+  var stray = 0;
+  c.pages.forEach(function (page) {
+    if (used[page.pageNum]) return;
+    (page.polygons || []).forEach(function (p) {
+      if ((p.type === "polyline" && p.component === "wall_interior") || p.type === "plan_door") stray++;
+    });
+  });
+  if (stray) warn(stray + " interior run(s) and door(s) on sheets with no floor of the description: not written");
+  var nDressed = Object.keys(dressed).length;
+  if (nDressed)
+    warn(nDressed + " interior run(s) have an assembly picked: written undressed (every run is a partition, so far)");
+  if (nRuns)
+    warn(
+      nRuns +
+        " interior run(s) in " +
+        kinds.length +
+        " kind(s), every one a partition (cutting no zone), and " +
+        nDoors +
+        " door(s) in them, as the zones' runs and openings"
+    );
+  return kinds;
+}
+
+/** The point halfway along a polyline's length. */
+function halfway(pts) {
+  var len = 0;
+  for (var i = 0; i + 1 < pts.length; i++) len += Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+  var left = len / 2;
+  for (i = 0; i + 1 < pts.length; i++) {
+    var l = Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]);
+    if (left <= l && l > 0)
+      return [
+        pts[i][0] + ((pts[i + 1][0] - pts[i][0]) * left) / l,
+        pts[i][1] + ((pts[i + 1][1] - pts[i][1]) * left) / l
+      ];
+    left -= l;
+  }
+  return pts[pts.length - 1].slice();
+}
+
 function zoneOpenings(c, storeys, base, heightN, groundK) {
   var qu = c.qu;
   var warn = c.warn;
