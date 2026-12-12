@@ -1342,7 +1342,14 @@ function zonesDescription(c) {
       w("pitch = " + q(pitchLabel(roof.rise2)) + "              # Roof Pitch as typed: rise in 12");
       w("eave = " + roof.eave + "                    # " + roof.eaveSaid);
     }
-    if (roof.overhang) w("overhang = " + q(roof.overhang) + "   # typed: horizontal, from the wall's outside face");
+    if (roof.overhang)
+      w(
+        "overhang = " +
+          q(roof.overhang.said) +
+          "   # typed " +
+          roof.overhang.typed +
+          ", on the whole mm: horizontal, from the wall's outside face"
+      );
     if (roof.parapet)
       w(
         "parapet = " +
@@ -2280,7 +2287,17 @@ function planOpenings(c, storeys, heightN) {
 function roofOf(c, top, warn) {
   var params = c.params;
   var pt = pitchOf(params);
-  var overhang = params.param_roof_overhang_m > 0 ? sayTyped(params.param_roof_overhang_m, c.units) : null;
+  // whole mm in the file (Andy 2026-12-12: "yes to the overhang"), the length as typed in its comment
+  var overhang = null;
+  if (params.param_roof_overhang_m > 0) {
+    var ohMM = Math.round(params.param_roof_overhang_m * 1000);
+    var typed = sayTyped(params.param_roof_overhang_m, c.units);
+    var exact = Math.round(params.param_roof_overhang_m * 1e7) / 1e4; // mm to a thousandth
+    var inches = /"$/.test(typed); // an inch figure says its exact mm too; a typed mm figure says itself
+    if (ohMM > 0)
+      overhang = { said: sayQ(ohMM), typed: inches && exact !== ohMM ? typed + ", " + exact + " mm" : typed };
+    else warn("Roof Overhang " + typed + " is less than half a mm: not written");
+  }
   if (pt.rise2 === undefined && pt.degrees !== undefined) {
     warn("the roof is not written: " + degreesRefusal(pt.degrees));
     return null;
@@ -2437,7 +2454,7 @@ function roofOf(c, top, warn) {
   };
 }
 
-/** A typed length as typed: inches on the sixteenth in an imperial project (16"), else mm to a tenth. */
+/** A typed length as typed, for a comment: inches on the sixteenth in an imperial project (16"), else mm to a tenth. */
 function sayTyped(m, units) {
   if (units === "imperial") {
     var sixteenths = (m / 0.0254) * 16;
