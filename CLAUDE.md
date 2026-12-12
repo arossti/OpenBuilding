@@ -225,10 +225,12 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   of its tag (Andy 2026-12-12: "apply it to every window of the tag"): those placed on the plan, and an elevation's
   by its label less the storey in brackets ("W1 (L2)" is W1; a label that is not its tag takes none), never on a
   curtain wall or a door; a product the library lacks stays shown, said at the top of the file.
-  The same dropdown offers the Assembly Builder's curtain walls (`curtainWalls`: its Wall assemblies named curtain),
-  kept as the row's `preset`, never with a product (Andy 2026-12-12: "add the curtain-wall preset to the
-  schedule"): every window of the tag is written as a traced curtain wall (no product, the note, `fills = "face"`
-  when as wide as its face); one traced with its own preset keeps it, and the difference is said.
+  Beside it, the row's Wall assembly (Andy 2026-12-12: "add the curtain-wall preset to the schedule"; "Curtain
+  walls are not products in the window dialogue but are actual wall assemblies"): one of the Assembly Builder's
+  curtain walls (`curtainWalls`: its Wall assemblies named curtain), kept as the row's `preset`; picking a Product
+  or a Wall assembly clears the other. Every window of the tag is then written as a traced curtain wall (no product,
+  the note, `fills = "face"` when as wide as its face); one traced with its own preset keeps it, and the difference
+  is said; one the library lacks stays shown, said at the top of the file.
 - The Stair tool [T] (Andy 2026-12-09, ABCD BUILDING-GENERATION §9.13: a stair is said by the HOLE it fits in): two
   clicks inside a traced floor, the FIRST the foot of the first run; kept as a `stair_hole` polygon [foot, far], no
   component, so in no area sum. Refused with "You must set a Floor-to-Floor Height first" while the floor has no

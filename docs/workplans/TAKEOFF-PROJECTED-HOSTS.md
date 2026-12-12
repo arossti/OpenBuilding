@@ -7,7 +7,20 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-12 (the schedule's curtain walls)
+### Status as of 2026-12-12 (the schedule's Wall assembly, its own dropdown)
+
+- **Branch / PR**: `Takeoff-schedule-wall-assembly`. Merged: the schedule's curtain walls #236.
+- **What landed** (Andy: "Curtain walls are not products in the window dialogue but are actual wall assemblies";
+  "yes, split it"): #236 had put the curtain walls in the Product dropdown. Each row now has two dropdowns side by
+  side: Product (the Opening Builder's windows) and Assembly (the Assembly Builder's curtain walls, a wall
+  assembly, kept as `preset`); picking one clears the other. What is written is unchanged: a curtain wall carries
+  no product, its assembly named in its note (ABCD's ledger, `a_curtain_wall_counts_as_window_area`: "A curtain
+  wall is a WALL (class Wa …), and only the take-off reads it as glass"); OBJECTIVE reads its area as a window's
+  (Andy 2026-12-05).
+- **Checks**: the 10 saved projects byte for byte; WebKit on Florence A203: the two dropdowns, a product picked
+  then a wall assembly (the product cleared), the status and sidebar, an unknown assembly shown, the export.
+
+### Status as of 2026-12-12 (the schedule's curtain walls, merged #236)
 
 - **Branch / PR**: `Takeoff-schedule-curtain-wall`. Merged: the Product column #235 (on every window of its tag).
 - **What landed** (Andy: "add the curtain-wall preset to the schedule"): the row's Product dropdown also offers the
@@ -518,3 +531,4 @@ unruled pair is read as neither (§7 Q7); a refused opening is named in the prev
 | 2026-12-12 | #233 merged; Phase 3b built (`Objective-reads-openings-list`; Andy: "start Phase 3b").                                            |
 | 2026-12-12 | #234 merged (Phase 3 done); the schedule's Product column (`Takeoff-schedule-product`).                                           |
 | 2026-12-12 | #235 merged; the schedule's curtain walls (`Takeoff-schedule-curtain-wall`; Andy: "add the curtain-wall preset to the schedule"). |
+| 2026-12-12 | #236 merged; the Wall assembly its own dropdown (`Takeoff-schedule-wall-assembly`; Andy: "yes, split it").                        |

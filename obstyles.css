@@ -735,6 +735,11 @@ button.sheet-class-chip.by-hand {
 .pdf-sched-prod-row td {
   padding-bottom: 4px;
 }
+.pdf-sched-picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
 .pdf-sched-missing {
   margin-top: 4px;
   font-size: 10px;
