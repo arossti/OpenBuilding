@@ -1,6 +1,7 @@
 // window-schedule.mjs
 // The window schedule (docs/workplans/TAKEOFF-PROJECTED-HOSTS.md Phase 2b, Andy 2026-12-12): typed from the
-// architect's schedule in Take Off's Project Data, one row per tag, { tag, width_m, height_m, sill_m }. A window
+// architect's schedule in Take Off's Project Data, one row per tag, { tag, width_m, height_m, sill_m, product }
+// (product: an Opening Builder window's id, picked from its published library, or "" when none is said). A window
 // placed on the plan (js/plan-window.mjs) takes its height and sill from its tag's row; its width is the row's,
 // checked against its jambs. A plan window whose tag is not in the schedule is refused by name: nothing is guessed.
 // Kept in the project as `scheduleData.windows`. Pure: no DOM, so node can check it.
@@ -18,11 +19,29 @@ export function tidySchedule(rows) {
         tag: String((r && r.tag) || "").trim(),
         width_m: n(r && r.width_m),
         height_m: n(r && r.height_m),
-        sill_m: n(r && r.sill_m)
+        sill_m: n(r && r.sill_m),
+        product: typeof (r && r.product) === "string" ? r.product.trim() : ""
       };
     })
     .filter(function (r) {
       return r.tag;
+    });
+}
+
+/**
+ * The windows of the Opening Builder's library, as its published page carries it (between OPEN-START and OPEN-END:
+ * ABCD's seed openings.json), for the schedule's Product column. html: the page's text → [{ id, label }], or [].
+ */
+export function windowProducts(html) {
+  var m = String(html || "").match(/\/\*OPEN-START\*\/([\s\S]*?)\/\*OPEN-END\*\//);
+  if (!m) return [];
+  var lib = JSON.parse(m[1].trim().replace(/;$/, ""));
+  return (lib.openings || [])
+    .filter(function (o) {
+      return o.class === "Window";
+    })
+    .map(function (o) {
+      return { id: o.id, label: o.name };
     });
 }
 

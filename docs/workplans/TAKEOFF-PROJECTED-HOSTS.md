@@ -7,7 +7,27 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-12 (Phase 3b, OBJECTIVE reads the list)
+### Status as of 2026-12-12 (the schedule's Product column)
+
+- **Branch / PR**: `Takeoff-schedule-product`. Merged: Phase 3b #234 (Phase 3 done).
+- **What landed** (Andy: "add the product column to the window schedule"; §4.2's "and the product … when known"):
+  each schedule row's Product, a dropdown of the Opening Builder's windows (its published page's library, ABCD's
+  seed: 9 windows), kept as `product`; the description writes `product = "<id>"` with its `[assemblies]` row on the
+  plan's windows and on an elevation window that is the same opening (agreed, or ruled the elevation's), never on a
+  curtain wall (a wall assembly); a matrix entry is one product; the list (§8.2) carries it. A product the library
+  lacks stays shown, "(not in the Opening Builder's library)", and is warned at the top of the file. The sidebar's
+  check line names it. ABCD's reader takes `product` on a zone row and on a matrix entry (its `UNIT` words), naming
+  an `[assemblies]` row.
+- **Checks**: the 10 saved projects' descriptions byte for byte; node: the plans' W1 / W2 with products (both
+  written, their `[assemblies]` rows with the library's names), both kept (the elevation's numbers, the schedule's
+  product), a product the library lacks (said; in node without the library, written unsaid); WebKit on Florence
+  A203: the dropdown's 9 windows, the pick stored and said, the sidebar, an unknown product shown, the export.
+- **Every window of its tag** (Andy 2026-12-12: "yes, apply it to every window of the tag"): an elevation's window
+  takes its tag's product by its label less the storey in brackets ("W1 (L2)" is W1). Florence with a schedule row
+  for W2 alone: all 12 W2 take it, written on 5 entries and rows; "W2 size, louvre / mech grille", a label that is
+  not its tag, takes none.
+
+### Phase 3b (merged, #234)
 
 - **Branch / PR**: `Objective-reads-openings-list` (Phase 3b). Merged: 3a #232, §7 Q5–Q7 inferred #233 (Andy: "clean
   export from TakeOff is the right move": the ruling stays at Take Off's Export).
@@ -197,7 +217,7 @@ grade (S11 `d_94`, basement walls?), for Andy to rule.
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 3 is done once 3b merges. Still open: a product / curtain-wall preset column in the schedule; a
+Phase 3 is done (#234); the schedule's Product column is built. Still open: a curtain-wall preset in the schedule; a
 stepped-down zone's band below its storey's level.
 
 ---
@@ -477,3 +497,4 @@ unruled pair is read as neither (§7 Q7); a refused opening is named in the prev
 | 2026-12-12 | #230 and #231 merged; Phase 3a built (`Projected-hosts-3a-openings-list`; Andy: "start Phase 3a"). |
 | 2026-12-12 | #232 merged; §7 Q5–Q7 inferred from ABCD's rulings ledger (Andy: "infer my preferences").          |
 | 2026-12-12 | #233 merged; Phase 3b built (`Objective-reads-openings-list`; Andy: "start Phase 3b").             |
+| 2026-12-12 | #234 merged (Phase 3 done); the schedule's Product column (`Takeoff-schedule-product`).            |
