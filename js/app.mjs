@@ -681,6 +681,7 @@ function setScaleSystem(system) {
   var cal = ScaleManager.getCalibration(_currentPage);
   _populateScaleDropdown(cal ? cal.ratio : null);
   _renderParamsPanel(); // its lengths follow the units
+  _refreshMeasurements(); // and the plan windows' in the sidebar
 }
 
 /**
@@ -1489,6 +1490,7 @@ function _renderParamsPanel() {
     btn.addEventListener("click", function () {
       ProjectStore.setParam("param_units", this.dataset.units);
       _renderParamsPanel();
+      _refreshMeasurements(); // the plan windows' lengths follow the units
     });
   });
   var tick = els.paramsPanel.querySelector(".pdf-params-tick");
@@ -1597,6 +1599,12 @@ function _sayScheduleLength(m, imp) {
   return imp ? sayLevels([m], true) : String(Math.round(m * 1000));
 }
 
+/** A length in Project Data's units, with its unit: 1524 mm, or 5'-0". The plan windows' one source. */
+function _sayPanelLength(m) {
+  var imp = _panelImperial();
+  return imp ? sayLevels([m], true) : Math.round(m * 1000) + " mm";
+}
+
 function _planWindowsAll() {
   var out = [];
   (ProjectStore.getProject().pages || []).forEach(function (pg) {
@@ -1624,8 +1632,7 @@ function _scheduleBlock(imp) {
   rows.concat([null]).forEach(function (r, i) {
     var at = r ? String(i) : "new";
     var n = r && use.used[r.tag] ? use.used[r.tag] : 0;
-    html +=
-      "<tr" + (r ? ' title="' + (n ? n + " window(s) on the plans" : "no window on the plans yet") + '"' : "") + ">";
+    html += "<tr" + (r ? ' data-row="' + i + '" title="' + _esc(_scheduleRowTitle(n)) + '"' : "") + ">";
     SCHEDULE_KEYS.forEach(function (k) {
       var v = r ? (k === "tag" ? r.tag : _sayScheduleLength(r[k], imp)) : "";
       html +=
@@ -1646,28 +1653,86 @@ function _scheduleBlock(imp) {
     html += "</tr>";
   });
   html += "</tbody></table>";
-  var miss = Object.keys(use.missing);
-  if (miss.length)
-    html +=
-      '<div class="pdf-sched-missing">On the plans, not in the schedule: ' +
-      _esc(
-        miss
-          .map(function (t) {
-            return t + " (" + use.missing[t] + ")";
-          })
-          .join(", ")
-      ) +
-      "</div>";
+  var miss = _scheduleMissingSaid(use);
+  html += '<div class="pdf-sched-missing"' + (miss ? "" : " hidden") + ">" + _esc(miss) + "</div>";
   return html;
 }
 
+function _scheduleRowTitle(n) {
+  return n ? n + " window(s) on the plans" : "no window on the plans yet";
+}
+
+/** The tags on the plans the schedule lacks, said ("" when none). */
+function _scheduleMissingSaid(use) {
+  var miss = Object.keys(use.missing);
+  if (!miss.length) return "";
+  return (
+    "On the plans, not in the schedule: " +
+    miss
+      .map(function (t) {
+        return t + " (" + use.missing[t] + ")";
+      })
+      .join(", ")
+  );
+}
+
+// The schedule's counts and its list of tags it lacks, updated in place (its inputs keep their focus).
+function _refreshScheduleUse() {
+  if (!els.paramsPanel) return;
+  var line = els.paramsPanel.querySelector(".pdf-sched-missing");
+  if (!line) return;
+  var rows = tidySchedule(ProjectStore.getWindowSchedule());
+  var use = scheduleUse(rows, _planWindowsAll());
+  var miss = _scheduleMissingSaid(use);
+  line.textContent = miss;
+  line.hidden = !miss;
+  els.paramsPanel.querySelectorAll(".pdf-sched tr[data-row]").forEach(function (tr) {
+    var r = rows[Number(tr.dataset.row)];
+    if (r) tr.title = _scheduleRowTitle(use.used[r.tag] || 0);
+  });
+}
+
+/**
+ * Redraw a panel after a change event without losing the cell Tab or Enter went to: the redraw waits for the focus
+ * to move, then focuses the redrawn cell with the same data-* attributes (or `then`, a selector, when given).
+ */
+function _redrawKeepingFocus(panel, redraw, then) {
+  setTimeout(function () {
+    var a = document.activeElement;
+    var sel = null;
+    if (a && panel && panel.contains(a) && a !== panel) {
+      sel = a.tagName.toLowerCase();
+      for (var i = 0; i < a.attributes.length; i++) {
+        var at = a.attributes[i];
+        if (at.name.indexOf("data-") === 0) sel += "[" + at.name + '="' + window.CSS.escape(at.value) + '"]';
+      }
+      if (sel === a.tagName.toLowerCase()) sel = null; // nothing to find it by
+    }
+    redraw();
+    var f = (then && panel.querySelector(then)) || (sel && panel.querySelector(sel));
+    if (f && !f.disabled) f.focus();
+  }, 0);
+}
+
 function _wireSchedule() {
-  var put = function (rows, said) {
+  var put = function (rows, said, then) {
     ProjectStore.setWindowSchedule(tidySchedule(rows));
-    _renderParamsPanel();
-    _refreshMeasurements();
-    Viewer.requestRedraw();
+    _redrawKeepingFocus(
+      els.paramsPanel,
+      function () {
+        _renderParamsPanel();
+        _refreshMeasurements();
+        Viewer.requestRedraw();
+      },
+      then
+    );
     if (said) setStatus(said, "ready");
+  };
+  // a refused cell shows the stored value again: the status names what was refused
+  var back = function (inp, rows) {
+    var r = rows[Number(inp.dataset.row)];
+    var k = inp.dataset.key;
+    inp.value = !r ? "" : k === "tag" ? r.tag : _sayScheduleLength(r[k], _panelImperial());
   };
   els.paramsPanel.querySelectorAll(".pdf-sched-input").forEach(function (inp) {
     inp.addEventListener("change", function () {
@@ -1682,17 +1747,21 @@ function _wireSchedule() {
         });
         if (dup) {
           setStatus(tag + " is in the schedule already: one row per tag", "error");
-          this.classList.add("pdf-params-bad");
+          back(this, rows);
           return;
         }
         if (at === "new") {
           if (tag) rows.push({ tag: tag, width_m: null, height_m: null, sill_m: null });
-          put(rows, tag ? tag + " added: type its width, height and sill" : null);
+          put(
+            rows,
+            tag ? tag + " added: type its width, height and sill" : null,
+            tag ? ".pdf-sched-input[data-row='" + (rows.length - 1) + "'][data-key='width_m']" : null
+          );
           return;
         }
         if (!tag) {
           setStatus("A row needs its tag: delete the row with its \u00D7", "error");
-          this.classList.add("pdf-params-bad");
+          back(this, rows);
           return;
         }
         rows[Number(at)].tag = tag;
@@ -1715,7 +1784,7 @@ function _wireSchedule() {
               (imp ? "say 5'-6\" (its marks)" : "say 1676 (mm) or 1.676 (m)"),
             "error"
           );
-          this.classList.add("pdf-params-bad");
+          back(this, rows);
           return;
         }
       }
@@ -2865,7 +2934,6 @@ function _handlePlanWindowClick(e, pt, hitRadius) {
     _winCursor = _winJambAt(pt);
     ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
     _refreshMeasurements();
-    _renderParamsPanel();
     Viewer.requestRedraw();
     setStatus(
       _winTag
@@ -3640,6 +3708,7 @@ function _updateScaleLabel() {
 
 function _refreshMeasurements() {
   _updateMeasurements();
+  _refreshScheduleUse(); // a window placed, deleted, undone or retyped changes the schedule's counts
 }
 
 function _updateMeasurements() {
@@ -3885,7 +3954,7 @@ function _updateMeasurements() {
       html += "<tr class='to-win'>";
       html +=
         "<td class='label-cell' data-poly-idx='" + d.polyIdx + "' title='Click to rename'>" + d.poly.label + "</td>";
-      html += "<td class='num'>" + (wM !== null ? _doorWidthSaid(wM) : "\u2014") + "</td>";
+      html += "<td class='num'>" + (wM !== null ? _sayPanelLength(wM) : "\u2014") + "</td>";
       html +=
         "<td><input class='win-tag-cell' data-poly-idx='" +
         d.polyIdx +
@@ -3894,15 +3963,10 @@ function _updateMeasurements() {
         "'></td>";
       html += "<td class='del-cell' data-poly-idx='" + d.polyIdx + "' title='Delete'>\u00D7</td></tr>";
       // its row in the window schedule (Phase 2b): its height and sill, or why it cannot be written
-      var chk = checkWindow(schedule, tag || null, wM);
+      var chk = checkWindow(schedule, tag || null, wM, _sayPanelLength);
       var said =
         chk.state === "ok"
-          ? chk.row.tag +
-            ": " +
-            _sayScheduleLength(chk.row.height_m, _panelImperial()) +
-            " high, sill " +
-            _sayScheduleLength(chk.row.sill_m, _panelImperial()) +
-            (_panelImperial() ? "" : " mm")
+          ? chk.row.tag + ": " + _sayPanelLength(chk.row.height_m) + " high, sill " + _sayPanelLength(chk.row.sill_m)
           : chk.said;
       html +=
         "<tr><td colspan='4' class='win-check" +
@@ -4031,9 +4095,10 @@ function _updateMeasurements() {
       PolygonTool.setWindowTag(_currentPage, parseInt(this.dataset.polyIdx, 10), tag);
       ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
       // its schedule row under it, and the schedule's list of tags it lacks
-      _refreshMeasurements();
-      _renderParamsPanel();
-      Viewer.requestRedraw();
+      _redrawKeepingFocus(els.measurePanel, function () {
+        _refreshMeasurements();
+        Viewer.requestRedraw();
+      });
       setStatus(tag ? "Window: " + tag : "Window untagged", tag ? "ready" : "warning");
     });
   }

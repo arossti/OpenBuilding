@@ -5,7 +5,7 @@
 // checked against its jambs. A plan window whose tag is not in the schedule is refused by name: nothing is guessed.
 // Kept in the project as `scheduleData.windows`. Pure: no DOM, so node can check it.
 
-export var WIDTH_REACH = 0.002; // metres: 2 quanta (the description's 1 mm); a wider difference is said
+export var WIDTH_REACH_MM = 2; // whole mm: 2 quanta (the description's 1 mm); a wider difference is said
 
 /** A schedule as kept: rows with a tag, their lengths numbers or null. */
 export function tidySchedule(rows) {
@@ -46,33 +46,37 @@ export function rowLacks(row) {
 }
 
 /**
- * A plan window read against the schedule. widthM: its jambs' width (m), or null without a scale.
- * → { state: "untagged" | "missing" | "incomplete" | "width" | "ok", row, off (m, traced − schedule), said }
+ * A plan window read against the schedule. widthM: its jambs' width (m), or null when its sheet has no scale.
+ * say(m): a length in the panel's units (default whole mm), for the width's difference.
+ * → { state: "untagged" | "missing" | "incomplete" | "unscaled" | "width" | "ok", row, off (m, traced − schedule),
+ *     said }. Only "ok" can be written: an unscaled sheet's jambs are unchecked, so nothing is taken for granted.
  */
-export function checkWindow(schedule, tag, widthM) {
+export function checkWindow(schedule, tag, widthM, say) {
   if (!tag) return { state: "untagged", row: null, said: "untagged: type its tag" };
   var row = rowOf(schedule, tag);
   if (!row) return { state: "missing", row: null, said: tag + " is not in the window schedule" };
   var lacks = rowLacks(row);
   if (lacks.length) return { state: "incomplete", row: row, said: tag + "'s row has no " + lacks.join(", ") };
-  if (widthM != null) {
-    var off = widthM - row.width_m;
-    if (Math.abs(off) > WIDTH_REACH)
-      return {
-        state: "width",
-        row: row,
-        off: off,
-        said:
-          "its jambs are " +
-          Math.round(Math.abs(off) * 1000) +
-          " mm " +
-          (off > 0 ? "wider" : "narrower") +
-          " than " +
-          tag +
-          "'s"
-      };
-  }
-  return { state: "ok", row: row, said: tag };
+  if (widthM == null)
+    return { state: "unscaled", row: row, said: tag + ": its sheet has no scale, so its width cannot be checked" };
+  var off = widthM - row.width_m;
+  // in whole mm, as the jambs are kept: 1.683 − 1.681 is 2 mm, not 0.0020000000000000018 m
+  var offMm = Math.round(Math.abs(off) * 1000);
+  if (offMm > WIDTH_REACH_MM)
+    return {
+      state: "width",
+      row: row,
+      off: off,
+      said:
+        "its jambs are " +
+        (say ? say(offMm / 1000) : offMm + " mm") +
+        " " +
+        (off > 0 ? "wider" : "narrower") +
+        " than " +
+        tag +
+        "'s"
+    };
+  return { state: "ok", row: row, off: off, said: tag };
 }
 
 /**
