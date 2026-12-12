@@ -52,6 +52,7 @@ import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDo
 import { topFloor, isFloor } from "./shared/top-floor.mjs";
 import { parseLevels, sayLevels } from "./shared/levels.mjs";
 import { storeyLevels, storeyAt, checkLevels, ruledOn, levelFromElevation } from "./shared/level-lines.mjs";
+import { projectedFaces } from "./projected-faces.mjs";
 import { parsePitch2, pitchLabel, pitchDegrees, pitchOf, degreesRefusal, PITCH_TIP } from "./shared/pitch.mjs";
 
 /* ── DOM refs ─────────────────────────────────────────── */
@@ -132,6 +133,7 @@ function init() {
   fillToolsMenu(document.getElementById("to-view-menu"), "takeoff");
   fillDisclaimers();
   wireMenubar(document.querySelector("#toolbar .op-menubar"));
+  _syncPlanWallsItem();
   renderStandards(document.getElementById("eco-standards")); // before the map, which lights its chips too
   renderEcosystemMap(document.getElementById("eco-map"), document.getElementById("eco-notes"), {
     onOpenPdf: () => document.getElementById("file-input").click()
@@ -188,6 +190,7 @@ function init() {
     levelsChanged: _arbitrateLevels
   });
   Viewer.setDrawCallback(function (ctx, pageNum) {
+    _drawProjectedFaces(ctx, pageNum);
     GridTool.draw(ctx, pageNum);
     PolygonTool.draw(ctx, pageNum);
     _drawRulers(ctx, pageNum);
@@ -5282,6 +5285,116 @@ function exportJSON() {
 
 // A page's scale and units, or null when it has none: inches for a sheet
 // measured in feet or inches, millimetres otherwise.
+/* ── The plan's walls on an elevation (TAKEOFF-PROJECTED-HOSTS.md Phase 1b) ── */
+
+// Each view's faces as the plan and the storeys make them, drawn under the trace (not editable): solid where the
+// face is nearest the viewer, dashed where it is recessed, the parapet a band over the top storey. The check is by
+// eye (the drawn faces sit on the architect's wall lines, or the plan, the levels or the grid are wrong), and by
+// the openings: one whose centre is on no face is named in the status. View ▸ Plan's Walls on Elevations hides it.
+var _planWalls = (typeof localStorage === "undefined" ? null : localStorage.getItem("takeoff.planWalls")) !== "off";
+var _faces = { key: null, res: null, said: null };
+
+function _projectedFor(pageNum) {
+  var key = pageNum + ":" + ProjectStore.revision();
+  if (_faces.key !== key) {
+    _faces.key = key;
+    _faces.res = projectedFaces(ProjectStore.getProject(), pageNum);
+    _sayProjected(pageNum, _faces.res);
+  }
+  return _faces.res;
+}
+
+function _sayProjected(pageNum, r) {
+  var page = ProjectStore.getPage(pageNum) || {};
+  var sheet = page.sheetId || "page " + pageNum;
+  var text;
+  if (r.refused) text = sheet + ": the plan's walls are not drawn: " + r.refused;
+  else
+    text =
+      sheet +
+      ", the plan's walls: " +
+      r.views
+        .map(function (v) {
+          if (v.refused) return v.facing + " not drawn (" + v.refused + ")";
+          return (
+            v.facing +
+            " from " +
+            v.datum +
+            (v.off.length
+              ? ", " +
+                v.off.length +
+                " of " +
+                v.openings +
+                " openings on no face (" +
+                v.off.slice(0, 4).join("; ") +
+                ")"
+              : ", its " + v.openings + " openings on its faces")
+          );
+        })
+        .join(" · ");
+  if (text === _faces.said) return;
+  _faces.said = text;
+  var bad =
+    r.refused ||
+    r.views.some(function (v) {
+      return v.refused || v.off.length;
+    });
+  setStatus(text, bad ? "error" : "ready");
+}
+
+function _drawProjectedFaces(ctx, pageNum) {
+  if (!_planWalls) return;
+  var page = ProjectStore.getPage(pageNum);
+  if (!page || (page.classification !== "elevation" && page.classification !== "section")) return;
+  var r = _projectedFor(pageNum);
+  if (!r || r.refused) return;
+  var px = 1 / Math.max(Viewer.getZoom(), 0.05);
+  var rect = function (f) {
+    var a = Viewer.pdfToCanvas({ x: f.x0, y: f.y0 });
+    var b = Viewer.pdfToCanvas({ x: f.x1, y: f.y1 });
+    return [a.x, a.y, b.x - a.x, b.y - a.y];
+  };
+  ctx.save();
+  r.views.forEach(function (v) {
+    if (v.refused) return;
+    v.faces.forEach(function (f) {
+      var q = rect(f);
+      ctx.fillStyle = f.solid ? "rgba(77, 208, 225, 0.08)" : "rgba(77, 208, 225, 0.03)";
+      ctx.fillRect(q[0], q[1], q[2], q[3]);
+      ctx.strokeStyle = f.solid ? "rgba(77, 208, 225, 0.95)" : "rgba(77, 208, 225, 0.55)";
+      ctx.lineWidth = Math.min(6, Math.max(1, 1.5 * px));
+      ctx.setLineDash(f.solid ? [] : [6 * px, 4 * px]);
+      ctx.strokeRect(q[0], q[1], q[2], q[3]);
+    });
+    v.parapet.forEach(function (f) {
+      var q = rect(f);
+      ctx.strokeStyle = "rgba(255, 176, 0, 0.8)";
+      ctx.lineWidth = Math.min(6, Math.max(1, 1.25 * px));
+      ctx.setLineDash([4 * px, 3 * px]);
+      ctx.strokeRect(q[0], q[1], q[2], q[3]);
+    });
+  });
+  ctx.restore();
+}
+
+function togglePlanWalls() {
+  _planWalls = !_planWalls;
+  try {
+    localStorage.setItem("takeoff.planWalls", _planWalls ? "on" : "off");
+  } catch {
+    /* private mode: the choice lasts the session */
+  }
+  _syncPlanWallsItem();
+  _faces.said = null;
+  Viewer.requestRedraw();
+  setStatus(_planWalls ? "The plan's walls are drawn on elevations" : "The plan's walls are hidden", "ready");
+}
+
+function _syncPlanWallsItem() {
+  var mark = document.getElementById("to-plan-walls-mark");
+  if (mark) mark.textContent = _planWalls ? "✓" : "";
+}
+
 /* ── Level lines: the user arbitrates a disagreement (TAKEOFF-PROJECTED-HOSTS.md Phase 1a) ── */
 
 // Andy 2026-12-11: "IF the level line differs from the set stories from elsewhere, read or user-typed, then some
@@ -5733,6 +5846,7 @@ function _importJsonFile(file) {
 /* ── Public API (exposed to HTML onclick handlers) ────── */
 
 window.PP = {
+  togglePlanWalls: togglePlanWalls,
   goToPage: goToPage,
   nextPage: nextPage,
   prevPage: prevPage,

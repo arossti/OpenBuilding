@@ -106,7 +106,7 @@ export function areaNotUnder(A, B) {
 
 /**
  * The storeys, bottom up, from the floors' levels: { storeys: [{ level, height,
- * rings (frame m, counter-clockwise), area, component, sheets }], F (the grid
+ * rings (frame m, counter-clockwise), zones ([{ ring, step, label }]), area, component, sheets }], F (the grid
  * page's frame), ground (the ground storey's index), warnings }, or null when
  * no floor carries a level.
  */
@@ -146,9 +146,12 @@ export function storeysOf(projectJson, params = {}) {
     if (signedArea(ring) < 0) ring = ring.reverse();
     for (const lv of f.poly.levels_m) {
       const key = Math.round(lv * 1000);
-      if (!byLevel.has(key)) byLevel.set(key, { level: lv, rings: [], component: f.poly.component, sheets: [] });
+      if (!byLevel.has(key))
+        byLevel.set(key, { level: lv, rings: [], zones: [], component: f.poly.component, sheets: [] });
       const s = byLevel.get(key);
       s.rings.push(ring);
+      // each zone kept with its step (#217) for Take Off's projected faces; the rings above are what is computed
+      s.zones.push({ ring, step: Number(f.poly.step_m) || 0, label: f.poly.label || "a floor" });
       const sheet = f.page.sheetId || `page ${f.page.pageNum}`;
       if (!s.sheets.includes(sheet)) s.sheets.push(sheet);
     }

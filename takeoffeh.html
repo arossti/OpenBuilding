@@ -203,6 +203,17 @@
                   View <span class="op-menu-key">F</span>
                 </button>
               </li>
+              <li>
+                <button
+                  class="dropdown-item"
+                  type="button"
+                  onclick="PP.togglePlanWalls()"
+                  title="On an elevation, the walls the plan and the storeys make, drawn over the sheet: they should sit on the architect's"
+                >
+                  <svg class="ob-icon" aria-hidden="true"><use href="graphics/icons.svg#lucide-brick-wall" /></svg>
+                  Plan's Walls on Elevations <span class="op-menu-key" id="to-plan-walls-mark">✓</span>
+                </button>
+              </li>
               <li><hr class="dropdown-divider" /></li>
               <li>
                 <button class="dropdown-item" type="button" onclick="PP.prevPage()">
@@ -539,6 +550,6 @@
     <!-- ── Application ───────────────────────────────── -->
     <!-- Single ESM entry point — imports all modules, including PDF.js 4.x -->
     <!-- Requires: python3 -m http.server 8000 (or ./serve.sh) -->
-    <script type="module" src="js/app.mjs?v=2026-12-11f"></script>
+    <script type="module" src="js/app.mjs?v=2026-12-11g"></script>
   </body>
 </html>

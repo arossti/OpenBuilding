@@ -191,7 +191,14 @@ export function setRoomSchedule(rooms) {
   _touch();
 }
 
+// every change counts one: a reader's cache (Take Off's projected faces) keys on it
+var _revision = 0;
+export function revision() {
+  return _revision;
+}
+
 function _touch() {
+  _revision++;
   _project.updatedAt = new Date().toISOString();
   _scheduleAutosave();
 }
