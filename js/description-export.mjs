@@ -1586,6 +1586,34 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
       return x - y;
     });
     var bottom = w.poly.levels_m && w.poly.levels_m.length ? w.poly.levels_m[0] : base[groundK] * qu.m;
+    // a host stays within the plan (Andy 2026-12-11: "can't be larger than the elevation, in fact it must be
+    // smaller for the topology to be coherent as we take wall areas from the interior or plan dimension"):
+    // its ends at the zones' outermost faces, its foot on the lowest zone's floor, its head at the top storey's top
+    var past = [];
+    var span = [Infinity, -Infinity];
+    storeys.forEach(function (st) {
+      st.zones.forEach(function (zn) {
+        zn.fl.pts.forEach(function (p) {
+          span[0] = Math.min(span[0], p[ax] * qu.m);
+          span[1] = Math.max(span[1], p[ax] * qu.m);
+        });
+      });
+    });
+    var ends = ax === 0 ? ["west", "east"] : ["south", "north"];
+    if (span[0] - wa[0] > 2 * qu.m) past.push(sayFine(span[0] - wa[0], qu) + " past the " + ends[0] + " face");
+    if (wa[1] - span[1] > 2 * qu.m) past.push(sayFine(wa[1] - span[1], qu) + " past the " + ends[1] + " face");
+    var foot = low[0] * qu.m;
+    var head = (base[base.length - 1] + heightN[heightN.length - 1]) * qu.m;
+    var top = bottom + (b.maxy - b.miny) / w.upm;
+    if (foot - bottom > 2 * qu.m) past.push(sayFine(foot - bottom, qu) + " under the lowest floor");
+    if (top - head > 2 * qu.m) past.push(sayFine(top - head, qu) + " over the top storey's top");
+    if (past.length)
+      warn(
+        wlabel +
+          ": the host passes the plan, " +
+          past.join(", ") +
+          ": draw it within the zones' faces, from the lowest floor to the top storey's top"
+      );
     openings.forEach(function (o) {
       hosted[o.id + "@" + w.page.pageNum] = true;
       var door = o.type === "door";
