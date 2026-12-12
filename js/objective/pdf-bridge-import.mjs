@@ -22,7 +22,7 @@ import {
   faceUnder,
   headBelowFace
 } from "./inside-faces.mjs";
-import { isView } from "../description-export.mjs";
+import { isView, openingsOnWalls } from "../description-export.mjs";
 
 // The geometry parameters the aggregator lifts polygons with, as entered in
 // Take Off, Eh!'s sidebar (the project's params).
@@ -96,23 +96,29 @@ function inside(pt, v) {
 }
 
 // Walls, windows and doors by facing. A view's facing is set on it in Take
-// Off's summary table (a traced host, or a view frame); its windows and doors
-// (inside it) share it. Each opening is kept on its own here, with its head's
-// depth below the top of the face it stands on (`headBelowFace`: its storey's
-// top; Andy 2026-12-11, TAKEOFF-PROJECTED-HOSTS §7 Q3), the S10 `eh_`;
-// planOpenings groups them into S11's rows. With the floors' levels (`st`,
-// inside-faces.mjs) a wall's area is the INSIDE faces it shows, as ABCD's
-// topology has them (Andy 2026-12-05), not its outline on the elevation; a
-// host its sheet's grid cannot place keeps its outline, and the faces no
-// elevation shows (party walls) are counted apart. Without the floors' levels a
-// host's openings are measured from its top edge, as before. A view frame is
-// never a wall: without the floors' levels and its sheet's grid it is not read,
-// and without a level line its openings are not; each is named (`notRead`).
+// Off's summary table (a traced host, or a view frame). With the floors' levels
+// (`st`, inside-faces.mjs) a wall's area is the INSIDE faces it shows, as ABCD's
+// topology has them (Andy 2026-12-05), not its outline on the elevation; a host
+// its sheet's grid cannot place keeps its outline, and the faces no elevation
+// shows (party walls) are counted apart.
+// The openings are the building description's list of openings on their walls
+// (TAKEOFF-PROJECTED-HOSTS Phase 3b; Andy 2026-12-12: "the window defined within
+// its host wall … it needs an area, fundamentally"): an elevation's, or a window
+// placed on the plan, once the two are matched and ruled, each storey's own,
+// in whole mm (§7 Q5), its head below the top of the face it stands on (its
+// storey's top; §7 Q3), the S10 `eh_`; planOpenings groups them into S11's rows.
+// A plan window and an elevation window left unruled are neither, named: they
+// are ruled at Take Off's Export (§7 Q7). An opening the list cannot place is
+// read from its traced rectangle, on the whole mm, its head below its host's top
+// edge, and named with why (§7 Q6); a view frame's is not read (a frame has no
+// edge to measure from). Without the floors' levels, or where the description
+// is refused, every opening is read from its rectangle so, and said.
 export function envelopeByFacing(projectJson, st = null) {
   const byFacing = new Map();
   const unconfirmed = [];
   const notRead = [];
   const headFromHost = [];
+  const fromRectangle = [];
   const faced = [];
   for (const page of (projectJson && projectJson.pages) || []) {
     const upm = page.calibration && page.calibration.pdfUnitsPerMetre;
@@ -122,6 +128,28 @@ export function envelopeByFacing(projectJson, st = null) {
         faced.push({ key: p.id + "@" + page.pageNum, page, poly: p, upm });
   }
   const shown = st && !st.error && st.storeys.length ? { ...facesBehind(st, faced), st } : null;
+  // the list of openings on their walls (Phase 3a): only with the floors' levels
+  const L = shown ? openingsOnWalls(projectJson) : null;
+  const listed = L && !L.refused ? L : null;
+  const listNote = !shown
+    ? null
+    : listed
+      ? null
+      : `the building description cannot place the openings (${L.refused}): each read from its traced rectangle`;
+  const inList = new Set();
+  const disputed = new Set();
+  const whyNot = new Map();
+  if (listed) {
+    for (const e of listed.openings) if (e.elevation) inList.add(e.elevation);
+    for (const d of listed.disputes) disputed.add(d.elevation.src);
+    for (const n of listed.notWritten) whyNot.set(n.src, n.why);
+  }
+  const mm = (m) => Math.round(m * 1000) / 1000; // whole mm (§7 Q5)
+  const facingOf = (facing) => {
+    const f = byFacing.get(facing) || { facing, wall: 0, outline: 0, openings: [] };
+    byFacing.set(facing, f);
+    return f;
+  };
   for (const page of (projectJson && projectJson.pages) || []) {
     const upm = page.calibration && page.calibration.pdfUnitsPerMetre;
     const polys = (page.polygons || []).filter((p) => p.closed && p.scope !== "garage");
@@ -142,7 +170,7 @@ export function envelopeByFacing(projectJson, st = null) {
         );
         continue;
       }
-      const f = byFacing.get(w.facing) || { facing: w.facing, wall: 0, outline: 0, openings: [] };
+      const f = facingOf(w.facing);
       const outline = frame ? 0 : shoelace(w.vertices) / (upm * upm);
       f.outline += outline;
       f.wall += placed ? shown.byWall.get(key) || 0 : outline;
@@ -153,6 +181,18 @@ export function envelopeByFacing(projectJson, st = null) {
           y: o.vertices.reduce((a, v) => a + v.y, 0) / o.vertices.length
         };
         if (!inside(c, w.vertices)) continue;
+        const src = o.id + "@" + page.pageNum;
+        const what = `${o.label || o.type} on ${sheet}`;
+        if (listed) {
+          // on the list (written below, by its own facing), or one of an unruled pair (named below)
+          if (inList.has(src) || disputed.has(src)) continue;
+          const why = whyNot.get(src) || "not on the building description's list";
+          if (frame) {
+            notRead.push(`${what} (${why})`);
+            continue;
+          }
+          fromRectangle.push(`${what} (${why})`);
+        }
         const xs = o.vertices.map((v) => v.x);
         const ys = o.vertices.map((v) => v.y);
         let width = (Math.max(...xs) - Math.min(...xs)) / upm;
@@ -162,12 +202,12 @@ export function envelopeByFacing(projectJson, st = null) {
           const len = faceUnder(shown.st, { key, page, poly: w, upm }, o);
           if (len != null && width + 2 * quantumM() >= len) width = len;
         }
-        // its head below the top of the face it stands on; without the floors' levels, below its host's top edge
+        // its head below its host's top edge; with the floors' levels and no list, below the top of its face
         let head = (Math.min(...ys) - wallTop) / upm;
-        if (placed) {
+        if (placed && !listed) {
           const hb = headBelowFace(shown.st, { key, page, poly: w, upm }, o);
           if (hb && hb.refused && frame) {
-            notRead.push(`${o.label || o.type} on ${sheet} (${hb.refused})`);
+            notRead.push(`${what} (${hb.refused})`);
             continue;
           }
           if (hb && hb.refused) headFromHost.push(`${o.label || o.type} on ${sheet} (${hb.refused})`);
@@ -176,31 +216,49 @@ export function envelopeByFacing(projectJson, st = null) {
         f.openings.push({
           kind: o.type,
           label: o.label,
-          w: Number(width.toFixed(4)),
-          h: Number(((Math.max(...ys) - Math.min(...ys)) / upm).toFixed(4)),
-          head: Number(head.toFixed(4)),
+          w: mm(width),
+          h: mm((Math.max(...ys) - Math.min(...ys)) / upm),
+          head: mm(head),
           // a "same size as…" copy's family: the opening it was stamped from
           family: o.same_as || o.id
         });
       }
-      byFacing.set(w.facing, f);
     }
   }
   // An inside face no elevation shows (Christin's west party wall on line 1) is
   // exterior wall all the same (Andy 2026-12-06: "yes to the party wall"; the
-  // client's model and ABCD's take-off count it): its facing's row, no openings.
+  // client's model and ABCD's take-off count it): its facing's row.
   if (shown)
     for (const [facing, a] of Object.entries(shown.unshown)) {
       if (a <= 0.005) continue;
-      const f = byFacing.get(facing) || { facing, wall: 0, outline: 0, openings: [] };
-      f.wall += a;
-      byFacing.set(facing, f);
+      facingOf(facing).wall += a;
     }
+  // the list's openings, each on its own facing, whatever drew it
+  if (listed) {
+    for (const e of listed.openings)
+      facingOf(e.facing).openings.push({
+        kind: e.kind,
+        label: e.label,
+        w: (e.fills && e.face_mm ? e.face_mm : e.width_mm) / 1000,
+        h: e.height_mm / 1000,
+        head: e.head_mm / 1000,
+        family: e.family,
+        source: e.source
+      });
+    for (const d of listed.disputes)
+      notRead.push(
+        `${d.tag} (${d.sheet}, on the plan) and ${d.elevation.label}, one opening on storey ${d.k + 1} that disagree: neither is read until it is ruled at Take Off's Export`
+      );
+    // a plan window the list could not write has no rectangle to read (an elevation's is read above)
+    for (const n of listed.notWritten) if (/on the plan\)$/.test(n.what)) notRead.push(`${n.what} (${n.why})`);
+  }
   return {
     facings: [...byFacing.values()].filter((f) => f.wall > 0),
     unconfirmed,
     notRead,
     headFromHost,
+    fromRectangle,
+    listNote,
     inside: shown ? { unanchored: shown.unanchored, unshown: shown.unshown } : null
   };
 }
@@ -433,6 +491,11 @@ export function envelopeSummary(env, plan) {
   if (env.notRead.length) parts.push(` Not read: ${env.notRead.join("; ")}.`);
   if (env.headFromHost.length)
     parts.push(` Heads (eh_) from their host's top edge, not their face's: ${env.headFromHost.join("; ")}.`);
+  if (env.listNote) parts.push(` Openings: ${env.listNote}.`);
+  if (env.fromRectangle && env.fromRectangle.length)
+    parts.push(
+      ` Read from their traced rectangles, heads from their host's top edge (the building description cannot place them on a face: pull the grid on the elevation, its lines named as the plan's): ${env.fromRectangle.join("; ")}.`
+    );
   return parts.join("");
 }
 

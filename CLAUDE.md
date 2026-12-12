@@ -283,7 +283,9 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   to level, its floor's edge included, whatever its zone's step: one zone, so the wall is contiguous from the
   lowest floor to the roof (Andy 2026-12-12: "no horizontal gaps between levels"), whatever view shows it, never
   clipped by a host's height; a window's `eh_` is its head below the top of the face it stands on, its storey's top; Andy 2026-12-11,
-  docs/workplans/TAKEOFF-PROJECTED-HOSTS.md Phase 1d) and `reference-data.mjs` (S23 Glossary), and `ashrae140-notes.mjs` (S22 ASHRAE 140: notes, and links that open a field in its own section, Andy 2026-12-11).
+  docs/workplans/TAKEOFF-PROJECTED-HOSTS.md Phase 1d; its openings are the description's list, `openingsOnWalls`, Phase
+  3b: an elevation's or a plan's, matched and ruled, in whole mm; an unruled pair is neither, ruled at Take Off's
+  Export; one the list cannot place is read from its rectangle on the whole mm and named) and `reference-data.mjs` (S23 Glossary), and `ashrae140-notes.mjs` (S22 ASHRAE 140: notes, and links that open a field in its own section, Andy 2026-12-11).
 - `js/objective-builders.mjs` — the Builders inside OBJECTIVE: S11's row IDs open the Assembly Builder in a popup;
   Apply Selected writes the row's RSI (roadmap §10).
 - `src/core/F280Summary.js` + `js/f280-summary.mjs` — the F280 calculation summary sheet (CSA F280-12 Annex D,
