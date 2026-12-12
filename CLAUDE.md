@@ -104,6 +104,11 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   more than 2 mm from the storeys' levels open a dialogue (`#to-levels`) where the user rules: the storeys are right
   (kept on the line as `ruled`), the elevation is right (the storey's level retyped on every trace carrying it), or
   remove the line; unruled it stays red. The description and OBJECTIVE do not read them yet.
+  On each elevation View ▸ Plan's Walls on Elevations draws the plan's walls as they stand in that view
+  (`js/projected-faces.mjs`, Phase 1b, pure): each traced host's facing, its zone faces within its span, from the
+  zone's floor to its storey's top (solid out front, dashed where recessed), placed by the view's grid and its
+  agreeing level lines (else the host's bottom edge), the parapet over them; its status counts the openings that
+  land on no face. Drawn only: the description and OBJECTIVE still read the traced host.
   Kept per page in the project JSON (`page.grid`). The Building Description writes the grid (`[building] quantum` +
   `[grid]`, ABCD G1): positions from 1/A in whole mm, never bays.
 - `js/description-export.mjs` — Take Off, Eh!'s building description for ABCD (G1 TOML, opened in ABCD by File ▸ Open…):

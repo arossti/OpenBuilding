@@ -2614,6 +2614,10 @@ export function namedAnchor(page, upm, famM, famNames, forward, wall) {
     left: left,
     at: function (x) {
       return use.origin + (use.sign * x) / upm;
+    },
+    // the inverse: a frame position (m) to the page's x (Take Off draws the plan's faces on the elevation)
+    page: function (v) {
+      return (v - use.origin) * use.sign * upm;
     }
   };
 }
@@ -2953,6 +2957,9 @@ export function sheetAnchor(page, upm, family, forward) {
     flipped: use === b,
     at: function (x) {
       return use.origin + (use.sign * x) / upm;
+    },
+    page: function (v) {
+      return (v - use.origin) * use.sign * upm;
     }
   };
 }

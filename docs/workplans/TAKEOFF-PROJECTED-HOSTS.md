@@ -7,9 +7,18 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-11 night (Phase 1a, the level line)
+### Status as of 2026-12-11 night (Phase 1b, the projected faces)
 
-- **Branch / PR**: `Takeoff-level-line` (Phase 1a). The workplan itself: #221, merged.
+- **Branch / PR**: `Takeoff-projected-faces` (Phase 1b). Phase 1a (level lines and their arbitration): #222,
+  merged. The workplan itself: #221, merged.
+- **What landed in 1b**: `js/projected-faces.mjs` (pure): for each traced host with a facing, the zone faces of
+  that facing within its span, each from its zone's floor to its storey's top, solid where no face stands further
+  out, dashed where one does, and the parapet band over the top storey's solid faces. Horizontally the view's own
+  grid (the description's anchors, inverted: `page()`); vertically the view's level lines when two or more are
+  named and agree, else the host's bottom edge at the lowest storey's level (said in the status). Each opening that
+  lands on no face is counted and said. View ▸ Plan's Walls on Elevations draws them (cyan; on by default, kept
+  in the browser). `storeysOf` now keeps each storey's zones; `ProjectStore.revision()` keys the cache. The
+  description and OBJECTIVE are unchanged (parity ALL MATCH; the description byte for byte).
 - **What landed in 1a**: `js/shared/level-lines.mjs` (the storeys, the check, the elevation's level; pure);
   `js/grid-tool.mjs` (the `lvl` family: pulled from an elevation's top and bottom margins, named by storey in its
   card, drawn green or red); `js/app.mjs` (the arbitration dialogue, `#to-levels`, and the retype). The description
@@ -44,7 +53,7 @@
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 1b: the projected faces drawn on an elevation (§3.3), from its level lines and grid.
+Phase 1c: the view frame replaces the host; openings land on the projected faces; old hosts read as frames (§3.1, §3.4, §3.5).
 
 ---
 
@@ -207,3 +216,4 @@ Answered 2026-12-11: _"yes to all four"_.
 | ---------- | -------------------------------------------------------------------------------------- |
 | 2026-12-11 | Workplan written (Andy: "write the workplan for projected hosts").                     |
 | 2026-12-11 | §7 answered; the arbitration rule (§3.2, §4.3); Phase 1a built (`Takeoff-level-line`). |
+| 2026-12-11 | Phase 1a merged (#222); Phase 1b built (`Takeoff-projected-faces`).                    |
