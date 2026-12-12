@@ -1659,9 +1659,10 @@ function _scheduleBlock(imp) {
   return html;
 }
 
-// A row's Product (Andy 2026-12-12): one of the Opening Builder's windows, or a curtain wall (the Assembly Builder's
-// glazed wall), or none; one dropdown, its value "product:<id>" or "preset:<id>". One the libraries lack stays shown,
-// said, never swapped for another.
+// A row's Product and its Wall assembly (Andy 2026-12-12), two dropdowns side by side: a Product is one of the
+// Opening Builder's windows; a curtain wall is no product but a wall assembly (Andy: "Curtain walls are not products
+// in the window dialogue but are actual wall assemblies"), the Assembly Builder's glazed walls. A row has one or the
+// other, or neither: picking one clears the other. One the libraries lack stays shown, said, never swapped.
 var _scheduleLibsReady = false;
 function _scheduleLibs() {
   return Promise.all([_loadOpeningLib(), _loadAssemblyLib()]).then(function () {
@@ -1671,67 +1672,62 @@ function _scheduleLibs() {
       _redrawKeepingFocus(els.paramsPanel, _renderParamsPanel);
   });
 }
+function _schedulePick(i, key, cur, none, items, lacks, title) {
+  var ready = _scheduleLibsReady;
+  var known = !cur;
+  var html = '<option value="">' + (ready ? none : "loading\u2026") + "</option>";
+  items.forEach(function (o) {
+    if (o.id === cur) known = true;
+    html +=
+      '<option value="' + _escAttr(o.id) + '"' + (o.id === cur ? " selected" : "") + ">" + _esc(o.label) + "</option>";
+  });
+  if (!known)
+    html += '<option value="' + _escAttr(cur) + '" selected>' + _esc(cur + (ready ? lacks : "")) + "</option>";
+  return (
+    '<select class="pdf-sched-product" data-row="' +
+    i +
+    '" data-key="' +
+    key +
+    '" title="' +
+    _escAttr(title) +
+    '">' +
+    html +
+    "</select>"
+  );
+}
 function _scheduleProductRow(r, i) {
   if (!_scheduleLibsReady) _scheduleLibs();
-  var ready = _scheduleLibsReady;
-  var cur = r.preset ? "preset:" + r.preset : r.product ? "product:" + r.product : "";
-  var known = !cur;
-  var option = function (value, label) {
-    if (value === cur) known = true;
-    return (
-      '<option value="' + _escAttr(value) + '"' + (value === cur ? " selected" : "") + ">" + _esc(label) + "</option>"
-    );
-  };
-  var group = function (label, items, kind) {
-    if (!items.length) return "";
-    return (
-      '<optgroup label="' +
-      _escAttr(label) +
-      '">' +
-      items
-        .map(function (o) {
-          return option(kind + ":" + o.id, o.label);
-        })
-        .join("") +
-      "</optgroup>"
-    );
-  };
-  var html =
-    '<option value="">' +
-    (ready ? "\u2014 no product \u2014" : "loading the Builders\u2019 libraries\u2026") +
-    "</option>";
-  html += group("Windows (the Opening Builder)", _openingLib || [], "product");
-  html += group("Curtain walls (the Assembly Builder)", curtainWalls(_assemblyLib), "preset");
-  if (!known)
-    html +=
-      '<option value="' +
-      _escAttr(cur) +
-      '" selected>' +
-      _esc(
-        (r.preset ? "curtain wall " + r.preset : r.product) +
-          (ready
-            ? r.preset
-              ? " (not in the Assembly Builder's library)"
-              : " (not in the Opening Builder's library)"
-            : "")
-      ) +
-      "</option>";
   return (
-    '<tr class="pdf-sched-prod-row"><td colspan="5"><select class="pdf-sched-product" data-row="' +
-    i +
-    '" data-key="product" title="Its product, one of the Opening Builder\'s windows, or its curtain wall, the Assembly Builder\'s glazed wall: written on every window of its tag in the building description">' +
-    html +
-    "</select></td></tr>"
+    '<tr class="pdf-sched-prod-row"><td colspan="5"><div class="pdf-sched-picks">' +
+    _schedulePick(
+      i,
+      "product",
+      r.product,
+      "Product: none",
+      _openingLib || [],
+      " (not in the Opening Builder's library)",
+      "Its window product, one of the Opening Builder's: written on every window of its tag in the building description"
+    ) +
+    _schedulePick(
+      i,
+      "preset",
+      r.preset,
+      "Assembly: none",
+      curtainWalls(_assemblyLib),
+      " (not in the Assembly Builder's library)",
+      "A curtain wall: no product but a wall assembly, one of the Assembly Builder's glazed walls; every window of its tag is written as a curtain wall"
+    ) +
+    "</div></td></tr>"
   );
 }
 
-/** A row's product or curtain wall, said: "EPAL | Fixed - Aluminium (punched)", "curtain wall: …", or "". */
+/** A row's product or wall assembly, said: "EPAL | Fixed - Aluminium (punched)", "curtain wall, wall assembly …", or "". */
 function _scheduleProductSaid(r) {
   if (r.preset) {
     var cw = curtainWalls(_assemblyLib).filter(function (a) {
       return a.id === r.preset;
     })[0];
-    return "curtain wall: " + (cw ? cw.label : r.preset);
+    return "curtain wall, wall assembly " + (cw ? cw.label : r.preset);
   }
   return r.product ? _productLabel(r.product) : "";
 }
@@ -1875,10 +1871,10 @@ function _wireSchedule() {
       var rows = tidySchedule(ProjectStore.getWindowSchedule());
       var r = rows[Number(this.dataset.row)];
       if (!r) return;
-      var v = this.value;
-      r.product = v.indexOf("product:") === 0 ? v.slice(8) : "";
-      r.preset = v.indexOf("preset:") === 0 ? v.slice(7) : "";
-      put(rows, r.tag + ": " + (_scheduleProductSaid(r) || "no product"));
+      // a product or a wall assembly: picking one clears the other
+      r.product = this.dataset.key === "product" ? this.value : "";
+      r.preset = this.dataset.key === "preset" ? this.value : "";
+      put(rows, r.tag + ": " + (_scheduleProductSaid(r) || "no product, no wall assembly"));
     });
   });
   els.paramsPanel.querySelectorAll(".pdf-sched-del").forEach(function (td) {
