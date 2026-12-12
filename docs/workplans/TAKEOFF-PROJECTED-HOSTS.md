@@ -7,13 +7,31 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-12 (Phase 3 planned: one list of openings on their walls)
+### Status as of 2026-12-12 (Phase 3a, the list of openings on their walls)
 
-- **Phase 3 is written (§8), not built.** Andy 2026-12-12: OBJECTIVE should not learn "plan windows"; _"the window
+- **Branch / PR**: `Projected-hosts-3a-openings-list` (Phase 3a). Merged: the Phase 3 write-up #230, the overhang
+  in whole mm #231.
+- **What landed in 3a** (`js/description-export.mjs`): `wallOpenings` builds the list (§8.2) from the very
+  records the description writes, once `zoneOpenings` and `planWindows` (2c's `planOpenings`, renamed) have
+  resolved and matched them; `toDescription` returns it as `openings`, with `notWritten` (each opening a resolver
+  refused: its `id@page`, what, why, in the warning's words) and `disputes`; `openingsOnWalls(project)` is the
+  entry point OBJECTIVE will call (3b). The list is taken before the writer groups storeys into a typical plan and
+  sills into a matrix row, so each storey keeps its own reading: Florence's West W1 / W2 on L4 read sill 609 mm
+  on A402, 610 mm from the schedule (one opening within 2 mm, one row in the description, two readings in the list).
+- **Checks** (node): the 10 saved projects' descriptions byte for byte against main (3091f9c); 2c's five West-face
+  cases unchanged; in the list, both kept: 9 `both` + 3 `elevation` (the ground storey's, which no plan shows), the
+  same cells; 30 mm off: the 2 disputed absent, in `disputes`; ruled plan: 2 `plan` entries at 9285, ruled
+  `plan`; ruled elevation: the same cells, 2 ruled `elevation`. Every entry's lengths whole mm in all 7 projects
+  that describe (149 Florence, 175 / 171 Christin, 66 Greystone), each count the description's "N OPENING(S)".
+  `notWritten` forced three ways (a tag with no row: 1; a host facing "Up": 12; a frame without level lines: 12).
+- **Open**: §7 Q5–Q7, before 3b.
+
+### Phase 3 written (merged, #230)
+
+- **Phase 3 is written (§8).** Andy 2026-12-12: OBJECTIVE should not learn "plan windows"; _"the window
   defined within its host wall, which is what OBJECTIVE cares about, not whether a window came from a plan or an
   elevation, it needs an area, fundamentally"_. Take Off resolves every opening onto its wall once, and the
-  description and OBJECTIVE both read that list. Its questions are §7 Q5–Q7. Branch `Projected-hosts-phase-3-plan`
-  (docs only).
+  description and OBJECTIVE both read that list. Its questions are §7 Q5–Q7.
 
 ### Phase 2c (merged, #229)
 
@@ -155,8 +173,8 @@ grade (S11 `d_94`, basement walls?), for Andy to rule.
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 2 is done (#229). Next: Andy answers §7 Q5–Q7, then Phase 3a (§8.4), the description reading the one list
-of openings, byte for byte. Still open beside it: a product / curtain-wall preset column in the schedule; a
+Phase 3a is built (the list, `openingsOnWalls`). Next: Andy answers §7 Q5–Q7, then Phase 3b (§8.4), OBJECTIVE
+reading the list. Still open beside it: a product / curtain-wall preset column in the schedule; a
 stepped-down zone's band below its storey's level.
 
 ---
@@ -370,9 +388,13 @@ Take Off resolves every opening onto its wall ONCE, whatever drew it. One entry 
 - beside the entries: the disputes still unruled, the openings refused (each named, with why), and the unplaced
   ones (§7 Q6).
 
-It is 2c's resolution given its own entry point, not new geometry: `toDescription` writes its zones' openings and
-the `[[openings]]` matrix from the list, as it writes them today. 3a also renames the description's `planOpenings`
-(plan windows) so as not to share a name with OBJECTIVE's `planOpenings` (S11's rows).
+It is 2c's resolution given its own entry point, not new geometry. As built (3a): `wallOpenings` copies the
+records `toDescription` writes, once both resolvers have matched them, and before the writer groups storeys into
+a typical plan and sills into a matrix row; so the list and the description are one resolution, and each storey
+keeps its own reading (an opening within 2 mm of the storey below's is one row in the description, its own entry
+in the list). Keys: `width_mm`, `height_mm`, `sill_mm`, `head_mm`, `face_mm`, `at`, `line`, `ends` (whole mm);
+`source`, `elevation` (its polygon's `id@page`), `plan` (the plan windows'), `ruled`. 3a renamed the
+description's `planOpenings` (plan windows) `planWindows`, apart from OBJECTIVE's `planOpenings` (S11's rows).
 
 ### 8.3 OBJECTIVE reads the list
 
@@ -400,15 +422,16 @@ unruled pair is read as neither (§7 Q7); a refused opening is named in the prev
 
 ## Appendix — Changelog
 
-| Date       | Change                                                                                     |
-| ---------- | ------------------------------------------------------------------------------------------ |
-| 2026-12-11 | Workplan written (Andy: "write the workplan for projected hosts").                         |
-| 2026-12-11 | §7 answered; the arbitration rule (§3.2, §4.3); Phase 1a built (`Takeoff-level-line`).     |
-| 2026-12-11 | Phase 1a merged (#222); Phase 1b built (`Takeoff-projected-faces`).                        |
-| 2026-12-11 | Phase 1b merged (#223); Phase 1c built (`Takeoff-view-frame`).                             |
-| 2026-12-12 | Phase 1c merged (#224); Phase 1d built (`Takeoff-objective-frames`).                       |
-| 2026-12-12 | Phase 1d merged (#225); Phase 2a built (`Takeoff-plan-window`).                            |
-| 2026-12-12 | Phase 2a merged (#226); OBJECTIVE's walls contiguous (Andy), `Objective-walls-contiguous`. |
-| 2026-12-12 | #227 merged; Phase 2b built (`Takeoff-window-schedule`).                                   |
-| 2026-12-12 | Phase 2b merged (#228); Phase 2c built (`Takeoff-plan-elevation-windows`).                 |
-| 2026-12-12 | Phase 2c merged (#229); Phase 3 written (§8, §7 Q5–Q7; Andy: "yes, write up Phase 3").     |
+| Date       | Change                                                                                             |
+| ---------- | -------------------------------------------------------------------------------------------------- |
+| 2026-12-11 | Workplan written (Andy: "write the workplan for projected hosts").                                 |
+| 2026-12-11 | §7 answered; the arbitration rule (§3.2, §4.3); Phase 1a built (`Takeoff-level-line`).             |
+| 2026-12-11 | Phase 1a merged (#222); Phase 1b built (`Takeoff-projected-faces`).                                |
+| 2026-12-11 | Phase 1b merged (#223); Phase 1c built (`Takeoff-view-frame`).                                     |
+| 2026-12-12 | Phase 1c merged (#224); Phase 1d built (`Takeoff-objective-frames`).                               |
+| 2026-12-12 | Phase 1d merged (#225); Phase 2a built (`Takeoff-plan-window`).                                    |
+| 2026-12-12 | Phase 2a merged (#226); OBJECTIVE's walls contiguous (Andy), `Objective-walls-contiguous`.         |
+| 2026-12-12 | #227 merged; Phase 2b built (`Takeoff-window-schedule`).                                           |
+| 2026-12-12 | Phase 2b merged (#228); Phase 2c built (`Takeoff-plan-elevation-windows`).                         |
+| 2026-12-12 | Phase 2c merged (#229); Phase 3 written (§8, §7 Q5–Q7; Andy: "yes, write up Phase 3").             |
+| 2026-12-12 | #230 and #231 merged; Phase 3a built (`Projected-hosts-3a-openings-list`; Andy: "start Phase 3a"). |

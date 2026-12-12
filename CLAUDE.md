@@ -203,6 +203,12 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   laying out each storey's evidence: the plan is right or the elevation is right, kept on the plan window as
   `win.ruled` = { by, against: the elevation windows' "id@page" } (a retyped tag clears it; the sidebar says it).
   Escape writes the description without either, said at its top.
+  Every opening on its wall, whatever drew it, is one list (Phase 3a, `wallOpenings`, Andy 2026-12-12: OBJECTIVE
+  needs "the window defined within its host wall"): one entry per opening per storey, its facing, face line, `at`,
+  width, height, sill and head below its face's top in whole mm, its `source` (elevation | plan | both) and any
+  ruling, copied from the records the description writes once matched, before a typical plan or a matrix row
+  groups them. `openingsOnWalls(project)` returns it with `notWritten` (each refused opening, why) and `disputes`;
+  OBJECTIVE is to read it (3b).
 - `js/shared/window-schedule.mjs` — Take Off, Eh!'s window schedule (Andy 2026-12-12, TAKEOFF-PROJECTED-HOSTS
   Phase 2b), pure: typed in Project Data's "Window schedule" block from the architect's schedule, one row per tag
   { tag, width_m, height_m, sill_m }, kept as `scheduleData.windows` (ProjectStore get/setWindowSchedule). Lengths

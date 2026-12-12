@@ -553,6 +553,7 @@ export function toDescription(project, opts) {
       return largest;
     },
     gridLargest: gridLargest,
+    notWritten: [],
     asm: asm,
     missing: missing,
     asmRows: asmRows,
@@ -938,7 +939,9 @@ function zonesDescription(c) {
   }
   zoneOpenings(c, storeys, base, heightN, groundK < 0 ? 0 : groundK);
   // the windows placed on the plan, by their schedule rows; one an elevation also shows is one opening (Phase 2c)
-  var disputes = planOpenings(c, storeys, heightN);
+  var disputes = planWindows(c, storeys, heightN);
+  // every opening on its wall, as resolved, before the writer groups storeys and sills (Phase 3a)
+  var onWalls = wallOpenings(storeys, heightN);
   var nOpen = storeys.reduce(function (t, s) {
     return (
       t +
@@ -1569,8 +1572,75 @@ function zonesDescription(c) {
     plans: plans.length,
     zones: true,
     matrix: { entries: mx.entries.length, cells: mx.cells },
-    disputes: disputes
+    disputes: disputes,
+    openings: onWalls,
+    notWritten: c.notWritten
   };
+}
+
+/**
+ * Every opening on its wall (TAKEOFF-PROJECTED-HOSTS Phase 3, §8.2; Andy 2026-12-12: "the window defined within
+ * its host wall … it needs an area, fundamentally"), whatever drew it: an elevation's window or door, or a window
+ * placed on the plan, once the two are matched and ruled (2c). One entry per opening per storey, each storey its
+ * own resolution (the description writes a storey within 2 mm of the one below as its plan; the list keeps both).
+ * Every length a whole number of mm, the lattice's one form (ABCD-EXACTNESS §D.2):
+ *   { kind, storey (0 the lowest), zone ("{floor}01"…), facing (square to the sheet), ax (0: the face runs along
+ *     x), line (the face's line across ax), at [x, y], width_mm, height_mm, sill_mm (from its zone's floor),
+ *     head_mm (below the top of its face: its storey's top less its zone's step), square, ends [lo, hi] along ax,
+ *     face_mm (the face's length), fills (a curtain wall filling its face), source ("elevation" | "plan" | "both"),
+ *     elevation (its polygon's "id@page") / plan (the plan windows' "id@page"s), ruled ({ by } when the user ruled between them), label, unit,
+ *     family, preset, sheet }
+ * Read it with `openingsOnWalls`; what was not written is `notWritten` [{ src, what, why }], the unruled pairs
+ * `disputes`.
+ */
+function wallOpenings(storeys, heightN) {
+  var list = [];
+  storeys.forEach(function (s, k) {
+    s.zones.forEach(function (zn) {
+      zn.openings.forEach(function (o) {
+        var step = zn.step || 0;
+        list.push({
+          kind: o.kind || "window",
+          storey: k,
+          zone: zn.number,
+          facing: o.facing,
+          ax: o.ax,
+          line: o.at[1 - o.ax],
+          at: o.at.slice(),
+          width_mm: o.width,
+          height_mm: o.height,
+          sill_mm: o.sill,
+          head_mm: heightN[k] - step - o.sill - o.height,
+          square: o.square,
+          ends: o.ends.slice(),
+          face_mm: o.faceLen,
+          fills: !!o.fills,
+          source: o.plan ? "plan" : o.agrees ? "both" : "elevation",
+          elevation: o.plan ? (o.ruled && o.ruled.elevation) || null : o.src,
+          plan: o.plan ? [o.plan] : o.agrees ? o.agrees.slice() : o.ruled ? [o.ruled.plan] : null,
+          ruled: o.ruled ? o.ruled.by : null,
+          label: o.label,
+          unit: o.unit,
+          family: o.family,
+          preset: o.preset || "",
+          sheet: o.sheet
+        });
+      });
+    });
+  });
+  return list;
+}
+
+/**
+ * The openings on their walls, as the building description resolves them (Phase 3a): `toDescription`'s own
+ * resolution, so the description and OBJECTIVE read one list. Returns { openings, notWritten, disputes } or
+ * { refused } (a project the description refuses gives no list).
+ */
+export function openingsOnWalls(project, opts) {
+  var r = toDescription(project, opts || {});
+  if (r.refused) return { refused: r.refused };
+  if (!r.openings) return { refused: "no floors traced: the description writes the grid alone" };
+  return { openings: r.openings, notWritten: r.notWritten, disputes: r.disputes };
 }
 
 /**
@@ -1856,11 +1926,6 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
       " (" +
       (w.page.sheetId || "page " + w.page.pageNum) +
       ")";
-    var nrm = NORMAL[w.poly.facing];
-    if (!nrm) {
-      warn(wlabel + ": facing " + w.poly.facing + " is not a plan direction: its windows are not written");
-      return;
-    }
     var openings = (w.page.polygons || []).filter(function (o) {
       return (
         (o.type === "window" || o.type === "door") &&
@@ -1871,6 +1936,18 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
       );
     });
     if (!openings.length) return;
+    // an opening not written is named in the list's `notWritten` (Phase 3a), as the warning says it
+    var dropAll = function (why) {
+      openings.forEach(function (o) {
+        c.notWritten.push({ src: o.id + "@" + w.page.pageNum, what: (o.label || o.type) + " on " + wlabel, why: why });
+      });
+    };
+    var nrm = NORMAL[w.poly.facing];
+    if (!nrm) {
+      warn(wlabel + ": facing " + w.poly.facing + " is not a plan direction: its windows are not written");
+      dropAll("its view's facing " + w.poly.facing + " is not a plan direction");
+      return;
+    }
     var ax = nrm[0] ? 1 : 0; // the face runs along x (north, south) or y (east, west)
     var famM = ax === 0 ? c.alongM : c.acrossM;
     var famNames = ax === 0 ? c.F.alongNames : c.F.acrossNames;
@@ -1887,6 +1964,7 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
           openings.length +
           " opening(s) are not written (pull the grid on the elevation, its lines named as the plan's)"
       );
+      dropAll(anchor ? anchor.refused : "its sheet has no grid");
       return;
     }
     if (anchor.left)
@@ -1912,6 +1990,7 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
           openings.length +
           " opening(s) are not written"
       );
+      dropAll("a view frame without its view's level lines");
       return;
     }
     var bottom = w.poly.levels_m && w.poly.levels_m.length ? w.poly.levels_m[0] : base[groundK] * qu.m;
@@ -1970,8 +2049,10 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
       low.forEach(function (lv, j) {
         if (lv * qu.m <= z + qu.m) k = j;
       });
+      var src = o.id + "@" + w.page.pageNum;
       if (k < 0 || z >= (base[k] + heightN[k]) * qu.m) {
         warn(what + ": its sill is in no storey: not written");
+        c.notWritten.push({ src: src, what: what, why: "its sill is in no storey" });
         return;
       }
       var mid = anchor.at((ob.minx + ob.maxx) / 2);
@@ -2028,6 +2109,11 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
       });
       if (!best) {
         warn(what + ": storey " + (k + 1) + "'s floor has no " + w.poly.facing + " face under it: not written");
+        c.notWritten.push({
+          src: src,
+          what: what,
+          why: "storey " + (k + 1) + "'s floor has no " + w.poly.facing + " face under it"
+        });
         return;
       }
       var at = [0, 0];
@@ -2047,7 +2133,10 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
       };
       if (door) rec.kind = "door";
       // its source, for a plan window's match and its ruling (Phase 2c): not written
-      rec.src = o.id + "@" + w.page.pageNum;
+      rec.src = src;
+      // for the list of openings on their walls (Phase 3a): a "same size as…" copy's family, its face's length
+      rec.family = o.same_as || o.id;
+      rec.faceLen = Math.round(best.len / qu.m);
       // for the matrix: the unit's name (the tag less its storey), its face
       // (square or not, and its ends along the line, in quanta), where it was read
       rec.unit = (o.label || (door ? "door" : "window")).replace(/\s*\([^)]*\)\s*$/, "") || (door ? "door" : "window");
@@ -2115,7 +2204,7 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
  * "elevation", against: [the elevation windows' "id@page"] }. Unruled, neither is written, and said.
  * Returns the disputes still unruled: [{ page, id, tag, sheet, k, plan: rec, elevation: rec }].
  */
-function planOpenings(c, storeys, heightN) {
+function planWindows(c, storeys, heightN) {
   var qu = c.qu;
   var warn = c.warn;
   var snapN = c.snapN;
@@ -2130,14 +2219,20 @@ function planOpenings(c, storeys, heightN) {
       var tag = (p.win && p.win.tag) || null;
       var what = (tag || p.label || "a window") + " (" + sheet + ", on the plan)";
       var upm = page.calibration && page.calibration.pdfUnitsPerMetre;
+      var src = p.id + "@" + page.pageNum;
+      var drop = function (why) {
+        c.notWritten.push({ src: src, what: what, why: why });
+      };
       if (!upm) {
         warn(what + ": its sheet has no scale: not written");
+        drop("its sheet has no scale");
         return;
       }
       var jambs = Math.hypot(p.vertices[1].x - p.vertices[0].x, p.vertices[1].y - p.vertices[0].y) / upm;
       var chk = checkWindow(schedule, tag, jambs);
       if (chk.state !== "ok" && chk.state !== "width") {
         warn(what + ": " + chk.said + ": not written");
+        drop(chk.said);
         return;
       }
       if (chk.state === "width") warn(what + ": " + chk.said + ": written at the schedule's width");
@@ -2151,6 +2246,7 @@ function planOpenings(c, storeys, heightN) {
       });
       if (!hits.length) {
         warn(what + ": its floor is no storey's traced floor: not written");
+        drop("its floor is no storey's traced floor");
         return;
       }
       var fl = hits[0].zn.fl;
@@ -2176,6 +2272,7 @@ function planOpenings(c, storeys, heightN) {
             sayFine((e ? e.off : 0) * qu.m, qu) +
             " off its floor's edge as written: not written (move it onto the edge)"
         );
+        drop("it stands " + sayFine((e ? e.off : 0) * qu.m, qu) + " off its floor's edge as written");
         return;
       }
       var nrm = Math.abs(e.d[1]) > Math.abs(e.d[0]) ? [Math.sign(e.d[1]), 0] : [0, Math.sign(-e.d[0])];
@@ -2208,7 +2305,9 @@ function planOpenings(c, storeys, heightN) {
           // one matrix entry for a tag across the plan sheets (A203's storeys and A204's): the note says where
           sheet: "the plans",
           preset: "",
-          plan: p.id + "@" + page.pageNum,
+          plan: src,
+          family: "tag " + tag,
+          faceLen: Math.round(Math.hypot(e.d[0], e.d[1])),
           label: tag + " on " + sheet + "'s plan"
         };
         if (zn.step) rec.stepped = true;
@@ -2248,12 +2347,17 @@ function planOpenings(c, storeys, heightN) {
           Math.abs(o.height - rec.height) <= REACH;
         if (same) {
           o.note += "; the plan's " + tag + " agrees";
+          o.agrees = (o.agrees || []).concat(src);
           return;
         }
         var by = ruled && (ruled.against || []).indexOf(o.src) >= 0 ? ruled.by : null;
-        if (by === "elevation") return;
+        if (by === "elevation") {
+          o.ruled = { by: "elevation", plan: src };
+          return;
+        }
         twin.z.openings.splice(twin.z.openings.indexOf(o), 1);
         if (by === "plan") {
+          rec.ruled = { by: "plan", elevation: o.src };
           zn.openings.push(rec);
           return;
         }
