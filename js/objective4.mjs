@@ -874,7 +874,7 @@ function renderEnvelopePlan(row) {
     })
     .join("");
   const coarse = plan.coarseOffered
-    ? `<label class="bw-pdf-import-group"><input type="checkbox" id="bw-env-coarse" ${plan.coarse ? "checked" : ""} /> Group by size only: one row per facing and size, the height below the top of the wall dropped (S11 has ${PdfBridge.S11_ROWS.window} window and ${PdfBridge.S11_ROWS.door} door rows)</label>`
+    ? `<label class="bw-pdf-import-group"><input type="checkbox" id="bw-env-coarse" ${plan.coarse ? "checked" : ""} /> Group by size only: one row per facing and size, the height below the top of its face dropped (S11 has ${PdfBridge.S11_ROWS.window} window and ${PdfBridge.S11_ROWS.door} door rows)</label>`
     : "";
   if (!qs && !coarse) return "";
   return `<div class="bw-pdf-import-envplan">${qs}${coarse}</div>`;
