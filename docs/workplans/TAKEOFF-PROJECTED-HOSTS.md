@@ -22,9 +22,10 @@
   written, their `[assemblies]` rows with the library's names), both kept (the elevation's numbers, the schedule's
   product), a product the library lacks (said; in node without the library, written unsaid); WebKit on Florence
   A203: the dropdown's 9 windows, the pick stored and said, the sidebar, an unknown product shown, the export.
-- **Open (Andy)**: the product reaches only the windows placed on the plan and their elevation twins; an
-  elevation's window of the same tag with no plan twin (Florence's L4 W1 / W2, the ground storey's) stays without
-  one, so one tag can be two matrix entries.
+- **Every window of its tag** (Andy 2026-12-12: "yes, apply it to every window of the tag"): an elevation's window
+  takes its tag's product by its label less the storey in brackets ("W1 (L2)" is W1). Florence with a schedule row
+  for W2 alone: all 12 W2 take it, written on 5 entries and rows; "W2 size, louvre / mech grille", a label that is
+  not its tag, takes none.
 
 ### Phase 3b (merged, #234)
 

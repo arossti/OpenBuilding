@@ -30,7 +30,7 @@ import { namesLines } from "./grid-tool.mjs";
 import { productOf } from "./door-plan.mjs";
 import { pitchOf, pitchLabel, degreesRefusal } from "./shared/pitch.mjs";
 import { storeyLevels, viewLevels } from "./shared/level-lines.mjs";
-import { tidySchedule, checkWindow } from "./shared/window-schedule.mjs";
+import { tidySchedule, checkWindow, rowOf } from "./shared/window-schedule.mjs";
 
 var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var INCH = 0.0254;
@@ -2400,6 +2400,18 @@ function planWindows(c, storeys, heightN) {
             (k + 1) +
             " and disagree: neither is written until it is ruled on (Export asks)"
         );
+      });
+    });
+  });
+  // a schedule row's product is its tag's (Andy 2026-12-12: "apply it to every window of the tag"): an elevation's
+  // window takes its tag's row by its unit (its label less the storey in brackets: "W1 (L2)" is W1); a curtain
+  // wall is a wall assembly, never a product; a window whose label names no row takes none
+  storeys.forEach(function (st) {
+    st.zones.forEach(function (zn) {
+      zn.openings.forEach(function (o) {
+        if (o.product || o.preset || o.kind === "door") return;
+        var row = rowOf(schedule, o.unit);
+        if (row && row.product) o.product = row.product;
       });
     });
   });
