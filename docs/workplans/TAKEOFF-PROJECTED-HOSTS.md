@@ -22,13 +22,24 @@
   jamb lines), tagged by the box and retyped in the list (W3 → F1.A), one untagged and said, Escape after one jamb,
   a node stretched to 3342 mm, ⌘Z back to 1681 and ⇧⌘Z to 3342 in the store, the description naming both.
 
+### OBJECTIVE's walls are contiguous (Andy 2026-12-12, after #225)
+
+_"the 'wall area' per level OBJECTIVE consumes must include its floor, the area its floor occupies, as OBJECTIVE
+considers a 'ONE ZONE' model and so the wall that may consist of multiple stories, must be contiguous (with
+projected or overhanging floors notwithstanding, literally) - so no horizontal gaps between levels for tehse
+walls"_. Each face is counted its storey's whole height, level to level, whatever its zone's step
+(`facesBehind`, branch `Objective-walls-contiguous`). Florence, against main before #225: North 620.86, East
+366.82, South 620.86 unchanged; West 332.31 → 366.82 m² (the 0.6 m band the West host had clipped under the
+raised zone). Christin: unchanged. Hosts and frames read the same walls. Open: a zone stepped DOWN (Florence's
+lower lobby, −1.4 m) still counts its storey's height from the storey's level; the band below it is mostly below
+grade (S11 `d_94`, basement walls?), for Andy to rule.
+
 ### Phase 1d (merged, #225)
 
 - **What landed in 1d** (`js/objective/inside-faces.mjs`, `pdf-bridge-import.mjs`): OBJECTIVE reads a view frame
   as it reads a host, and a view's level lines as the description does (`readWall` → `viewLevels`). Each facing's
-  wall is every inside face of that facing, from its zone's floor (a stepped-up zone's walls are the shorter; a
-  stepped-down one keeps its storey's height, as before) to its storey's top, never clipped by a host's height:
-  the view only says which face is shown. `eh_` is a window's head below the top of the face it stands on (its
+  wall is every inside face of that facing, never clipped by a host's height: the view only says which face is
+  shown. (#225 also started a raised zone's walls at its raised floor; Andy ruled that out the same day, below.) `eh_` is a window's head below the top of the face it stands on (its
   sill's storey's top, `headBelowFace`), not below a host's top edge (§7 Q3). A frame its grid cannot place, or
   without the floors' Levels, is named and not read; a frame's opening without a level line, or whose sill is in
   no storey, likewise. A host's opening whose sill is in no storey keeps its head from the host's top edge, said.
@@ -259,11 +270,12 @@ Answered 2026-12-11: _"yes to all four"_.
 
 ## Appendix — Changelog
 
-| Date       | Change                                                                                 |
-| ---------- | -------------------------------------------------------------------------------------- |
-| 2026-12-11 | Workplan written (Andy: "write the workplan for projected hosts").                     |
-| 2026-12-11 | §7 answered; the arbitration rule (§3.2, §4.3); Phase 1a built (`Takeoff-level-line`). |
-| 2026-12-11 | Phase 1a merged (#222); Phase 1b built (`Takeoff-projected-faces`).                    |
-| 2026-12-11 | Phase 1b merged (#223); Phase 1c built (`Takeoff-view-frame`).                         |
-| 2026-12-12 | Phase 1c merged (#224); Phase 1d built (`Takeoff-objective-frames`).                   |
-| 2026-12-12 | Phase 1d merged (#225); Phase 2a built (`Takeoff-plan-window`).                        |
+| Date       | Change                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------ |
+| 2026-12-11 | Workplan written (Andy: "write the workplan for projected hosts").                         |
+| 2026-12-11 | §7 answered; the arbitration rule (§3.2, §4.3); Phase 1a built (`Takeoff-level-line`).     |
+| 2026-12-11 | Phase 1a merged (#222); Phase 1b built (`Takeoff-projected-faces`).                        |
+| 2026-12-11 | Phase 1b merged (#223); Phase 1c built (`Takeoff-view-frame`).                             |
+| 2026-12-12 | Phase 1c merged (#224); Phase 1d built (`Takeoff-objective-frames`).                       |
+| 2026-12-12 | Phase 1d merged (#225); Phase 2a built (`Takeoff-plan-window`).                            |
+| 2026-12-12 | Phase 2a merged (#226); OBJECTIVE's walls contiguous (Andy), `Objective-walls-contiguous`. |

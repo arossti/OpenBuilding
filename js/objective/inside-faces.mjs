@@ -235,7 +235,7 @@ export function exposedFloors(st) {
 // A storey's ring edges, each with its facing (counter-clockwise: the outside
 // is right of travel; the nearest plan direction) and its span on that
 // facing's axis (the frame's x for North / South, y for East / West).
-// Each with its zone's step (#217): a zone's walls rise from its floor.
+// Each with its zone's step (#217), for a reader that needs it; OBJECTIVE's walls do not (facesBehind).
 function* faceEdges(s) {
   const zones = s.zones && s.zones.length ? s.zones : s.rings.map((ring) => ({ ring, step: 0 }));
   for (const { ring: r, step } of zones)
@@ -368,10 +368,12 @@ export function facesBehind(st, walls) {
   st.storeys.forEach((s, k) => {
     if (k < st.ground) return; // below grade: the basement walls, d_94
     const z1 = s.level + s.height;
-    for (const { facing, lo, hi, len, step } of faceEdges(s)) {
-      // a face rises from its zone's floor to the storey's top, never more than the storey's height (a zone
-      // stepped down keeps the storey's height, as before; one stepped up is the shorter)
-      const z0 = s.level + Math.max(0, step);
+    for (const { facing, lo, hi, len } of faceEdges(s)) {
+      // every face its storey's whole height, level to level, its floor's edge included: OBJECTIVE is one zone, so
+      // a facing's wall is contiguous from the lowest floor to the roof, with no gap between levels, whatever a
+      // zone's step (Andy 2026-12-12: "the 'wall area' per level OBJECTIVE consumes must include its floor, the
+      // area its floor occupies, as OBJECTIVE considers a 'ONE ZONE' model … so no horizontal gaps between levels")
+      const z0 = s.level;
       let best = null;
       for (const rw of read) {
         if (rw.facing !== facing) continue;

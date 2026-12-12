@@ -254,9 +254,10 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   (`OBC_Stamp_Image`, a PNG of at most 400 px a side), carried in the CSV as `obc.stamp`, and a question before removal.
 - `js/objective/*.mjs` — `pdf-bridge-import.mjs` (Trust / Trust + Verify: the model on screen, Target or Reference;
   facings turned to the compass by Take Off's North Arrow parameter, the description stays square to the sheet; with
-  the floors' Levels each facing's wall is every inside face of that facing, each from its zone's floor to its
-  storey's top (a stepped-down zone kept to its storey's height), whatever view shows it, never clipped by a host's
-  height; a window's `eh_` is its head below the top of the face it stands on, its storey's top; Andy 2026-12-11,
+  the floors' Levels each facing's wall is every inside face of that facing, each its storey's whole height, level
+  to level, its floor's edge included, whatever its zone's step: one zone, so the wall is contiguous from the
+  lowest floor to the roof (Andy 2026-12-12: "no horizontal gaps between levels"), whatever view shows it, never
+  clipped by a host's height; a window's `eh_` is its head below the top of the face it stands on, its storey's top; Andy 2026-12-11,
   docs/workplans/TAKEOFF-PROJECTED-HOSTS.md Phase 1d) and `reference-data.mjs` (S23 Glossary), and `ashrae140-notes.mjs` (S22 ASHRAE 140: notes, and links that open a field in its own section, Andy 2026-12-11).
 - `js/objective-builders.mjs` — the Builders inside OBJECTIVE: S11's row IDs open the Assembly Builder in a popup;
   Apply Selected writes the row's RSI (roadmap §10).
