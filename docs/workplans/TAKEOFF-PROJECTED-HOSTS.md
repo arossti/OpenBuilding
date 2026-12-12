@@ -7,10 +7,22 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-11 night (Phase 1b, the projected faces)
+### Status as of 2026-12-11 night (Phase 1c, the view frame)
 
-- **Branch / PR**: `Takeoff-projected-faces` (Phase 1b). Phase 1a (level lines and their arbitration): #222,
-  merged. The workplan itself: #221, merged.
+- **Branch / PR**: `Takeoff-view-frame` (Phase 1c). Phase 1b (the faces drawn): #223, merged. Phase 1a (level
+  lines and their arbitration): #222, merged. The workplan itself: #221, merged.
+- **What landed in 1c**: the tag View frame (elevation), `elevation_view`: a facing and a Preset, no area (the
+  sidebar and the summary say "view frame"; never in the Net Total). `viewLevels` (`js/shared/level-lines.mjs`)
+  gives a view its vertical from its level lines, shared by the description and the overlay. The description
+  (`zoneOpenings`) reads a view's openings by its level lines, else a host's bottom edge as before; a frame with
+  none is refused by name, and a host whose edge stands more than 2 quanta off its Level by the line is said
+  (§3.5). Only a host is held to the plan (#219). `isView` (description-export) is the one test of a view.
+  OBJECTIVE names a frame in its import report and does not read it (Phase 1d).
+- **Checks**: every saved project (Florence's levels-on-the-lattice file and four scratch copies, Christin's five)
+  writes byte for byte as main; with level lines drawn at each host's datum, byte for byte; with every host
+  retagged as a frame on its own outline, byte for byte less the #219 warnings. Frames drawn 1 m loose move three
+  of Florence's A401 openings and four matrix columns by 1 mm: the wider North frame takes in grid line 9, which
+  the East host's overlap had kept out of its fit. Christin with loose frames: byte for byte less #219.
 - **What landed in 1b**: `js/projected-faces.mjs` (pure): for each traced host with a facing, the zone faces of
   that facing within its span, each from its zone's floor to its storey's top, solid where no face stands further
   out, dashed where one does, and the parapet band over the top storey's solid faces. Horizontally the view's own
@@ -53,7 +65,7 @@
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 1c: the view frame replaces the host; openings land on the projected faces; old hosts read as frames (§3.1, §3.4, §3.5).
+Phase 1d: OBJECTIVE reads frames (faces from the frames, not clipped by a host's height) and `eh_` to the face's top (§3.6): a calculated value moves, so Andy's understanding first, with `h_10` / `k_10` tabulated before and after.
 
 ---
 
@@ -217,3 +229,4 @@ Answered 2026-12-11: _"yes to all four"_.
 | 2026-12-11 | Workplan written (Andy: "write the workplan for projected hosts").                     |
 | 2026-12-11 | §7 answered; the arbitration rule (§3.2, §4.3); Phase 1a built (`Takeoff-level-line`). |
 | 2026-12-11 | Phase 1a merged (#222); Phase 1b built (`Takeoff-projected-faces`).                    |
+| 2026-12-11 | Phase 1b merged (#223); Phase 1c built (`Takeoff-view-frame`).                         |

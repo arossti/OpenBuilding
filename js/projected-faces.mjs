@@ -1,20 +1,20 @@
 // projected-faces.mjs
 // The plan's walls drawn on an elevation (docs/workplans/TAKEOFF-PROJECTED-HOSTS.md, Phase 1b; Andy 2026-12-11:
 // "a plan, extruded … should result in a byte-identical wall … Windows then map to these same walls via projective
-// geometry"). For each view on an elevation sheet (for now each traced host, read as the view's frame: its facing,
+// geometry"). For each view on an elevation sheet (a view frame, Phase 1c, or a traced host read as one: its facing,
 // and which grid lines are its own), each storey's zone faces of that facing, from the zone's floor (its step
 // included) to the storey's top, are mapped onto the page: along the face by the view's grid (description-export's
-// anchor, inverted), up it by the view's level lines (Phase 1a), else by the host's bottom edge and its Level. The
+// anchor, inverted), up it by the view's level lines (Phase 1a), else by a host's bottom edge and its Level (a
+// frame, drawn loosely, has no level of its own: without a level line it is refused). The
 // face nearest the viewer is solid, a recessed one dashed. The openings inside the view are checked against the
 // faces: one whose centre is on no face is named. Pure: no DOM, so node can check it.
 
-import { namedAnchor, sheetAnchor } from "./description-export.mjs";
+import { namedAnchor, sheetAnchor, isView } from "./description-export.mjs";
 import { storeysOf } from "./objective/inside-faces.mjs";
-import { storeyLevels, storeyAt, checkLevels, ruledOn } from "./shared/level-lines.mjs";
+import { storeyLevels, viewLevels } from "./shared/level-lines.mjs";
 
 var NORMAL = { North: [0, 1], South: [0, -1], East: [1, 0], West: [-1, 0] };
 var VIEW_REACH = 2; // metres: a face this far past the view's own span still belongs to it
-var LEVEL_REACH = 1.5; // metres: a level line this far above or below a view's frame belongs to it
 
 /**
  * → { views: [{ label, facing, datum (how its levels were read), faces: [{ x0, x1, y0, y1, solid, storey, zone }],
@@ -40,30 +40,24 @@ export function projectedFaces(project, pageNum) {
       (p.type || "area") === "area" &&
       p.facing &&
       NORMAL[p.facing] &&
-      (p.component === "wall_exterior" || (!p.component && page.classification === "elevation")) &&
+      isView(p, page) &&
       p.vertices &&
       p.vertices.length >= 3
     );
   });
-  if (!hosts.length) return { refused: "no view on this sheet: trace its wall (its facing set) to frame it" };
-  var levelLines = ((page.grid && page.grid.lines) || []).filter(function (l) {
-    return l.fam === "lvl";
-  });
+  if (!hosts.length)
+    return { refused: "no view on this sheet: frame it (View frame, its facing set) or trace its wall" };
+  var lines = (page.grid && page.grid.lines) || [];
   var storeys = storeyLevels(project);
-  var chk = checkLevels(levelLines, upm, storeys);
-  var badLine = {};
-  chk.pairs.forEach(function (p) {
-    if (!p.agree && !ruledOn(p)) badLine[p.upper.pos] = badLine[p.lower.pos] = true;
-  });
   var parapetM = params.param_parapet_height_m > 0 ? params.param_parapet_height_m : 0;
   return {
     views: hosts.map(function (h) {
-      return viewFaces(page, upm, st, h, levelLines, storeys, badLine, parapetM);
+      return viewFaces(page, upm, st, h, lines, storeys, parapetM);
     })
   };
 }
 
-function viewFaces(page, upm, st, host, levelLines, storeys, badLine, parapetM) {
+function viewFaces(page, upm, st, host, lines, storeys, parapetM) {
   var F = st.F;
   var facing = host.facing;
   var nrm = NORMAL[facing];
@@ -75,7 +69,16 @@ function viewFaces(page, upm, st, host, levelLines, storeys, badLine, parapetM) 
   var famNames = ax === 0 ? F.alongNames : F.acrossNames;
   var fromInside = page.classification === "section";
   var lowLeft = (facing === "South" || facing === "East") !== fromInside;
-  var view = { label: host.label || "a wall", facing: facing, faces: [], parapet: [], openings: 0, off: [] };
+  var frame = host.component === "elevation_view";
+  var view = {
+    label: host.label || (frame ? "a view frame" : "a wall"),
+    facing: facing,
+    frame: frame,
+    faces: [],
+    parapet: [],
+    openings: 0,
+    off: []
+  };
   var anchor = namedAnchor(page, upm, famM, famNames, lowLeft, host) || sheetAnchor(page, upm, famM, lowLeft);
   if (!anchor || anchor.refused) {
     view.refused = anchor ? anchor.refused : "its sheet has no grid";
@@ -90,26 +93,16 @@ function viewFaces(page, upm, st, host, levelLines, storeys, badLine, parapetM) 
   var span = [anchor.at(Math.min.apply(null, xs)), anchor.at(Math.max.apply(null, xs))].sort(function (a, b) {
     return a - b;
   });
-  // the vertical: the view's level lines (named, not left unruled), else the host's bottom edge and its Level
-  var top = Math.min.apply(null, ys);
+  // the vertical: the view's level lines (named, not left unruled), else a host's bottom edge and its Level
   var foot = Math.max.apply(null, ys);
-  var mine = levelLines.filter(function (l) {
-    return (
-      l.pos >= top - LEVEL_REACH * upm &&
-      l.pos <= foot + LEVEL_REACH * upm &&
-      storeyAt(storeys, l.level_m) &&
-      !badLine[l.pos]
-    );
-  });
+  var lv = viewLevels(lines, upm, storeys, Math.min.apply(null, ys), foot);
   var yOf;
-  if (mine.length) {
-    var datum = mine.reduce(function (a, b) {
-      return b.level_m < a.level_m ? b : a;
-    });
-    yOf = function (z) {
-      return datum.pos - (z - datum.level_m) * upm;
-    };
-    view.datum = "level line " + storeyAt(storeys, datum.level_m).name;
+  if (lv) {
+    yOf = lv.yOf;
+    view.datum = "level line " + lv.name;
+  } else if (frame) {
+    view.refused = "a view frame is placed by its view's level lines and it has none";
+    return view;
   } else {
     var bottom = host.levels_m && host.levels_m.length ? host.levels_m[0] : st.storeys[st.ground].level;
     yOf = function (z) {

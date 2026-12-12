@@ -983,6 +983,9 @@ var COMPONENT_OPTIONS = {
     // Elevation sheets — surface-area tags
     { value: "wall_exterior", label: "Wall — exterior (elevation)" },
     { value: "wall_party", label: "Wall — party / demising (elevation)" },
+    // Andy 2026-12-11 (docs/workplans/TAKEOFF-PROJECTED-HOSTS.md Phase 1c): drawn loosely round one view, it says
+    // the view's facing, Preset and which openings are its own; the plan's faces are the wall. No area of its own.
+    { value: "elevation_view", label: "View frame (elevation)" },
     // Plan sheets — area tags
     { value: "slab_foundation", label: "Slab — foundation (plan)" },
     { value: "slab_above_grade", label: "Slab — above-grade (plan)" },
@@ -1011,6 +1014,7 @@ var COMPONENT_OPTIONS = {
 // material spec from the consuming tab, not from the polygon.
 var ASSEMBLY_COMPONENTS = {
   wall_exterior: true,
+  elevation_view: true,
   wall_party: true,
   wall_interior: true,
   exterior_perimeter: true
@@ -3459,7 +3463,10 @@ function _updateMeasurements() {
         wm.label +
         netSuffix +
         "</td>";
-      if (hasScale && wallNetM2 !== null) {
+      if (allPolys[wall.polyIdx] && allPolys[wall.polyIdx].component === "elevation_view") {
+        // a view frame has no area of its own (Phase 1c): never in the Net Total
+        html += "<td class='num' colspan='2'>view frame</td>";
+      } else if (hasScale && wallNetM2 !== null) {
         html += "<td class='num'>" + wallNetM2.toFixed(2) + "</td>";
         html += "<td class='num'>" + wallNetFt2.toFixed(2) + "</td>";
         netTotalM2 += wallNetM2;
@@ -4581,7 +4588,7 @@ function _presetOptionsFor(component) {
       return a.cls === cls && (!exposure || a.exposure === exposure);
     });
   };
-  if (component === "wall_exterior") return pick("Wall", "outside");
+  if (component === "wall_exterior" || component === "elevation_view") return pick("Wall", "outside");
   // interior walls are filed "adiabatic" (Wi) in the library: there is no "inside"
   if (component === "wall_interior") return pick("Wall", "adiabatic");
   if (component === "wall_party") return pick("Wall");
@@ -4827,11 +4834,18 @@ function _renderSummaryTable() {
       // Facing is offered on any sheet (Andy 2026-12-03: a wall traced on a
       // wall SECTION must take a facing too). Only a polygon tagged as
       // something other than an exterior wall (a slab, a roof...) has none.
-      var takesFacing = !wm.component || wm.component === "wall_exterior" || wm.component === "roof_gable";
+      var takesFacing =
+        !wm.component ||
+        wm.component === "wall_exterior" ||
+        wm.component === "elevation_view" ||
+        wm.component === "roof_gable";
       if (isFloor(allPolys[wall.polyIdx])) html += _renderTopFloorCell(wall.polyIdx, pageNum, top);
       else html += _renderFacingSelect(wall.polyIdx, pageNum, wm.facing, takesFacing);
       html += _renderPresetSelect(wm.component, wall.polyIdx, pageNum, wm.assembly_preset, allPolys[wall.polyIdx]);
-      if (wm.areaM2 !== null) {
+      if (wm.component === "elevation_view") {
+        // a frame has no area: the plan's faces behind it are the wall
+        html += "<td class='num' colspan='4'>view frame</td>";
+      } else if (wm.areaM2 !== null) {
         html += "<td class='num'>" + wm.areaM2.toFixed(2) + "</td>";
         html += "<td class='num'>" + wallNetM2.toFixed(2) + "</td>";
         html += "<td class='num'>" + wm.areaFt2.toFixed(2) + "</td>";
@@ -4840,7 +4854,10 @@ function _renderSummaryTable() {
         html += "<td class='num' colspan='4'>\u2014</td>";
       }
       // an exterior wall on an elevation or section: the level of its bottom edge
-      var wallLevel = takesFacing && (page.classification === "elevation" || page.classification === "section");
+      var wallLevel =
+        takesFacing &&
+        wm.component !== "elevation_view" &&
+        (page.classification === "elevation" || page.classification === "section");
       if (isFloor(allPolys[wall.polyIdx]) || wm.component === "roof_plan" || wallLevel)
         html += _renderLevelsInput(allPolys[wall.polyIdx], wall.polyIdx, pageNum);
       else html += _renderDepthInput(wm.component, wall.polyIdx, pageNum, wm.depth_m);
@@ -5074,8 +5091,12 @@ function _renderSummaryTable() {
       PolygonTool.setComponent(pg, idx, this.value);
       ProjectStore.savePolygons(pg, PolygonTool.getPolygons(pg));
       _renderSummaryTable();
-      if (pg === _currentPage) _refreshMeasurements();
       setStatus("Tag updated", "ready");
+      if (pg === _currentPage) {
+        _refreshMeasurements();
+        // a host retagged as a view frame (or back) changes the plan's walls drawn over it, and their status
+        Viewer.requestRedraw();
+      }
     });
   }
 
