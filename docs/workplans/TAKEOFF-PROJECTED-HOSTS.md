@@ -7,10 +7,32 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-11 night (Phase 1c, the view frame)
+### Status as of 2026-12-12 (Phase 1d, OBJECTIVE reads the views)
 
-- **Branch / PR**: `Takeoff-view-frame` (Phase 1c). Phase 1b (the faces drawn): #223, merged. Phase 1a (level
-  lines and their arbitration): #222, merged. The workplan itself: #221, merged.
+- **Branch / PR**: `Takeoff-objective-frames` (Phase 1d). Phase 1c (the view frame): #224, merged. 1b: #223, 1a:
+  #222, the workplan: #221, all merged.
+- **What landed in 1d** (`js/objective/inside-faces.mjs`, `pdf-bridge-import.mjs`): OBJECTIVE reads a view frame
+  as it reads a host, and a view's level lines as the description does (`readWall` → `viewLevels`). Each facing's
+  wall is every inside face of that facing, from its zone's floor (a stepped-up zone's walls are the shorter; a
+  stepped-down one keeps its storey's height, as before) to its storey's top, never clipped by a host's height:
+  the view only says which face is shown. `eh_` is a window's head below the top of the face it stands on (its
+  sill's storey's top, `headBelowFace`), not below a host's top edge (§7 Q3). A frame its grid cannot place, or
+  without the floors' Levels, is named and not read; a frame's opening without a level line, or whose sill is in
+  no storey, likewise. A host's opening whose sill is in no storey keeps its head from the host's top edge, said.
+- **What moves** (Trust into OBJECTIVE's default case, main → branch):
+  - Florence's walls: North 620.86 → 617.30, East 366.82 → 355.32, South 620.86 → 617.30, West 332.31 → 355.32
+    m². The zone raised 0.6 m on L1 had been counted at the full storey height (N, E, S), and the West host,
+    drawn from that zone's floor, clipped the other L1 zones' west faces by 0.6 m.
+  - Christin's walls: unchanged.
+  - `eh_`: Florence's L1 window 6.68 m (below the four-storey host's top) → 0.67 m (below its storey's top).
+    Christin had no `eh_` (its rows were grouped by size only); its heads now agree storey by storey, so its rows
+    keep them: 0.65 and 0.75 m. Florence's window rows 39 → 19, Christin's 21 → 27.
+  - `h_10` / `k_10` after Trust: Florence 67.7 / 35.8 on both, Christin 67.8 / 30.4 on both (the import clears
+    `ed_`, so `eh_` counts only once a depth is typed). The case studies: parity ALL MATCH (no `src/` change).
+- **Frames and hosts agree**: hosts retagged as frames 1 m loose, with level lines at their datum, read the same
+  walls, rows and heads as the hosts on nine of ten files; on the oldest Florence copy (no stepped lobby) the
+  lobby's eight windows, their sills in no storey, are refused by name through a frame and kept through a host.
+
 - **What landed in 1c**: the tag View frame (elevation), `elevation_view`: a facing and a Preset, no area (the
   sidebar and the summary say "view frame"; never in the Net Total). `viewLevels` (`js/shared/level-lines.mjs`)
   gives a view its vertical from its level lines, shared by the description and the overlay. The description
@@ -65,7 +87,7 @@
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 1d: OBJECTIVE reads frames (faces from the frames, not clipped by a host's height) and `eh_` to the face's top (§3.6): a calculated value moves, so Andy's understanding first, with `h_10` / `k_10` tabulated before and after.
+Phase 2a: the plan window tool (§4.1), on Andy's word.
 
 ---
 
@@ -230,3 +252,4 @@ Answered 2026-12-11: _"yes to all four"_.
 | 2026-12-11 | §7 answered; the arbitration rule (§3.2, §4.3); Phase 1a built (`Takeoff-level-line`). |
 | 2026-12-11 | Phase 1a merged (#222); Phase 1b built (`Takeoff-projected-faces`).                    |
 | 2026-12-11 | Phase 1b merged (#223); Phase 1c built (`Takeoff-view-frame`).                         |
+| 2026-12-12 | Phase 1c merged (#224); Phase 1d built (`Takeoff-objective-frames`).                   |

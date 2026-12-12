@@ -10,11 +10,16 @@
 // - walls: each faced exterior wall on an elevation takes the inside faces it
 //   shows (its facing, its span on its sheet's grid, its storeys); a face no
 //   elevation shows (a party wall) is counted apart (`unshown`), and the
-//   bridge writes it as its facing's wall (Andy 2026-12-06).
+//   bridge writes it as its facing's wall (Andy 2026-12-06). A view frame
+//   (Take Off's `elevation_view`, docs/workplans/TAKEOFF-PROJECTED-HOSTS.md
+//   Phase 1d) shows every storey's faces in its span: it is drawn loosely, so
+//   it clips nothing. Up the face: the view's level lines, else a host's
+//   bottom edge at its Level, as the building description reads them.
 // Floors without levels: null, and the bridge keeps its older readings.
 // Pure: no DOM, so node can check it.
 
 import { frameOf, namedAnchor, sheetAnchor, levelHeights, roofLevelOf, groundStorey } from "../description-export.mjs";
+import { storeyLevels, viewLevels } from "../shared/level-lines.mjs";
 
 const FLOORS = ["slab_foundation", "slab_above_grade"];
 const NORMAL = { North: [0, 1], South: [0, -1], East: [1, 0], West: [-1, 0] };
@@ -173,7 +178,8 @@ export function storeysOf(projectJson, params = {}) {
     storeys.map((s) => s.component),
     Number(params.param_basement_height_m) || 0
   );
-  return { storeys, F, ground: ground < 0 ? 0 : ground, warnings };
+  // the storeys a level line can name (Take Off's level lines carry their storey's level)
+  return { storeys, F, ground: ground < 0 ? 0 : ground, warnings, levels: storeyLevels(projectJson) };
 }
 
 /** Each storey's top with no storey over it: [{ storey k, area }], the top storey whole. */
@@ -229,8 +235,10 @@ export function exposedFloors(st) {
 // A storey's ring edges, each with its facing (counter-clockwise: the outside
 // is right of travel; the nearest plan direction) and its span on that
 // facing's axis (the frame's x for North / South, y for East / West).
+// Each with its zone's step (#217): a zone's walls rise from its floor.
 function* faceEdges(s) {
-  for (const r of s.rings)
+  const zones = s.zones && s.zones.length ? s.zones : s.rings.map((ring) => ({ ring, step: 0 }));
+  for (const { ring: r, step } of zones)
     for (let i = 0; i < r.length; i++) {
       const a = r[i];
       const b = r[(i + 1) % r.length];
@@ -242,13 +250,16 @@ function* faceEdges(s) {
       const ny = -dx / len;
       const facing = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? "East" : "West") : ny > 0 ? "North" : "South";
       const ax = facing === "North" || facing === "South" ? "x" : "y";
-      yield { facing, lo: Math.min(a[ax], b[ax]), hi: Math.max(a[ax], b[ax]), len };
+      yield { facing, lo: Math.min(a[ax], b[ax]), hi: Math.max(a[ax], b[ax]), len, step: step || 0 };
     }
 }
 
-// A faced wall read on its sheet's grid: its span along its facing's axis (m,
-// the frame's), its bottom (its Level, blank: the ground storey's) and top, and
-// the anchor that placed it; null when the sheet's grid does not place it.
+// A view read on its sheet's grid: its span along its facing's axis (m, the
+// frame's), its bottom and top (m), `zOf` (a page y to a level, m) and the
+// anchor that placed it; null when the sheet's grid does not place it. Up the
+// face: the view's level lines (Take Off's `viewLevels`), else a host's bottom
+// edge at its Level (blank: the ground storey's). A view frame has no height
+// of its own (bottom and top unbounded), and no `zOf` without a level line.
 function readWall(st, w) {
   const F = st.F;
   const nrm = NORMAL[w.poly.facing];
@@ -264,9 +275,48 @@ function readWall(st, w) {
   const xs = w.poly.vertices.map((v) => v.x);
   const ysPage = w.poly.vertices.map((v) => v.y);
   const span = [anchor.at(Math.min(...xs)), anchor.at(Math.max(...xs))].sort((a, b) => a - b);
-  const bottom = w.poly.levels_m && w.poly.levels_m.length ? w.poly.levels_m[0] : st.storeys[st.ground].level;
-  const top = bottom + (Math.max(...ysPage) - Math.min(...ysPage)) / w.upm;
-  return { w, facing: w.poly.facing, ax, span, bottom, top, anchor, foot: Math.max(...ysPage) };
+  const head = Math.min(...ysPage);
+  const foot = Math.max(...ysPage);
+  const frame = w.poly.component === "elevation_view";
+  const lv = viewLevels(w.page.grid && w.page.grid.lines, w.upm, st.levels || [], head, foot);
+  if (frame)
+    return {
+      w,
+      frame,
+      facing: w.poly.facing,
+      ax,
+      span,
+      bottom: -Infinity,
+      top: Infinity,
+      anchor,
+      zOf: lv ? lv.zOf : null
+    };
+  const level = w.poly.levels_m && w.poly.levels_m.length ? w.poly.levels_m[0] : st.storeys[st.ground].level;
+  const zOf = lv ? lv.zOf : (y) => level + (foot - y) / w.upm;
+  return { w, frame, facing: w.poly.facing, ax, span, bottom: zOf(foot), top: zOf(head), anchor, zOf };
+}
+
+/**
+ * An opening's head below the top of the face it stands on (S10 `eh_`, the
+ * overhang's height, F280 Annex A; Andy 2026-12-11, TAKEOFF-PROJECTED-HOSTS
+ * §7 Q3): the top of the storey its sill is in (a stepped zone's walls rise to
+ * its storey's top; the top storey's is the roof's level). → { head } (m), or
+ * { refused } with the reason; null when its view's grid does not place it.
+ */
+export function headBelowFace(st, w, o) {
+  const r = readWall(st, w);
+  if (!r) return null;
+  if (!r.zOf) return { refused: "its view frame has no level line" };
+  const ys = o.vertices.map((v) => v.y);
+  const sill = r.zOf(Math.max(...ys));
+  // a storey reaches down to its lowest zone's floor (a step down), as the description reads it
+  let s = null;
+  for (const t of st.storeys) {
+    const low = t.level + Math.min(0, ...(t.zones || []).map((z) => z.step || 0));
+    if (low <= sill + 0.001 && sill < t.level + t.height - 0.001) s = t;
+  }
+  if (!s) return { refused: "its sill is in no storey" };
+  return { head: s.level + s.height - r.zOf(Math.min(...ys)) };
 }
 
 /**
@@ -279,8 +329,9 @@ function readWall(st, w) {
 export function faceUnder(st, w, o) {
   const r = readWall(st, w);
   if (!r) return null;
+  if (!r.zOf) return null;
   const xs = o.vertices.map((v) => v.x);
-  const sill = r.bottom + (r.foot - Math.max(...o.vertices.map((v) => v.y))) / w.upm;
+  const sill = r.zOf(Math.max(...o.vertices.map((v) => v.y)));
   const s = st.storeys.find((t) => sill >= t.level - 0.01 && sill < t.level + t.height - 0.01);
   if (!s) return null;
   const span = [r.anchor.at(Math.min(...xs)), r.anchor.at(Math.max(...xs))].sort((a, b) => a - b);
@@ -316,23 +367,24 @@ export function facesBehind(st, walls) {
   const unshown = {};
   st.storeys.forEach((s, k) => {
     if (k < st.ground) return; // below grade: the basement walls, d_94
-    const z0 = s.level;
     const z1 = s.level + s.height;
-    for (const { facing, lo, hi, len } of faceEdges(s)) {
+    for (const { facing, lo, hi, len, step } of faceEdges(s)) {
+      // a face rises from its zone's floor to the storey's top, never more than the storey's height (a zone
+      // stepped down keeps the storey's height, as before; one stepped up is the shorter)
+      const z0 = s.level + Math.max(0, step);
       let best = null;
       for (const rw of read) {
         if (rw.facing !== facing) continue;
-        const zIn = Math.min(z1, rw.top) - Math.max(z0, rw.bottom);
-        if (zIn <= 0.01) continue;
+        // which storeys a view shows: those its height reaches (a frame: all); the face is counted whole, never
+        // clipped by a host's height (Phase 1d, TAKEOFF-PROJECTED-HOSTS §3.6: the plan's faces are the wall)
+        if (Math.min(z1, rw.top) - Math.max(z0, rw.bottom) <= 0.01) continue;
         const over = Math.min(hi, rw.span[1]) - Math.max(lo, rw.span[0]);
         if (over <= 0.001) continue;
         const score = over / (Math.max(hi, rw.span[1]) - Math.min(lo, rw.span[0]));
-        if (!best || score > best.score) best = { rw, score, zIn };
+        if (!best || score > best.score) best = { rw, score };
       }
-      if (best) {
-        const h = Math.min(best.zIn, s.height);
-        byWall.set(best.rw.w.key, (byWall.get(best.rw.w.key) || 0) + len * h);
-      } else unshown[facing] = (unshown[facing] || 0) + len * s.height;
+      if (best) byWall.set(best.rw.w.key, (byWall.get(best.rw.w.key) || 0) + len * (z1 - z0));
+      else unshown[facing] = (unshown[facing] || 0) + len * (z1 - z0);
     }
   });
   return {

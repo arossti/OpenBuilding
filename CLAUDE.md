@@ -106,12 +106,12 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   remove the line; unruled it stays red. A view's level lines set its vertical (`viewLevels`: those within 1.5 m
   of the view, named and not left red; the lowest is the datum): the description reads its openings' sills by them
   (Phase 1c), a host's bottom edge only where the view has none, and says a host whose edge stands more than 2 mm
-  from its Level by the line. OBJECTIVE does not read them yet (Phase 1d).
+  from its Level by the line. OBJECTIVE reads them the same way (Phase 1d).
   A VIEW FRAME (tag View frame (elevation), `elevation_view`, Phase 1c) is drawn loosely round one view: its
   facing, its Preset, and which openings and grid lines are its own. It is not the wall (no area: "view frame" in
   the sidebar and summary, never in the Net Total), so it needs the view's level lines: without one its openings
   are refused by name. A traced host is read as a frame whose datum is its bottom edge, as before, and only a host
-  is held to the plan (#219). OBJECTIVE names a frame and does not read it until Phase 1d.
+  is held to the plan (#219). OBJECTIVE reads a frame as it reads a host (Phase 1d, below).
   On each elevation View ▸ Plan's Walls on Elevations draws the plan's walls as they stand in that view
   (`js/projected-faces.mjs`, Phase 1b, pure): each view's facing, its zone faces within its span, from the
   zone's floor to its storey's top (solid out front, dashed where recessed), placed by the view's grid and its
@@ -245,7 +245,11 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
 - `js/obc-stamp.mjs` — Section 01's Seal & Signature: V3's uploader, plus the image kept in this browser
   (`OBC_Stamp_Image`, a PNG of at most 400 px a side), carried in the CSV as `obc.stamp`, and a question before removal.
 - `js/objective/*.mjs` — `pdf-bridge-import.mjs` (Trust / Trust + Verify: the model on screen, Target or Reference;
-  facings turned to the compass by Take Off's North Arrow parameter, the description stays square to the sheet) and `reference-data.mjs` (S23 Glossary), and `ashrae140-notes.mjs` (S22 ASHRAE 140: notes, and links that open a field in its own section, Andy 2026-12-11).
+  facings turned to the compass by Take Off's North Arrow parameter, the description stays square to the sheet; with
+  the floors' Levels each facing's wall is every inside face of that facing, each from its zone's floor to its
+  storey's top (a stepped-down zone kept to its storey's height), whatever view shows it, never clipped by a host's
+  height; a window's `eh_` is its head below the top of the face it stands on, its storey's top; Andy 2026-12-11,
+  docs/workplans/TAKEOFF-PROJECTED-HOSTS.md Phase 1d) and `reference-data.mjs` (S23 Glossary), and `ashrae140-notes.mjs` (S22 ASHRAE 140: notes, and links that open a field in its own section, Andy 2026-12-11).
 - `js/objective-builders.mjs` — the Builders inside OBJECTIVE: S11's row IDs open the Assembly Builder in a popup;
   Apply Selected writes the row's RSI (roadmap §10).
 - `src/core/F280Summary.js` + `js/f280-summary.mjs` — the F280 calculation summary sheet (CSA F280-12 Annex D,

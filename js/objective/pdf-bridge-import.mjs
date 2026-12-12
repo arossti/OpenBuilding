@@ -19,8 +19,10 @@ import {
   facesBehind,
   groundFloors,
   exposedFloors,
-  faceUnder
+  faceUnder,
+  headBelowFace
 } from "./inside-faces.mjs";
+import { isView } from "../description-export.mjs";
 
 // The geometry parameters the aggregator lifts polygons with, as entered in
 // Take Off, Eh!'s sidebar (the project's params).
@@ -93,32 +95,30 @@ function inside(pt, v) {
   return c;
 }
 
-// Walls, windows and doors by facing. A wall's facing is set on the wall in
-// Take Off's summary table; its windows and doors (inside it) share it. Each
-// opening is kept on its own here, with its head's depth below the top of its
-// wall (page y runs down); planOpenings groups them into S11's rows.
-// With the floors' levels (`st`, inside-faces.mjs) a wall's area is the
-// INSIDE faces it shows, as ABCD's topology has them (Andy 2026-12-05), not
-// its outline on the elevation; a wall its sheet's grid cannot place keeps
-// its outline, and the faces no elevation shows (party walls) are counted apart.
+// Walls, windows and doors by facing. A view's facing is set on it in Take
+// Off's summary table (a traced host, or a view frame); its windows and doors
+// (inside it) share it. Each opening is kept on its own here, with its head's
+// depth below the top of the face it stands on (`headBelowFace`: its storey's
+// top; Andy 2026-12-11, TAKEOFF-PROJECTED-HOSTS §7 Q3), the S10 `eh_`;
+// planOpenings groups them into S11's rows. With the floors' levels (`st`,
+// inside-faces.mjs) a wall's area is the INSIDE faces it shows, as ABCD's
+// topology has them (Andy 2026-12-05), not its outline on the elevation; a
+// host its sheet's grid cannot place keeps its outline, and the faces no
+// elevation shows (party walls) are counted apart. Without the floors' levels a
+// host's openings are measured from its top edge, as before. A view frame is
+// never a wall: without the floors' levels and its sheet's grid it is not read,
+// and without a level line its openings are not; each is named (`notRead`).
 export function envelopeByFacing(projectJson, st = null) {
   const byFacing = new Map();
   const unconfirmed = [];
-  // a view frame (Take Off's Phase 1c) is not the wall: OBJECTIVE reads the plan's faces through it in Phase 1d
-  // (docs/workplans/TAKEOFF-PROJECTED-HOSTS.md §3.6); until then it is named, never read as a wall
-  const frames = [];
+  const notRead = [];
+  const headFromHost = [];
   const faced = [];
   for (const page of (projectJson && projectJson.pages) || []) {
     const upm = page.calibration && page.calibration.pdfUnitsPerMetre;
     if (!upm) continue;
     for (const p of page.polygons || [])
-      if (
-        p.closed &&
-        p.scope !== "garage" &&
-        (p.type || "area") === "area" &&
-        p.facing &&
-        (p.component === "wall_exterior" || (!p.component && page.classification === "elevation"))
-      )
+      if (p.closed && p.scope !== "garage" && (p.type || "area") === "area" && p.facing && isView(p, page))
         faced.push({ key: p.id + "@" + page.pageNum, page, poly: p, upm });
   }
   const shown = st && !st.error && st.storeys.length ? { ...facesBehind(st, faced), st } : null;
@@ -126,24 +126,25 @@ export function envelopeByFacing(projectJson, st = null) {
     const upm = page.calibration && page.calibration.pdfUnitsPerMetre;
     const polys = (page.polygons || []).filter((p) => p.closed && p.scope !== "garage");
     if (!upm) continue;
-    const walls = polys.filter(
-      (p) =>
-        (p.type || "area") === "area" &&
-        (p.component === "wall_exterior" || (!p.component && page.classification === "elevation"))
-    );
-    for (const p of polys)
-      if (p.component === "elevation_view")
-        frames.push(`${p.label || "a view frame"} on ${page.sheetId || "page " + page.pageNum}`);
+    const walls = polys.filter((p) => (p.type || "area") === "area" && isView(p, page));
+    const sheet = page.sheetId || "page " + page.pageNum;
     for (const w of walls) {
       if (!w.facing) {
         unconfirmed.push(`${w.label || "wall"} on page ${page.pageNum}`);
         continue;
       }
-      const f = byFacing.get(w.facing) || { facing: w.facing, wall: 0, outline: 0, openings: [] };
-      const outline = shoelace(w.vertices) / (upm * upm);
-      f.outline += outline;
       const key = w.id + "@" + page.pageNum;
       const placed = shown && !shown.unanchoredKeys.includes(key);
+      const frame = w.component === "elevation_view";
+      if (frame && !placed) {
+        notRead.push(
+          `${w.label || "a view frame"} on ${sheet} (a view frame is read through the floors' Levels and its sheet's grid, named as the plan's)`
+        );
+        continue;
+      }
+      const f = byFacing.get(w.facing) || { facing: w.facing, wall: 0, outline: 0, openings: [] };
+      const outline = frame ? 0 : shoelace(w.vertices) / (upm * upm);
+      f.outline += outline;
       f.wall += placed ? shown.byWall.get(key) || 0 : outline;
       const wallTop = Math.min(...w.vertices.map((v) => v.y));
       for (const o of polys.filter((p) => p.type === "window" || p.type === "door")) {
@@ -161,12 +162,23 @@ export function envelopeByFacing(projectJson, st = null) {
           const len = faceUnder(shown.st, { key, page, poly: w, upm }, o);
           if (len != null && width + 2 * quantumM() >= len) width = len;
         }
+        // its head below the top of the face it stands on; without the floors' levels, below its host's top edge
+        let head = (Math.min(...ys) - wallTop) / upm;
+        if (placed) {
+          const hb = headBelowFace(shown.st, { key, page, poly: w, upm }, o);
+          if (hb && hb.refused && frame) {
+            notRead.push(`${o.label || o.type} on ${sheet} (${hb.refused})`);
+            continue;
+          }
+          if (hb && hb.refused) headFromHost.push(`${o.label || o.type} on ${sheet} (${hb.refused})`);
+          else if (hb) head = hb.head;
+        }
         f.openings.push({
           kind: o.type,
           label: o.label,
           w: Number(width.toFixed(4)),
           h: Number(((Math.max(...ys) - Math.min(...ys)) / upm).toFixed(4)),
-          head: Number(((Math.min(...ys) - wallTop) / upm).toFixed(4)),
+          head: Number(head.toFixed(4)),
           // a "same size as…" copy's family: the opening it was stamped from
           family: o.same_as || o.id
         });
@@ -187,13 +199,14 @@ export function envelopeByFacing(projectJson, st = null) {
   return {
     facings: [...byFacing.values()].filter((f) => f.wall > 0),
     unconfirmed,
-    frames,
+    notRead,
+    headFromHost,
     inside: shown ? { unanchored: shown.unanchored, unshown: shown.unshown } : null
   };
 }
 
 // ── S11's opening rows: multipliers (roadmap §4 V4-7, ruled 2026-12-03) ──
-// One row per (facing, W, H, head below the top of the wall), its quantity the
+// One row per (facing, W, H, head below the top of its face), its quantity the
 // count. Openings on one facing whose W and H are each within 1" of the most
 // common size form a size group, every one compared to that size (never to a
 // neighbour, so 3/4" steps cannot chain). A group of more than one traced size
@@ -392,7 +405,7 @@ export function envelopeSummary(env, plan) {
     env.facings.map((f) => `${f.facing}: wall ${f.wall.toFixed(2)} m², ${f.openings.length} opening(s)`).join(" · "),
     ` — ${n("window")} window(s) in ${plan.need.window} row(s) of S11's ${S11_ROWS.window}, ` +
       `${n("door")} door(s) in ${plan.need.door} row(s) of its ${S11_ROWS.door}: one row per facing, size` +
-      (plan.coarse ? "" : " and height below the top of the wall") +
+      (plan.coarse ? "" : " and height below the top of its face") +
       ", its quantity the count."
   ];
   for (const o of plan.overflow)
@@ -417,10 +430,9 @@ export function envelopeSummary(env, plan) {
       );
   }
   if (env.unconfirmed.length) parts.push(` Not imported (no facing set): ${env.unconfirmed.join(", ")}.`);
-  if (env.frames.length)
-    parts.push(
-      ` Not imported (view frames: OBJECTIVE does not read them yet; trace the wall for its area and openings): ${env.frames.join(", ")}.`
-    );
+  if (env.notRead.length) parts.push(` Not read: ${env.notRead.join("; ")}.`);
+  if (env.headFromHost.length)
+    parts.push(` Heads (eh_) from their host's top edge, not their face's: ${env.headFromHost.join("; ")}.`);
   return parts.join("");
 }
 
@@ -750,7 +762,7 @@ function keptValues(SM, OPEN) {
 // Written the way S11 itself does it (Section11.js applyOpeningGeometry): the
 // host, W, H and quantity on the S11 row; the area (W × H × Q) and the facing
 // on its S10 twin, which is where an opening's area lives; a window's head
-// below the top of its wall as its overhang's height (eh_, F280 Annex A; its
+// below the top of its face as its overhang's height (eh_, F280 Annex A; its
 // depth ed_ is the user's). Every opening row is cleared first. Each row
 // written takes the RSI (a wall, f_) or U-value (a window or door, g_) the
 // model had for its kind before, and a window or door its SHGC and shading too
