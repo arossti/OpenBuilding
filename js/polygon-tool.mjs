@@ -436,7 +436,8 @@ function _drawPoly(ctx, poly) {
   var verts = poly.vertices;
   if (verts.length === 0) return;
   if (poly.type === "plan_door") {
-    drawPlanDoor(ctx, verts[0], verts[1], (poly.door && poly.door.toward) || null, { label: poly.label, nodes: true });
+    // no label on the plan (Andy 2026-12-11: ~60 doors a sheet were illegible); its name stays in the list
+    drawPlanDoor(ctx, verts[0], verts[1], (poly.door && poly.door.toward) || null, { nodes: true });
     return;
   }
   if (poly.type === "stair_hole") {
@@ -487,7 +488,9 @@ function _drawPoly(ctx, poly) {
     ctx.stroke();
   }
 
-  if (poly.closed && verts.length > 0) {
+  // the pill labels AREAS and ZONES only (Andy 2026-12-11: "label areas or zones only because this is
+  // illegible", ~110 runs a sheet); a run draws its line, its name and length stay in the list
+  if (poly.closed && verts.length > 0 && !isPolyline) {
     var cx = 0,
       cy = 0;
     for (var k = 0; k < verts.length; k++) {
@@ -496,30 +499,19 @@ function _drawPoly(ctx, poly) {
     }
     var center = Viewer.pdfToCanvas({ x: cx / verts.length, y: cy / verts.length });
 
-    // Measurement text — walls with children show net area; polylines show length.
+    // Measurement text — walls with children show net area.
     var line2 = "",
       line3 = "";
-    if (isPolyline) {
-      var lenPdf = computePerimeterPdf(verts, false);
-      var lenM = ScaleManager.pdfToMetres(poly._pageNum || 0, lenPdf);
-      if (lenM !== null) {
-        line2 = lenM.toFixed(2) + " m";
-        line3 = (lenM / 0.3048).toFixed(2) + " ft";
-      } else {
-        line2 = "(uncalibrated)";
-      }
+    var areaPdf = computeAreaPdf(verts);
+    var areaM2 = ScaleManager.pdfAreaToM2(poly._pageNum || 0, areaPdf);
+    var netOverride = _netAreaCache[poly.id];
+    if (areaM2 !== null) {
+      var displayM2 = netOverride && !isWindow ? netOverride.netM2 : areaM2;
+      var displayFt2 = netOverride && !isWindow ? netOverride.netFt2 : areaM2 * M2_TO_FT2;
+      line2 = displayM2.toFixed(1) + " m\u00B2" + (netOverride && !isWindow ? " net" : "");
+      line3 = displayFt2.toFixed(1) + " ft\u00B2";
     } else {
-      var areaPdf = computeAreaPdf(verts);
-      var areaM2 = ScaleManager.pdfAreaToM2(poly._pageNum || 0, areaPdf);
-      var netOverride = _netAreaCache[poly.id];
-      if (areaM2 !== null) {
-        var displayM2 = netOverride && !isWindow ? netOverride.netM2 : areaM2;
-        var displayFt2 = netOverride && !isWindow ? netOverride.netFt2 : areaM2 * M2_TO_FT2;
-        line2 = displayM2.toFixed(1) + " m\u00B2" + (netOverride && !isWindow ? " net" : "");
-        line3 = displayFt2.toFixed(1) + " ft\u00B2";
-      } else {
-        line2 = "(uncalibrated)";
-      }
+      line2 = "(uncalibrated)";
     }
 
     // Background pill — large, high-contrast, 3 lines
@@ -545,19 +537,15 @@ function _drawPoly(ctx, poly) {
     var y1 = pillTop + 22;
     ctx.fillText(line1, center.x, y1);
 
-    // Line 2: metric measurement — cyan for areas, gold for windows, red for polylines.
+    // Line 2: metric measurement — cyan for areas, gold for windows.
     ctx.font = "20px Helvetica Neue, sans-serif";
-    ctx.fillStyle = isPolyline ? POLYLINE_EDGE : isDoor ? DOOR_EDGE : isWindow ? WIN_EDGE : AREA_EDGE;
+    ctx.fillStyle = isDoor ? DOOR_EDGE : isWindow ? WIN_EDGE : AREA_EDGE;
     var y2 = y1 + 24;
     ctx.fillText(line2, center.x, y2);
 
     // Line 3: imperial measurement — lighter variant.
     if (line3) {
-      ctx.fillStyle = isPolyline
-        ? "rgba(230, 57, 70, 0.65)"
-        : isWindow
-          ? "rgba(255, 215, 0, 0.65)"
-          : "rgba(0, 229, 255, 0.65)";
+      ctx.fillStyle = isWindow ? "rgba(255, 215, 0, 0.65)" : "rgba(0, 229, 255, 0.65)";
       var y3 = y2 + 22;
       ctx.fillText(line3, center.x, y3);
     }
