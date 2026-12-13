@@ -46,6 +46,7 @@ const house = (typology) => ({
   floorArea: 150,
   typology,
   tbPercent: 10,
+  fw: T.CoolingISO52016.F_W, // the ISO 52016-1 path, as the hourly balance always is
   air: [
     { key: "roof", tilt: "roof", opaque: true, A: 150, U: 0.15 },
     ...["North", "East", "South", "West"].map((o) => ({
