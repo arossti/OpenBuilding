@@ -3045,7 +3045,7 @@ const BUILDERS = (() => {
        lites meet; none with no sash. Upright where the sash slides sideways, else across the glass. */
     g.rail = g.sashFace > 0 ? Math.max(0, o.sash.rail || 0) : 0;
     g.railUpright = o.op === "Slider" || o.op === "Sliding";
-    /* F116 — THE TWO TRACKS (the app's `Geom::{slides, tracks, leaf_lo}`): a sliding product holds a leaf in each
+    /* F117 — THE TWO TRACKS (the app's `Geom::{slides, tracks, leaf_lo}`): a sliding product holds a leaf in each
        of two tracks, `[outer, inner]` mm from the weather face. What the depth has left over two leaves is shared
        in WHOLE 1/240 mm: each lip takes a third, rounded down, the parting takes the rest. */
     g.slides = g.sashFace > 0 && (o.op === "Hung" || o.op === "Slider" || o.op === "Sliding");
@@ -3482,7 +3482,7 @@ const BUILDERS = (() => {
       const buildUp = face + S;
       const glassStart = Math.max(B, buildUp);
       const glassEnd = sideAcross;
-      /* ⭐ A SLIDING PRODUCT (F116; the app's `profile`): the frame is a blank with a pocket for each track, and
+      /* ⭐ A SLIDING PRODUCT (F117; the app's `profile`): the frame is a blank with a pocket for each track, and
          this side holds the leaf that lives on it, standing in its own track with the frame's joint over it.
          Nothing nests in a rebate and nothing turns with the hand. */
       const tracks = g.tracks, lo = tracks ? tracks[side] : seat.lo;
@@ -6401,6 +6401,9 @@ const BUILDERS = (() => {
       ag_m2: mx.Ag, aw_m2: mx.Aw,
       ug_certified: stated(c, "ug_w_m2k"), uf_certified: stated(c, "uf_w_m2k"),
       g_glass: stated(c, "g_glass"), shgc_window: stated(c, "shgc_window"),
+      /* FEATURES F118: the solar absorptance the product states for its FRAME, null where it states none: a
+         frame's is its own, never the building's opaque value standing in for it. */
+      frame_solar_absorptance: stated(c, "frame_solar_absorptance"),
       w_mm: o.w, h_mm: o.h, edited: !o.id || EMBED_SEED[o.id] !== JSON.stringify(o) };
   }
   function applyEmbed() {
