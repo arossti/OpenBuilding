@@ -9,7 +9,8 @@
  *    h_re), so the element's U is kept; all of its kappa_m at the inside node (class I).
  *    Roof: h_ci 5, sky view 1, the horizontal's sun. Wall: h_ci 2.5, sky view 0.5, the sun on its
  *    facing ("Average" = the mean of the 8 verticals). Exposed floor: h_ci 0.7, no sun, no sky.
- *    A wall facing "Garage": no sun, no sky (as monthGains). Absorptance 0.6.
+ *    A wall facing "Garage": no sun, no sky (as monthGains). Absorptance b.aSol (S10 d_82, the opaque
+ *    surfaces' outer face, one value for the building; ISO's default 0.6).
  *  - Windows and doors: each `b.air` row with opaque = false; two nodes, no capacity, no
  *    absorbed sun; sky view 1 under a roof (a skylight), 0.5 in a wall, 0 to a garage. The sun
  *    through glass comes from `b.glazing` (S10's rows), as in the monthly method: A x SHGC x
@@ -51,7 +52,6 @@
   const H_RI = 5.13;
   const H_CE = 20;
   const H_RE = 4.14;
-  const A_SOL = 0.6;
   const H_CI = { roof: 5, wall: 2.5, floor: 0.7 };
   // kappa_m per m2 of element (hourly) from the monthly C_m per m2 of floor, the same row of the
   // standard's mass-class table (the EPB workbook's Input_0 M12:P16).
@@ -117,7 +117,7 @@
   // A window's least R_c: one pane, 3 mm of glass at 1 W/mK (Q25)
   const R_PANE = 0.003;
 
-  function element(name, kind, A, U, hci, fSky, sun, kappa, yielded) {
+  function element(name, kind, A, U, hci, fSky, sun, kappa, yielded, aSol = 0) {
     const films = 1 / (hci + H_RI) + 1 / (H_CE + H_RE);
     let rc = 1 / U - films;
     let y = 1;
@@ -150,7 +150,7 @@
       n_nodes: 5,
       h_pl: [6 / rc, 3 / rc, 3 / rc, 6 / rc],
       kappa_pl: [0, 0, 0, 0, kappa],
-      a_sol_pl: [sun ? A_SOL : 0, 0, 0, 0, 0],
+      a_sol_pl: [sun ? aSol : 0, 0, 0, 0, 0],
       tau_sol: 0,
       sun
     };
@@ -165,6 +165,7 @@
   function build(b, station, solar, opts = {}) {
     const H = root.TEUI.HourlyISO52016;
     const ISO = root.TEUI.CoolingISO52016;
+    if (!(b.aSol > 0 && b.aSol <= 1)) throw new Error(`HourlyBalance: b.aSol (S10 d_82, opaque solar absorptance) is ${b.aSol}`);
     const cm = ISO.cmPerArea(b.typology);
     const kappa = KAPPA_FROM_CM[cm];
     if (!kappa) throw new Error(`HourlyBalance: no hourly mass class for C_m ${cm} (${b.typology})`);
@@ -178,11 +179,11 @@
       const U = e.U * tb;
       const garage = e.orientation === "Garage";
       if (e.opaque) {
-        if (e.tilt === "roof") elements.push(element(e.key, "OP", e.A, U, H_CI.roof, 1, solar.sol_H, kappa));
+        if (e.tilt === "roof") elements.push(element(e.key, "OP", e.A, U, H_CI.roof, 1, solar.sol_H, kappa, null, b.aSol));
         else if (e.tilt === "floor") elements.push(element(e.key, "OP", e.A, U, H_CI.floor, 0, null, kappa));
         else
           elements.push(
-            element(e.key, "OP", e.A, U, H_CI.wall, garage ? 0 : 0.5, sunOn(solar, e.orientation || "Average"), kappa)
+            element(e.key, "OP", e.A, U, H_CI.wall, garage ? 0 : 0.5, sunOn(solar, e.orientation || "Average"), kappa, null, b.aSol)
           );
       } else {
         const roof = e.tilt === "roof";

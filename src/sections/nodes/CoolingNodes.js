@@ -124,6 +124,8 @@
     "transmissionLoss.thermalBridgePenalty",
     // S10's d_80: F_w applies on the ISO 52016-1 path only (CoolingISO52016 F_W, Andy 2026-12-13)
     "radiantGains.utilizationMethod",
+    // S10's d_82: the opaque outer faces' solar absorptance, one for the building (Andy 2026-12-13)
+    "radiantGains.opaqueAbsorptance",
     ...GLAZING_ROWS.flatMap((row) => [
       `radiantGains.row${row}.area`,
       `radiantGains.row${row}.orientation`,
@@ -362,6 +364,7 @@
           tbPercent: parseNum(inputs["transmissionLoss.thermalBridgePenalty"], 5),
           // F_w on the glazing's sun: ISO 52016-1's 0.90 when S10's d_80 is "ISO 52016-1" (heating and cooling
           // months alike), else 1: the NRC table and the PH Method keep their calibration (Andy 2026-12-13)
+          aSol: parseNum(inputs["radiantGains.opaqueAbsorptance"]),
           fw: (inputs["radiantGains.utilizationMethod"] || "NRC 40%") === "ISO 52016-1" ? ISO.F_W : 1,
           glazing: GLAZING_ROWS.map((row) => ({
             key: `glazing${row}`,

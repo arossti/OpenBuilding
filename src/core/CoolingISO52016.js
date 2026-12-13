@@ -94,7 +94,8 @@
   const TAU_H0 = 15; // h
 
   // Opaque solar and sky radiation, the workbook's Input_0 rows 36, 42-44 and
-  // Method_input D208: absorption 0.6, h_ce 20 and h_re 4.14 W/(m²K), sky
+  // Method_input D208: absorption 0.6 (ISO's default, A_SOL: now S10's d_82, b.aSol, one value for the
+  // building's opaque outer faces, Andy 2026-12-13), h_ce 20 and h_re 4.14 W/(m²K), sky
   // view 0.5 for a wall (1 for a roof: (1 + cos tilt)/2), and the outdoor air
   // 11 K warmer than the sky.
   const A_SOL = 0.6;
@@ -129,6 +130,9 @@
    * considered 'heavy'").
    */
   const CM_PER_AREA = {
+    // Very light (ISO 52016-1 class 1, Andy 2026-12-13): framing lighter than Canada's 2x6 at 16" centres,
+    // as 2x4 at 16" or 24" still common where snow loads are low (ASHRAE 140's stick house: 80 kJ/m²K in all)
+    "Very Light Framing": 80000,
     "Pt.9 Res. Stick Frame": 110000, // Light (HOT2000's default too)
     "Pt.9 Small Mass Timber": 165000, // Medium
     "Pt.3 Mass Timber": 165000,
@@ -236,6 +240,7 @@
    */
   function monthGains(b, months, m, t, season = "cooling") {
     // no default: a balance that does not say which path it is on is refused, not run at 1 or at F_W
+    if (!(b.aSol > 0 && b.aSol <= 1)) throw new Error(`CoolingISO52016: b.aSol (S10 d_82, opaque solar absorptance) is ${b.aSol}`);
     if (!(b.fw > 0 && b.fw <= 1)) throw new Error(`CoolingISO52016: b.fw (F_w: 1, or F_W on the ISO 52016-1 paths) is ${b.fw}`);
     // by month where S09 gives them (internalMonthsKWh, the lighting's season, S09-SCHEDULES §4.3), else by days
     const gain = {
@@ -262,7 +267,7 @@
         const orient =
           e.tilt === "roof" ? "Horizontal" : e.orientation || "Average";
         gain[`opaque:${e.key}`] =
-          A_SOL * rse * e.A * irradiation(months, orient, m);
+          b.aSol * rse * e.A * irradiation(months, orient, m);
       }
     }
     return { gain, sky };
@@ -567,6 +572,7 @@
     F280_INDOOR_W,
     F280_PRESSURE,
     F_W,
+    A_SOL,
     annual,
   };
 })();

@@ -129,6 +129,9 @@ window.TEUI.SectionModules.sect05 = (function () {
           section: "emissions",
           tooltip: true, // Building Typology
           options: [
+            // Andy 2026-12-13: framing lighter than Canada's 2x6 at 16" (2x4 at 16" or 24", where snow loads are
+            // low); ISO 52016-1's Very light mass class (CoolingISO52016 CM_PER_AREA)
+            { value: "Very Light Framing", name: "Very Light Framing" },
             { value: "Pt.9 Res. Stick Frame", name: "Pt.9 Res. Stick Frame" },
             { value: "Pt.9 Small Mass Timber", name: "Pt.9 Small Mass Timber" },
             { value: "Pt.3 Mass Timber", name: "Pt.3 Mass Timber" },

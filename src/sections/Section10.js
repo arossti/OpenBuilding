@@ -1288,6 +1288,21 @@ window.TEUI.SectionModules.sect10 = (function () {
       label: "Net UN-usable Htg. Gains",
       cells: {
         c: { label: "Net UN-usable Htg. Gains" },
+        // The opaque outer faces' solar absorptance, one value for the building (Andy 2026-12-13): walls, roofs
+        // and gables; light colours near 0.2-0.3, dark near 0.9. ISO 52016-1's default 0.6.
+        d: {
+          fieldId: "d_82",
+          semanticPath: "radiant.opaque.absorptance",
+          type: "coefficient_slider",
+          value: "0.60",
+          min: 0.1,
+          max: 0.95,
+          step: 0.05,
+          section: "radiantGains",
+          classes: ["col-small", "slider-container"],
+          label: "Opaque Solar Absorptance",
+        },
+        e: { content: "Opaque Absorptance" },
         i: {
           fieldId: "i_82",
           semanticPath: "radiant.unusable.heatingGains",
