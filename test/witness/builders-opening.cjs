@@ -29,7 +29,7 @@ const { webkit } = require("playwright"); const fs = require("fs");
   console.log("after B.8.2", JSON.stringify(await st("90", "B.8.2")));
   await p.screenshot({ path: process.argv[2] + "/b4-rows.png" });
   const [dl] = await Promise.all([p.waitForEvent("download"), p.evaluate(() => window.TEUI.FileHandler.exportToCSV())]);
-  const csv = fs.readFileSync(await dl.path(), "utf8"); console.log("saved file carries:", (csv.split("\n")[0].match(/ca_\w+/g) || []).join(" "));
+  const csv = fs.readFileSync(await dl.path(), "utf8"); console.log("saved file carries:", (csv.split("\n")[0].match(/ca_\w+|transmissionLoss\.\w+\.product/g) || []).join(" "));
   await p.click('[data-field-id="g_89"]'); await p.keyboard.press("Meta+A"); await p.keyboard.type("1.1"); await p.keyboard.press("Tab"); await p.waitForTimeout(800);
   console.log("typed 1.1   ", JSON.stringify(await st("89", "B.8.1")));
   await p.evaluate((csv) => window.TEUI.FileHandler.processImportedCSV(csv), csv); await p.waitForTimeout(3000);

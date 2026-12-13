@@ -197,6 +197,18 @@
           label: `${label} Width (m)`,
           defaultValue: 0
         });
+        // the Opening Builder product Apply left on the row (ca_, js/objective-builders.mjs), as JSON, "" none:
+        // its glass and frame give the window's solar gain on S10's ISO 52016-1 path (CoolingNodes, the frame
+        // term). Per model, never the Target's (Reference and Target are independent), as the host
+        inputs.push({
+          id: `transmissionLoss.${id}.product`,
+          legacyId: `ca_${row}`,
+          section: "S11",
+          classification: "C",
+          copyToReference: false,
+          label: `${label} Opening Builder product (JSON)`,
+          defaultValue: ""
+        });
       }
 
       // RSI input (for components that use RSI as primary input)
