@@ -251,8 +251,11 @@
    *  2. else, opts.venting and operative above h.theta_V and the outdoor air below theta_V:
    *     hold the operative at theta_V by removing heat from the AIR (an open window exchanges
    *     air: all convective); that heat is VENTED, counted, never metered;
-   *  3. else the zone floats.
-   * Returns per hour through onHour(i, { theta, air, mrt, op, heat, vent }) (W, both >= 0).
+   *  3. else, opts.cooling and operative still above h.theta_C_set: cool to it (share f_C_c to
+   *     the air), counted as cooling;
+   *  4. else the zone floats.
+   * opts.heating === false skips step 1 (ASHRAE 140's cooling run, HEAT = OFF, §12.2.1.14).
+   * Returns per hour through onHour(i, { theta, air, mrt, op, heat, vent, cool }) (W, all >= 0).
    */
   function runIdeal(m, hours, opts = {}, onHour) {
     const z = m.zone;
@@ -270,7 +273,8 @@
         const F = lu(matrix(m, h.H_ve, h.dt), m.n);
         const xH = luSolve(F, unit(z.f_H_c));
         const xV = luSolve(F, unit(1));
-        f = { F, xH, sH: temps(m, xH).op, xV, sV: temps(m, xV).op };
+        const xC = luSolve(F, unit(z.f_C_c));
+        f = { F, xH, sH: temps(m, xH).op, xV, sV: temps(m, xV).op, xC, sC: temps(m, xC).op };
         cache.set(key, f);
       }
       return f;
@@ -282,15 +286,24 @@
       const t0 = temps(m, theta);
       let heat = 0;
       let vent = 0;
-      if (t0.op < h.theta_H_set) {
+      let cool = 0;
+      if (opts.heating !== false && t0.op < h.theta_H_set) {
         heat = (h.theta_H_set - t0.op) / f.sH;
         for (let j = 0; j < m.n; j++) theta[j] += heat * f.xH[j];
-      } else if (opts.venting && t0.op > h.theta_V && h.theta_e < h.theta_V) {
-        vent = (t0.op - h.theta_V) / f.sV;
-        for (let j = 0; j < m.n; j++) theta[j] -= vent * f.xV[j];
+      } else {
+        let op = t0.op;
+        if (opts.venting && op > h.theta_V && h.theta_e < h.theta_V) {
+          vent = (op - h.theta_V) / f.sV;
+          for (let j = 0; j < m.n; j++) theta[j] -= vent * f.xV[j];
+          op = temps(m, theta).op;
+        }
+        if (opts.cooling && op > h.theta_C_set + 1e-9) {
+          cool = (op - h.theta_C_set) / f.sC;
+          for (let j = 0; j < m.n; j++) theta[j] -= cool * f.xC[j];
+        }
       }
       old = theta;
-      if (onHour) onHour(i, { theta, ...temps(m, theta), heat, vent });
+      if (onHour) onHour(i, { theta, ...temps(m, theta), heat, vent, cool });
     });
   }
 
