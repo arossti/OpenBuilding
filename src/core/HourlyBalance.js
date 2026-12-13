@@ -14,7 +14,11 @@
  *    absorbed sun; sky view 1 under a roof (a skylight), 0.5 in a wall, 0 to a garage. The sun
  *    through glass comes from `b.glazing` (S10's rows), as in the monthly method: A x SHGC x
  *    (1 - winter shading %) x (1 - dirt %) x the hour's sun on its facing, entering the zone
- *    directly (a row without dirt is clean).
+ *    directly (a row without dirt is clean). A row with a shading geometry (`shade`: its glass's
+ *    W and H, and any reveal, overhang and fins, WindowShading.js) takes its own sun instead,
+ *    hour by hour, the beam cut by the shadow and the diffuse by the sky and ground hidden, and
+ *    no winter %: the geometry governs every season (Andy 2026-12-13). It needs a vertical compass
+ *    facing and `solar.parts` (SolarISO52010.hourlyParts); either missing is refused by name.
  *  - Ground rows (`b.ground`): an element whose outside node sits at the station's annual mean
  *    air (RULED 2026-12-11) through the outside film 1/(h_ce + h_re), so its U is kept; h_ci 0.7
  *    for a slab, 2.5 for a wall below grade; class I as above.
@@ -65,6 +69,40 @@
     Horizontal: "sol_H"
   };
   const VERTICALS = ["sol_N", "sol_NE", "sol_E", "sol_SE", "sol_S", "sol_SW", "sol_W", "sol_NW"];
+  // a vertical compass facing's azimuth (ISO 52010-1: from south, positive east), for a window's own shade
+  const AZIMUTH = {
+    North: 180,
+    NorthEast: 135,
+    East: 90,
+    SouthEast: 45,
+    South: 0,
+    SouthWest: -45,
+    West: -90,
+    NorthWest: -135
+  };
+
+  /**
+   * A glazing row's sun through its own shade (WindowShading.js), W/m2 of glass by hour; refused by name
+   * where it cannot be computed (no quiet fallback to the unshaded sun).
+   */
+  function shadedSun(g, solar) {
+    const az = AZIMUTH[g.orientation];
+    if (az === undefined) {
+      throw new Error(
+        `HourlyBalance: ${g.key} has a shading geometry but faces "${g.orientation}": only a vertical compass facing takes one`
+      );
+    }
+    if (!solar.parts) {
+      throw new Error(`HourlyBalance: ${g.key} has a shading geometry; the solar needs its parts (SolarISO52010.hourlyParts)`);
+    }
+    const WS = root.TEUI.WindowShading;
+    if (!WS) throw new Error(`HourlyBalance: ${g.key} has a shading geometry, but WindowShading.js is not loaded`);
+    try {
+      return WS.hourly(g.shade, SURFACE[g.orientation], az, solar.parts).sun;
+    } catch (e) {
+      throw new Error(`HourlyBalance: ${g.key}: ${e.message}`);
+    }
+  }
 
   /** The hour's sun on a facing, W/m2: a Float64Array(8760), or null for none. */
   function sunOn(solar, orientation) {
@@ -120,7 +158,8 @@
 
   /**
    * Build the network and the year's hours. station: ClimateStation's { months, hourly: { t } };
-   * solar: SolarISO52010.hourly(meta, sol), W/m2 per facing. opts.ventilation = false drops
+   * solar: SolarISO52010.hourly(meta, sol), W/m2 per facing, with `parts` (hourlyParts) where a glazing
+   * row carries a shading geometry. opts.ventilation = false drops
    * ventilation (S14's d_128). Returns { model, hours, filmsYield } for HourlyISO52016.runIdeal.
    */
   function build(b, station, solar, opts = {}) {
@@ -207,10 +246,14 @@
     }
     const glass = b.glazing
       .filter((g) => g.A > 0)
-      .map((g) => ({
-        k: g.A * g.shgc * (1 - (g.winterShading || 0) / 100) * (1 - (g.dirt ?? 0) / 100),
-        sun: sunOn(solar, g.orientation)
-      }));
+      .map((g) =>
+        g.shade
+          ? { k: g.A * g.shgc * (1 - (g.dirt ?? 0) / 100), sun: shadedSun(g, solar) }
+          : {
+              k: g.A * g.shgc * (1 - (g.winterShading || 0) / 100) * (1 - (g.dirt ?? 0) / 100),
+              sun: sunOn(solar, g.orientation)
+            }
+      );
     const S = root.TEUI.SolarISO52010;
     const hours = [];
     for (let j = 0; j < WARM + HOURS; j++) {

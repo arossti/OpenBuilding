@@ -63,6 +63,17 @@ const INTERNAL = INTERNAL_ARG === null ? null : parseFloat(INTERNAL_ARG);
 const INTERNAL_WM2_ARG = opt("internal-wm2", null);
 const INTERNAL_WM2 = INTERNAL_WM2_ARG === null ? null : parseFloat(INTERNAL_WM2_ARG);
 if (INTERNAL !== null && INTERNAL_WM2 !== null) throw new Error("--internal and --internal-wm2: one or the other");
+// --reveal <m> --window <W>x<H>: a sensitivity on the hourly balance only: every window row on a vertical compass
+// facing takes a reveal of this depth (WindowShading.js), on glass of W x H m where the row states no glass of its
+// own (a row with an overhang keeps its own W x H and overhang, and gains the reveal). Doors and rows on
+// "Average", "Skylight" or "Garage" take none (said per case). The monthly balances and S10 are untouched.
+const REVEAL_ARG = opt("reveal", null);
+const REVEAL = REVEAL_ARG === null ? null : parseFloat(REVEAL_ARG);
+const WINDOW_ARG = opt("window", null);
+const WINDOW = WINDOW_ARG ? WINDOW_ARG.split("x").map(parseFloat) : null;
+if (REVEAL !== null && !(REVEAL >= 0)) throw new Error(`--reveal ${REVEAL_ARG}: a depth in m`);
+if (REVEAL !== null && !(WINDOW && WINDOW[0] > 0 && WINDOW[1] > 0))
+  throw new Error("--reveal needs --window <W>x<H> (m)");
 const GLASS = Object.fromEntries(
   (opt("glass", "") || "")
     .split(",")
@@ -120,7 +131,7 @@ const cases = CASES_140
 
 // ---- in the page ---------------------------------------------------------------------------------------------
 // The wrap: pass (the monthly year, carrying b), or "off" / "on" (the heating need replaced by the hourly year's).
-const WRAP = ([glass, internal, internalWm2]) => {
+const WRAP = ([glass, internal, internalWm2, reveal, win]) => {
   const T = window.TEUI;
   const ISO = T.CoolingISO52016;
   const f = ISO.annual;
@@ -129,6 +140,17 @@ const WRAP = ([glass, internal, internalWm2]) => {
     const b = Object.keys(glass).length
       ? { ...b0, glazing: b0.glazing.map((g) => ({ ...g, shgc: g.shgc * (glass[g.orientation] ?? glass["*"] ?? 1) })) }
       : { ...b0 };
+    if (reveal !== null) {
+      const COMPASS = ["North", "NorthEast", "East", "SouthEast", "South", "SouthWest", "West", "NorthWest"];
+      b.glazing = b.glazing.map((g) =>
+        g.A > 0 && !/^glazing73/.test(g.key) && COMPASS.includes(g.orientation)
+          ? { ...g, shade: { ...(g.shade || { W: win[0], H: win[1] }), reveal } }
+          : g
+      );
+      b.revealSkipped = b.glazing
+        .filter((g) => g.A > 0 && !/^glazing73/.test(g.key) && !g.shade)
+        .map((g) => g.orientation);
+    }
     b.internalKWhS09 = b0.internalKWh;
     if (internal !== null) b.internalKWh = internal;
     if (internalWm2 !== null) b.internalKWh = (internalWm2 * b.floorArea * 8760) / 1000;
@@ -221,7 +243,10 @@ const LOAD_SUN = async (id) => {
   if (!r.ok) throw new Error(`climate/stations/${id}.sol: HTTP ${r.status}`);
   const S = T.SolarISO52010;
   window.__P3.station = station;
-  window.__P3.solar = S.hourly(station.meta, S.unpack(await r.arrayBuffer()));
+  const sol = S.unpack(await r.arrayBuffer());
+  window.__P3.solar = S.hourly(station.meta, sol);
+  // the parts, for a window's own shade (WindowShading, through HourlyBalance)
+  window.__P3.solar.parts = S.hourlyParts(station.meta, sol);
   return { months: station.months.t_mean.length };
 };
 
@@ -280,6 +305,9 @@ const HOURLY = () => {
         floorArea: b.floorArea,
         internalKWh: b.internalKWh,
         internalKWhS09: b.internalKWhS09,
+        // the window rows with a geometry (their own overhang, or --reveal's), and those --reveal could not take
+        shaded: b.glazing.filter((g) => g.A > 0 && g.shade).map((g) => g.orientation),
+        revealSkipped: b.revealSkipped || [],
         off: run(false),
         on: run(true)
       };
@@ -365,10 +393,10 @@ async function runCase(browser, file) {
     { timeout: 60000 }
   );
   await defaultCase;
-  for (const f of ["SolarISO52010", "HourlyISO52016", "HourlyBalance"]) {
+  for (const f of ["SolarISO52010", "WindowShading", "HourlyISO52016", "HourlyBalance"]) {
     await page.addScriptTag({ path: path.join(ROOT, `src/core/${f}.js`) });
   }
-  await page.evaluate(WRAP, [GLASS, INTERNAL, INTERNAL_WM2]);
+  await page.evaluate(WRAP, [GLASS, INTERNAL, INTERNAL_WM2, REVEAL, WINDOW]);
   const settle = async (isOurs, what) => {
     let last = null;
     let same = 0;
@@ -500,6 +528,8 @@ async function runCase(browser, file) {
             `${f}: TED today ${r.today.target.ted?.toFixed(0)} (${r.today.target.method}), ISO monthly ` +
               `${r.today.target.isoMonthlyTed?.toFixed(0)}, hourly off ${t.off ? t.off.ted.toFixed(0) : t.error}, ` +
               `on ${t.on ? t.on.ted.toFixed(0) : "-"}` +
+              (t.shaded && t.shaded.length ? ` · geometry on ${t.shaded.length} row(s)` : "") +
+              (t.revealSkipped && t.revealSkipped.length ? ` · no reveal on ${t.revealSkipped.join(", ")}` : "") +
               (r.page_errors.length ? ` · ${r.page_errors.length} page error(s)` : "")
           );
         }

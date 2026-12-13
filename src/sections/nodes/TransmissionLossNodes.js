@@ -187,6 +187,16 @@
           label: `${label} Height (m)`,
           defaultValue: 0
         });
+        // its W (dl_), one unit's: with H, the glass a window's own shade falls on (WindowShading, the
+        // hourly balance; 2026-12-13). Read by no calculated value but that one; blank (0) is "not given"
+        inputs.push({
+          id: `transmissionLoss.${id}.width`,
+          legacyId: `dl_${row}`,
+          section: "S11",
+          classification: "G",
+          label: `${label} Width (m)`,
+          defaultValue: 0
+        });
       }
 
       // RSI input (for components that use RSI as primary input)

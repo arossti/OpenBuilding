@@ -52,6 +52,22 @@
   ];
   const GROUND_COMPONENTS = O.BELOW.map(o => o.id);
   const GLAZING_ROWS = O.ALL.map(o => o.s10);
+  // A window row's own shade, for the hourly balance (WindowShading.js, Andy 2026-12-13): with an overhang
+  // stated (S10's D), its glass (one unit's W x H, S11) and the overhang; else none. A missing W or H is
+  // passed as given, so the hourly balance refuses the row by name rather than guess.
+  function shadeOf(row, inputs) {
+    const o = O.ALL.find((r) => r.s10 === row);
+    if (!o || o.kind !== "window") return {};
+    const D = parseNum(inputs[`radiantGains.row${row}.overhangDepth`]);
+    if (!(D > 0)) return {};
+    return {
+      shade: {
+        W: parseNum(inputs[`transmissionLoss.${o.id}.width`]),
+        H: parseNum(inputs[`transmissionLoss.${o.id}.height`]),
+        overhang: { D, L: parseNum(inputs[`radiantGains.row${row}.overhangAbove`]) }
+      }
+    };
+  }
   // LIMITATION: no climate.timeframe (h_20) and no climate.cooling.degreedays
   // (d_21) here. The station is one CWEC 2020 typical year with no future
   // period, so "Future" moves heating (HDD18_2021_2050) but models no warmer
@@ -113,6 +129,14 @@
       `radiantGains.row${row}.summerShading`,
       `radiantGains.row${row}.winterShading`,
       `radiantGains.row${row}.dirt`
+    ]),
+    // a window's own shade, for the hourly balance only (WindowShading, 2026-12-13): its overhang (S10) and
+    // one unit's glass, W x H (S11)
+    ...O.ALL.filter((o) => o.kind === "window").flatMap((o) => [
+      `radiantGains.row${o.s10}.overhangDepth`,
+      `radiantGains.row${o.s10}.overhangAbove`,
+      `transmissionLoss.${o.id}.width`,
+      `transmissionLoss.${o.id}.height`
     ]),
     // the heating balance's leakage in F280 Mode: AIM-2's heating-season rate, as S12's i_103
     "airTightness.infiltrationMethodInEffect",
@@ -341,7 +365,9 @@
             summerShading: parseNum(inputs[`radiantGains.row${row}.summerShading`]),
             winterShading: parseNum(inputs[`radiantGains.row${row}.winterShading`]),
             dirt: parseNum(inputs[`radiantGains.row${row}.dirt`]),
-            orientation: inputs[`radiantGains.row${row}.orientation`] || "Average"
+            orientation: inputs[`radiantGains.row${row}.orientation`] || "Average",
+            // read by the hourly balance only (HourlyBalance shadedSun); the monthly balances keep the % rows
+            ...shadeOf(row, inputs)
           })),
           ventLs: parseNum(inputs["ventilation.volumetricRate"]),
           boost: Math.max(1, parseNum(inputs["mechanical.ventilation.summerBoost"], 1)),

@@ -17,7 +17,7 @@ const ROOT = path.join(__dirname, "../..");
 const ctx = { window: { TEUI: {} } };
 ctx.globalThis = ctx.window;
 vm.createContext(ctx);
-for (const f of ["SolarISO52010", "CoolingISO52016", "HourlyISO52016", "HourlyBalance"]) {
+for (const f of ["SolarISO52010", "WindowShading", "CoolingISO52016", "HourlyISO52016", "HourlyBalance"]) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, `src/core/${f}.js`), "utf8"), ctx);
 }
 // S09's schedules (LightingSeason), for check 6
@@ -337,5 +337,52 @@ for (let i = 1; i < rows.length; i++) {
     `heavier (${b.typ}) vents no more and needs no more heat than ${a.typ}`
   );
 }
+// 8. A window's own shade (WindowShading, Andy 2026-12-13): a bare geometry gives the unshaded sun to the kWh;
+//    an overhang and a reveal raise the heating need; the winter % gives way to the geometry; refusals by name.
+{
+  const parts = T.SolarISO52010.hourlyParts(
+    meta,
+    T.SolarISO52010.unpack(solBuf.buffer.slice(solBuf.byteOffset, solBuf.byteOffset + solBuf.length))
+  );
+  const withParts = { ...solar, parts };
+  const run = (b) => T.HourlyBalance.year(b, station, withParts, { venting: false }).ted;
+  const plain = run(house("Pt.9 Res. Stick Frame"));
+  const bare = house("Pt.9 Res. Stick Frame");
+  bare.glazing = bare.glazing.map((g) => ({ ...g, shade: { W: 1.2, H: 1.5 } }));
+  const tBare = run(bare);
+  check(Math.abs(tBare - plain) < 1e-6, `a bare geometry: TED ${tBare.toFixed(3)} = ${plain.toFixed(3)} kWh unshaded`);
+  const shaded = house("Pt.9 Res. Stick Frame");
+  shaded.glazing = shaded.glazing.map((g) =>
+    g.orientation === "South" ? { ...g, shade: { W: 2, H: 1.5, reveal: 0.2, overhang: { D: 0.6, L: 0.3 } } } : g
+  );
+  const tShaded = run(shaded);
+  check(tShaded > plain, `a south overhang and reveal raise TED: ${plain.toFixed(0)} -> ${tShaded.toFixed(0)} kWh`);
+  const pct = house("Pt.9 Res. Stick Frame");
+  pct.glazing = shaded.glazing.map((g) => (g.shade ? { ...g, winterShading: 60 } : g));
+  check(Math.abs(run(pct) - tShaded) < 1e-6, "a row with a geometry ignores its winter % (the geometry governs)");
+  const refusal = (mutate, solarIn) => {
+    try {
+      const b = house("Pt.9 Res. Stick Frame");
+      mutate(b);
+      T.HourlyBalance.build(b, station, solarIn);
+    } catch (e) {
+      return String(e.message);
+    }
+    return null;
+  };
+  const r1 = refusal(
+    (b) => (b.glazing[0] = { ...b.glazing[0], orientation: "Average", shade: { W: 1, H: 1 } }),
+    withParts
+  );
+  check(!!r1 && /g1/.test(r1) && /Average/.test(r1), `a geometry on an "Average" facing is refused: ${r1}`);
+  const r2 = refusal((b) => (b.glazing[0] = { ...b.glazing[0], shade: { W: 1, H: 1 } }), solar);
+  check(!!r2 && /g1/.test(r2) && /parts/.test(r2), `a geometry without the solar parts is refused: ${r2}`);
+  const r3 = refusal(
+    (b) => (b.glazing[0] = { ...b.glazing[0], shade: { W: 0, H: 1.5, overhang: { D: 0.6 } } }),
+    withParts
+  );
+  check(!!r3 && /g1/.test(r3) && /W and H/.test(r3), `a geometry with no glass width is refused: ${r3}`);
+}
+
 console.log(fails ? `${fails} FAILED` : "ALL PASS");
 process.exit(fails ? 1 : 0);
