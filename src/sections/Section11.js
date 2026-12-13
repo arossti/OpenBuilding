@@ -2215,24 +2215,34 @@ window.TEUI.SectionModules.sect11 = (function () {
       });
       s10.hasOverhangListener = true;
     }
-    // the latitude (S03's city) or a window's facing moves its overhang's figure
+    // the latitude (S03's city) or a window's facing moves its overhang's figure, each model's own: a Target
+    // city moves the Target's figures, whichever model is on screen. The callbacks are made once and added on
+    // every render (2026-12-13): the boot's StateManager.initialize() clears every listener between
+    // FieldManager's first render and the second, and a once-only install left these dead from the start.
+    // addListener keeps a Set, so adding the same callback again changes nothing.
     const SM = window.TEUI.StateManager;
-    if (SM?.addListener && !installOpaqueControls.overhangListeners) {
-      const again = () => {
-        OPENINGS.ALL.forEach(applyOverhang);
+    if (!installOpaqueControls.overhangListeners) {
+      const again = prefix => () => {
+        OPENINGS.ALL.forEach(o => applyOverhang(o, prefix));
         refreshOpaqueRows();
       };
-      ["d_19", "h_19", "ref_d_19", "ref_h_19"].forEach(id => SM.addListener(id, again));
-      OPENINGS.ALL.filter(o => o.kind !== "door").forEach(o =>
-        [`e_${o.s10}`, `ref_e_${o.s10}`].forEach(id =>
-          SM.addListener(id, () => {
-            applyOverhang(o);
-            refreshOpeningRows(window.TEUI.ReferenceToggle?.isReferenceMode() ? "ref_" : "");
-          })
-        )
-      );
-      installOpaqueControls.overhangListeners = true;
+      installOpaqueControls.overhangListeners = [
+        ...[["d_19", ""], ["h_19", ""], ["ref_d_19", "ref_"], ["ref_h_19", "ref_"]].map(([id, prefix]) => [
+          id,
+          again(prefix),
+        ]),
+        ...OPENINGS.ALL.filter(o => o.kind !== "door").flatMap(o =>
+          [["", `e_${o.s10}`], ["ref_", `ref_e_${o.s10}`]].map(([prefix, id]) => [
+            id,
+            () => {
+              applyOverhang(o, prefix);
+              refreshOpeningRows(window.TEUI.ReferenceToggle?.isReferenceMode() ? "ref_" : "");
+            },
+          ])
+        ),
+      ];
     }
+    if (SM?.addListener) installOpaqueControls.overhangListeners.forEach(([id, fn]) => SM.addListener(id, fn));
     const section = document.getElementById("envelopeTransmissionLosses");
     if (section && !section.hasHostButtons) {
       section.addEventListener("click", e => {
@@ -2308,25 +2318,44 @@ window.TEUI.SectionModules.sect11 = (function () {
     applyOverhang(o);
   }
 
-  /** The figure a window's overhang gives its summer slider in the model on screen, or null (the slider is the user's). */
-  function overhangPercent(o) {
+  /** The model on screen's prefix: "ref_" in Reference, "" in Target. */
+  function modePrefix() {
+    return window.TEUI.ReferenceToggle?.isReferenceMode() ? "ref_" : "";
+  }
+
+  /**
+   * The figure a window's overhang gives its summer slider in one model ("" Target, "ref_" Reference; the model on
+   * screen by default), from that model's own city, facing and dimensions, or null (the slider is the user's).
+   */
+  function overhangPercent(o, prefix = modePrefix()) {
     if (o.kind === "door") return null;
-    const city = window.TEUI.F280Weather?.lookup(getModeValue("d_19"), getModeValue("h_19"));
+    const get = id => window.TEUI.StateManager?.getValue(prefix + id);
+    const city = window.TEUI.F280Weather?.lookup(get("d_19"), get("h_19"));
     return OPENINGS.overhangShading({
-      facing: getModeValue(`e_${o.s10}`),
+      facing: get(`e_${o.s10}`),
       lat: city?.lat,
-      depth: numOrBlank(getModeValue(`ed_${o.s10}`)),
-      above: numOrBlank(getModeValue(`eh_${o.s10}`)),
-      windowHeight: numOrBlank(getModeValue(`dh_${o.s11}`)),
+      depth: numOrBlank(get(`ed_${o.s10}`)),
+      above: numOrBlank(get(`eh_${o.s10}`)),
+      windowHeight: numOrBlank(get(`dh_${o.s11}`)),
     });
   }
 
   /** A window's overhang (F280 Annex A) sets its S10 Summer Shading %, the plain shaded fraction of its glass. */
-  function applyOverhang(o) {
-    const pct = overhangPercent(o);
+  function applyOverhang(o, prefix = modePrefix()) {
+    const pct = overhangPercent(o, prefix);
     if (pct === null) return;
     const value = String(+pct.toFixed(2));
-    if (String(getModeValue(`h_${o.s10}`)) !== value) setModeValue(`h_${o.s10}`, value, "user-modified");
+    const SM = window.TEUI.StateManager;
+    const key = `${prefix}h_${o.s10}`;
+    if (String(SM?.getValue(key)) !== value) SM?.setValue(key, value, "user-modified");
+  }
+
+  /**
+   * Every window's overhang, in both models (FileHandler.syncPostImportUI, 2026-12-13): an import mutes the
+   * listeners that apply it, so an overhang that arrives in a file set no summer % until it was edited by hand.
+   */
+  function applyOverhangs() {
+    ["", "ref_"].forEach(prefix => OPENINGS.ALL.forEach(o => applyOverhang(o, prefix)));
   }
 
   /** L and H given: the area is their product (in the model on screen); a door / window row's W x H x quantity. */
@@ -2625,6 +2654,8 @@ window.TEUI.SectionModules.sect11 = (function () {
     },
     // S10 area sync for FileHandler post-import call
     syncAreasFromS10: syncAreasFromS10,
+    // every window's overhang figure, both models, after an import (FileHandler.syncPostImportUI)
+    applyOverhangs,
 
     // ✅ FIX (Nov 2): Expose import flag control for FileHandler
     setImportActive: active => {
