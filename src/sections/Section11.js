@@ -2380,6 +2380,29 @@ window.TEUI.SectionModules.sect11 = (function () {
     }
   }
 
+  /**
+   * The frame term on S10's ISO 52016-1 path (CoolingNodes, CoolingISO52016.solarFactor): a window or skylight
+   * row with an Opening Builder product stating its glass and frame shows, on its SHGC slider, the product's
+   * solar factor before F_w and dirt: g_glass x Ag/Aw + frame absorptance x Uf x (1 - Ag/Aw) x R_se (the
+   * product's own absorptance, not d_82). { shgc, link }, or null
+   * where the slider is the user's.
+   */
+  function productShgc(o, prefix = modePrefix()) {
+    if (o.kind === "door") return null;
+    const get = id => window.TEUI.StateManager?.getValue(prefix + id);
+    if ((get("d_80") || "NRC 40%") !== "ISO 52016-1") return null;
+    let link;
+    try {
+      link = JSON.parse(get(`ca_${o.s11}`) || "null");
+    } catch {
+      return null; // the node refuses it by name (CoolingNodes)
+    }
+    if (!(link && link.g_glass > 0 && link.ag_m2 > 0 && link.aw_m2 > 0 && link.uf > 0 && link.frame_alpha > 0)) return null;
+    const share = link.ag_m2 / link.aw_m2;
+    const R_SE = 1 / (20 + 4.14); // CoolingISO52016's 1 / (H_CE + H_RE)
+    return { shgc: link.g_glass * share + link.frame_alpha * link.uf * (1 - share) * R_SE, share, link };
+  }
+
   /** A window's overhang (F280 Annex A) sets its S10 Summer Shading %, the plain shaded fraction of its glass. */
   function applyOverhang(o, prefix = modePrefix()) {
     const pct = overhangPercent(o, prefix);
@@ -2607,6 +2630,24 @@ window.TEUI.SectionModules.sect11 = (function () {
           if (def) window.TEUI.FieldManager.updateFieldDisplay(`${col}_${o.s10}`, String(+geo[season].toFixed(1)), def);
         }
       });
+      // the frame term: the SHGC slider shows the product's solar factor, display only (S10's SHGC stays as
+      // typed, for the NRC options, the PH Method and F280)
+      const prod = productShgc(o, prefix);
+      const fSlider = document.querySelector(`input[type="range"][data-field-id="f_${o.s10}"]`);
+      if (fSlider) {
+        const def = window.TEUI.FieldManager?.getField?.(`f_${o.s10}`);
+        if (prod) {
+          fSlider.dataset.fromProduct = "1";
+          fSlider.disabled = true;
+          fSlider.title = `From its Opening Builder product, ${prod.link.name} (ISO 52016-1): glass g ${prod.link.g_glass} × Ag/Aw ${prod.share.toFixed(3)} + frame Uf ${prod.link.uf} × absorptance ${prod.link.frame_alpha} × R_se = ${prod.shgc.toFixed(3)}. Its typed SHGC stays for the other methods.`;
+          if (def) window.TEUI.FieldManager.updateFieldDisplay(`f_${o.s10}`, String(+prod.shgc.toFixed(2)), def);
+        } else if (fSlider.dataset.fromProduct) {
+          delete fSlider.dataset.fromProduct;
+          fSlider.disabled = false;
+          fSlider.title = "";
+          if (def) window.TEUI.FieldManager.updateFieldDisplay(`f_${o.s10}`, String(getModeValue(`f_${o.s10}`) ?? ""), def);
+        }
+      }
       if (slider && !geo) {
         const pct = overhangPercent(o);
         const fromOverhang = pct !== null;

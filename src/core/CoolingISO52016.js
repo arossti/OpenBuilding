@@ -223,7 +223,8 @@
    *   air:    [{key, A, U, tilt: "roof"|"wall"|"floor", orientation?, opaque}],  S11 rows 85-93
    *   ground: [{key, A, U}],                                                    S11 rows 94-95
    *   tbPercent,                                                                S11 thermal bridge %
-   *   glazing:[{key, A, shgc, summerShading (%), winterShading (%)?, shadeMonths (12 %)?, dirt (%)?, orientation}],  S10
+   *   glazing:[{key, A, shgc, summerShading (%), winterShading (%)?, shadeMonths (12 %)?, dirt (%)?, orientation,
+   *             product? {g, share, uf, alpha} (solarFactor)}],                                                   S10
    *   ventLs, boost (≥ 1), hrvPercent, leakLs,
    *   internalKWh (annual), internalMonthsKWh? (12, kWh: S09's by month; else annual x days / 365)
    * }
@@ -238,6 +239,29 @@
    * S10's dirt (dt_73-dt_78) in both: the share of the sun the glass's dirt
    * stops (Andy 2026-12-11); a row without it is clean. F_w (b.fw) on every row but the door's (g.door).
    */
+  /**
+   * A glazing row's solar factor per m² of window, before its shading: what A x factor x (1 - shading) x the
+   * sun gives as the gain. fw: F_w on the glass (1, or F_W on the ISO 52016-1 paths); never on a door (g.door).
+   *  - typed (S10's SHGC): shgc x fw x (1 - dirt);
+   *  - a product (g.product, the Opening Builder's, CoolingNodes on the ISO path; Andy 2026-12-13, the frame
+   *    term): the glass, g_glass x fw x (1 - dirt) on Ag / Aw of the window, and the frame as an opaque face
+   *    on the rest, alpha x R_se x Uf (ISO 52016-1's frame: absorbed, conducted in through its own U), alpha
+   *    the product's own frame absorptance (ASHRAE 140 L202A: "Window frames remain at 0.6" when the walls
+   *    go to 0.2, so not S10's d_82). Dirt stops sun on the glass only.
+   */
+  function solarFactor(g, b, fw) {
+    const clean = 1 - (g.dirt ?? 0) / 100;
+    const f = g.door ? 1 : fw;
+    const p = g.product;
+    if (!p) return g.shgc * f * clean;
+    if (!(p.g > 0 && p.g < 1) || !(p.share > 0 && p.share <= 1) || !(p.uf > 0) || !(p.alpha > 0 && p.alpha <= 1)) {
+      throw new Error(
+        `CoolingISO52016: ${g.key}'s product needs g in (0, 1), Ag/Aw in (0, 1], Uf > 0 and a frame absorptance in (0, 1] (g ${p.g}, Ag/Aw ${p.share}, Uf ${p.uf}, alpha ${p.alpha})`
+      );
+    }
+    return p.g * p.share * f * clean + (p.alpha * p.uf * (1 - p.share)) / (H_CE + H_RE);
+  }
+
   function monthGains(b, months, m, t, season = "cooling") {
     // no default: a balance that does not say which path it is on is refused, not run at 1 or at F_W
     if (!(b.aSol > 0 && b.aSol <= 1)) throw new Error(`CoolingISO52016: b.aSol (S10 d_82, opaque solar absorptance) is ${b.aSol}`);
@@ -252,8 +276,7 @@
       const shading = Array.isArray(g.shadeMonths)
         ? g.shadeMonths[m]
         : season === "heating" ? g.winterShading || 0 : g.summerShading;
-      gain[g.key] =
-        g.A * g.shgc * (g.door ? 1 : b.fw) * (1 - shading / 100) * (1 - (g.dirt ?? 0) / 100) * irradiation(months, g.orientation, m);
+      gain[g.key] = g.A * solarFactor(g, b, b.fw) * (1 - shading / 100) * irradiation(months, g.orientation, m);
     }
     let sky = 0;
     for (const e of b.air) {
@@ -575,6 +598,7 @@
     F280_INDOOR_W,
     F280_PRESSURE,
     F_W,
+    solarFactor,
     A_SOL,
     annual,
   };

@@ -142,6 +142,8 @@
       `transmissionLoss.${o.id}.width`,
       `transmissionLoss.${o.id}.height`
     ]),
+    // the frame term: the Opening Builder product on each window and skylight row (ca_), on the ISO path
+    ...O.ALL.filter((o) => o.kind !== "door").map((o) => `transmissionLoss.${o.id}.product`),
     // the heating balance's leakage in F280 Mode: AIM-2's heating-season rate, as S12's i_103
     "airTightness.infiltrationMethodInEffect",
     "airTightness.aim2",
@@ -360,8 +362,31 @@
           console.warn(`[CoolingNodes] ISO 52016-1: a window's own shade: ${why}`);
           return { heating: { unavailable: `a window's own shade: ${why}` } };
         };
+        const isoPath = (inputs["radiantGains.utilizationMethod"] || "NRC 40%") === "ISO 52016-1";
+        // The frame term (Andy 2026-12-13: "frame from the Opening Builder product"): on the ISO 52016-1 path, a
+        // window or skylight row whose S11 twin carries an Opening Builder product stating its glass and frame
+        // (Ag, Aw, g_glass, Uf, the frame's absorptance) takes its solar gain from them (CoolingISO52016.solarFactor), in place of S10's
+        // SHGC. A product that does not state them leaves the row on its SHGC; a link that will not parse is
+        // refused by name.
+        const products = {};
+        if (isoPath) {
+          for (const o of O.ALL) {
+            if (o.kind === "door") continue;
+            const raw = inputs[`transmissionLoss.${o.id}.product`];
+            if (!raw) continue;
+            let link;
+            try {
+              link = typeof raw === "string" ? JSON.parse(raw) : raw;
+            } catch (e) {
+              return refuse(`S11 ${o.id}'s Opening Builder product (ca_) will not parse: ${e.message}`);
+            }
+            if (link && link.g_glass > 0 && link.ag_m2 > 0 && link.aw_m2 > 0 && link.uf > 0 && link.frame_alpha > 0) {
+              products[o.s10] = { g: link.g_glass, share: link.ag_m2 / link.aw_m2, uf: link.uf, alpha: link.frame_alpha, id: link.id };
+            }
+          }
+        }
         const shadeMonths = {};
-        if ((inputs["radiantGains.utilizationMethod"] || "NRC 40%") === "ISO 52016-1") {
+        if (isoPath) {
           const shaded = GLAZING_ROWS.map((row) => [row, shadeOf(row, inputs).shade]).filter(([, g]) => g);
           if (shaded.length) {
             const WS = window.TEUI?.WindowShading;
@@ -411,7 +436,9 @@
             // read by the hourly balance only (HourlyBalance shadedSun)
             ...shadeOf(row, inputs),
             // read by the monthly balances on the ISO 52016-1 path: the geometry's % by month, both seasons
-            ...(shadeMonths[row] ? { shadeMonths: shadeMonths[row] } : {})
+            ...(shadeMonths[row] ? { shadeMonths: shadeMonths[row] } : {}),
+            // the product's glass and frame, on the ISO path (CoolingISO52016.solarFactor), in place of shgc
+            ...(products[row] ? { product: products[row] } : {})
           })),
           ventLs: parseNum(inputs["ventilation.volumetricRate"]),
           boost: Math.max(1, parseNum(inputs["mechanical.ventilation.summerBoost"], 1)),

@@ -44,13 +44,28 @@ const getM = (id, p = pre()) => T().StateManager.getValue(p + id);
 const setM = (id, value, p = pre()) => T().StateManager.setValue(p + id, value, "user-modified");
 
 // What Apply left on a row, or null. An assembly: { id, name, group, method, rsi, eci, bio, t, edited };
-// an opening: { id, name, cls, u, basis ("certified" | "computed"), uw_computed, uw_certified, w, h, edited }
+// an opening: { id, name, cls, u, basis ("certified" | "computed"), uw_computed, uw_certified, w, h, ag_m2, aw_m2,
+// g_glass, uf, frame_alpha, shgc_window, edited }
 function linkOf(s11, p = pre()) {
   try {
     return JSON.parse(getM(`ca_${s11}`, p) || "null");
   } catch {
     return null;
   }
+}
+// A number the Builder sent, or null: never a default in its place
+const numOrNull = (v) => (Number.isFinite(v) ? +v : null);
+function openingSolar(m) {
+  const uf = Number.isFinite(m.uf_certified) && m.uf_certified > 0 ? m.uf_certified : m.uf_computed;
+  return {
+    ag_m2: numOrNull(m.ag_m2),
+    aw_m2: numOrNull(m.aw_m2),
+    g_glass: numOrNull(m.g_glass),
+    uf: numOrNull(uf),
+    // the frame's own outer solar absorptance (not S10's d_82: ASHRAE 140 L202A, "Window frames remain at 0.6")
+    frame_alpha: numOrNull(m.frame_solar_absorptance),
+    shgc_window: numOrNull(m.shgc_window)
+  };
 }
 const sameRsi = (a, b) => Number.isFinite(+a) && Number.isFinite(+b) && Math.abs(+a - +b) < 5e-5;
 
@@ -131,6 +146,11 @@ function onMessage(e) {
       uw_certified: certified ? m.uw_certified : null,
       w: m.w_mm,
       h: m.h_mm,
+      // the product's glass and frame, for the solar gain on S10's ISO 52016-1 path (the frame term, Andy
+      // 2026-12-13: "frame from the Opening Builder product"): Ag and Aw (m²), the glass's g, the frame's Uf
+      // (certified, else the Builder's) and its solar absorptance, the window's own SHGC as stated. null where
+      // the product does not say.
+      ...openingSolar(m),
       edited: !!m.edited
     };
   } else return;

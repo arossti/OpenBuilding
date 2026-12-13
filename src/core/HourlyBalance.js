@@ -247,14 +247,14 @@
     }
     // F_w (CoolingISO52016 F_W, ISO 52016-1 Table B.22): the hourly balance is an ISO 52016-1 path, so always;
     // never on the door row (g.door), whose SHGC is an opaque door's sol-air share
-    const fwOf = (g) => (g.door ? 1 : root.TEUI.CoolingISO52016.F_W);
+    // solarFactor (ISO, above): S10's SHGC, or the product's glass and frame (the frame term), per m² of window
     const glass = b.glazing
       .filter((g) => g.A > 0)
       .map((g) =>
         g.shade
-          ? { k: g.A * g.shgc * fwOf(g) * (1 - (g.dirt ?? 0) / 100), sun: shadedSun(g, solar) }
+          ? { k: g.A * ISO.solarFactor(g, b, ISO.F_W), sun: shadedSun(g, solar) }
           : {
-              k: g.A * g.shgc * fwOf(g) * (1 - (g.winterShading || 0) / 100) * (1 - (g.dirt ?? 0) / 100),
+              k: g.A * ISO.solarFactor(g, b, ISO.F_W) * (1 - (g.winterShading || 0) / 100),
               sun: sunOn(solar, g.orientation)
             }
       );
