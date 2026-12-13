@@ -2240,6 +2240,9 @@ window.TEUI.SectionModules.sect11 = (function () {
             },
           ])
         ),
+        // S10's d_80: on the ISO 52016-1 path a window's sliders show its geometry's %, else S10's and Annex A's
+        // (geometryShading). After the recalculation, so S03's cooling days (m_19) are the new city's.
+        ...["d_80", "ref_d_80"].map(id => [id, () => setTimeout(refreshOpaqueRows, 0)]),
       ];
     }
     if (SM?.addListener) installOpaqueControls.overhangListeners.forEach(([id, fn]) => SM.addListener(id, fn));
@@ -2338,6 +2341,43 @@ window.TEUI.SectionModules.sect11 = (function () {
       above: numOrBlank(get(`eh_${o.s10}`)),
       windowHeight: numOrBlank(get(`dh_${o.s11}`)),
     });
+  }
+
+  /**
+   * On S10's ISO 52016-1 path, a window with an overhang takes its shading from its geometry on the station's
+   * sun, month by month (CoolingNodes, WindowShading.forWindow); its winter and summer %, over S03's heating and
+   * cooling days, for its sliders to show: { winter, summer }, or null where the sliders are the user's (or
+   * Annex A's), or { pending } while the solar hours load, or { error } where it cannot be computed.
+   */
+  function geometryShading(o, prefix = modePrefix()) {
+    if (o.kind !== "window") return null;
+    const get = id => window.TEUI.StateManager?.getValue(prefix + id);
+    if ((get("d_80") || "NRC 40%") !== "ISO 52016-1") return null;
+    const D = numOrBlank(get(`ed_${o.s10}`));
+    if (!(D > 0)) return null;
+    const CS = window.TEUI.ClimateStation;
+    const WS = window.TEUI.WindowShading;
+    const id = CS?.stationFor(String(get("d_19") || "").trim().toUpperCase(), String(get("h_19") || "").trim());
+    if (!CS || !WS || !id) return { error: "no climate station, or WindowShading.js not loaded" };
+    const parts = CS.requestSolar(id);
+    if (!parts) {
+      const why = CS.solarFailure(id);
+      return why ? { error: why } : { pending: true };
+    }
+    try {
+      const r = WS.forWindow(id, parts, get(`e_${o.s10}`) || "Average", {
+        W: numOrBlank(get(`dl_${o.s11}`)),
+        H: numOrBlank(get(`dh_${o.s11}`)),
+        overhang: { D, L: numOrBlank(get(`eh_${o.s10}`)) },
+      });
+      const summer = WS.summerOf(parseFloat(get("m_19")) || 0);
+      return {
+        winter: WS.percentOver(r.days, d => !summer(d)),
+        summer: WS.percentOver(r.days, summer),
+      };
+    } catch (e) {
+      return { error: e.message };
+    }
   }
 
   /** A window's overhang (F280 Annex A) sets its S10 Summer Shading %, the plain shaded fraction of its glass. */
@@ -2540,7 +2580,34 @@ window.TEUI.SectionModules.sect11 = (function () {
         input.value = v ? String(v) : "";
       });
       const slider = document.querySelector(`input[type="range"][data-field-id="h_${o.s10}"]`);
-      if (slider) {
+      // the ISO 52016-1 path: both sliders show the geometry's %, display only (the fields keep S10's and Annex
+      // A's %, which the NRC options, the PH Method and F280's peak gain read)
+      const geo = geometryShading(o, prefix);
+      ["g", "h"].forEach(col => {
+        const s = document.querySelector(`input[type="range"][data-field-id="${col}_${o.s10}"]`);
+        if (!s) return;
+        if (!geo) {
+          if (s.dataset.fromGeometry) {
+            delete s.dataset.fromGeometry;
+            s.disabled = false;
+            s.title = "";
+            const def = window.TEUI.FieldManager?.getField?.(`${col}_${o.s10}`);
+            if (def) window.TEUI.FieldManager.updateFieldDisplay(`${col}_${o.s10}`, String(getModeValue(`${col}_${o.s10}`) ?? 0), def);
+          }
+          return;
+        }
+        s.dataset.fromGeometry = "1";
+        s.disabled = true;
+        const season = col === "g" ? "winter" : "summer";
+        if (geo.error) s.title = `Its own shade cannot be calculated: ${geo.error}`;
+        else if (geo.pending) s.title = "Its own shade: loading the station's solar hours";
+        else {
+          s.title = `From its geometry on the station's sun (ISO 52016-1, month by month): ${geo[season].toFixed(1)} % over the ${season === "winter" ? "heating" : "cooling"} days. Clear D to set it by hand.`;
+          const def = window.TEUI.FieldManager?.getField?.(`${col}_${o.s10}`);
+          if (def) window.TEUI.FieldManager.updateFieldDisplay(`${col}_${o.s10}`, String(+geo[season].toFixed(1)), def);
+        }
+      });
+      if (slider && !geo) {
         const pct = overhangPercent(o);
         const fromOverhang = pct !== null;
         slider.disabled = fromOverhang;

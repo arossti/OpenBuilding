@@ -223,7 +223,7 @@
    *   air:    [{key, A, U, tilt: "roof"|"wall"|"floor", orientation?, opaque}],  S11 rows 85-93
    *   ground: [{key, A, U}],                                                    S11 rows 94-95
    *   tbPercent,                                                                S11 thermal bridge %
-   *   glazing:[{key, A, shgc, summerShading (%), dirt (%)?, orientation}],     S10 rows 73-78
+   *   glazing:[{key, A, shgc, summerShading (%), winterShading (%)?, shadeMonths (12 %)?, dirt (%)?, orientation}],  S10
    *   ventLs, boost (≥ 1), hrvPercent, leakLs,
    *   internalKWh (annual), internalMonthsKWh? (12, kWh: S09's by month; else annual x days / 365)
    * }
@@ -247,8 +247,11 @@
       internal: Array.isArray(b.internalMonthsKWh) ? b.internalMonthsKWh[m] : (b.internalKWh * DAYS[m]) / 365
     };
     for (const g of b.glazing) {
-      const shading =
-        season === "heating" ? g.winterShading || 0 : g.summerShading;
+      // g.shadeMonths: a window's own shade from its geometry, month by month, both seasons (CoolingNodes,
+      // the ISO 52016-1 path); else S10's winter % heating, summer % cooling
+      const shading = Array.isArray(g.shadeMonths)
+        ? g.shadeMonths[m]
+        : season === "heating" ? g.winterShading || 0 : g.summerShading;
       gain[g.key] =
         g.A * g.shgc * (g.door ? 1 : b.fw) * (1 - shading / 100) * (1 - (g.dirt ?? 0) / 100) * irradiation(months, g.orientation, m);
     }

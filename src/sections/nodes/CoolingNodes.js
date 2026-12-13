@@ -52,7 +52,7 @@
   ];
   const GROUND_COMPONENTS = O.BELOW.map(o => o.id);
   const GLAZING_ROWS = O.ALL.map(o => o.s10);
-  // A window row's own shade, for the hourly balance (WindowShading.js, Andy 2026-12-13): with an overhang
+  // A window row's own shade, for the hourly balance and the monthly ISO path (WindowShading.js, Andy 2026-12-13): with an overhang
   // stated (S10's D), its glass (one unit's W x H, S11) and the overhang; else none. A missing W or H is
   // passed as given, so the hourly balance refuses the row by name rather than guess.
   function shadeOf(row, inputs) {
@@ -134,7 +134,7 @@
       `radiantGains.row${row}.winterShading`,
       `radiantGains.row${row}.dirt`
     ]),
-    // a window's own shade, for the hourly balance only (WindowShading, 2026-12-13): its overhang (S10) and
+    // a window's own shade (WindowShading, 2026-12-13), hourly and on the monthly ISO path: its overhang (S10) and
     // one unit's glass, W x H (S11)
     ...O.ALL.filter((o) => o.kind === "window").flatMap((o) => [
       `radiantGains.row${o.s10}.overhangDepth`,
@@ -350,6 +350,37 @@
         const months = internalMonths(inputs);
         if (!months) return null; // lighting with no latitude to place it (S09's i_66 says Unavailable)
         const hourlyGains = internalHourly(inputs);
+        // A window's own shade on the monthly ISO 52016-1 path (Andy 2026-12-13: the overhang's dimensions
+        // "lock up the shading % ... same for Winter and Summer"): each window row with an S10 overhang takes
+        // its shading % month by month from its geometry on the station's sun (WindowShading.forWindow), in
+        // the heating and the cooling balance alike, in place of S10's winter and summer %. The NRC options
+        // and the PH Method keep S10's %; F280's peak gain keeps Annex A's. Refused by name where it cannot
+        // be computed (heating.iso52016 says Unavailable); null while the station's solar hours load.
+        const refuse = (why) => {
+          console.warn(`[CoolingNodes] ISO 52016-1: a window's own shade: ${why}`);
+          return { heating: { unavailable: `a window's own shade: ${why}` } };
+        };
+        const shadeMonths = {};
+        if ((inputs["radiantGains.utilizationMethod"] || "NRC 40%") === "ISO 52016-1") {
+          const shaded = GLAZING_ROWS.map((row) => [row, shadeOf(row, inputs).shade]).filter(([, g]) => g);
+          if (shaded.length) {
+            const WS = window.TEUI?.WindowShading;
+            if (!WS) return refuse("WindowShading.js is not loaded");
+            const id = inputs["climate.station"];
+            const parts = CS.requestSolar(id);
+            if (!parts) {
+              const why = CS.solarFailure(id);
+              return why ? refuse(`station ${id}'s solar hours: ${why}`) : null;
+            }
+            for (const [row, geom] of shaded) {
+              try {
+                shadeMonths[row] = WS.forWindow(id, parts, inputs[`radiantGains.row${row}.orientation`] || "Average", geom).months;
+              } catch (e) {
+                return refuse(`S10 row ${row}: ${e.message}`);
+              }
+            }
+          }
+        }
         const b = {
           setpoint,
           heatingSetpoint: parseNum(inputs["climate.heating.setpoint"], 22),
@@ -377,8 +408,10 @@
             winterShading: parseNum(inputs[`radiantGains.row${row}.winterShading`]),
             dirt: parseNum(inputs[`radiantGains.row${row}.dirt`]),
             orientation: inputs[`radiantGains.row${row}.orientation`] || "Average",
-            // read by the hourly balance only (HourlyBalance shadedSun); the monthly balances keep the % rows
-            ...shadeOf(row, inputs)
+            // read by the hourly balance only (HourlyBalance shadedSun)
+            ...shadeOf(row, inputs),
+            // read by the monthly balances on the ISO 52016-1 path: the geometry's % by month, both seasons
+            ...(shadeMonths[row] ? { shadeMonths: shadeMonths[row] } : {})
           })),
           ventLs: parseNum(inputs["ventilation.volumetricRate"]),
           boost: Math.max(1, parseNum(inputs["mechanical.ventilation.summerBoost"], 1)),
