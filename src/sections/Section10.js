@@ -1311,6 +1311,7 @@ window.TEUI.SectionModules.sect10 = (function () {
           section: "radiantGains",
           classes: ["slider-container"],
           span: 2,
+          tooltip: true, // Opaque Solar Absorptance
           label: "Opaque Solar Absorptance",
         },
         l: { content: "Opaque Absorptance", span: 2 },
