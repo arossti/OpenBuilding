@@ -126,7 +126,7 @@
    * the ground-reflected part. rho = ground reflectance (0.2).
    */
   function irradiance(nday, alt, az, gDif, gDirN, tilt, orient, rho = 0.2) {
-    if (alt <= 0) return { total: 0, diffuse: 0 };
+    if (alt <= 0) return { total: 0, diffuse: 0, beam: 0, sky: 0, ground: 0 };
     const b = tilt * DEG;
     const cosIc = Math.sin(alt * DEG) * Math.cos(b) + Math.cos(alt * DEG) * Math.sin(b) * Math.cos((az - orient) * DEG);
     const { f1, f2 } = perezF1F2(nday, alt, gDif, gDirN);
@@ -136,7 +136,14 @@
     const circumsolar = (gDif * f1 * a) / bb;
     const sky = gDif * (((1 - f1) * (1 + Math.cos(b))) / 2 + f2 * Math.sin(b));
     const ground = ((gDirN * Math.sin(alt * DEG) + gDif) * rho * (1 - Math.cos(b))) / 2;
-    return { total: direct + circumsolar + sky + ground, diffuse: sky + ground };
+    // beam / sky / ground: the parts a window's own shade cuts differently (WindowShading.js)
+    return {
+      total: direct + circumsolar + sky + ground,
+      diffuse: sky + ground,
+      beam: direct + circumsolar,
+      sky,
+      ground
+    };
   }
 
   /** A .sol file's bytes (ArrayBuffer) -> {ghi, dni, dhi}, Int16Array x 8760 each, W/m². */
@@ -180,6 +187,32 @@
     return out;
   }
 
+  /**
+   * hourly()'s parts, for a window's own shade (WindowShading.js): { sun: { alt, az }, [key]: { beam, sky,
+   * ground } }, Float64Array(8760) each (W/m², degrees); beam = direct + circumsolar. beam + sky + ground of a
+   * surface is hourly()'s value for it.
+   */
+  function hourlyParts(station, sol, surfaces = SURFACES) {
+    const out = { sun: { alt: new Float64Array(HOURS), az: new Float64Array(HOURS) } };
+    for (const [key] of surfaces) {
+      out[key] = { beam: new Float64Array(HOURS), sky: new Float64Array(HOURS), ground: new Float64Array(HOURS) };
+    }
+    for (let k = 0; k < HOURS; k++) {
+      if (sol.ghi[k] <= 0) continue;
+      const { nday, hour } = hourOf(k);
+      const { alt, az } = solarPosition(nday, hour, station.lat, station.lon, station.tz, !!station.solar_time);
+      out.sun.alt[k] = alt;
+      out.sun.az[k] = az;
+      for (const [key, tilt, orient] of surfaces) {
+        const r = irradiance(nday, alt, az, sol.dhi[k], sol.dni[k], tilt, orient);
+        out[key].beam[k] = r.beam;
+        out[key].sky[k] = r.sky;
+        out[key].ground[k] = r.ground;
+      }
+    }
+    return out;
+  }
+
   /** hourly()'s, summed by month: {key: [12]}, kWh/m² (the station table's sol_*). */
   function monthly(station, sol, surfaces = SURFACES) {
     const h = hourly(station, sol, surfaces);
@@ -202,6 +235,7 @@
     unpack,
     hourOf,
     hourly,
+    hourlyParts,
     monthly
   };
 })();
