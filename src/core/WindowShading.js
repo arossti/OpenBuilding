@@ -177,21 +177,57 @@
   }
 
   /**
+   * The sun on the glass by day, shaded and open: { shaded, open } Float64Array(365) each, Wh/m2 of glass, and
+   * the diffuse factors. The season's or month's shading % is 100 x (1 - shaded / open) over its days.
+   */
+  function daily(geom, key, orient, parts, opts = {}) {
+    const { sun, diffuse } = hourly(geom, key, orient, parts, opts);
+    const p = parts[key];
+    const shaded = new Float64Array(365);
+    const open = new Float64Array(365);
+    for (let k = 0; k < sun.length; k++) {
+      const d = Math.floor(k / 24);
+      shaded[d] += sun[k];
+      open[d] += p.beam[k] + p.sky[k] + p.ground[k];
+    }
+    return { shaded, open, diffuse };
+  }
+
+  /** The shading % over the days `take(nday)` selects (nday 1..365), from daily()'s sums. */
+  function percentOver(days, take) {
+    let a = 0;
+    let b = 0;
+    for (let d = 0; d < 365; d++) {
+      if (!take(d + 1)) continue;
+      a += days.shaded[d];
+      b += days.open[d];
+    }
+    return b > 0 ? 100 * (1 - a / b) : 0;
+  }
+
+  const MONTH_DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  /** The shading % month by month (12), from daily()'s sums: what the monthly balance takes. */
+  function monthly(days) {
+    let first = 1;
+    return MONTH_DAYS.map((n) => {
+      const lo = first;
+      first += n;
+      return percentOver(days, (d) => d >= lo && d < lo + n);
+    });
+  }
+
+  /**
    * The window's shading %, winter and summer, from the hourly result: 100 x (1 - shaded / unshaded) over
    * each season's hours. isSummer(nday) says which days are summer (S03's cooling days, as S09's lighting
    * season counts them).
    */
   function seasonal(geom, key, orient, parts, isSummer, opts = {}) {
-    const { sun, diffuse } = hourly(geom, key, orient, parts, opts);
-    const p = parts[key];
-    const acc = { winter: [0, 0], summer: [0, 0] };
-    for (let k = 0; k < sun.length; k++) {
-      const s = isSummer(Math.floor(k / 24) + 1) ? acc.summer : acc.winter;
-      s[0] += sun[k];
-      s[1] += p.beam[k] + p.sky[k] + p.ground[k];
-    }
-    const pct = ([a, b]) => (b > 0 ? 100 * (1 - a / b) : 0);
-    return { winter: pct(acc.winter), summer: pct(acc.summer), diffuse };
+    const days = daily(geom, key, orient, parts, opts);
+    return {
+      winter: percentOver(days, (d) => !isSummer(d)),
+      summer: percentOver(days, isSummer),
+      diffuse: days.diffuse
+    };
   }
 
   /**
@@ -204,5 +240,51 @@
     return (nday) => Math.abs(nday - 0.5 - 212) < half;
   }
 
-  root.TEUI.WindowShading = { obstructions, sunVector, beamShaded, diffuseFactors, hourly, seasonal, summerOf };
+  // a vertical compass facing (S10's orientation): its surface in SolarISO52010.SURFACES and its azimuth
+  // (ISO 52010-1: from south, positive east). Skylight, Average and Garage take no geometry.
+  const FACING = {
+    North: ["sol_N", 180],
+    NorthEast: ["sol_NE", 135],
+    East: ["sol_E", 90],
+    SouthEast: ["sol_SE", 45],
+    South: ["sol_S", 0],
+    SouthWest: ["sol_SW", -45],
+    West: ["sol_W", -90],
+    NorthWest: ["sol_NW", -135]
+  };
+
+  // forWindow()'s results: station|facing|geometry -> { days, months }
+  const memo = new Map();
+
+  /**
+   * A window's own shade on a station's sun, cached: { days (daily()'s), months (12 %, monthly()'s) }.
+   * station: its id, for the cache; parts: SolarISO52010.hourlyParts of it. Refuses a facing that is not a
+   * vertical compass one, and (obstructions()) a glass without W and H, by throwing.
+   */
+  function forWindow(station, parts, facing, geom) {
+    const f = FACING[facing];
+    if (!f) throw new Error(`WindowShading: a window's own shade needs a compass facing, not "${facing}"`);
+    const id = `${station}|${facing}|${JSON.stringify(geom)}`;
+    if (memo.has(id)) return memo.get(id);
+    const days = daily(geom, f[0], f[1], parts);
+    const r = { days, months: monthly(days) };
+    if (memo.size > 200) memo.clear();
+    memo.set(id, r);
+    return r;
+  }
+
+  root.TEUI.WindowShading = {
+    FACING,
+    obstructions,
+    sunVector,
+    beamShaded,
+    diffuseFactors,
+    hourly,
+    daily,
+    forWindow,
+    percentOver,
+    monthly,
+    seasonal,
+    summerOf
+  };
 })();

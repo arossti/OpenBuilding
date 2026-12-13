@@ -7,7 +7,8 @@
 //   - a reveal: the head and both jambs; the head shades with the sun square on, the jambs only off it;
 //   - the diffuse: an overhang hides sky, never ground; fins hide both; deeper hides more;
 //   - the parts: beam + sky + ground = SolarISO52010.hourly()'s total, every hour, at a station;
-//   - a year: a south overhang shades more in summer than in winter; a bare window's % is 0.
+//   - a year: a south overhang shades more in summer than in winter; a bare window's % is 0;
+//   - forWindow (the monthly ISO path): 12 months, its daily sums agree with seasonal(), cached, a facing refused.
 //
 //   node test/witness/window-shading.cjs [station id, default 6158355 Toronto]
 const fs = require("fs");
@@ -167,6 +168,24 @@ const TOL = 1.5 / N; // the grid's resolution, both edges
     `a south overhang at ${meta.name || id}: summer ${s.summer.toFixed(1)} % > winter ${s.winter.toFixed(1)} %`
   );
   check(summer(212) && !summer(1) && !summer(151) && summer(213), "summer: 120 cooling days centred on day 212");
+  // the monthly ISO path's months (forWindow): the same sums, cut by month; seasons agree with seasonal()
+  const geom = { W: 2, H: 1.5, overhang: { D: 0.762, L: 0.3048 } };
+  const r = WS.forWindow(id, parts, "South", geom);
+  check(r.months.length === 12 && r.months.every((p) => p >= 0 && p <= 100), "forWindow: 12 monthly %, each 0..100");
+  check(r.months[6] > r.months[0], `forWindow: July ${r.months[6].toFixed(1)} % > January ${r.months[0].toFixed(1)} %`);
+  const again = (take) => WS.percentOver(r.days, take);
+  check(
+    Math.abs(again((d) => !summer(d)) - s.winter) < 1e-9 && Math.abs(again(summer) - s.summer) < 1e-9,
+    "forWindow's daily sums give seasonal()'s winter and summer %"
+  );
+  check(WS.forWindow(id, parts, "South", geom) === r, "forWindow: cached by station, facing and geometry");
+  let refused = "";
+  try {
+    WS.forWindow(id, parts, "Average", geom);
+  } catch (e) {
+    refused = e.message;
+  }
+  check(/compass facing/.test(refused), `forWindow refuses an "Average" facing by name`);
 }
 
 console.log(failed ? `${failed} FAILED` : "ALL PASS");

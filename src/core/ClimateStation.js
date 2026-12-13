@@ -194,13 +194,70 @@
     return null;
   }
 
+  // A station's solar hours (climate/stations/<id>.sol) as SolarISO52010.hourlyParts: id -> parts. Fetched
+  // only where a window's own shade needs them (S10's monthly ISO 52016-1 path, WindowShading.js), after the
+  // station itself, whose latitude, longitude and time zone place the sun. Failures as the station's.
+  const solarCache = new Map();
+  const solarPending = new Set();
+  const solarFailed = new Map();
+
+  /** Why a station's solar hours did not load, else null (null also while loading). */
+  function solarFailure(id) {
+    return solarFailed.get(id) || null;
+  }
+
+  /**
+   * For a graph node: the station's hourly solar parts if loaded, else null, starting the load, which
+   * recalculates the page when it lands. Needs SolarISO52010.js and the station (request(id)) loaded.
+   */
+  function requestSolar(id, read) {
+    if (!id) return null;
+    if (solarCache.has(id)) return solarCache.get(id);
+    if (solarPending.has(id) || solarFailed.has(id)) return null;
+    const S = window.TEUI.SolarISO52010;
+    if (!S) {
+      solarFailed.set(id, "SolarISO52010.js is not loaded");
+      return null;
+    }
+    const station = request(id);
+    if (!station) {
+      if (failed.has(id)) solarFailed.set(id, `the station did not load (${failed.get(id)})`);
+      return null; // the station's arrival recalculates, which asks again
+    }
+    solarPending.add(id);
+    const path = `climate/stations/${id}.sol`;
+    const reader =
+      read ||
+      (p =>
+        fetch(p).then(r => {
+          if (!r.ok) throw new Error(`${p}: HTTP ${r.status}`);
+          return r.arrayBuffer();
+        }));
+    reader(path, "buffer")
+      .then(buffer => {
+        solarCache.set(id, S.hourlyParts(station.meta, S.unpack(buffer)));
+        solarPending.delete(id);
+        solarFailed.delete(id);
+        recalculate();
+      })
+      .catch(err => {
+        solarPending.delete(id);
+        solarFailed.set(id, err.message);
+        console.warn(`[ClimateStation] ${id} solar hours: ${err.message}`);
+        showStatus(`Solar hours unavailable (station ${id}): a window's own shade is not calculated.`, "error");
+        recalculate();
+      });
+    return null;
+  }
+
   /**
    * Forget the failures and recalculate, which requests those stations
    * again. Runs when the browser comes back online.
    */
   function retry() {
-    if (!failed.size) return;
+    if (!failed.size && !solarFailed.size) return;
     failed.clear();
+    solarFailed.clear();
     recalculate();
   }
   if (typeof window.addEventListener === "function")
@@ -253,6 +310,8 @@
     get,
     failure,
     request,
+    requestSolar,
+    solarFailure,
     retry,
     freeCooling,
   };
