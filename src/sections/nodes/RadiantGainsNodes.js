@@ -72,6 +72,10 @@
         { id: `radiantGains.row${row}.dirt`, legacyId: `dt_${row}`, section: "S10", classification: "C", label: `${label} Dirt (%)`, defaultValue: 0 }
       );
     });
+    // The opaque outer faces' solar absorptance (S10 d_82, Andy 2026-12-13): one value for the building's walls,
+    // roofs and gables (a door's sun is its own SHGC row). ISO 52016-1's default 0.6, the value every model had
+    // before, so a model that never sets it moves nothing. Read by the cooling and the ISO / hourly balances.
+    inputs.push({ id: "radiantGains.opaqueAbsorptance", legacyId: "d_82", section: "S10", classification: "C", label: "Opaque Solar Absorptance", defaultValue: 0.6 });
     // A window's overhang (Andy 2026-11-24, F280 Annex A): H above its head and D projected, in m. They
     // set its summer shading in S10 (Section11.applyOverhang); F280's peak gain reads them too.
     window.TEUI.Openings.ALL.filter(o => o.kind !== "door").forEach(o => {

@@ -247,6 +247,7 @@
     // Typology Embodied Carbon (i_39): d_39 → embodied carbon lookup
     // Replaces INPUT i_39 with COMPUTED node matching S05.calculateTypologyBasedCap()
     const TYPOLOGY_CAPS = {
+      "Very Light Framing": 125, // stick framing, as Pt.9 Res. Stick Frame
       "Pt.9 Res. Stick Frame": 125,
       "Pt.9 Small Mass Timber": 250,
       "Pt.3 Mass Timber": 350,
