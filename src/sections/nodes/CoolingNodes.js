@@ -122,6 +122,8 @@
     ...O.ABOVE.flatMap(o => [`transmissionLoss.${o.id}.type`, `transmissionLoss.${o.id}.facing`]),
     ...O.BELOW.map(o => `transmissionLoss.${o.id}.type`),
     "transmissionLoss.thermalBridgePenalty",
+    // S10's d_80: F_w applies on the ISO 52016-1 path only (CoolingISO52016 F_W, Andy 2026-12-13)
+    "radiantGains.utilizationMethod",
     ...GLAZING_ROWS.flatMap((row) => [
       `radiantGains.row${row}.area`,
       `radiantGains.row${row}.orientation`,
@@ -358,8 +360,14 @@
             type: typeOf(O.BELOW.find((o) => o.id === key))
           })),
           tbPercent: parseNum(inputs["transmissionLoss.thermalBridgePenalty"], 5),
+          // F_w on the glazing's sun: ISO 52016-1's 0.90 when S10's d_80 is "ISO 52016-1" (heating and cooling
+          // months alike), else 1: the NRC table and the PH Method keep their calibration (Andy 2026-12-13)
+          fw: (inputs["radiantGains.utilizationMethod"] || "NRC 40%") === "ISO 52016-1" ? ISO.F_W : 1,
           glazing: GLAZING_ROWS.map((row) => ({
             key: `glazing${row}`,
+            // S10's door rows (73, 73a…): a door's SHGC is the whole door's as entered (an opaque one's is its
+            // sol-air share), so no F_w, which is the glazing's factor (windows and skylights)
+            ...(O.ALL.find((o) => o.s10 === row)?.kind === "door" ? { door: true } : {}),
             A: parseNum(inputs[`radiantGains.row${row}.area`]),
             shgc: parseNum(inputs[`radiantGains.row${row}.shgc`], 0.35),
             summerShading: parseNum(inputs[`radiantGains.row${row}.summerShading`]),

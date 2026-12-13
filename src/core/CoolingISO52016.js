@@ -104,6 +104,13 @@
   const F_SKY_HORIZONTAL = 1;
   const D_THETA_SKY = 11; // K
 
+  // F_w, the glazing's solar transmittance factor (ISO 52016-1 Table B.43 monthly, B.22 hourly; named on the EPB
+  // workbook's Method_input row 211, "Factors related to the solar energy transmittance"): 0.90 for non-scattering
+  // glazing. S10's SHGC is at normal incidence; the sun reaches the glass at every other angle, and diffuse light
+  // at all of them, so less passes. Andy 2026-12-13: on the ISO 52016-1 paths only (S10's d_80 = "ISO 52016-1", and
+  // the hourly balance); the NRC table and the PH Method keep their own calibration, so b.fw is 1 there.
+  const F_W = 0.9;
+
   // CSA F280-12 Annex B.6.3.1, the direct latent method: W per (L/s · g/kg)
   // (ρ h_fg of air, 1.2 kg/m³ x 2501 kJ/kg / 1000), W per occupant, and the
   // indoor humidity ratio at design, g/kg.
@@ -225,9 +232,11 @@
    * cooling but for the glazing's shading: S10's winter shading (g_73-g_78)
    * in the heating balance, its summer shading (h_73-h_78) in the cooling.
    * S10's dirt (dt_73-dt_78) in both: the share of the sun the glass's dirt
-   * stops (Andy 2026-12-11); a row without it is clean.
+   * stops (Andy 2026-12-11); a row without it is clean. F_w (b.fw) on every row but the door's (g.door).
    */
   function monthGains(b, months, m, t, season = "cooling") {
+    // no default: a balance that does not say which path it is on is refused, not run at 1 or at F_W
+    if (!(b.fw > 0 && b.fw <= 1)) throw new Error(`CoolingISO52016: b.fw (F_w: 1, or F_W on the ISO 52016-1 paths) is ${b.fw}`);
     // by month where S09 gives them (internalMonthsKWh, the lighting's season, S09-SCHEDULES §4.3), else by days
     const gain = {
       internal: Array.isArray(b.internalMonthsKWh) ? b.internalMonthsKWh[m] : (b.internalKWh * DAYS[m]) / 365
@@ -236,7 +245,7 @@
       const shading =
         season === "heating" ? g.winterShading || 0 : g.summerShading;
       gain[g.key] =
-        g.A * g.shgc * (1 - shading / 100) * (1 - (g.dirt ?? 0) / 100) * irradiation(months, g.orientation, m);
+        g.A * g.shgc * (g.door ? 1 : b.fw) * (1 - shading / 100) * (1 - (g.dirt ?? 0) / 100) * irradiation(months, g.orientation, m);
     }
     let sky = 0;
     for (const e of b.air) {
@@ -557,6 +566,7 @@
     designLatent,
     F280_INDOOR_W,
     F280_PRESSURE,
+    F_W,
     annual,
   };
 })();
