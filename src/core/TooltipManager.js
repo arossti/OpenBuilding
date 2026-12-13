@@ -713,6 +713,12 @@
       message:
         "ISO 52016-1: calculated, the year's usable share of the heating months' gains_x000a_NRC: 40-60% for Canadian Light-Wood Framed Buildings_x000a_PHPP: Calculated (use for PH projects). _x000a__x000a_Intermittent Occupancy and Low Mass buildings should enter 0%_x000a_High Mass Buildings with regular occupancy can use 60%",
     },
+    d_82: {
+      cell: "J82",
+      title: "Opaque Solar Absorptance",
+      message:
+        "0.60 = 60% of the sun striking the walls, roofs and gables is absorbed (Default, ISO 52016-1)_x000a_The share the opaque outer faces absorb; the rest is reflected. One value for the building._x000a_Light colours (white, light grey): 0.2-0.3_x000a_Mid colours, weathered wood, brick: 0.5-0.7_x000a_Dark colours (black, dark roofing): 0.8-0.95_x000a_Higher numbers add solar heat through the opaque assemblies: Increases Cooling, and Reduces Heating on the ISO 52016-1 method (G.3)",
+    },
     o_84: {
       cell: "O84",
       title: "Thermal Phase Lag",
