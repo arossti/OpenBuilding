@@ -1163,6 +1163,10 @@
 
       console.log("[FileHandler] Field lock states updated for imported system types");
       // S10→S11 area bridging now handled by ComputationGraph (TransmissionLossNodes bridge nodes)
+
+      // Each window's overhang sets its summer shading % (F280 Annex A), in both models. Its listeners are muted
+      // during the import, so a file's overhang set nothing until it was edited by hand (2026-12-13).
+      window.TEUI?.SectionModules?.sect11?.applyOverhangs?.();
     }
 
     /**
