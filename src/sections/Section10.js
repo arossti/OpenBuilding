@@ -1288,21 +1288,6 @@ window.TEUI.SectionModules.sect10 = (function () {
       label: "Net UN-usable Htg. Gains",
       cells: {
         c: { label: "Net UN-usable Htg. Gains" },
-        // The opaque outer faces' solar absorptance, one value for the building (Andy 2026-12-13): walls, roofs
-        // and gables; light colours near 0.2-0.3, dark near 0.9. ISO 52016-1's default 0.6.
-        d: {
-          fieldId: "d_82",
-          semanticPath: "radiant.opaque.absorptance",
-          type: "coefficient_slider",
-          value: "0.60",
-          min: 0.1,
-          max: 0.95,
-          step: 0.05,
-          section: "radiantGains",
-          classes: ["col-small", "slider-container"],
-          label: "Opaque Solar Absorptance",
-        },
-        e: { content: "Opaque Absorptance" },
         i: {
           fieldId: "i_82",
           semanticPath: "radiant.unusable.heatingGains",
@@ -1312,6 +1297,23 @@ window.TEUI.SectionModules.sect10 = (function () {
           dependencies: ["e_80", "i_80"],
           label: "Net UN-usable Heating Gains kWh/yr",
         },
+        // The opaque outer faces' solar absorptance, one value for the building (Andy 2026-12-13): walls, roofs
+        // and gables; light colours near 0.2-0.3, dark near 0.9. ISO 52016-1's default 0.6. To the right of the
+        // row's value, so the row reads label then value (Andy 2026-12-13); over j and k, so its track shows.
+        j: {
+          fieldId: "d_82",
+          semanticPath: "radiant.opaque.absorptance",
+          type: "coefficient_slider",
+          value: "0.60",
+          min: 0.1,
+          max: 0.95,
+          step: 0.05,
+          section: "radiantGains",
+          classes: ["slider-container"],
+          span: 2,
+          label: "Opaque Solar Absorptance",
+        },
+        l: { content: "Opaque Absorptance", span: 2 },
       },
     },
   };
