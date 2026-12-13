@@ -30,7 +30,10 @@
  *    recovery), constant; internal gains flat (V6, sensible only); the workbook's
  *    coefficients (h_ri 5.13, h_ce 20, h_re 4.14, sky 11 K, f_int_c 0.4, f_sol_c 0.1, f_H_c 0.5).
  *  - Control on the operative temperature (V14): heat to `b.heatingSetpoint` (S03 h_23);
- *    vent to `b.setpoint` (S03's cooling set point h_24, V5) when the outdoor air is cooler.
+ *    vent to `b.setpoint` (S03's cooling set point h_24, V5) when the outdoor air is cooler;
+ *    with opts.cooling, cool mechanically to the same `b.setpoint` (h_24, with S03's override
+ *    l_24) when venting cannot hold it. opts.heating false runs without heating (ASHRAE 140's
+ *    separate cooling run, §12.2.1.14).
  *
  * The year is preceded by its own December as warm-up, from 20 C (as the EPB workbook).
  * A window whose U leaves less than a pane's resistance after its surface films (1/U - films
@@ -274,34 +277,40 @@
         phi_sol_extra: phiSol,
         I_sol: elements.map((e) => (e.sun ? e.sun[k] : 0)),
         theta_H_set: b.heatingSetpoint,
-        theta_V: b.setpoint
+        theta_V: b.setpoint,
+        theta_C_set: b.setpoint
       });
     }
     return { model, hours, filmsYield };
   }
 
   /**
-   * The year, kWh: { ted, vented, months: [{ heat, vent, gainsInternal, gainsSolar }] x 12,
-   * hoursAboveLimit (operative above the venting limit, the warm-up excluded) }.
-   * opts: { venting (default true), ventilation (default true) }.
+   * The year, kWh: { ted, vented, cooling, months: [{ heat, vent, cool, gainsInternal, gainsSolar }]
+   * x 12, hoursAboveLimit (operative above the venting limit, the warm-up excluded) }.
+   * opts: { venting (default true), ventilation (default true), cooling (default false: mechanical
+   * cooling to b.setpoint), heating (default true) }.
    */
   function year(b, station, solar, opts = {}) {
     const venting = opts.venting !== false;
+    const cooling = opts.cooling === true;
+    const heating = opts.heating !== false;
+    if (cooling && !Number.isFinite(b.setpoint)) throw new Error("HourlyBalance: cooling needs the cooling set point (S03 h_24)");
     const { model, hours, filmsYield } = build(b, station, solar, opts);
-    const months = DAYS.map(() => ({ heat: 0, vent: 0, gainsInternal: 0, gainsSolar: 0 }));
+    const months = DAYS.map(() => ({ heat: 0, vent: 0, cool: 0, gainsInternal: 0, gainsSolar: 0 }));
     let hoursAboveLimit = 0;
-    root.TEUI.HourlyISO52016.runIdeal(model, hours, { venting }, (i, r) => {
+    root.TEUI.HourlyISO52016.runIdeal(model, hours, { venting, cooling, heating }, (i, r) => {
       if (i < WARM) return;
       const h = hours[i];
       const mo = months[h.month - 1];
       mo.heat += r.heat / 1000;
       mo.vent += r.vent / 1000;
+      mo.cool += r.cool / 1000;
       mo.gainsInternal += h.phi_int / 1000;
       mo.gainsSolar += h.phi_sol_extra / 1000;
       if (r.op > h.theta_V + 1e-9) hoursAboveLimit++;
     });
     const sum = (k) => months.reduce((s, m) => s + m[k], 0);
-    return { ted: sum("heat"), vented: sum("vent"), months, hoursAboveLimit, nodes: model.n, filmsYield };
+    return { ted: sum("heat"), vented: sum("vent"), cooling: sum("cool"), months, hoursAboveLimit, nodes: model.n, filmsYield };
   }
 
   root.TEUI.HourlyBalance = { build, year, KAPPA_FROM_CM };

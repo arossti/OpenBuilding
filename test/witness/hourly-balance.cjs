@@ -386,5 +386,34 @@ for (let i = 1; i < rows.length; i++) {
   check(!!r3 && /g1/.test(r3) && /W and H/.test(r3), `a geometry with no glass width is refused: ${r3}`);
 }
 
+// 9. Mechanical cooling to S03's cooling set point (h_24, b.setpoint), opts.cooling: off by default (TED and the
+//    year as before); on, the operative never ends an hour above the set point and the energy closes; heating off
+//    (ASHRAE 140's separate cooling run) heats nothing; no set point is refused by name.
+{
+  const b = house("Pt.9 Res. Stick Frame");
+  const base = T.HourlyBalance.year(b, station, solar, { venting: false });
+  const off = T.HourlyBalance.year(b, station, solar, { venting: false, cooling: false });
+  const on = T.HourlyBalance.year(b, station, solar, { venting: false, cooling: true });
+  const coolRun = T.HourlyBalance.year(b, station, solar, { venting: false, cooling: true, heating: false });
+  check(base.cooling === 0 && off.ted === base.ted, `cooling off by default: no cooling, TED unchanged (${base.ted.toFixed(1)} kWh)`);
+  check(on.cooling > 0, `cooling on: ${on.cooling.toFixed(0)} kWh removed at ${b.setpoint} C`);
+  check(on.ted >= base.ted - 1e-6, `cooling on never lowers the heating need (${base.ted.toFixed(0)} -> ${on.ted.toFixed(0)} kWh)`);
+  check(coolRun.ted === 0 && coolRun.cooling > 0, `heating off: no heating, cooling ${coolRun.cooling.toFixed(0)} kWh`);
+  const { model: m, hours } = T.HourlyBalance.build(b, station, solar);
+  let worst = -Infinity;
+  T.HourlyISO52016.runIdeal(m, hours, { cooling: true }, (i, r) => (worst = Math.max(worst, r.op - hours[i].theta_C_set)));
+  check(worst < 1e-6, `cooling on: the operative never ends an hour above the set point (worst ${worst.toExponential(1)} K)`);
+  let ventCool = 0;
+  T.HourlyISO52016.runIdeal(m, hours, { cooling: true, venting: true }, (i, r) => r.vent > 0 && r.cool > 0 && ventCool++);
+  check(ventCool === 0, "venting first: an hour that vents to the set point needs no cooling");
+  let r = null;
+  try {
+    T.HourlyBalance.year({ ...b, setpoint: undefined }, station, solar, { cooling: true });
+  } catch (e) {
+    r = e.message;
+  }
+  check(!!r && /h_24/.test(r), `cooling with no set point is refused: ${r}`);
+}
+
 console.log(fails ? `${fails} FAILED` : "ALL PASS");
 process.exit(fails ? 1 : 0);

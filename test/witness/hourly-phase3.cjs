@@ -26,6 +26,10 @@
 // (else <id>.csv) is opened as above, S03 is moved to Colorado Springs (province A140, as ashrae140.cjs places it;
 // the test sites are held local, O4-140 Q13), and the hourly year is run for the Target, venting OFF (Class II
 // heating: no window opening, §12.2.1.14). No bill ratio, no recalculation through d_80.
+// --cooling with --cases: the 17 Class II COOLING cases instead (§12.2.1.1: the L cases cool on Las Vegas, <id>@LV.csv;
+// the P cases on Colorado Springs, <id>@CO.csv), each the Target's hourly cooling year as 140 runs it (§12.2.1.14:
+// heating OFF, no venting), cooled to S03's cooling set point (h_24) on the operative temperature (V14; 140's
+// thermostat senses the air), beside the monthly ISO sensible need (cooling.iso52016's, as ashrae140.cjs reads it).
 const { webkit } = require("playwright");
 const fs = require("fs");
 const path = require("path");
@@ -86,6 +90,9 @@ const CASES_DIR = path.join(ROOT, "src/template/case-studies");
 const KWH_PER_MBTU = 293.07107;
 const NO_BILL_RATIO = /^(09|10)-/;
 const CASES_140 = opt("cases", null);
+const COOLING_140 = args.includes("--cooling");
+if (COOLING_140) args.splice(args.indexOf("--cooling"), 1);
+if (COOLING_140 && !CASES_140) throw new Error("--cooling needs --cases <140 cases dir>");
 // A window whose U is above ISO's films (the 140 cases' single panes) keeps its stated U in HourlyBalance itself
 // (O4-140 Q25, built 2026-12-11; the flag --films-yield that measured it is retired): each is named in filmsYield.
 // Class II heating cases (§12.2.2-12.2.3), all heated on Colorado Springs (§12.2.1.1)
@@ -113,6 +120,15 @@ const HEATING_140 = [
   "P150A"
 ];
 const CO_140 = "Colorado Springs, CO";
+const LV_140 = "Las Vegas, NV";
+// Class II cooling cases (§12.2.2-12.2.3) and their site (§12.2.1.1)
+const COOLING_140_CASES = [
+  ...["L100A", "L110A", "L120A", "L130A", "L140A", "L150A", "L155A", "L160A", "L165A", "L170A", "L200A", "L202A"].map(
+    (id) => `${id}@LV.csv`
+  ),
+  ...["P100A", "P105A", "P110A", "P140A", "P150A"].map((id) => `${id}@CO.csv`)
+];
+const SITE_140 = (file) => (/@LV\.csv$/.test(file) ? LV_140 : CO_140);
 if (CASES_140) {
   if (!JSON_OUT) throw new Error("--cases needs --json <file outside this repo> (the 140 figures are private)");
   const rel = path.relative(ROOT, path.resolve(JSON_OUT));
@@ -120,7 +136,9 @@ if (CASES_140) {
 }
 const DIR = CASES_140 ? path.resolve(CASES_140) : CASES_DIR;
 
-const cases = CASES_140
+const cases = COOLING_140
+  ? COOLING_140_CASES.filter((f) => !ONLY || new RegExp(ONLY).test(f))
+  : CASES_140
   ? HEATING_140.filter((id) => !ONLY || new RegExp(ONLY).test(id)).map(
       (id) => [`${id}@CO.csv`, `${id}.csv`].find((f) => fs.existsSync(path.join(DIR, f))) || `${id}@CO.csv`
     )
@@ -190,6 +208,10 @@ const READ = () => {
       ted: num(m, "energy.ted.heating"),
       tedEnvelope: num(m, "energy.ted.envelope"),
       isoMonthlyTed: iso && typeof iso === "object" ? iso.ted : null,
+      isoMonthlyCooling: (() => {
+        const c = state.getValueForModel(ID[m], "cooling.iso52016");
+        return c && typeof c === "object" && Number.isFinite(c.sensible) ? c.sensible : null;
+      })(),
       isoMonthlyUtilisation: iso && typeof iso === "object" ? iso.utilisation : null,
       // the monthly balance's own terms, kWh: losses, gains (glazing, internal, opaque sun less sky) and need
       isoMonths:
@@ -251,7 +273,7 @@ const LOAD_SUN = async (id) => {
 };
 
 // Per model: the hourly year off / on / on with no ventilation, and the no-gains twins for utilisation
-const HOURLY = () => {
+const HOURLY = (cooling140) => {
   const T = window.TEUI;
   const state = T.ComputationIntegration.getState();
   const all = state.getAllModels();
@@ -309,7 +331,11 @@ const HOURLY = () => {
         shaded: b.glazing.filter((g) => g.A > 0 && g.shade).map((g) => g.orientation),
         revealSkipped: b.revealSkipped || [],
         off: run(false),
-        on: run(true)
+        on: run(true),
+        // 140's cooling run (§12.2.1.14): heating OFF, no venting, cooled to S03's h_24
+        ...(cooling140
+          ? { cooling140: H.year(b, station, solar, { venting: false, cooling: true, heating: false }).cooling }
+          : {})
       };
     } catch (e) {
       out[m] = { error: String(e && e.message ? e.message : e) };
@@ -421,23 +447,30 @@ async function runCase(browser, file) {
   if (CASES_140) {
     await page.evaluate(PLACE, null);
     await page.waitForTimeout(300);
-    await page.evaluate(PLACE, CO_140);
-    today = await settle((s) => s.city === CO_140 && s.target.isoMonthlyTed !== null, CO_140);
+    const site = SITE_140(file);
+    await page.evaluate(PLACE, site);
+    today = await settle((s) => s.city === site && s.target.isoMonthlyTed !== null, site);
   }
   await page.evaluate(LOAD_SUN, today.station);
-  const hourly = await page.evaluate(HOURLY);
+  const hourly = await page.evaluate(HOURLY, COOLING_140);
   if (CASES_140) {
     const t = hourly.target;
     const r140 = {
       file,
-      case: file.replace(/(@CO)?\.csv$/, ""),
+      case: file.replace(/(@CO|@LV)?\.csv$/, ""),
       station: today.station,
       city: today.city,
       ted_kWh: { today: today.target.ted, isoMonthly: today.target.isoMonthlyTed, hourlyOff: t.off && t.off.ted },
       MBtu: {
         today: today.target.ted / KWH_PER_MBTU,
         isoMonthly: today.target.isoMonthlyTed / KWH_PER_MBTU,
-        hourlyOff: t.off ? t.off.ted / KWH_PER_MBTU : null
+        hourlyOff: t.off ? t.off.ted / KWH_PER_MBTU : null,
+        ...(COOLING_140
+          ? {
+              isoMonthlyCooling: today.target.isoMonthlyCooling / KWH_PER_MBTU,
+              hourlyCooling: Number.isFinite(t.cooling140) ? t.cooling140 / KWH_PER_MBTU : null
+            }
+          : {})
       },
       today: { target: today.target },
       hourly: { target: t },
@@ -584,7 +617,9 @@ async function runCase(browser, file) {
     };
     const meta = {
       what: CASES_140
-        ? "O4-VENTING Phase 3b: the hourly heating balance on the ASHRAE 140 Class II heating cases (PRIVATE)"
+        ? COOLING_140
+          ? "The hourly cooling balance (140's cooling run: heating off, no venting) on the ASHRAE 140 Class II cooling cases (PRIVATE)"
+          : "O4-VENTING Phase 3b: the hourly heating balance on the ASHRAE 140 Class II heating cases (PRIVATE)"
         : "O4-VENTING Phase 3a: the hourly heating balance on the case studies (no src change)",
       glass: GLASS,
       internal: INTERNAL,
