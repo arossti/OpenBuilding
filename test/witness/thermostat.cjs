@@ -4,7 +4,9 @@
 //  2. S10 "ISO 52016-1 Hourly": B.1.5 opens; Air on the Target moves the Target's TED, never the Reference's, and
 //     the Reference keeps Operative (Reference and Target are independent); Operative again gives the same TED;
 //  3. a value neither Operative nor Air makes TED Unavailable, the field named in the console (no quiet fallback);
-//  4. the house CSV carries Air into a fresh page, the same TED; a file without the column opens Operative.
+//  4. the house CSV carries Air into a fresh page, the same TED; a file whose Target says "air" (hand-edited) is
+//     kept as the file's, refused by name and shown marked, never the previous project's Air (the review of #264);
+//     a file without the column opens Operative.
 const fs = require("fs");
 const path = require("path");
 const { webkit } = require(path.join(__dirname, "../../node_modules/playwright"));
@@ -46,7 +48,8 @@ const read = (p) =>
       refSensed: SM.getValue("ref_l_23"),
       shown: select.value,
       greyed: select.disabled,
-      title: select.title
+      title: document.querySelector('td[data-field-id="l_23"]').title, // on the cell: Firefox hides a disabled one's
+      marked: !!select.querySelector("option[data-refused]")
     };
   });
 
@@ -120,6 +123,27 @@ async function settle(p) {
     carried.sensed === "Air" && carried.shown === "Air" && carried.ted === air.ted,
     `the CSV carries Air (TED ${carried.ted?.toFixed?.(0)}, shown ${carried.shown})`
   );
+  // the same file with its Target's l_23 hand-edited to "air"
+  const cells = (line) => line.match(/("([^"]|"")*"|[^,]*)(,|$)/g).filter((c, i, a) => i < a.length - 1 || c);
+  const rows = csv.split(/\r?\n/);
+  const at = cells(rows[0]).findIndex((h) => /^"?(l_23|climate\.thermostat\.control)\b/.test(h.trim()));
+  check(at >= 0, `the CSV has a B.1.5 column (${at})`);
+  const target = cells(rows[1]);
+  target[at] = target[at].endsWith(",") ? "air," : "air";
+  rows[1] = target.join("");
+  const twoWarned = two.warnings.length;
+  await two.p.evaluate((t) => window.TEUI.FileHandler.processImportedCSV(t), rows.join("\n"));
+  const edited = await settle(two.p);
+  check(
+    edited.sensed === "air" && edited.ted === "Unavailable" && edited.marked && edited.shown === "air",
+    `a hand-edited "air" is the file's, refused (TED ${edited.ted}, shown "${edited.shown}" marked)`
+  );
+  check(
+    /Thermostat Senses is "air"/.test(edited.title) &&
+      two.warnings.slice(twoWarned).some((w) => /l_23/.test(w) && /"air"/.test(w)),
+    `named on the cell and in the console (${edited.title.slice(0, 40)}…)`
+  );
+
   const plain = fs
     .readFileSync(path.join(__dirname, "../../src/template/case-studies/12-residence-phi-low-energy.csv"), "utf8")
     .split(/\r?\n/);
@@ -127,7 +151,10 @@ async function settle(p) {
   check(col === -1, "case study 12's file has no B.1.5 column");
   await two.p.evaluate((t) => window.TEUI.FileHandler.processImportedCSV(t), plain.join("\n"));
   const fresh = await settle(two.p);
-  check(fresh.sensed === "Operative" && fresh.refSensed === "Operative", "a file without the column opens Operative");
+  check(
+    fresh.sensed === "Operative" && fresh.refSensed === "Operative" && !fresh.marked,
+    "a file without the column opens Operative"
+  );
 
   const all = [...errors, ...two.errors];
   check(all.length === 0, `no page errors (${all.slice(0, 2).join(" / ")})`);

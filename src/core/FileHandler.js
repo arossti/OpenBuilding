@@ -822,6 +822,19 @@
         }
       }
 
+      // B.1.5, the thermostat: a value that is neither choice (a hand-edited "air", a blank cell) is the file's,
+      // in either model, kept so the hourly method refuses it by name (TED Unavailable) and S03 shows it marked.
+      // PASS 2's dropdown check would skip it, and the Target kept the previous project's choice (the review of #264).
+      for (const prefix of ["", "ref_"]) {
+        const sensed = importedData[`${prefix}l_23`];
+        if (sensed === undefined || ["Operative", "Air"].includes(String(sensed))) continue;
+        console.warn(
+          `[FileHandler] S03 B.1.5 Thermostat Senses (${prefix}l_23) is "${sensed}": Operative or Air. Kept as the file's; the hourly method refuses it.`
+        );
+        this.stateManager.setValue(`${prefix}l_23`, String(sensed), "imported");
+        delete importedData[`${prefix}l_23`];
+      }
+
       // A project file: the opening rows shown are its own (those with an area), not those + showed
       // before. "Set Values" (no d_12) leaves the rows as they are.
       if (importedData.d_12 !== undefined) window.TEUI.Openings.resetShown();

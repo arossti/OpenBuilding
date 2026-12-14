@@ -311,7 +311,7 @@
       cell: "L23",
       title: "Thermostat Senses",
       message:
-        "What the thermostat holds at the heating set point, read by S10's ISO 52016-1 Hourly method only. Operative (the default): the mean of the room air and its surfaces, what a person feels; a cold window or wall asks for warmer air. Air: the air alone, as ASHRAE 140's Class II cases specify. On the case studies operative sits nearer the utility bills.",
+        "What the thermostat holds at the heating set point, and what venting holds at the venting limit (S03 h_24), read by S10's ISO 52016-1 Hourly method only. Operative (the default; ASHRAE 55's operative temperature at still air): the mean of the room air and its surfaces' mean radiant temperature (MRT), what a person feels; a cold window or wall asks for warmer air, a sunlit one for cooler. Air: the air alone, as ASHRAE 140's Class II cases specify. On the case studies operative sits nearer the utility bills.",
     },
     m_23: {
       cell: "M23",

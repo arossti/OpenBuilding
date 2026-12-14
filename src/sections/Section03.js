@@ -1656,18 +1656,44 @@ window.TEUI.SectionModules.sect03 = (function () {
   }
 
   // B.1.5 shows the model on screen's choice, and is greyed unless that model's S10 method is the hourly one, the
-  // only one that reads it (the engine's own test, CoolingNodes heating.hourly)
+  // only one that reads it (the engine's own test, CoolingNodes heating.hourly). It shows the model's own value,
+  // else what the engine reads for it (a Reference with no value of its own reads the Target's), and a value that
+  // is neither choice (a hand-edited CSV's "air") as itself, marked, never a blank or the other model's choice (the
+  // review of #264).
+  const THERMOSTAT = ["Operative", "Air"];
   function updateThermostatUI() {
-    const sensed = String(getModeValue("l_23") ?? "");
+    const own = getModeValue("l_23");
+    const CI = window.TEUI.ComputationIntegration;
+    const sensed = String(
+      own !== undefined && own !== null && own !== ""
+        ? own
+        : (CI?.getState?.()?.getValueForModel(CI.getOnScreenModelId(), "climate.thermostat.control") ?? "")
+    );
+    const cell = document.querySelector('td[data-field-id="l_23"]');
     const select = getElement(['[data-dropdown-id="dd_l_23"]']);
-    if (select && sensed && select.value !== sensed) select.value = sensed;
+    const refused = !THERMOSTAT.includes(sensed);
+    if (select) {
+      select.querySelector("option[data-refused]")?.remove();
+      if (refused) {
+        const stored = document.createElement("option");
+        stored.dataset.refused = "";
+        stored.value = sensed;
+        stored.textContent = `"${sensed}" ✗`;
+        select.appendChild(stored);
+      }
+      if (select.value !== sensed) select.value = sensed;
+    }
     const hourly = getModeValue("d_80") === "ISO 52016-1 Hourly";
     window.TEUI.DOMBridge?.ghostField("l_23", !hourly);
-    if (select) {
-      select.title = hourly
-        ? ""
-        : "Read by S10's ISO 52016-1 Hourly method only: the other methods have no thermostat hour by hour";
+    // On the cell, not the select: a disabled control shows no hover in Firefox
+    if (cell) {
+      cell.title = refused
+        ? `Thermostat Senses is "${sensed}": Operative or Air (the hourly method refuses any other)`
+        : hourly
+          ? ""
+          : "Read by S10's ISO 52016-1 Hourly method only: the other methods have no thermostat hour by hour";
     }
+    if (select) select.title = "";
   }
 
   //==========================================================================
