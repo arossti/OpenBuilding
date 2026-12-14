@@ -418,6 +418,8 @@
             type: typeOf(O.BELOW.find((o) => o.id === key))
           })),
           tbPercent: parseNum(inputs["transmissionLoss.thermalBridgePenalty"], 5),
+          // the share of the windows' sun that leaves by the glass again: on the ISO 52016-1 path, as F_w (Andy 2026-12-14)
+          solOut: isoPath ? ISO.SOL_OUT : 0,
           // F_w on the glazing's sun: ISO 52016-1's 0.90 when S10's d_80 is "ISO 52016-1" (heating and cooling
           // months alike), else 1: the NRC table and the PH Method keep their calibration (Andy 2026-12-13)
           aSol: parseNum(inputs["radiantGains.opaqueAbsorptance"]),
