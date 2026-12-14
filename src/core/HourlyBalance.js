@@ -9,6 +9,7 @@
  *    h_re), so the element's U is kept; all of its kappa_m at the inside node (class I).
  *    Roof: h_ci 5, sky view 1, the horizontal's sun. Wall: h_ci 2.5, sky view 0.5, the sun on its
  *    facing ("Average" = the mean of the 8 verticals). Exposed floor: h_ci 0.7, no sun, no sky.
+ *    A ceiling under a vented attic (tilt "attic", S11 atticCeiling): a roof's h_ci 5, no sun, no sky.
  *    A wall facing "Garage": no sun, no sky (as monthGains). Absorptance b.aSol (S10 d_82, the opaque
  *    surfaces' outer face, one value for the building; ISO's default 0.6).
  *  - Windows and doors: each `b.air` row with opaque = false; two nodes, no capacity, no

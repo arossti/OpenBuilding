@@ -2446,9 +2446,12 @@ window.TEUI.SectionModules.sect11 = (function () {
     const prefix = window.TEUI.ReferenceToggle?.isReferenceMode() ? "ref_" : "";
     const ids = OPENINGS.opaqueIds(prefix);
     OPENINGS.OPAQUE.forEach(o => {
+      // the dropdown shows the type chosen (kindOf: "Ceiling under vented attic" stays itself); hosting, the
+      // facing and the + buttons read it as summed (typeOf: an attic ceiling is a roof), as the totals do
       const type = OPENINGS.typeOf(o, prefix);
+      const kind = OPENINGS.kindOf(o, prefix);
       const typeSelect = document.querySelector(`select[data-field-id="c_${o.s11}"]`);
-      if (typeSelect && typeSelect.value !== type) typeSelect.value = type;
+      if (typeSelect && typeSelect.value !== kind) typeSelect.value = kind;
       const facing = document.querySelector(`select[data-field-id="cf_${o.s11}"]`);
       if (facing) {
         const value = getModeValue(`cf_${o.s11}`);

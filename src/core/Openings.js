@@ -348,13 +348,15 @@
     Object.values(revealed).forEach(set => set.clear());
   }
 
-  /** An opaque row's type in a model ("" the Target, "ref_" the Reference): its stored choice, or its default. */
-  /** An opaque row's type as summed (sumType): "roof" for an attic ceiling. kindOf gives the type chosen. */
+  /**
+   * An opaque row's type in a model ("" the Target, "ref_" the Reference) as summed (sumType): "roof" for an
+   * attic ceiling. kindOf gives the type chosen (the S11 dropdown's value).
+   */
   function typeOf(o, prefix = "") {
     return sumType(kindOf(o, prefix));
   }
 
-  /** An opaque row's type as chosen in S11 (c_), an attic ceiling included. */
+  /** An opaque row's type as chosen in S11 (c_): its stored choice, or its default; an attic ceiling included. */
   function kindOf(o, prefix = "") {
     const stored = window.TEUI.StateManager?.getValue(`${prefix}c_${o.s11}`);
     return TYPES[stored] ? stored : o.type;
