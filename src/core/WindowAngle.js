@@ -200,16 +200,26 @@
     return a.map((x, m) => (o[m] > 0 ? x / o[m] : th));
   }
 
-  // forWindow()'s results: station|facing|U|SHGC|geometry -> { months, hours }
-  const memo = new Map();
+  // forWindow()'s results, by the station's solar parts (one object per station, ClimateStation.requestSolar), then
+  // station|facing|U|SHGC|geometry -> { months, hours }. Both are read: the monthly balance takes .months
+  // (CoolingNodes), the hourly balance .hours (HourlyBalance; the review of #259), so neither recomputes an angle
+  // the other has. At most MEMO_PER windows a station (each .hours about 140 KB).
+  const memo = new WeakMap();
+  const MEMO_PER = 48;
 
   /**
    * A window's angle on a station's sun, cached: { months (monthly()'s 12), hours (hourly()'s) }. geom, its own
    * shade (WindowShading.js), or none: with one, the factor is over the sun the shade leaves.
    */
   function forWindow(station, parts, facing, U, S, geom) {
+    if (!parts || typeof parts !== "object") throw new Error("WindowAngle: no solar parts (SolarISO52010.hourlyParts)");
+    let byParts = memo.get(parts);
+    if (!byParts) {
+      byParts = new Map();
+      memo.set(parts, byParts);
+    }
     const id = `${station}|${facing}|${U}|${S}|${geom ? JSON.stringify(geom) : ""}`;
-    if (memo.has(id)) return memo.get(id);
+    if (byParts.has(id)) return byParts.get(id);
     let shade;
     if (geom) {
       const WS = root.TEUI.WindowShading;
@@ -220,8 +230,8 @@
     }
     const hours = hourly(facing, U, S, parts, shade);
     const r = { months: monthly(facing, U, S, parts, shade, hours), hours };
-    if (memo.size > 200) memo.clear();
-    memo.set(id, r);
+    if (byParts.size >= MEMO_PER) byParts.clear();
+    byParts.set(id, r);
     return r;
   }
 

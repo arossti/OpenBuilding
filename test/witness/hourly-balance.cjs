@@ -12,6 +12,10 @@
 //     massive elements by area; 2 % of the glass's sun leaves back through it.
 // 15. SOL_OUT (the review of #258), one value for both balances: off the glass's sun only, never a door's or a
 //     frame's, the monthly and the hourly alike.
+// 16. S10's summer % on S03's cooling days (b.summerDays, centred on day 212), its winter % on the rest (the review
+//     of #259); a row whose two differ, with no cooling days, refused by name.
+// 17. The hourly product row reads WindowAngle.forWindow's cached hours (the review of #259), equal to hourly();
+//     a refusal under it names HourlyBalance once.
 // Prints the monthly ISO 52016-1 option's TED for the same house beside the hourly figures.
 const fs = require("fs");
 const path = require("path");
@@ -670,6 +674,67 @@ const share = (hs) => {
     a.months.forEach((m, i) => (worst = Math.max(worst, Math.abs(m.heat - c.months[i].heat))));
   }
   check(worst < 1e-9, `yearSet = year() three times, to ${worst.toExponential(1)} kWh (${tSet} ms against ${tThree} ms)`);
+}
+
+// 16. The seasons of S10's shading %
+{
+  const b = house("Pt.9 Res. Stick Frame");
+  b.summerDays = 120;
+  b.glazing[1] = { ...b.glazing[1], winterShading: 10, summerShading: 50 };
+  const without = { ...b, glazing: b.glazing.filter((g) => g.key !== "g2") };
+  const a = T.HourlyBalance.build(b, station, solar).hours;
+  const o = T.HourlyBalance.build(without, station, solar).hours;
+  const g = b.glazing[1];
+  const ISO = T.CoolingISO52016;
+  const factor = ISO.solarFactor(g, b, ISO.F_W, ISO.SOL_OUT);
+  const summer = T.WindowShading.summerOf(120);
+  let worst = 0;
+  let summerHours = 0;
+  for (let j = 744; j < a.length; j++) {
+    const k = j - 744;
+    const isSummer = summer(Math.floor(k / 24) + 1);
+    if (isSummer) summerHours++;
+    const want = g.A * factor * (isSummer ? 0.5 : 0.9) * solar.sol_N[k];
+    worst = Math.max(worst, Math.abs(a[j].phi_sol_extra - o[j].phi_sol_extra - want));
+  }
+  check(worst < 1e-6 && summerHours === 120 * 24, `the summer % on S03's ${summerHours / 24} cooling days, the winter % on the rest (worst ${worst.toExponential(1)} W)`);
+  let why = null;
+  try {
+    T.HourlyBalance.build({ ...b, summerDays: undefined }, station, solar);
+  } catch (e) {
+    why = e.message;
+  }
+  check(!!why && /g2/.test(why) && /m_19/.test(why), `summer and winter % differ with no cooling days: refused (${why})`);
+  const same = house("Pt.9 Res. Stick Frame");
+  same.glazing[1] = { ...same.glazing[1], winterShading: 30, summerShading: 30 };
+  let ok = true;
+  try {
+    T.HourlyBalance.build(same, station, solar);
+  } catch {
+    ok = false;
+  }
+  check(ok, "a row whose two % agree needs no cooling days");
+}
+
+// 17. One cache for the angle, one name on a refusal
+{
+  const parts = T.SolarISO52010.hourlyParts(meta, T.SolarISO52010.unpack(solBuf.buffer.slice(solBuf.byteOffset, solBuf.byteOffset + solBuf.length)));
+  const WA = T.WindowAngle;
+  const first = WA.forWindow("x", parts, "South", 1.1, 0.5);
+  const again = WA.forWindow("x", parts, "South", 1.1, 0.5);
+  const direct = WA.hourly("South", 1.1, 0.5, parts);
+  let worst = 0;
+  for (let k = 0; k < 8760; k++) worst = Math.max(worst, Math.abs(first.hours.sun[k] - direct.sun[k]));
+  check(first === again && worst === 0, "forWindow's hours are hourly()'s, and a second call is the cached one");
+  const b = house("Pt.9 Res. Stick Frame");
+  b.glazing[0] = { ...b.glazing[0], product: { g: 0.5, share: 0.75, uf: 1.2, alpha: 0.6, ug: 1.1 }, shade: { W: 0, H: 1.5 } };
+  let why = "";
+  try {
+    T.HourlyBalance.build(b, { ...station, id: "x" }, { ...solar, parts });
+  } catch (e) {
+    why = e.message;
+  }
+  check((why.match(/HourlyBalance:/g) || []).length === 1 && /g1/.test(why), `a product row's shade refused, named once: ${why}`);
 }
 
 console.log(fails ? `${fails} FAILED` : "ALL PASS");

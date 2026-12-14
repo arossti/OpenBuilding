@@ -15,8 +15,11 @@
  *  - Windows and doors: each `b.air` row with opaque = false; two nodes, no capacity, no
  *    absorbed sun; sky view 1 under a roof (a skylight), 0.5 in a wall, 0 to a garage. The sun
  *    through glass comes from `b.glazing` (S10's rows), as in the monthly method: A x SHGC x
- *    (1 - winter shading %) x (1 - dirt %) x the hour's sun on its facing, entering the zone
- *    directly (a row without dirt is clean). A row with a shading geometry (`shade`: its glass's
+ *    (1 - shading %) x (1 - dirt %) x the hour's sun on its facing, entering the zone directly (a
+ *    row without dirt is clean). The shading % is S10's summer % on a day of S03's cooling days
+ *    (`b.summerDays`, m_19, centred on day 212: WindowShading.summerOf, the season S10's seasonal
+ *    shade and S09's lighting take), its winter % on every other day (the review of #259: the winter
+ *    % alone had held all year). A row whose two differ needs b.summerDays, else it is refused. A row with a shading geometry (`shade`: its glass's
  *    W and H, and any reveal, overhang and fins, WindowShading.js) takes its own sun instead,
  *    hour by hour, the beam cut by the shadow and the diffuse by the sky and ground hidden, and
  *    no winter %: the geometry governs every season (Andy 2026-12-13). It needs a vertical compass
@@ -101,11 +104,6 @@
    * where it cannot be computed (no quiet fallback to the unshaded sun).
    */
   function shadedSun(g, solar) {
-    return shadeOf(g, solar).sun;
-  }
-
-  /** WindowShading.hourly()'s whole result for a glazing row with a shading geometry; refused by name as shadedSun. */
-  function shadeOf(g, solar) {
     const az = AZIMUTH[g.orientation];
     if (az === undefined) {
       throw new Error(
@@ -118,7 +116,7 @@
     const WS = root.TEUI.WindowShading;
     if (!WS) throw new Error(`HourlyBalance: ${g.key} has a shading geometry, but WindowShading.js is not loaded`);
     try {
-      return WS.hourly(g.shade, SURFACE[g.orientation], az, solar.parts);
+      return WS.hourly(g.shade, SURFACE[g.orientation], az, solar.parts).sun;
     } catch (e) {
       throw new Error(`HourlyBalance: ${g.key}: ${e.message}`);
     }
@@ -291,11 +289,28 @@
     // sun's angle each hour (WindowAngle.js, the integration plan's item 4, Andy 2026-12-14) in place of F_W, the
     // frame's absorbed sun (solarFactor's frame term) at normal incidence; both after the row's own shade where it
     // has one.
+    // S10's winter % and summer % (a row without a shading geometry), by the day: the summer % on S03's cooling
+    // days (b.summerDays, centred on day 212, WindowShading.summerOf), the winter % on the rest (the review of #259)
     const OUT = ISO.SOL_OUT;
+    const seasonal = b.glazing.filter((g) => g.A > 0 && !g.shade && (g.summerShading || 0) !== (g.winterShading || 0));
+    let inSummer = null;
+    if (seasonal.length) {
+      const WSs = root.TEUI.WindowShading;
+      if (!WSs) throw new Error(`HourlyBalance: ${seasonal[0].key}'s summer and winter shading differ, but WindowShading.js (the season) is not loaded`);
+      if (!(Number.isFinite(b.summerDays) && b.summerDays >= 0 && b.summerDays <= 365)) {
+        throw new Error(
+          `HourlyBalance: ${seasonal[0].key}'s summer shading ${seasonal[0].summerShading} % differs from its winter ${seasonal[0].winterShading || 0} %: the summer needs S03's cooling days (m_19, b.summerDays), not ${b.summerDays}`
+        );
+      }
+      inSummer = WSs.summerOf(b.summerDays);
+    }
     const glass = b.glazing
       .filter((g) => g.A > 0)
       .flatMap((g) => {
+        // k, kOut on a winter day; kS, kOutS on a summer one (the same where the row's two % agree)
         const keep = g.shade ? 1 : 1 - (g.winterShading || 0) / 100;
+        const keepS = g.shade ? 1 : 1 - (g.summerShading || 0) / 100;
+        const kept = (e) => ({ sun: e.sun, k: e.k * keep, kOut: e.kOut * keep, kS: e.k * keepS, kOutS: e.kOut * keepS });
         if (g.product) {
           const p = g.product;
           const WA = root.TEUI.WindowAngle;
@@ -304,25 +319,27 @@
           if (!solar.parts) {
             throw new Error(`HourlyBalance: ${g.key}'s product states its glass; the solar needs its parts (SolarISO52010.hourlyParts)`);
           }
+          // the hours forWindow already holds for the monthly balance (the review of #259), its own shade computed
+          // there from the same geometry; its refusals are WindowAngle's or WindowShading's, named once here
           let ang;
           try {
-            ang = WA.hourly(g.orientation || "Average", p.ug, p.g, solar.parts, g.shade ? shadeOf(g, solar) : undefined);
+            ang = WA.forWindow(station.id, solar.parts, g.orientation || "Average", p.ug, p.g, g.shade).hours;
           } catch (e) {
             throw new Error(`HourlyBalance: ${g.key}: ${e.message}`);
           }
           const glassOnly = p.g * p.share * (1 - (g.dirt ?? 0) / 100);
           return [
-            { k: g.A * glassOnly * (1 - OUT) * keep, kOut: g.A * glassOnly * OUT * keep, sun: ang.sun },
-            { k: g.A * (ISO.solarFactor(g, b, 1, 0) - glassOnly) * keep, kOut: 0, sun: ang.open }
-          ];
+            { k: g.A * glassOnly * (1 - OUT), kOut: g.A * glassOnly * OUT, sun: ang.sun },
+            { k: g.A * (ISO.solarFactor(g, b, 1, 0) - glassOnly), kOut: 0, sun: ang.open }
+          ].map(kept);
         }
         const factor = ISO.solarFactor(g, b, ISO.F_W, OUT);
         return [
-          {
-            k: g.A * factor * keep,
-            kOut: g.A * (ISO.solarFactor(g, b, ISO.F_W, 0) - factor) * keep,
+          kept({
+            k: g.A * factor,
+            kOut: g.A * (ISO.solarFactor(g, b, ISO.F_W, 0) - factor),
             sun: g.shade ? shadedSun(g, solar) : sunOn(solar, g.orientation)
-          }
+          })
         ];
       });
     const S = root.TEUI.SolarISO52010;
@@ -331,10 +348,12 @@
       const k = j < WARM ? HOURS - WARM + j : j - WARM;
       let phiSol = 0;
       let phiOut = 0;
+      // day nday spans hours [24 (nday - 1), 24 nday) (WindowShading's days)
+      const summer = inSummer ? inSummer(Math.floor(k / 24) + 1) : false;
       for (const g of glass) {
         if (!g.sun) continue;
-        phiSol += g.k * g.sun[k];
-        phiOut += g.kOut * g.sun[k];
+        phiSol += (summer ? g.kS : g.k) * g.sun[k];
+        phiOut += (summer ? g.kOutS : g.kOut) * g.sun[k];
       }
       hours.push({
         dt: 3600,
