@@ -23,8 +23,13 @@
  *  - Ground rows (`b.ground`): an element whose outside node sits at the station's annual mean
  *    air (RULED 2026-12-11) through the outside film 1/(h_ce + h_re), so its U is kept; h_ci 0.7
  *    for a slab, 2.5 for a wall below grade; class I as above.
- *  - kappa_m: S05's typology, from the row of the standard's table its monthly C_m sits in
- *    (O4's CM_PER_AREA): Light 75, Medium 110, Heavy 175 kJ/m2K of element area.
+ *  - kappa_m: the building's capacity is the monthly balance's, S05's typology C_m (O4's
+ *    CM_PER_AREA, J/m2K of FLOOR) x the floor area (Andy 2026-12-13); C_int takes 10,000 J/m2K x
+ *    floor area of it and the rest is spread over the opaque and ground elements by area, at each
+ *    one's inside node. ISO 52016-1's per-element classes (kappa_m 50 / 75 / 110 / 175 / 250 kJ/m2K
+ *    of ELEMENT area) are not used: on a North American house, with 2 to 3 m2 of envelope per m2 of
+ *    floor, they gave 1.5 to 1.8 times the capacity the same typology gives the monthly balance (ASHRAE
+ *    140's light and heavy houses, O4-140), so the two methods disagreed on the same building.
  *  - C_int 10,000 J/m2K x floor area; H_tb 0 (in the U); H_ve the leakage (AIM-2's heating
  *    season rate in F280 Mode, as S12's i_103, else the N-factor's) plus ventilation x (1 -
  *    recovery), constant; internal gains flat (V6, sensible only); the workbook's
@@ -56,9 +61,7 @@
   const H_CE = 20;
   const H_RE = 4.14;
   const H_CI = { roof: 5, wall: 2.5, floor: 0.7 };
-  // kappa_m per m2 of element (hourly) from the monthly C_m per m2 of floor, the same row of the
-  // standard's mass-class table (the EPB workbook's Input_0 M12:P16).
-  const KAPPA_FROM_CM = { 80000: 50000, 110000: 75000, 165000: 110000, 260000: 175000, 370000: 250000 };
+  const C_INT = 10000; // J/m2K of floor: the air and furnishings (ISO 52016-1 default)
   const SURFACE = {
     North: "sol_N",
     NorthEast: "sol_NE",
@@ -170,8 +173,14 @@
     const ISO = root.TEUI.CoolingISO52016;
     if (!(b.aSol > 0 && b.aSol <= 1)) throw new Error(`HourlyBalance: b.aSol (S10 d_82, opaque solar absorptance) is ${b.aSol}`);
     const cm = ISO.cmPerArea(b.typology);
-    const kappa = KAPPA_FROM_CM[cm];
-    if (!kappa) throw new Error(`HourlyBalance: no hourly mass class for C_m ${cm} (${b.typology})`);
+    if (!(cm > C_INT)) throw new Error(`HourlyBalance: no thermal mass for typology "${b.typology}" (C_m ${cm})`);
+    if (!(b.floorArea > 0)) throw new Error(`HourlyBalance: the floor area is ${b.floorArea}`);
+    // the monthly balance's capacity, C_m x floor area, less C_int, over the massive elements by area
+    const massiveArea =
+      b.air.filter((e) => e.opaque && e.A > 0).reduce((s, e) => s + e.A, 0) +
+      b.ground.filter((e) => e.A > 0).reduce((s, e) => s + e.A, 0);
+    if (!(massiveArea > 0)) throw new Error("HourlyBalance: no opaque or ground element to carry the thermal mass");
+    const kappa = ((cm - C_INT) * b.floorArea) / massiveArea;
     const tb = 1 + b.tbPercent / 100;
     const tYear = station.months.t_mean.reduce((s, t, m) => s + t * DAYS[m], 0) / 365;
 
@@ -210,7 +219,7 @@
     const A_tot = elements.reduce((s, e) => s + e.A, 0);
     const zone = {
       A_use: b.floorArea,
-      C_int: 10000 * b.floorArea,
+      C_int: C_INT * b.floorArea,
       A_tot,
       h_ri_mn: H_RI,
       H_tb: 0,
@@ -313,5 +322,5 @@
     return { ted: sum("heat"), vented: sum("vent"), cooling: sum("cool"), months, hoursAboveLimit, nodes: model.n, filmsYield };
   }
 
-  root.TEUI.HourlyBalance = { build, year, KAPPA_FROM_CM };
+  root.TEUI.HourlyBalance = { build, year };
 })();
