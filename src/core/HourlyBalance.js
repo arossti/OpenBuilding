@@ -180,8 +180,12 @@
     const H = root.TEUI.HourlyISO52016;
     const ISO = root.TEUI.CoolingISO52016;
     if (!(b.aSol > 0 && b.aSol <= 1)) throw new Error(`HourlyBalance: b.aSol (S10 d_82, opaque solar absorptance) is ${b.aSol}`);
-    const cm = ISO.cmPerArea(b.typology);
-    if (!(cm > C_INT)) throw new Error(`HourlyBalance: no thermal mass for typology "${b.typology}" (C_m ${cm})`);
+    const cm = ISO.cmOf(b);
+    if (!(cm > C_INT)) {
+      throw new Error(
+        `HourlyBalance: the thermal mass C_m ${cm / 1000} kJ/m²K (S05, "${b.typology}") is not above C_int's ${C_INT / 1000}`
+      );
+    }
     if (!(b.floorArea > 0)) throw new Error(`HourlyBalance: the floor area is ${b.floorArea}`);
     // the monthly balance's capacity, C_m x floor area, less C_int, over the massive elements by area
     const massiveArea =
