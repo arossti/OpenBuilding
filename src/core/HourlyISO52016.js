@@ -255,10 +255,16 @@
    *     the air), counted as cooling;
    *  4. else the zone floats.
    * opts.heating === false skips step 1 (ASHRAE 140's cooling run, HEAT = OFF, §12.2.1.14).
+   * opts.control "air" holds the AIR temperature at each set point instead of the operative (ASHRAE 140
+   * §12.2.1.13: "The thermostat senses only the air temperature"); the default is the operative (V14).
    * Returns per hour through onHour(i, { theta, air, mrt, op, heat, vent, cool }) (W, all >= 0).
    */
   function runIdeal(m, hours, opts = {}, onHour) {
     const z = m.zone;
+    if (opts.control !== undefined && opts.control !== "air" && opts.control !== "operative") {
+      throw new Error(`HourlyISO52016: control is "${opts.control}" (air | operative)`);
+    }
+    const air = opts.control === "air";
     const cache = new Map();
     const unit = (f) => {
       const r = new Float64Array(m.n);
@@ -274,7 +280,8 @@
         const xH = luSolve(F, unit(z.f_H_c));
         const xV = luSolve(F, unit(1));
         const xC = luSolve(F, unit(z.f_C_c));
-        f = { F, xH, sH: temps(m, xH).op, xV, sV: temps(m, xV).op, xC, sC: temps(m, xC).op };
+        const sense = (x) => (air ? x[0] : temps(m, x).op);
+        f = { F, xH, sH: sense(xH), xV, sV: sense(xV), xC, sC: sense(xC) };
         cache.set(key, f);
       }
       return f;
@@ -284,18 +291,20 @@
       const f = factorsFor(h);
       const theta = luSolve(f.F, rhs(m, h, old, 0, 0));
       const t0 = temps(m, theta);
+      const sensed = (x, t) => (air ? x[0] : t.op);
       let heat = 0;
       let vent = 0;
       let cool = 0;
-      if (opts.heating !== false && t0.op < h.theta_H_set) {
-        heat = (h.theta_H_set - t0.op) / f.sH;
+      const s0 = sensed(theta, t0);
+      if (opts.heating !== false && s0 < h.theta_H_set) {
+        heat = (h.theta_H_set - s0) / f.sH;
         for (let j = 0; j < m.n; j++) theta[j] += heat * f.xH[j];
       } else {
-        let op = t0.op;
+        let op = s0;
         if (opts.venting && op > h.theta_V && h.theta_e < h.theta_V) {
           vent = (op - h.theta_V) / f.sV;
           for (let j = 0; j < m.n; j++) theta[j] -= vent * f.xV[j];
-          op = temps(m, theta).op;
+          op = sensed(theta, temps(m, theta));
         }
         if (opts.cooling && op > h.theta_C_set + 1e-9) {
           cool = (op - h.theta_C_set) / f.sC;

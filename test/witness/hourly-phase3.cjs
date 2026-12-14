@@ -91,6 +91,9 @@ const KWH_PER_MBTU = 293.07107;
 const NO_BILL_RATIO = /^(09|10)-/;
 const CASES_140 = opt("cases", null);
 const COOLING_140 = args.includes("--cooling");
+// --control air: the hourly thermostat holds the air temperature (ASHRAE 140 §12.2.1.13), not the operative (V14)
+const CONTROL = opt("control", "operative");
+if (!["air", "operative"].includes(CONTROL)) throw new Error(`--control ${CONTROL}: air | operative`);
 if (COOLING_140) args.splice(args.indexOf("--cooling"), 1);
 if (COOLING_140 && !CASES_140) throw new Error("--cooling needs --cases <140 cases dir>");
 // A window whose U is above ISO's films (the 140 cases' single panes) keeps its stated U in HourlyBalance itself
@@ -273,7 +276,7 @@ const LOAD_SUN = async (id) => {
 };
 
 // Per model: the hourly year off / on / on with no ventilation, and the no-gains twins for utilisation
-const HOURLY = (cooling140) => {
+const HOURLY = ([cooling140, control]) => {
   const T = window.TEUI;
   const state = T.ComputationIntegration.getState();
   const all = state.getAllModels();
@@ -304,14 +307,14 @@ const HOURLY = (cooling140) => {
         return { usable, gains, utilisation: gains > 0 ? usable / gains : null };
       };
       const run = (venting) => {
-        const r = H.year(b, station, solar, { venting });
-        const ng = H.year(noGains, station, solar, { venting });
+        const r = H.year(b, station, solar, { venting, control });
+        const ng = H.year(noGains, station, solar, { venting, control });
         return {
           ted: r.ted,
           vented: r.vented,
           filmsYield: r.filmsYield,
           hoursAboveLimit: r.hoursAboveLimit,
-          tedEnvelope: H.year(b, station, solar, { venting, ventilation: false }).ted,
+          tedEnvelope: H.year(b, station, solar, { venting, ventilation: false, control }).ted,
           monthsHeat: r.months.map((x) => x.heat),
           monthsVent: r.months.map((x) => x.vent),
           monthsHeatNoGains: ng.months.map((x) => x.heat),
@@ -334,7 +337,7 @@ const HOURLY = (cooling140) => {
         on: run(true),
         // 140's cooling run (§12.2.1.14): heating OFF, no venting, cooled to S03's h_24
         ...(cooling140
-          ? { cooling140: H.year(b, station, solar, { venting: false, cooling: true, heating: false }).cooling }
+          ? { cooling140: H.year(b, station, solar, { venting: false, cooling: true, heating: false, control }).cooling }
           : {})
       };
     } catch (e) {
@@ -452,7 +455,7 @@ async function runCase(browser, file) {
     today = await settle((s) => s.city === site && s.target.isoMonthlyTed !== null, site);
   }
   await page.evaluate(LOAD_SUN, today.station);
-  const hourly = await page.evaluate(HOURLY, COOLING_140);
+  const hourly = await page.evaluate(HOURLY, [COOLING_140, CONTROL]);
   if (CASES_140) {
     const t = hourly.target;
     const r140 = {
@@ -625,6 +628,7 @@ async function runCase(browser, file) {
       internal: INTERNAL,
       internalWm2: INTERNAL_WM2,
       set: SET,
+      control: CONTROL,
       run_at: new Date().toISOString(),
       commit: git("rev-parse HEAD"),
       branch: git("rev-parse --abbrev-ref HEAD"),
