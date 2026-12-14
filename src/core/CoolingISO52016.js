@@ -254,7 +254,8 @@
    *
    * b = {
    *   setpoint, heatingSetpoint (°C), floorArea (m²), typology,
-   *   air:    [{key, A, U, tilt: "roof"|"wall"|"floor", orientation?, opaque}],  S11 rows 85-93
+   *   air:    [{key, A, U, tilt: "roof"|"wall"|"floor"|"attic", orientation?, opaque}],  S11 rows 85-93;
+   *           "attic" = a ceiling under a vented attic (S11 atticCeiling, summed as a roof): no sun, no sky
    *   ground: [{key, A, U}],                                                    S11 rows 94-95
    *   tbPercent,                                                                S11 thermal bridge %
    *   glazing:[{key, A, shgc, summerShading (%), winterShading (%)?, shadeMonths (12 %)?, dirt (%)?, orientation,
@@ -323,7 +324,8 @@
             ? F_SKY_VERTICAL
             : 0;
       sky += (rse * e.A * H_RE * fSky * D_THETA_SKY * t) / 1000;
-      if (e.opaque && e.tilt !== "floor") {
+      // an exposed floor, and a ceiling under a vented attic (tilt "attic"), take no sun; nor the sky (fSky 0)
+      if (e.opaque && e.tilt !== "floor" && e.tilt !== "attic") {
         const orient =
           e.tilt === "roof" ? "Horizontal" : e.orientation || "Average";
         gain[`opaque:${e.key}`] =

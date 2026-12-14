@@ -136,7 +136,7 @@
         o,
         type,
         id: opaqueIds[o.s11] || O.TYPES[type].b,
-        label: O.TYPES[type].label,
+        label: O.TYPES[O.kindOf(o, prefix)].label,
         facing,
         area: num(inp(`d_${o.s11}`)) || 0,
         rsi: rsi > 0 ? rsi : 0,

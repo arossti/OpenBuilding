@@ -1831,8 +1831,10 @@ Builders work in BOTH models, each row holding one assembly per model (§0 REMAI
 
 - **S11's opaque rows** (`src/sections/Section11.js`, `src/core/Openings.js`): B.4 Roof, B.5 Wall above grade, B.6
   Exposed floor and up to 9 more above grade; B.9 Wall below grade, B.10 Slab and up to 4 more below. Each row's ID
-  cell is plain text. Its type is the `c_<row>` dropdown (`roof` · `walls` · `exposedFloor` · `wallsBelowGrade` ·
-  `slabOnGrade`). **The RSI (`f_<row>`) is the typed input**; the U-value (`g_<row>`) and R-value follow from it.
+  cell is plain text. Its type is the `c_<row>` dropdown (`roof` · `atticCeiling` · `walls` · `exposedFloor` ·
+  `wallsBelowGrade` · `slabOnGrade`; `atticCeiling` is "Ceiling under vented attic", #256: summed as a roof, no sun
+  and no sky on the ISO 52016-1 paths). **The RSI (`f_<row>`) is the typed input**; the U-value (`g_<row>`) and
+  R-value follow from it.
 - **S11's opening rows** (B.7 doors, B.8 windows, skylights): here the **U-value (`g_<row>`) is the typed input**.
 - **The Assembly Builder** (`builders/assembly-builder.html`, published from ABCD.EARTH): the framed tool is one
   `<div class="window">`; the notes (`.notes`) and the cost disclaimer (`.cost-disclaimer`) are its siblings below
