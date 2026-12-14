@@ -38,12 +38,16 @@
     return value === "Unavailable" || value === "N/A";
   }
 
-  // S10's d_80 = "ISO 52016-1" (selectable): the heating year (CoolingISO52016.heatingYear), "Unavailable" or
-  // null (station loading). Any other method: undefined, and the degree-day formula applies.
+  // S10's d_80 = "ISO 52016-1" (selectable): the monthly heating year (CoolingISO52016.heatingYear); "ISO
+  // 52016-1 Hourly" (O4-VENTING Phase 5): the hourly year (heating.hourly, CoolingNodes.js), the same shape;
+  // "Unavailable" where it cannot run, and while the station or its solar hours load (the review of #254: a
+  // null had reached TED as 0, the readers' default). Any other method: undefined, and the degree-day formula applies.
   function isoHeating(inputs) {
-    if ((inputs["radiantGains.utilizationMethod"] || "NRC 40%") !== "ISO 52016-1") return undefined;
-    const h = inputs["heating.iso52016"];
-    return h === undefined ? null : h;
+    const method = inputs["radiantGains.utilizationMethod"] || "NRC 40%";
+    const key = { "ISO 52016-1": "heating.iso52016", "ISO 52016-1 Hourly": "heating.hourly" }[method];
+    if (!key) return undefined;
+    const h = inputs[key];
+    return h == null ? "Unavailable" : h;
   }
 
   // ============================================================================
@@ -130,6 +134,7 @@
       dependencies: [
         "radiantGains.utilizationMethod",
         "heating.iso52016",
+        "heating.hourly",
         "transmissionLoss.thermalBridgePenalty.heatLoss",
         "transmissionLoss.components.subtotalHeatLoss",
         "airTightness.heatLoss",
@@ -192,6 +197,7 @@
       dependencies: [
         "radiantGains.utilizationMethod",
         "heating.iso52016",
+        "heating.hourly",
         "transmissionLoss.thermalBridgePenalty.heatLoss",
         "transmissionLoss.components.subtotalHeatLoss",
         "airTightness.heatLoss",
@@ -348,9 +354,9 @@
         const d117 = coolingType === "No Cooling" ? 0 : parseNum(inputs["mechanical.cooling.electricalDemand"], 0);
         const i104 = parseNum(inputs["envelope.total.heatLoss"], 0);
         const m121 = parseNum(inputs["ventilation.netHeatLoss"], 0);
-        // "ISO 52016-1": the heating term is the monthly balance itself (i_104 + m_121 - i_80 is the
-        // degree-day balance, and i_80 is no longer subtracted under this method)
-        if ((inputs["radiantGains.utilizationMethod"] || "NRC 40%") === "ISO 52016-1") {
+        // "ISO 52016-1" (monthly or hourly): the heating term is the balance itself (i_104 + m_121 - i_80 is
+        // the degree-day balance, and i_80 is no longer subtracted under these methods)
+        if (isoHeating(inputs) !== undefined) {
           const balance = inputs["energy.ted.balance"];
           if (balance === "Unavailable") return "Unavailable";
           return +(m43 + k51 + h70 + d117 + parseNum(balance, 0)).toFixed(4);

@@ -1244,6 +1244,8 @@ window.TEUI.SectionModules.sect13 = (function () {
             displaySpan.textContent = efficiencyValue.toFixed(0) + "%";
           }
 
+          // under S10's hourly method on release only (change, below): each commit runs the hourly years
+          if (window.TEUI.HourlyMethod?.onScreen()) return;
           setModeValue(
             "d_118",
             efficiencyValue.toString(),

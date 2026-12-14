@@ -334,7 +334,9 @@
         theta_C_set: b.setpoint
       });
     }
-    return { model, hours, filmsYield };
+    // the leakage alone, for a run without ventilation on the same build (yearSet)
+    const H_veNoVentilation = RHO_C * (b.heatLeakLs ?? b.leakLs);
+    return { model, hours, filmsYield, H_veNoVentilation };
   }
 
   /**
@@ -346,11 +348,33 @@
    * §12.2.1.13) }.
    */
   function year(b, station, solar, opts = {}) {
+    if (opts.cooling === true && !Number.isFinite(b.setpoint)) {
+      throw new Error("HourlyBalance: cooling needs the cooling set point (S03 h_24)");
+    }
+    return runYear(build(b, station, solar, opts), opts);
+  }
+
+  /**
+   * The three years S10's hourly method reads, from ONE build (Andy 2026-12-14, the review of #254: a recalculation
+   * ran three builds): { year (venting on), noGains (no internal gains and no sun through the glass: the twin that
+   * gives the gains' usable share), envelope (no ventilation: S14's TED envelope) }. Each equals year() run on the
+   * building so changed (test/witness/hourly-balance.cjs).
+   */
+  function yearSet(b, station, solar, opts = {}) {
+    const built = build(b, station, solar, { ...opts, ventilation: true });
+    return {
+      year: runYear(built, opts),
+      noGains: runYear({ ...built, hours: built.hours.map((h) => ({ ...h, phi_int: 0, phi_sol_extra: 0 })) }, opts),
+      envelope: runYear({ ...built, hours: built.hours.map((h) => ({ ...h, H_ve: built.H_veNoVentilation })) }, opts)
+    };
+  }
+
+  /** One year on a build (build()'s { model, hours, filmsYield }): year()'s result. */
+  function runYear(built, opts = {}) {
     const venting = opts.venting !== false;
     const cooling = opts.cooling === true;
     const heating = opts.heating !== false;
-    if (cooling && !Number.isFinite(b.setpoint)) throw new Error("HourlyBalance: cooling needs the cooling set point (S03 h_24)");
-    const { model, hours, filmsYield } = build(b, station, solar, opts);
+    const { model, hours, filmsYield } = built;
     const months = DAYS.map(() => ({ heat: 0, vent: 0, cool: 0, gainsInternal: 0, gainsSolar: 0, solarOut: 0 }));
     let hoursAboveLimit = 0;
     const control = opts.control || "operative";
@@ -379,5 +403,5 @@
     };
   }
 
-  root.TEUI.HourlyBalance = { build, year };
+  root.TEUI.HourlyBalance = { build, year, yearSet };
 })();
