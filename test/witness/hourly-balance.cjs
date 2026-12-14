@@ -415,5 +415,24 @@ for (let i = 1; i < rows.length; i++) {
   check(!!r && /h_24/.test(r), `cooling with no set point is refused: ${r}`);
 }
 
+// 10. The building's thermal capacity is the monthly balance's, C_m (S05's typology) x floor area, for every
+//     typology (Andy 2026-12-13): C_int plus the elements' kappa, per m2 of floor, equals CM_PER_AREA's value.
+for (const typ of ["Very Light Framing", "Pt.9 Res. Stick Frame", "Pt.9 Small Mass Timber", "Pt.3 Concrete"]) {
+  const b = house(typ);
+  const { model: m } = T.HourlyBalance.build(b, station, solar);
+  const C = m.zone.C_int + m.elements.reduce((s, e) => s + e.A * e.kappa_pl.reduce((a, k) => a + k, 0), 0);
+  const cm = T.CoolingISO52016.cmPerArea(typ);
+  check(Math.abs(C / b.floorArea - cm) < 1e-6 * cm, `${typ}: hourly capacity ${(C / b.floorArea / 1000).toFixed(1)} kJ/m2K of floor = monthly C_m ${cm / 1000}`);
+}
+{
+  let r = null;
+  try {
+    T.HourlyBalance.build({ ...house("Pt.9 Res. Stick Frame"), floorArea: 0 }, station, solar);
+  } catch (e) {
+    r = e.message;
+  }
+  check(!!r && /floor area/.test(r), `no floor area is refused: ${r}`);
+}
+
 console.log(fails ? `${fails} FAILED` : "ALL PASS");
 process.exit(fails ? 1 : 0);
