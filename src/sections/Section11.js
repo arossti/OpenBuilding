@@ -2018,7 +2018,9 @@ window.TEUI.SectionModules.sect11 = (function () {
             displaySpan.textContent = percentageValue.toFixed(0) + "%";
           }
 
-          // Store via mode-aware helper (handles both state and StateManager sync)
+          // Store via mode-aware helper (handles both state and StateManager sync); under S10's hourly method on
+          // release only (change, below), as each commit runs the hourly years
+          if (window.TEUI.HourlyMethod?.onScreen()) return;
           const src = "user-modified";
           setModeValue("d_97", percentageValue.toString(), src);
           const mode = window.TEUI.ReferenceToggle?.isReferenceMode() ? "reference" : "target";
@@ -2352,7 +2354,7 @@ window.TEUI.SectionModules.sect11 = (function () {
   function geometryShading(o, prefix = modePrefix()) {
     if (o.kind !== "window") return null;
     const get = id => window.TEUI.StateManager?.getValue(prefix + id);
-    if ((get("d_80") || "NRC 40%") !== "ISO 52016-1") return null;
+    if (!["ISO 52016-1", "ISO 52016-1 Hourly"].includes(get("d_80") || "NRC 40%")) return null;
     const D = numOrBlank(get(`ed_${o.s10}`));
     if (!(D > 0)) return null;
     const CS = window.TEUI.ClimateStation;
@@ -2390,7 +2392,7 @@ window.TEUI.SectionModules.sect11 = (function () {
   function productShgc(o, prefix = modePrefix()) {
     if (o.kind === "door") return null;
     const get = id => window.TEUI.StateManager?.getValue(prefix + id);
-    if ((get("d_80") || "NRC 40%") !== "ISO 52016-1") return null;
+    if (!["ISO 52016-1", "ISO 52016-1 Hourly"].includes(get("d_80") || "NRC 40%")) return null;
     let link;
     try {
       link = JSON.parse(get(`ca_${o.s11}`) || "null");

@@ -522,5 +522,39 @@ for (const typ of ["Very Light Framing", "Pt.9 Res. Stick Frame", "Pt.9 Small Ma
   check(!!s3 && /f_sol_out/.test(s3), `an f_sol_out of 1 is refused: ${s3}`);
 }
 
+// 14. yearSet (the review of #254): the year, the no-gains twin and the no-ventilation year from ONE build, each
+//     equal to year() on the building so changed; and the time each takes.
+{
+  const b = house("Pt.9 Res. Stick Frame");
+  const t0 = Date.now();
+  const set = T.HourlyBalance.yearSet(b, station, solar);
+  const tSet = Date.now() - t0;
+  const t1 = Date.now();
+  const year = T.HourlyBalance.year(b, station, solar);
+  const noGains = T.HourlyBalance.year(
+    {
+      ...b,
+      internalKWh: 0,
+      internalMonthsKWh: new Array(12).fill(0),
+      internalHourly: undefined,
+      glazing: b.glazing.map((g) => ({ ...g, A: 0 }))
+    },
+    station,
+    solar
+  );
+  const envelope = T.HourlyBalance.year(b, station, solar, { ventilation: false });
+  const tThree = Date.now() - t1;
+  let worst = 0;
+  for (const [a, c] of [
+    [set.year, year],
+    [set.noGains, noGains],
+    [set.envelope, envelope]
+  ]) {
+    worst = Math.max(worst, Math.abs(a.ted - c.ted), Math.abs(a.vented - c.vented));
+    a.months.forEach((m, i) => (worst = Math.max(worst, Math.abs(m.heat - c.months[i].heat))));
+  }
+  check(worst < 1e-9, `yearSet = year() three times, to ${worst.toExponential(1)} kWh (${tSet} ms against ${tThree} ms)`);
+}
+
 console.log(fails ? `${fails} FAILED` : "ALL PASS");
 process.exit(fails ? 1 : 0);
