@@ -1227,6 +1227,22 @@ window.TEUI.SectionModules.sect10 = (function () {
           classes: ["tooltip-cell"],
           "data-tooltip": "G.3 Net Usable Gains by Method Selected",
         },
+        // G.3.1 Venting (O4-VENTING V7, Andy 2026-12-11: "in S10 beside d_80, greyed unless the hourly method is
+        // chosen, Target and Reference independent"): the occupant who opens the windows above S03's cooling set
+        // point (h_24). Off is ASHRAE 140's test building. Greyed by updateVentingUI, the engine's own test.
+        k: {
+          fieldId: "d_80b",
+          type: "dropdown",
+          dropdownId: "dd_d_80b",
+          value: "On",
+          section: "radiantGains",
+          tooltip: true, // Venting
+          options: [
+            { value: "On", name: "On" },
+            { value: "Off", name: "Off" },
+          ],
+        },
+        l: { content: "Venting", span: 2 },
       },
     },
 
@@ -1710,6 +1726,46 @@ window.TEUI.SectionModules.sect10 = (function () {
     }
   }
 
+  // G.3.1 Venting shows the model on screen's own value, else what the engine reads for it (a Reference with no
+  // value of its own reads the Target's), and a value that is neither choice as itself, marked; greyed unless that
+  // model's method is the hourly one, the only one that reads it (CoolingNodes heating.hourly). The reason is on
+  // the cell: a disabled control shows no hover in Firefox (as S03's B.1.5, the review of #264).
+  const VENTING = ["On", "Off"];
+  function updateVentingUI() {
+    const isRef = window.TEUI.ReferenceToggle?.isReferenceMode?.();
+    const own = window.TEUI.StateManager?.getValue(isRef ? "ref_d_80b" : "d_80b");
+    const CI = window.TEUI.ComputationIntegration;
+    const said = String(
+      own !== undefined && own !== null && own !== ""
+        ? own
+        : (CI?.getState?.()?.getValueForModel(CI.getOnScreenModelId(), "radiantGains.hourly.venting") ?? "")
+    );
+    const cell = document.querySelector('td[data-field-id="d_80b"]');
+    const select = document.querySelector('[data-dropdown-id="dd_d_80b"]');
+    const refused = !VENTING.includes(said);
+    if (select) {
+      select.querySelector("option[data-refused]")?.remove();
+      if (refused) {
+        const stored = document.createElement("option");
+        stored.dataset.refused = "";
+        stored.value = said;
+        stored.textContent = `"${said}" ✗`;
+        select.appendChild(stored);
+      }
+      if (select.value !== said) select.value = said;
+      select.title = "";
+    }
+    const hourly = !!window.TEUI.HourlyMethod?.onScreen();
+    window.TEUI.DOMBridge?.ghostField("d_80b", !hourly);
+    if (cell) {
+      cell.title = refused
+        ? `Venting is "${said}": On or Off (the hourly method refuses any other)`
+        : hourly
+          ? ""
+          : "Read by the ISO 52016-1 Hourly method only: the other methods have no occupant hour by hour";
+    }
+  }
+
   //==========================================================================
   // PUBLIC API
   //==========================================================================
@@ -1728,11 +1784,12 @@ window.TEUI.SectionModules.sect10 = (function () {
     setupDropdownDefaults: setupDropdownDefaults,
     registerWithStateManager: registerWithStateManager,
 
-    // After each stamp (an import, a recompute, a mode switch): a row with an area shows, and d_80 offers
-    // the methods of the model's Engine
+    // After each stamp (an import, a recompute, a mode switch): a row with an area shows, d_80 offers the
+    // methods of the model's Engine, and G.3.1 follows the model's method
     postStamp: () => {
       OPENINGS.applyVisibility("S10");
       updateMethodUI();
+      updateVentingUI();
     },
   };
 })();

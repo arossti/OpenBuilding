@@ -93,7 +93,12 @@
 
     // Utilization method input
     inputs.push(
-      { id: "radiantGains.utilizationMethod", legacyId: "d_80", section: "S10", classification: "C", label: "Gains Utilization Method", defaultValue: "NRC 40%" }
+      { id: "radiantGains.utilizationMethod", legacyId: "d_80", section: "S10", classification: "C", label: "Gains Utilization Method", defaultValue: "NRC 40%" },
+      // S10 G.3.1 Venting (O4-VENTING V7, §3.1, Andy 2026-12-11; built 2026-12-14): the occupant who opens the
+      // windows above S03's cooling set point (h_24, V5), the surplus lost, not stored. Read by the hourly method
+      // only (heating.hourly). "On", the default: real buildings, tested by the bills. "Off": ASHRAE 140's test
+      // building, which has no window opening (§12.2.1.7), entered as its equivalent input (§5.2.1.5).
+      { id: "radiantGains.hourly.venting", legacyId: "d_80b", section: "S10", classification: "C", label: "Venting", defaultValue: "On", validate: (v) => ["On", "Off"].includes(v) }
     );
 
     // i_71 (internal.heatingGains) now computed in InternalGainsNodes
