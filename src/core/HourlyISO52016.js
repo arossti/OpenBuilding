@@ -21,10 +21,10 @@
  *    inside area: ((1 - f_int_c) phi_int + (1 - f_sol_c) phi_sol + (1 - f_HC_c) phi_HC) / A_tot.
  *  - Solar through windows: phi_sol = sum(tau_sol A I_sol) over the outdoor elements, plus the
  *    hour's phi_sol_extra.
- *  - Not ISO's, and only where the zone states them (HourlyBalance does, O4-140 plan item 3a): f_sol_out
- *    takes that share of phi_sol off first (what leaves back through the glass), and sol_share sets each
- *    element's share of the radiant (1 - f_sol_c) phi_sol in place of the area split. Without them the
- *    network is the workbook's (test/witness/iso52016-hourly.cjs).
+ *  - Not ISO's, and only where the zone states it (HourlyBalance does, O4-140 plan item 3a): sol_share sets
+ *    each element's share of the radiant (1 - f_sol_c) phi_sol in place of the area split. Without it the
+ *    network is the workbook's (test/witness/iso52016-hourly.cjs). What leaves back through the glass is
+ *    taken off before phi_sol_extra (HourlyBalance, CoolingISO52016.solarFactor), never here.
  *  - Control on the OPERATIVE temperature, (air + mean radiant) / 2: free float; below the
  *    heating set point, a trial at the available power; then the power that brings the
  *    operative temperature to the set point, by interpolation (exact: the system is linear in
@@ -41,15 +41,11 @@
   /**
    * Fix the zone's node layout. zone: { C_int, A_tot, h_ri_mn, H_tb, f_int_c, f_sol_c, f_H_c,
    * f_C_c, delta_theta_er, R_gr_ve, theta_gr_ve[12], phi_H_avail, phi_C_avail (positive W),
-   * and, not ISO's: f_sol_out (the share of phi_sol that leaves back through the glass, 0 if absent),
-   * sol_share[] (each element's share of the radiant phi_sol, summing to 1; absent: by area) }.
+   * and, not ISO's: sol_share[] (each element's share of the radiant phi_sol, summing to 1; absent: by area) }.
    * elements: [{ subtype: OP | W | GR | AD, A, h_ci, h_ri, h_ce, h_re, F_sk, h_pl[4], kappa_pl[5],
    * a_sol_pl[5], tau_sol, n_nodes }].
    */
   function model(zone, elements) {
-    if (zone.f_sol_out !== undefined && !(zone.f_sol_out >= 0 && zone.f_sol_out < 1)) {
-      throw new Error(`HourlyISO52016: f_sol_out is ${zone.f_sol_out} (a share in [0, 1))`);
-    }
     if (zone.sol_share !== undefined) {
       const sh = zone.sol_share;
       const sum = Array.isArray(sh) ? sh.reduce((t, x) => t + x, 0) : NaN;
@@ -163,8 +159,7 @@
     const { zone: z, elements: els, first, n } = m;
     const b = new Float64Array(n);
     const dt = h.dt;
-    // z.f_sol_out: the share of the sun through the glass that leaves by it again (HourlyBalance); 0 in ISO
-    const phiSol = solarIn(m, h) * (1 - (z.f_sol_out || 0));
+    const phiSol = solarIn(m, h);
     b[0] =
       z.H_tb * h.theta_e +
       h.H_ve * h.theta_sup +

@@ -477,7 +477,8 @@
             // the product's glass and frame, on the ISO path (CoolingISO52016.solarFactor), in place of shgc
             ...(products[row] ? { product: products[row] } : {})
           })),
-          // the share of the windows' sun that leaves by the glass again: on the ISO 52016-1 path, as F_w (Andy 2026-12-14)
+          // the share of the glass's sun that leaves by the glass again (never a door's or a frame's: solarFactor): on
+          // the ISO 52016-1 path, as F_w (Andy 2026-12-14)
           solOut: isoPath ? ISO.SOL_OUT : 0,
           ventLs: parseNum(inputs["ventilation.volumetricRate"]),
           boost: Math.max(1, parseNum(inputs["mechanical.ventilation.summerBoost"], 1)),
