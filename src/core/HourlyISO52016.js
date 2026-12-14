@@ -35,7 +35,9 @@
 
   /**
    * Fix the zone's node layout. zone: { C_int, A_tot, h_ri_mn, H_tb, f_int_c, f_sol_c, f_H_c,
-   * f_C_c, delta_theta_er, R_gr_ve, theta_gr_ve[12], phi_H_avail, phi_C_avail (positive W) }.
+   * f_C_c, delta_theta_er, R_gr_ve, theta_gr_ve[12], phi_H_avail, phi_C_avail (positive W),
+   * and, not ISO's: f_sol_out (the share of phi_sol that leaves back through the glass, 0 if absent),
+   * sol_share[] (each element's share of the radiant phi_sol, summing to 1; absent: by area) }.
    * elements: [{ subtype: OP | W | GR | AD, A, h_ci, h_ri, h_ce, h_re, F_sk, h_pl[4], kappa_pl[5],
    * a_sol_pl[5], tau_sol, n_nodes }].
    */
@@ -144,7 +146,8 @@
     const { zone: z, elements: els, first, n } = m;
     const b = new Float64Array(n);
     const dt = h.dt;
-    const phiSol = solarIn(m, h);
+    // z.f_sol_out: the share of the sun through the glass that leaves by it again (HourlyBalance); 0 in ISO
+    const phiSol = solarIn(m, h) * (1 - (z.f_sol_out || 0));
     b[0] =
       z.H_tb * h.theta_e +
       h.H_ve * h.theta_sup +
@@ -152,14 +155,19 @@
       z.f_sol_c * phiSol +
       (z.C_int / dt) * old[0] +
       fHC * phiHC;
-    const inner = (1 - z.f_int_c) * h.phi_int + (1 - z.f_sol_c) * phiSol + (1 - fHC) * phiHC;
+    // the radiant sun: by z.sol_share (each element's share, summing to 1) where given, else by area as ISO
+    const solRad = (1 - z.f_sol_c) * phiSol;
+    const share = z.sol_share;
+    const inner = (1 - z.f_int_c) * h.phi_int + (share ? 0 : solRad) + (1 - fHC) * phiHC;
     els.forEach((e, k) => {
       const np = e.n_nodes;
       for (let p = 0; p < np; p++) {
         const r = first[k] + p;
         b[r] += e.a_sol_pl[p] * h.I_sol[k] + (e.kappa_pl[p] / dt) * old[r];
-        if (p === np - 1) b[r] += inner / z.A_tot;
-        else if (p === 0) {
+        if (p === np - 1) {
+          b[r] += inner / z.A_tot;
+          if (share && share[k] > 0) b[r] += (solRad * share[k]) / e.A;
+        } else if (p === 0) {
           if (e.subtype === "OP" || e.subtype === "W") {
             b[r] += (e.h_ce + e.h_re) * h.theta_e - e.F_sk * e.h_re * z.delta_theta_er;
           } else if (e.subtype === "GR") {
