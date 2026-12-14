@@ -112,6 +112,13 @@
   // the hourly balance); the NRC table and the PH Method keep their own calibration, so b.fw is 1 there.
   const F_W = 0.9;
 
+  // SOL_OUT, the share of the sun through a window's glass that leaves by the glass again (Andy 2026-12-14, the
+  // integration plan's item 3a; ASHRAE 140's Table 12-3 gives its house 0.0226): stated, as the hourly balance
+  // states it. On the ISO 52016-1 paths only, as F_W (b.solOut, 0 under the NRC table and the PH Method); never on
+  // a door. Measured on the 140 kit (monthly ISO): the cooling moves toward the reference programs' mean in 16 of
+  // 17 cases, and every heating case stays in its range.
+  const SOL_OUT = 0.02;
+
   // CSA F280-12 Annex B.6.3.1, the direct latent method: W per (L/s · g/kg)
   // (ρ h_fg of air, 1.2 kg/m³ x 2501 kJ/kg / 1000), W per occupant, and the
   // indoor humidity ratio at design, g/kg.
@@ -266,6 +273,9 @@
     // no default: a balance that does not say which path it is on is refused, not run at 1 or at F_W
     if (!(b.aSol > 0 && b.aSol <= 1)) throw new Error(`CoolingISO52016: b.aSol (S10 d_82, opaque solar absorptance) is ${b.aSol}`);
     if (!(b.fw > 0 && b.fw <= 1)) throw new Error(`CoolingISO52016: b.fw (F_w: 1, or F_W on the ISO 52016-1 paths) is ${b.fw}`);
+    if (!(b.solOut >= 0 && b.solOut < 1)) {
+      throw new Error(`CoolingISO52016: b.solOut (the sun that leaves by the glass: 0, or SOL_OUT on the ISO 52016-1 paths) is ${b.solOut}`);
+    }
     // by month where S09 gives them (internalMonthsKWh, the lighting's season, S09-SCHEDULES §4.3), else by days
     const gain = {
       internal: Array.isArray(b.internalMonthsKWh) ? b.internalMonthsKWh[m] : (b.internalKWh * DAYS[m]) / 365
@@ -278,7 +288,8 @@
         : season === "heating" ? g.winterShading || 0 : g.summerShading;
       // g.angleMonths: the product's glass at the sun's angle, month by month (WindowAngle.js), in place of F_W
       const fw = Array.isArray(g.angleMonths) ? g.angleMonths[m] : b.fw;
-      gain[g.key] = g.A * solarFactor(g, b, fw) * (1 - shading / 100) * irradiation(months, g.orientation, m);
+      const out = g.door ? 0 : b.solOut;
+      gain[g.key] = g.A * solarFactor(g, b, fw) * (1 - out) * (1 - shading / 100) * irradiation(months, g.orientation, m);
     }
     let sky = 0;
     for (const e of b.air) {
@@ -600,6 +611,7 @@
     F280_INDOOR_W,
     F280_PRESSURE,
     F_W,
+    SOL_OUT,
     solarFactor,
     A_SOL,
     annual,

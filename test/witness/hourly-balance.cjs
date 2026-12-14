@@ -49,6 +49,7 @@ const house = (typology) => ({
   typology,
   tbPercent: 10,
   fw: T.CoolingISO52016.F_W, // the ISO 52016-1 path, as the hourly balance always is
+  solOut: T.CoolingISO52016.SOL_OUT, // the ISO 52016-1 path: the sun that leaves by the glass again
   aSol: T.CoolingISO52016.A_SOL, // ISO's default, S10 d_82 unset
   air: [
     { key: "roof", tilt: "roof", opaque: true, A: 150, U: 0.15 },

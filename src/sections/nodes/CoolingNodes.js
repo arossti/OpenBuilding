@@ -476,6 +476,8 @@
             // its glass's F_w by month, from the angle (WindowAngle.js), in place of F_W
             ...(angleMonths[row] ? { angleMonths: angleMonths[row] } : {})
           })),
+          // the share of the windows' sun that leaves by the glass again: on the ISO 52016-1 path, as F_w (Andy 2026-12-14)
+          solOut: isoPath ? ISO.SOL_OUT : 0,
           ventLs: parseNum(inputs["ventilation.volumetricRate"]),
           boost: Math.max(1, parseNum(inputs["mechanical.ventilation.summerBoost"], 1)),
           hrvPercent: parseNum(inputs["mechanical.ventilation.efficiency"], 89),
