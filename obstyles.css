@@ -2760,6 +2760,21 @@ body {
   width: 48px;
   margin-right: 3px;
 }
+/* the fins' G and D after the overhang's H and D (Andy 2026-12-14); greyed off the ISO 52016-1 paths */
+.op-v3 .data-table td.description-cell .fin-pair {
+  margin-left: 6px;
+}
+.op-v3 .data-table td.description-cell input.overhang-input:disabled {
+  opacity: 0.4;
+}
+/* the header's two words, each over its own pair of boxes: a pair is two 48 px boxes and their 3 px margins */
+#envelopeRadiantGains td.description-cell .overhang-head .overhang-word {
+  display: inline-block;
+  width: 102px;
+}
+#envelopeRadiantGains td.description-cell .overhang-head .overhang-word + .overhang-word {
+  margin-left: 6px;
+}
 /* And an input box is never taller than one line, whatever its row's height: the cell stays a cell, the box
    is drawn behind its text at a fixed height, centred as the cell's text is. */
 .op-v3 .data-table td.user-input,
@@ -2836,7 +2851,7 @@ body {
 }
 /* Every column but the four sliders' is fixed, so a value that changes moves nothing; the sliders share what
    the window leaves, equally (Andy 2026-12-11: "all the same width"). The name column holds a window's
-   overhang H and D boxes (about 216 px; their word is in the header). */
+   overhang H and D and its fins' G and D (about 318 px; their words are in the header). */
 #envelopeRadiantGains col.col-a {
   width: 54px;
 }
@@ -2844,7 +2859,7 @@ body {
   width: 44px;
 }
 #envelopeRadiantGains col.col-c {
-  width: 216px;
+  width: 318px;
 }
 #envelopeRadiantGains col.col-d {
   width: 68px;

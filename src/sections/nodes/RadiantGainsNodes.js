@@ -82,7 +82,12 @@
       const label = FIRST[o.s10] || window.TEUI.Openings.s10RowId(o);
       inputs.push(
         { id: `radiantGains.row${o.s10}.overhangAbove`, legacyId: `eh_${o.s10}`, section: "S10", classification: "C", label: `${label} Overhang above the head (m)`, defaultValue: 0 },
-        { id: `radiantGains.row${o.s10}.overhangDepth`, legacyId: `ed_${o.s10}`, section: "S10", classification: "C", label: `${label} Overhang depth (m)`, defaultValue: 0 }
+        { id: `radiantGains.row${o.s10}.overhangDepth`, legacyId: `ed_${o.s10}`, section: "S10", classification: "C", label: `${label} Overhang depth (m)`, defaultValue: 0 },
+        // its fins, one each side of the glass, alike (Andy 2026-12-14: "lateral fin definitions"): G the gap from the
+        // jamb, D the depth from the wall face, in m; each runs from the sill to the overhang (to the head without one).
+        // Read on the ISO 52016-1 paths only (WindowShading.js): F280 Annex A has no fins.
+        { id: `radiantGains.row${o.s10}.finGap`, legacyId: `fg_${o.s10}`, section: "S10", classification: "C", label: `${label} Fin gap from the jamb (m)`, defaultValue: 0 },
+        { id: `radiantGains.row${o.s10}.finDepth`, legacyId: `fd_${o.s10}`, section: "S10", classification: "C", label: `${label} Fin depth (m)`, defaultValue: 0 }
       );
     });
 
