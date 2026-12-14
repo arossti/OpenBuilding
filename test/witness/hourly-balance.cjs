@@ -17,7 +17,7 @@ const ROOT = path.join(__dirname, "../..");
 const ctx = { window: { TEUI: {} } };
 ctx.globalThis = ctx.window;
 vm.createContext(ctx);
-for (const f of ["SolarISO52010", "WindowShading", "CoolingISO52016", "HourlyISO52016", "HourlyBalance"]) {
+for (const f of ["SolarISO52010", "WindowShading", "WindowAngle", "CoolingISO52016", "HourlyISO52016", "HourlyBalance"]) {
   vm.runInContext(fs.readFileSync(path.join(ROOT, `src/core/${f}.js`), "utf8"), ctx);
 }
 // S09's schedules (LightingSeason), for check 6
@@ -458,6 +458,59 @@ for (const typ of ["Very Light Framing", "Pt.9 Res. Stick Frame", "Pt.9 Small Ma
     r = e.message;
   }
   check(!!r && /control/.test(r), `an unknown control is refused: ${r}`);
+}
+
+// 13. A row whose product states its glass (the integration plan's item 4, Andy 2026-12-14): its glass takes the sun at
+//     its angle (WindowAngle.js) in place of F_W, its frame the sun at normal incidence, hour by hour, under its own
+//     shade where it has one; a product without its glass's Ug, or with no solar parts, is refused by name.
+{
+  const parts = T.SolarISO52010.hourlyParts(
+    meta,
+    T.SolarISO52010.unpack(solBuf.buffer.slice(solBuf.byteOffset, solBuf.byteOffset + solBuf.length))
+  );
+  const withParts = { ...solar, parts };
+  const WA = T.WindowAngle;
+  const ISO = T.CoolingISO52016;
+  const product = { g: 0.5, share: 0.75, uf: 1.2, alpha: 0.6, ug: 1.1 };
+  const geom = { W: 1.2, H: 1.5, overhang: { D: 0.6, L: 0.2 } };
+  let worst = 0;
+  for (const shade of [null, geom]) {
+    const b = house("Pt.9 Res. Stick Frame");
+    const without = { ...b, glazing: b.glazing.filter((g) => g.key !== "g1") };
+    b.glazing[0] = { ...b.glazing[0], dirt: 5, product, ...(shade ? { shade } : {}) };
+    const a = T.HourlyBalance.build(b, station, withParts).hours;
+    const o = T.HourlyBalance.build(without, station, withParts).hours;
+    const g = b.glazing[0];
+    const sh = shade ? T.WindowShading.hourly(shade, "sol_S", 0, parts) : undefined;
+    const ang = WA.hourly("South", product.ug, product.g, parts, sh);
+    const glassOnly = product.g * product.share * 0.95;
+    const frame = ISO.solarFactor(g, b, 1) - glassOnly;
+    for (let j = 744; j < a.length; j++) {
+      const k = j - 744;
+      const want = g.A * (glassOnly * ang.sun[k] + frame * ang.open[k]);
+      worst = Math.max(worst, Math.abs(a[j].phi_sol_extra - o[j].phi_sol_extra - want));
+    }
+  }
+  check(worst < 1e-6, `a product's glass at its angle, its frame at normal incidence, bare and under an overhang (worst ${worst.toExponential(1)} W)`);
+  const b = house("Pt.9 Res. Stick Frame");
+  const flat = T.HourlyBalance.year(b, station, withParts, { venting: false }).ted;
+  b.glazing[0] = { ...b.glazing[0], product };
+  const angled = T.HourlyBalance.year(b, station, withParts, { venting: false }).ted;
+  console.log(`  TED with g1 on F_W at its SHGC ${flat.toFixed(0)} kWh; on its product at the angle ${angled.toFixed(0)} kWh`);
+  const refused = (mutate, sol) => {
+    const c = house("Pt.9 Res. Stick Frame");
+    mutate(c);
+    try {
+      T.HourlyBalance.build(c, station, sol);
+      return null;
+    } catch (e) {
+      return e.message;
+    }
+  };
+  const r1 = refused((c) => (c.glazing[0] = { ...c.glazing[0], product: { ...product, ug: undefined } }), withParts);
+  const r2 = refused((c) => (c.glazing[0] = { ...c.glazing[0], product }), solar);
+  check(!!r1 && /g1/.test(r1) && /Ug/.test(r1), `a product without its glass's Ug is refused: ${r1}`);
+  check(!!r2 && /g1/.test(r2) && /parts/.test(r2), `a product without the solar parts is refused: ${r2}`);
 }
 
 console.log(fails ? `${fails} FAILED` : "ALL PASS");

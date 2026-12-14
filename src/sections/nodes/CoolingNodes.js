@@ -381,16 +381,35 @@
               return refuse(`S11 ${o.id}'s Opening Builder product (ca_) will not parse: ${e.message}`);
             }
             if (link && link.g_glass > 0 && link.ag_m2 > 0 && link.aw_m2 > 0 && link.uf > 0 && link.frame_alpha > 0) {
-              products[o.s10] = { g: link.g_glass, share: link.ag_m2 / link.aw_m2, uf: link.uf, alpha: link.frame_alpha, id: link.id };
+              // its glass's Ug sets the angle of incidence curve (WindowAngle.js, Andy 2026-12-14); a link applied
+              // before the link carried it is refused by name, never run at a flat F_w
+              if (!(link.ug > 0)) {
+                return refuse(`S11 ${o.id}'s Opening Builder product (ca_) carries no glass Ug: apply the product again`);
+              }
+              products[o.s10] = {
+                g: link.g_glass,
+                share: link.ag_m2 / link.aw_m2,
+                uf: link.uf,
+                alpha: link.frame_alpha,
+                ug: link.ug,
+                id: link.id
+              };
             }
           }
         }
         const shadeMonths = {};
+        // The glass's angle (WindowAngle.js, the integration plan's item 4, Andy 2026-12-14): on the ISO 52016-1
+        // path, a row whose product states its glass takes its F_w month by month from its glass's Ug and g, over
+        // the sun its own shade leaves, in place of the flat F_W
+        const angleMonths = {};
         if (isoPath) {
           const shaded = GLAZING_ROWS.map((row) => [row, shadeOf(row, inputs).shade]).filter(([, g]) => g);
-          if (shaded.length) {
+          const angled = GLAZING_ROWS.filter((row) => products[row]);
+          if (shaded.length || angled.length) {
             const WS = window.TEUI?.WindowShading;
-            if (!WS) return refuse("WindowShading.js is not loaded");
+            if (shaded.length && !WS) return refuse("WindowShading.js is not loaded");
+            const WA = window.TEUI?.WindowAngle;
+            if (angled.length && !WA) return refuse("WindowAngle.js is not loaded");
             const id = inputs["climate.station"];
             const parts = CS.requestSolar(id);
             if (!parts) {
@@ -400,6 +419,21 @@
             for (const [row, geom] of shaded) {
               try {
                 shadeMonths[row] = WS.forWindow(id, parts, inputs[`radiantGains.row${row}.orientation`] || "Average", geom).months;
+              } catch (e) {
+                return refuse(`S10 row ${row}: ${e.message}`);
+              }
+            }
+            for (const row of angled) {
+              const p = products[row];
+              try {
+                angleMonths[row] = WA.forWindow(
+                  id,
+                  parts,
+                  inputs[`radiantGains.row${row}.orientation`] || "Average",
+                  p.ug,
+                  p.g,
+                  shadeOf(row, inputs).shade
+                ).months;
               } catch (e) {
                 return refuse(`S10 row ${row}: ${e.message}`);
               }
@@ -438,7 +472,9 @@
             // read by the monthly balances on the ISO 52016-1 path: the geometry's % by month, both seasons
             ...(shadeMonths[row] ? { shadeMonths: shadeMonths[row] } : {}),
             // the product's glass and frame, on the ISO path (CoolingISO52016.solarFactor), in place of shgc
-            ...(products[row] ? { product: products[row] } : {})
+            ...(products[row] ? { product: products[row] } : {}),
+            // its glass's F_w by month, from the angle (WindowAngle.js), in place of F_W
+            ...(angleMonths[row] ? { angleMonths: angleMonths[row] } : {})
           })),
           ventLs: parseNum(inputs["ventilation.volumetricRate"]),
           boost: Math.max(1, parseNum(inputs["mechanical.ventilation.summerBoost"], 1)),

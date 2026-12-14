@@ -92,6 +92,11 @@
    * where it cannot be computed (no quiet fallback to the unshaded sun).
    */
   function shadedSun(g, solar) {
+    return shadeOf(g, solar).sun;
+  }
+
+  /** WindowShading.hourly()'s whole result for a glazing row with a shading geometry; refused by name as shadedSun. */
+  function shadeOf(g, solar) {
     const az = AZIMUTH[g.orientation];
     if (az === undefined) {
       throw new Error(
@@ -104,7 +109,7 @@
     const WS = root.TEUI.WindowShading;
     if (!WS) throw new Error(`HourlyBalance: ${g.key} has a shading geometry, but WindowShading.js is not loaded`);
     try {
-      return WS.hourly(g.shade, SURFACE[g.orientation], az, solar.parts).sun;
+      return WS.hourly(g.shade, SURFACE[g.orientation], az, solar.parts);
     } catch (e) {
       throw new Error(`HourlyBalance: ${g.key}: ${e.message}`);
     }
@@ -260,16 +265,40 @@
     // F_w (CoolingISO52016 F_W, ISO 52016-1 Table B.22): the hourly balance is an ISO 52016-1 path, so always;
     // never on the door row (g.door), whose SHGC is an opaque door's sol-air share
     // solarFactor (ISO, above): S10's SHGC, or the product's glass and frame (the frame term), per m² of window
+    // A row whose product states its glass (g.product, its Ug): the glass at the sun's angle each hour
+    // (WindowAngle.js, the integration plan's item 4, Andy 2026-12-14) in place of F_W, the frame's absorbed sun
+    // (solarFactor's frame term) at normal incidence; both after the row's own shade where it has one.
     const glass = b.glazing
       .filter((g) => g.A > 0)
-      .map((g) =>
-        g.shade
-          ? { k: g.A * ISO.solarFactor(g, b, ISO.F_W), sun: shadedSun(g, solar) }
-          : {
-              k: g.A * ISO.solarFactor(g, b, ISO.F_W) * (1 - (g.winterShading || 0) / 100),
-              sun: sunOn(solar, g.orientation)
-            }
-      );
+      .flatMap((g) => {
+        const keep = g.shade ? 1 : 1 - (g.winterShading || 0) / 100;
+        if (g.product) {
+          const p = g.product;
+          const WA = root.TEUI.WindowAngle;
+          if (!WA) throw new Error(`HourlyBalance: ${g.key}'s product states its glass, but WindowAngle.js is not loaded`);
+          if (!(p.ug > 0)) throw new Error(`HourlyBalance: ${g.key}'s product carries no glass Ug (the angle's curve)`);
+          if (!solar.parts) {
+            throw new Error(`HourlyBalance: ${g.key}'s product states its glass; the solar needs its parts (SolarISO52010.hourlyParts)`);
+          }
+          let ang;
+          try {
+            ang = WA.hourly(g.orientation || "Average", p.ug, p.g, solar.parts, g.shade ? shadeOf(g, solar) : undefined);
+          } catch (e) {
+            throw new Error(`HourlyBalance: ${g.key}: ${e.message}`);
+          }
+          const glassOnly = p.g * p.share * (1 - (g.dirt ?? 0) / 100);
+          return [
+            { k: g.A * glassOnly * keep, sun: ang.sun },
+            { k: g.A * (ISO.solarFactor(g, b, 1) - glassOnly) * keep, sun: ang.open }
+          ];
+        }
+        return [
+          {
+            k: g.A * ISO.solarFactor(g, b, ISO.F_W) * keep,
+            sun: g.shade ? shadedSun(g, solar) : sunOn(solar, g.orientation)
+          }
+        ];
+      });
     const S = root.TEUI.SolarISO52010;
     const hours = [];
     for (let j = 0; j < WARM + HOURS; j++) {
