@@ -16,7 +16,54 @@
 > `2020.03.06_KA_PHPP (RDH+EB).xlsx`, is a different house in Tay Valley; case 12 is the Aberdeen House (Vankleek
 > Hill, near Hawkesbury). Phase 3c needs Aberdeen's own PHPP (not on disk; Andy is asking the architect). See O4-140 §0.
 
-### ▶ Phase 5, step 1: "ISO 52016-1 Hourly" in S10's d_80 (2026-12-14, branch `O4-hourly-on-the-page`)
+### ▶ START HERE (2026-12-14 close; main `bcb9201`): the integration plan, items 1–3 merged, item 4 in review
+
+The plan is the last comment on andy-rnd #32 ("For the next O4 session: integrating the harness's methods into O4");
+the CURRENT STATE digest at the top of that issue is Kieran's one place and is kept current with every merge. Each PR
+below merged after Andy's own `/code-review` and the fixes it asked for; each review's dispositions are a comment on
+its PR.
+
+| Item | PR        | What is on main                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ---- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1    | #254      | S10 `d_80` "ISO 52016-1 Hourly" (below, "Phase 5, step 1"), as changed by its review: one build runs the year, the no-gains twin and the envelope year (`HourlyBalance.yearSet`), the last eight results cached per model and inputs; `g_80` = usable ÷ gains over the months the year heats, at most 1 (`utilisationCarried` the excess); `i_80` = the balance's own usable gains under both ISO methods (no longer `e_80` × `g_80`); a missing hourly result reads Unavailable, never 0. Under the hourly method S10's shading slider, S11 `d_97` and S13 `d_118` write on release, not on every step of a drag. No Run button: O4's own recalculation costs 400–450 ms an edit under NRC; the hourly adds about 20 ms on a house, 250 ms on case 13 |
+| 2    | #255      | S05 `d_42`, a stated C_m (kJ/m²K of floor) under "Modelled Value". One check, `CoolingISO52016.statedMass`: above C_int's 10 and at most 1000 (a figure in J/m²K is refused, naming the unit); `cmOf` refuses "Modelled Value" with no stated mass. A year the ISO balance cannot run (a stated mass, or a window's own shade) is "Unavailable" whole (`CoolingNodes` `refuseYear`), so every reader of `cooling.iso52016`, the cooling rows included, says Unavailable. Witness `test/witness/stated-mass.cjs [--page]`                                                                                                                                                                                                                               |
+| 3a   | #257      | Hourly: the radiant share of the sun through the glass on the opaque and ground elements by area, none on a pane                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 3a′  | #258      | `CoolingISO52016.SOL_OUT` 0.02, the one value for both balances: the share of the GLASS's sun that leaves by the glass again, taken off in `solarFactor(g, b, fw, out)` (never a door's, never a frame's), monthly through `b.solOut` (ISO path only, as F_W), hourly per row (`phi_sol_out` → `months.solarOut`, reported). HourlyISO52016's zone `f_sol_out` is retired                                                                                                                                                                                                                                                                                                                                                                              |
+| 3b   | #256      | S11 "Ceiling under vented attic" (`atticCeiling`, tilt `attic`): a roof in every sum and in F280, no sun and no sky on the ISO paths. The dropdown shows `Openings.kindOf` (the type chosen); `typeOf` is the summed type                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| 4    | #259 OPEN | The glass by the sun's angle from the Opening Builder product (EnergyPlus simple glazing, `WindowAngle.js`), monthly and hourly; fixed for #258's sun-out. Waiting for Andy's `/code-review 259`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| 5    | —         | Not started: the thermostat, operative or air, decided on the bill cases                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+
+**Next, in order:** (1) `/code-review 259` (Andy) → fix every finding → merge; with it, update O4-140 §0's "Window
+solar" row (the angle replaces the flat F_W for a product's glass). (2) Item 5 on the bills: `node
+test/witness/hourly-phase3.cjs --jobs 4 --json <file outside the repo>`, the h_10 ÷ k_10 table before and after. (3)
+The 140 test climates as their own public PR (`src/core/ClimateTestSites.js` and `climate/stations/a140-*`, only the
+two 140 sites, processed files only, never ASHRAE's weather files or the standard's content; 666 is O4's own
+Unavailable sentinel). (4) Not started: the cooling and heating set points in `CoolingNodes` still default quietly
+(`parseNum(…, 22)`, `parseNum(…, 24)`): refuse by name instead.
+
+**Held local, never committed** (laptop): `src/core/ClimateTestSites.js`, `climate/stations/a140-*`, and the two lines
+in `objectivepro.html` that load the first (after the WindowShading / WindowAngle script lines). Never `git commit -a`
+or `git add -A src`; stash `objectivepro.html` around a branch switch.
+
+**Gates** for any change to `src/`: `parity.cjs` ALL MATCH; the node witnesses (`hourly-balance`, `frame-term`,
+`window-shading`, `window-angle` on #259, `stated-mass`, `garage-facing`, `solar-iso52010`, and `iso52016-hourly.cjs`
+on the EPB oracle) all pass; the F280 run with 0 differences on the loss and gain columns; the bill table for any
+calculation change. Page checks run in WebKit (Playwright from this repo's `node_modules`).
+
+**The 140 kit on the merged state** (monthly ISO; counts only, the figures private): #258 brought cooling to 5 in
+range, 12 within ±4, none above (from 4 / 12 / 1), and moved every heating case slightly away from the mean, one of
+the 21 just outside its range, within ±4 (Andy accepted it for the cooling, 2026-12-14). #259 measured on the same
+base: cooling 10 / 6 / 1 (11 of 17 closer to the mean), heating unchanged at 20 in range, 15 of 21 closer.
+
+**Andy's rulings this session (2026-12-14):** _"the O4 engine should use the graph"_ and _"Excel should just import
+building values, not have anything to do with how O4 calculates a model"_ (the Excel import skips the graph's reset;
+noted, not acted on). The angle stays on both paths, never off to suit 140. The cooling's "err high" hedge belongs
+to the future-weather scenario.
+
+### Phase 5, step 1: "ISO 52016-1 Hourly" in S10's d_80 (2026-12-14, branch `O4-hourly-on-the-page`)
+
+> As first built (#254, before its review). Its review changed `i_80`, `g_80`'s span and cap, and the runs per edit:
+> see START HERE above. The table's figures predate #257 and #258.
 
 Andy 2026-12-14: _"yes, start with the hourly method on the page"_; the integration plan is the last comment on
 andy-rnd #32. **Built:** `objectivepro.html` loads `HourlyISO52016.js` and `HourlyBalance.js`; S10's `d_80` offers
