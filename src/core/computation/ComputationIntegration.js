@@ -1190,8 +1190,11 @@
         window.TEUI.DOMBridge.stampAll();
       }
 
-      // Section supplementary display stamps. sect10 (2026-12-14): G.3.1 Venting is greyed by its model's method
-      // (d_80), so an edit of d_80, or of d_80b itself, re-reads it; its rows' visibility is idempotent
+      // Section supplementary display stamps, after an edit. A subset of DOMBridge.runPostStamp's list (the full
+      // recompute's): sect11 (refreshOpaqueRows) and sect19 (Wombat's S12 rows) redraw rows, too much per keystroke,
+      // so they wait for the next full recompute. A section that greys an input by another input belongs in BOTH
+      // lists. sect10 (2026-12-14): G.3.1 Venting is greyed by its model's method (d_80), so an edit of d_80, or of
+      // d_80b itself, re-reads it; its rows' visibility is idempotent
       const modules = window.TEUI.SectionModules || {};
       // A subset of DOMBridge.runPostStamp's: sect11 and sect19 redraw rows; sect10 sets d_80's methods (the Engine)
       for (const key of ["sect01", "sect03", "sect05", "sect06", "sect08", "sect10", "sect12", "sect13", "sect16", "sect21"]) {

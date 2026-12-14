@@ -1732,8 +1732,7 @@ window.TEUI.SectionModules.sect10 = (function () {
   // the cell: a disabled control shows no hover in Firefox (as S03's B.1.5, the review of #264).
   const VENTING = ["On", "Off"];
   function updateVentingUI() {
-    const isRef = window.TEUI.ReferenceToggle?.isReferenceMode?.();
-    const own = window.TEUI.StateManager?.getValue(isRef ? "ref_d_80b" : "d_80b");
+    const own = getModeValue("d_80b");
     const CI = window.TEUI.ComputationIntegration;
     const said = String(
       own !== undefined && own !== null && own !== ""

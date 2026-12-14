@@ -394,7 +394,7 @@
 
   /**
    * The three years S10's hourly method reads, from ONE build (Andy 2026-12-14, the review of #254: a recalculation
-   * ran three builds): { year (venting on), noGains (no internal gains and no sun through the glass: the twin that
+   * ran three builds): { year (venting as opts.venting, default on: S10's d_80b), noGains (no internal gains and no sun through the glass: the twin that
    * gives the gains' usable share), envelope (no ventilation: S14's TED envelope) }. Each equals year() run on the
    * building so changed (test/witness/hourly-balance.cjs).
    */
