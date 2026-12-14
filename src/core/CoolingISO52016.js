@@ -328,7 +328,10 @@
       const shading = Array.isArray(g.shadeMonths)
         ? g.shadeMonths[m]
         : season === "heating" ? g.winterShading || 0 : g.summerShading;
-      gain[g.key] = g.A * solarFactor(g, b, b.fw, b.solOut) * (1 - shading / 100) * irradiation(months, g.orientation, m);
+      // g.angleMonths: the product's glass at the sun's angle, month by month (WindowAngle.js), in place of F_W;
+      // the sun that leaves by the glass (b.solOut) comes off that glass alone (solarFactor)
+      const fw = Array.isArray(g.angleMonths) ? g.angleMonths[m] : b.fw;
+      gain[g.key] = g.A * solarFactor(g, b, fw, b.solOut) * (1 - shading / 100) * irradiation(months, g.orientation, m);
     }
     let sky = 0;
     for (const e of b.air) {

@@ -149,6 +149,8 @@
     "radiantGains.utilizationMethod",
     // S10's d_82: the opaque outer faces' solar absorptance, one for the building (Andy 2026-12-13)
     "radiantGains.opaqueAbsorptance",
+    // S03's m_19: the summer the hourly balance takes S10's summer % in (b.summerDays; the review of #259)
+    "climate.coolingDays",
     ...GLAZING_ROWS.flatMap((row) => [
       `radiantGains.row${row}.area`,
       `radiantGains.row${row}.orientation`,
@@ -389,6 +391,8 @@
           return "Unavailable";
         };
         const refuse = (why) => refuseYear(`a window's own shade: ${why}`);
+        // the product's glass (its Ug, the angle's curve; WindowAngle.js): its own wording, never the shade's
+        const refuseGlass = (why) => refuseYear(`a window's glass: ${why}`);
         const isoPath = onIsoPath(inputs["radiantGains.utilizationMethod"]);
         // The frame term (Andy 2026-12-13: "frame from the Opening Builder product"): on the ISO 52016-1 path, a
         // window or skylight row whose S11 twin carries an Opening Builder product stating its glass and frame
@@ -408,16 +412,35 @@
               return refuse(`S11 ${o.id}'s Opening Builder product (ca_) will not parse: ${e.message}`);
             }
             if (link && link.g_glass > 0 && link.ag_m2 > 0 && link.aw_m2 > 0 && link.uf > 0 && link.frame_alpha > 0) {
-              products[o.s10] = { g: link.g_glass, share: link.ag_m2 / link.aw_m2, uf: link.uf, alpha: link.frame_alpha, id: link.id };
+              // its glass's Ug sets the angle of incidence curve (WindowAngle.js, Andy 2026-12-14); a link applied
+              // before the link carried it is refused by name, never run at a flat F_w
+              if (!(link.ug > 0)) {
+                return refuseGlass(`S11 ${o.id}'s Opening Builder product (ca_) carries no glass Ug: apply the product again`);
+              }
+              products[o.s10] = {
+                g: link.g_glass,
+                share: link.ag_m2 / link.aw_m2,
+                uf: link.uf,
+                alpha: link.frame_alpha,
+                ug: link.ug,
+                id: link.id
+              };
             }
           }
         }
         const shadeMonths = {};
+        // The glass's angle (WindowAngle.js, the integration plan's item 4, Andy 2026-12-14): on the ISO 52016-1
+        // path, a row whose product states its glass takes its F_w month by month from its glass's Ug and g, over
+        // the sun its own shade leaves, in place of the flat F_W
+        const angleMonths = {};
         if (isoPath) {
           const shaded = GLAZING_ROWS.map((row) => [row, shadeOf(row, inputs).shade]).filter(([, g]) => g);
-          if (shaded.length) {
+          const angled = GLAZING_ROWS.filter((row) => products[row]);
+          if (shaded.length || angled.length) {
             const WS = window.TEUI?.WindowShading;
-            if (!WS) return refuse("WindowShading.js is not loaded");
+            if (shaded.length && !WS) return refuse("WindowShading.js is not loaded");
+            const WA = window.TEUI?.WindowAngle;
+            if (angled.length && !WA) return refuseGlass("WindowAngle.js is not loaded");
             const id = inputs["climate.station"];
             const parts = CS.requestSolar(id);
             if (!parts) {
@@ -429,6 +452,21 @@
                 shadeMonths[row] = WS.forWindow(id, parts, inputs[`radiantGains.row${row}.orientation`] || "Average", geom).months;
               } catch (e) {
                 return refuse(`S10 row ${row}: ${e.message}`);
+              }
+            }
+            for (const row of angled) {
+              const p = products[row];
+              try {
+                angleMonths[row] = WA.forWindow(
+                  id,
+                  parts,
+                  inputs[`radiantGains.row${row}.orientation`] || "Average",
+                  p.ug,
+                  p.g,
+                  shadeOf(row, inputs).shade
+                ).months;
+              } catch (e) {
+                return refuseGlass(`S10 row ${row}, at the sun's angle: ${e.message}`);
               }
             }
           }
@@ -459,6 +497,8 @@
           // months alike), else 1: the NRC table and the PH Method keep their calibration (Andy 2026-12-13)
           aSol: parseNum(inputs["radiantGains.opaqueAbsorptance"]),
           fw: isoPath ? ISO.F_W : 1,
+          // S03's cooling days (m_19): the hourly balance's summer for S10's summer % (HourlyBalance, WindowShading.summerOf)
+          summerDays: parseNum(inputs["climate.coolingDays"]),
           glazing: GLAZING_ROWS.map((row) => ({
             key: `glazing${row}`,
             // S10's door rows (73, 73a…): a door's SHGC is the whole door's as entered (an opaque one's is its
@@ -475,7 +515,9 @@
             // read by the monthly balances on the ISO 52016-1 path: the geometry's % by month, both seasons
             ...(shadeMonths[row] ? { shadeMonths: shadeMonths[row] } : {}),
             // the product's glass and frame, on the ISO path (CoolingISO52016.solarFactor), in place of shgc
-            ...(products[row] ? { product: products[row] } : {})
+            ...(products[row] ? { product: products[row] } : {}),
+            // its glass's F_w by month, from the angle (WindowAngle.js), in place of F_W
+            ...(angleMonths[row] ? { angleMonths: angleMonths[row] } : {})
           })),
           // the share of the glass's sun that leaves by the glass again (never a door's or a frame's: solarFactor): on
           // the ISO 52016-1 path, as F_w (Andy 2026-12-14)
@@ -559,7 +601,7 @@
     // hourly year's effective one (a second year with no internal gains and
     // no glass: usable = the heat that run needs more, over the months the
     // year needs heat, over the gains of the same months; at most 1). Only
-    // computed under this method (undefined otherwise); null while the
+    // computed under this method (null otherwise, the review of #259); null while the
     // station or its solar hours load; "Unavailable" where it cannot run, the
     // cause named in the console (the monthly balance's own refusals reach it
     // as Unavailable through the engine, named by that node).
@@ -573,7 +615,11 @@
       section: "S10",
       label: "ISO 52016-1 Hourly Heating",
       compute: (inputs) => {
-        if (inputs["radiantGains.utilizationMethod"] !== HOURLY_METHOD) return undefined;
+        // another method: null, never undefined (the review of #259). The engine stores no undefined, so an
+        // "Unavailable" it stamped here while cooling.iso52016 was refused (a product without its Ug, a bad stated
+        // mass) stayed after the year came back, and TED, which lists this node, read Unavailable until a reload.
+        // Every reader picks this node only under the hourly method (EnergyNodes isoHeating, RadiantGainsNodes).
+        if (inputs["radiantGains.utilizationMethod"] !== HOURLY_METHOD) return null;
         const unavailable = (why) => {
           console.warn(`[CoolingNodes] ISO 52016-1 hourly heating: ${why}`);
           return "Unavailable";

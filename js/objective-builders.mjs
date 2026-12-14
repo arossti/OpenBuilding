@@ -52,7 +52,7 @@ const setM = (id, value, p = pre()) => T().StateManager.setValue(p + id, value, 
 
 // What Apply left on a row, or null. An assembly: { id, name, group, method, rsi, eci, bio, t, edited };
 // an opening: { id, name, cls, u, basis ("certified" | "computed"), uw_computed, uw_certified, w, h, ag_m2, aw_m2,
-// g_glass, uf, frame_alpha, shgc_window, edited }
+// g_glass, ug, uf, frame_alpha, shgc_window, edited }
 function linkOf(s11, p = pre()) {
   try {
     return JSON.parse(getM(`ca_${s11}`, p) || "null");
@@ -64,10 +64,14 @@ function linkOf(s11, p = pre()) {
 const numOrNull = (v) => (Number.isFinite(v) ? +v : null);
 function openingSolar(m) {
   const uf = Number.isFinite(m.uf_certified) && m.uf_certified > 0 ? m.uf_certified : m.uf_computed;
+  // the glass's centre-of-glass U, as for the frame: the product's stated, else the Builder's computed; with g it
+  // sets the glass's angle of incidence curve (WindowAngle.js, the ISO 52016-1 paths)
+  const ug = Number.isFinite(m.ug_certified) && m.ug_certified > 0 ? m.ug_certified : m.ug_computed;
   return {
     ag_m2: numOrNull(m.ag_m2),
     aw_m2: numOrNull(m.aw_m2),
     g_glass: numOrNull(m.g_glass),
+    ug: numOrNull(ug),
     uf: numOrNull(uf),
     // the frame's own outer solar absorptance (not S10's d_82: ASHRAE 140 L202A, "Window frames remain at 0.6")
     frame_alpha: numOrNull(m.frame_solar_absorptance),

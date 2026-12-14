@@ -2388,7 +2388,8 @@ window.TEUI.SectionModules.sect11 = (function () {
    * row with an Opening Builder product stating its glass and frame shows, on its SHGC slider, the product's
    * solar factor before F_w and dirt: g_glass x Ag/Aw + frame absorptance x Uf x (1 - Ag/Aw) x R_se (the
    * product's own absorptance, not d_82). { shgc, link }, or null
-   * where the slider is the user's.
+   * where the slider is the user's. A link without its glass's Ug (applied before #259) is refused by the engine,
+   * the whole ISO year Unavailable (CoolingNodes, the same test): { refused, link }, never the product's SHGC.
    */
   function productShgc(o, prefix = modePrefix()) {
     if (o.kind === "door") return null;
@@ -2401,6 +2402,9 @@ window.TEUI.SectionModules.sect11 = (function () {
       return null; // the node refuses it by name (CoolingNodes)
     }
     if (!(link && link.g_glass > 0 && link.ag_m2 > 0 && link.aw_m2 > 0 && link.uf > 0 && link.frame_alpha > 0)) return null;
+    if (!(link.ug > 0)) {
+      return { refused: `Its Opening Builder product, ${link.name}, carries no glass Ug (the angle's curve): the ISO 52016-1 year is Unavailable. Apply the product again.`, link };
+    }
     const share = link.ag_m2 / link.aw_m2;
     const R_SE = 1 / (20 + 4.14); // CoolingISO52016's 1 / (H_CE + H_RE)
     return { shgc: link.g_glass * share + link.frame_alpha * link.uf * (1 - share) * R_SE, share, link };
@@ -2642,7 +2646,12 @@ window.TEUI.SectionModules.sect11 = (function () {
       const fSlider = document.querySelector(`input[type="range"][data-field-id="f_${o.s10}"]`);
       if (fSlider) {
         const def = window.TEUI.FieldManager?.getField?.(`f_${o.s10}`);
-        if (prod) {
+        if (prod?.refused) {
+          fSlider.dataset.fromProduct = "1";
+          fSlider.disabled = true;
+          fSlider.title = prod.refused;
+          if (def) window.TEUI.FieldManager.updateFieldDisplay(`f_${o.s10}`, String(getModeValue(`f_${o.s10}`) ?? ""), def);
+        } else if (prod) {
           fSlider.dataset.fromProduct = "1";
           fSlider.disabled = true;
           fSlider.title = `From its Opening Builder product, ${prod.link.name} (ISO 52016-1): glass g ${prod.link.g_glass} × Ag/Aw ${prod.share.toFixed(3)} + frame Uf ${prod.link.uf} × absorptance ${prod.link.frame_alpha} × R_se = ${prod.shgc.toFixed(3)}. Its typed SHGC stays for the other methods.`;
