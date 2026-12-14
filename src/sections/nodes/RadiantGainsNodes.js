@@ -283,6 +283,9 @@
     // For "ISO 52016-1" (O4-140 tranche D; selectable, not the default, Q18): the year's effective η_H,gn from the
     // monthly balance (heating.iso52016's utilisation, the usable share of the heating months' gains). TED then
     // reads the monthly balance itself (EnergyNodes), so i_80 = e_80 x g_80 is shown, not subtracted.
+    // "ISO 52016-1 Hourly" (O4-VENTING Phase 5): the same, from the hourly year (heating.hourly): the hourly
+    // balance has no utilisation factor (the gains enter each hour; the mass stores them or the zone floats),
+    // so the nGains is its result, not an input.
     graph.registerNode({
       id: "radiantGains.utilizationFactor",
       legacyId: "g_80",
@@ -290,6 +293,7 @@
       classification: "C",
       dependencies: [
         "heating.iso52016",
+        "heating.hourly",
         "radiantGains.utilizationMethod",
         "radiantGains.totalGains",
         "transmissionLoss.thermalBridgePenalty.heatLoss",
@@ -301,8 +305,8 @@
       compute: (inputs) => {
         const method = inputs["radiantGains.utilizationMethod"] || "NRC 40%";
 
-        if (method === "ISO 52016-1") {
-          const h = inputs["heating.iso52016"];
+        if (method === "ISO 52016-1" || method === "ISO 52016-1 Hourly") {
+          const h = inputs[method === "ISO 52016-1" ? "heating.iso52016" : "heating.hourly"];
           if (h === "Unavailable") return "Unavailable";
           return h ? +h.utilisation.toFixed(4) : null;
         }

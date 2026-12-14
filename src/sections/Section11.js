@@ -2352,7 +2352,7 @@ window.TEUI.SectionModules.sect11 = (function () {
   function geometryShading(o, prefix = modePrefix()) {
     if (o.kind !== "window") return null;
     const get = id => window.TEUI.StateManager?.getValue(prefix + id);
-    if ((get("d_80") || "NRC 40%") !== "ISO 52016-1") return null;
+    if (!["ISO 52016-1", "ISO 52016-1 Hourly"].includes(get("d_80") || "NRC 40%")) return null;
     const D = numOrBlank(get(`ed_${o.s10}`));
     if (!(D > 0)) return null;
     const CS = window.TEUI.ClimateStation;
@@ -2390,7 +2390,7 @@ window.TEUI.SectionModules.sect11 = (function () {
   function productShgc(o, prefix = modePrefix()) {
     if (o.kind === "door") return null;
     const get = id => window.TEUI.StateManager?.getValue(prefix + id);
-    if ((get("d_80") || "NRC 40%") !== "ISO 52016-1") return null;
+    if (!["ISO 52016-1", "ISO 52016-1 Hourly"].includes(get("d_80") || "NRC 40%")) return null;
     let link;
     try {
       link = JSON.parse(get(`ca_${o.s11}`) || "null");

@@ -12,7 +12,7 @@
 //   - hourly, on the case's station (its .bin and .sol): HourlyBalance.year(b) venting off, venting on, and venting
 //     on with no ventilation (d_128's twin); TED, vented, hours above the venting limit;
 //   - effective utilisation (goal 4), hourly: a second year with no internal gains and no sun through the glass
-//     (internalKWh 0, every glazing A 0; the sun on opaque elements stays, in both runs). Over the months the run
+//     (internal gains 0 by schedule, month and year, every glazing A 0; the sun on opaque elements stays, in both runs). Over the months the run
 //     with gains needs heat: usable = heat(no gains) - heat; gains = internal + solar through the glass;
 //     utilisation = sum(usable) / sum(gains).
 // The bill ratio under each heating method, for the Target (h_10 / k_10): S10 d_80 is set to "ISO 52016-1", so
@@ -297,7 +297,15 @@ const HOURLY = ([cooling140, control]) => {
       continue;
     }
     try {
-      const noGains = { ...b, internalKWh: 0, glazing: b.glazing.map((g) => ({ ...g, A: 0 })) };
+      // every path HourlyBalance reads the internal gains by: S09's schedule, then by month, then the annual figure
+      // (before 2026-12-14 only internalKWh was zeroed, so the twin kept the gains: utilisation = the glass's share)
+      const noGains = {
+        ...b,
+        internalKWh: 0,
+        internalMonthsKWh: new Array(12).fill(0),
+        internalHourly: undefined,
+        glazing: b.glazing.map((g) => ({ ...g, A: 0 }))
+      };
       const eff = (withG, without) => {
         let usable = 0;
         let gains = 0;

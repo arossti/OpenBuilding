@@ -1180,6 +1180,8 @@ window.TEUI.SectionModules.sect10 = (function () {
           // g_80 its year's utilisation; the NRC options and the PH Method keep the degree-day TED. A selectable
           // method, not the default: the NRC degree-day path is calibrated to real utility bills, and the ISO
           // default moved the case studies off them (O4-140 Q18, Andy 2026-12-11).
+          // "ISO 52016-1 Hourly" (O4-VENTING Phase 5, Andy 2026-12-14): TED is the hourly balance's heating need
+          // (heating.hourly) and g_80 its year's effective utilisation; cooling stays the monthly balance.
           options: [
             { value: "NRC 0%", name: "NRC 0%" },
             { value: "NRC 40%", name: "NRC 40%" },
@@ -1187,6 +1189,7 @@ window.TEUI.SectionModules.sect10 = (function () {
             { value: "NRC 60%", name: "NRC 60%" },
             { value: "PH Method", name: "PH Method" },
             { value: "ISO 52016-1", name: "ISO 52016-1" },
+            { value: "ISO 52016-1 Hourly", name: "ISO 52016-1 Hourly" },
           ],
         },
         e: {

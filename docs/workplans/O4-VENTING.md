@@ -16,6 +16,55 @@
 > `2020.03.06_KA_PHPP (RDH+EB).xlsx`, is a different house in Tay Valley; case 12 is the Aberdeen House (Vankleek
 > Hill, near Hawkesbury). Phase 3c needs Aberdeen's own PHPP (not on disk; Andy is asking the architect). See O4-140 §0.
 
+### ▶ Phase 5, step 1: "ISO 52016-1 Hourly" in S10's d_80 (2026-12-14, branch `O4-hourly-on-the-page`)
+
+Andy 2026-12-14: _"yes, start with the hourly method on the page"_; the integration plan is the last comment on
+andy-rnd #32. **Built:** `objectivepro.html` loads `HourlyISO52016.js` and `HourlyBalance.js`; S10's `d_80` offers
+**"ISO 52016-1 Hourly"** beside "ISO 52016-1"; NRC stays the default (the best on the bills). Under it:
+
+- `heating.hourly` (CoolingNodes) runs `HourlyBalance.year` on the monthly node's own building (`cooling.iso52016`'s
+  `b`, not enumerable) and the station's sun (`ClimateStation.requestSolar` → `SolarISO52010.totals`): operative
+  control (V14), heated to S03 `h_23`, vented to `h_24` (V4, V5); `tedEnvelope` with no ventilation (`d_128`).
+  Only computed under this method; null while the station or its sun loads; "Unavailable" with the cause named.
+- TED (`d_127`, `m_128`, `d_128`, `d_135`) reads it as it reads the monthly need (EnergyNodes `isoHeating`).
+- **nGains under the hourly method** (Andy's question, 2026-12-14: _"when hourly is selected in S10, then does nGains
+  become subservient to it?"_): yes. The hourly balance has no utilisation factor; `g_80` shows the hourly year's
+  effective utilisation (a twin year with no internal gains and no glass; usable = its extra heat over the months
+  needing heat) and `i_80` = `e_80` × `g_80` is shown, not subtracted, as under "ISO 52016-1".
+- The window inputs of the ISO path (F_w, a window's own shade, the product's glass and frame, S11's slider
+  readouts) apply under both ISO methods.
+- **Cooling stays the monthly ISO 52016-1 balance** (V9; Andy 2026-12-13: "leave monthly cooling as is until Kieran
+  answers"). The hourly cooling into S13 waits for that ruling.
+- Not built: V7's Venting input (venting is on, as V4 ruled); the TED hover naming the method.
+
+**Measured** (the 13 case studies, Target, in the page; the hourly TED equals an independent `HourlyBalance.year` on
+the same building to the kWh in every case; a year runs in 16–33 ms, 111 ms on 13): bill ratios (`h_10` ÷ `k_10`)
+
+| Case | d_80 in the file | TED: file / ISO monthly / hourly (kWh) | g_80 hourly | h_10 ÷ k_10: file / ISO monthly / hourly |
+| ---- | ---------------- | -------------------------------------- | ----------- | ---------------------------------------- |
+| 01   | NRC 60%          | 97,557 / 38,554 / 39,173               | 0.80        | 0.99 / 0.87 / 0.87                       |
+| 02   | NRC 60%          | 13,085 / 5,485 / 5,528                 | 0.87        | 1.00 / 0.75 / 0.75                       |
+| 03   | PH Method        | 2,297 / 343 / 498                      | 0.59        | 1.01 / 0.78 / 0.80                       |
+| 04   | NRC 50%          | 17,958 / 10,295 / 10,305               | 0.92        | 0.94 / 0.91 / 0.91                       |
+| 05   | PH Method        | 30,067 / 56,554 / 57,751               | 0.92        | 1.02 / 1.03 / 1.03                       |
+| 06   | NRC 40%          | 44,139 / 7,302 / 1,644                 | 0.89        | 1.00 / 0.95 / 0.94                       |
+| 07   | NRC 40%          | 143,173 / 72,165 / 64,113              | 0.85        | 1.01 / 0.93 / 0.92                       |
+| 08   | NRC 60%          | 94,898 / 48,136 / 49,600               | 0.91        | 1.04 / 0.98 / 0.98                       |
+| 09   | NRC 60%          | 44,985 / 25,316 / 27,592               | 0.66        | — (nets out renewables)                  |
+| 10   | NRC 40%          | 20,776 / 6,201 / 6,109                 | 0.83        | — (nets out renewables)                  |
+| 11   | PH Method        | 3,333,278 / 3,583,543 / 3,535,294      | 0.74        | 0.99 / 1.04 / 1.03                       |
+| 12   | PH Method        | 2,739 / 1,545 / 1,405                  | 0.73        | 1.07 / 0.98 / 0.98                       |
+| 13   | NRC 60%          | 282,413 / 260,927 / 287,917            | 0.87        | — (no bills)                             |
+
+The hourly lands within 0.02 of the monthly ISO option on every bill ratio; the file's own methods stay nearest the
+bills. **Gates:** parity ALL MATCH (no default moved); F280 0 differences on all 45 runs (loss and gain columns,
+against `QO_run_2026-11-26` and `QO_check_2026-12-13-frame`); Reference independent (its `d_80` hourly, the
+Target's NRC untouched); witnesses hourly-balance, solar-iso52010, window-shading, frame-term ALL PASS.
+
+**Found on the way:** `hourly-phase3.cjs`'s utilisation twin zeroed `internalKWh` only, but `HourlyBalance` reads
+the gains by S09's schedule or by month first, so its "no gains" year kept the internal gains: §4.8's and Phase 3b's
+effective utilisations are the glass's share only. `heating.hourly` zeroes all three; the script is fixed alike.
+
 ### ▶ START HERE (handoff for session 7: Phase 3b, the 140 heating cases; Phase 3a measured, §4.8)
 
 > **2026-12-11, Phase 3b MEASURED** (O4-140 §0, "Q23 measured across the case studies … Phase 3b"):
@@ -715,7 +764,7 @@ more than S10's winter shading. Each is a ruling, and none is tuned in (principl
 | 2     | **`HourlyBalance.js`**, pure and tested in node: energy closes every hour (gains − losses − heating + vented = Δ stored); with no solar and no gains, the year's loss equals Σ U·A × (set point − dry bulb); venting off never vents; a heavier mass never vents more; warm-up settled. A witness for 5R1C itself is to be found (an open implementation or the standard's own example) |           no            | **solver built** (`HourlyISO52016.js`, witnessed ALL MATCH against the EPB workbook, §4.7); V13/V14 ruled; adapter + fast run built (`HourlyBalance.js`, `runIdeal`); NEXT Phase 3 |
 | 3     | **Measurement, no UI:** the module run in the page on every case study (venting on) and the 21 Class II heating cases (venting off), by the measuring tools of O4-140 §0 (in-page, no edit). Tabulated: `h_10` ÷ `k_10`, TED, vented heat, effective utilisation, by S05 typology; 140 figures private. **Andy rules on this table**                                                    |      no (measured)      | **3a measured** (§4.8: venting does not close the gap); 3b (140) and 3c (PHPP) next                                                                                                |
 | 4     | **The station factors** (§4.5): the NRC path on station factors, measured in the page beside Phase 3; the table retires per V10                                                                                                                                                                                                                                                         |      no (measured)      | **measured, ruled** (§4.5): the table stays on the NRC path (V10); the station's sun is the hourly path's                                                                          |
-| 5     | **Surfacing,** as Andy rules (V8): the S10 option and inputs, the nodes wired, parity re-recorded with a key per cause (`node test/witness/parity.cjs changes <key> "<why>"`)                                                                                                                                                                                                           |       per ruling        | not started                                                                                                                                                                        |
+| 5     | **Surfacing,** as Andy rules (V8): the S10 option and inputs, the nodes wired, parity re-recorded with a key per cause (`node test/witness/parity.cjs changes <key> "<why>"`)                                                                                                                                                                                                           |       per ruling        | **step 1 built** (§0): "ISO 52016-1 Hourly" in `d_80`, heating only; Venting input (V7) and hourly cooling next                                                                    |
 | 6     | O4-140's Q6: if it becomes the default, Kieran's formal run tests it                                                                                                                                                                                                                                                                                                                    |            —            | after 5                                                                                                                                                                            |
 
 **Cost drivers**, named before any estimate:

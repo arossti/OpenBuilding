@@ -213,6 +213,23 @@
     return out;
   }
 
+  /**
+   * hourlyParts()'s totals, beam + sky + ground: hourly()'s {key: Float64Array(8760)}, W/m², with the parts
+   * kept on `.parts` (the form HourlyBalance.year takes: totals for a facing, parts for a window's own shade).
+   */
+  function totals(parts) {
+    const out = {};
+    for (const key of Object.keys(parts)) {
+      if (key === "sun") continue;
+      const p = parts[key];
+      const t = new Float64Array(HOURS);
+      for (let k = 0; k < HOURS; k++) t[k] = p.beam[k] + p.sky[k] + p.ground[k];
+      out[key] = t;
+    }
+    out.parts = parts;
+    return out;
+  }
+
   /** hourly()'s, summed by month: {key: [12]}, kWh/m² (the station table's sol_*). */
   function monthly(station, sol, surfaces = SURFACES) {
     const h = hourly(station, sol, surfaces);
@@ -236,6 +253,7 @@
     hourOf,
     hourly,
     hourlyParts,
+    totals,
     monthly
   };
 })();
