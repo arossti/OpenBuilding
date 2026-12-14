@@ -1512,6 +1512,7 @@ window.TEUI.SectionModules.sect11 = (function () {
   // ------------------------------------------------------------------------------------------------
   const TYPE_NAMES = {
     roof: "Roof",
+    atticCeiling: "Ceiling under vented attic",
     walls: "Wall above grade (less its hosted openings)",
     exposedFloor: "Exposed floor",
     wallsBelowGrade: "Wall below grade (conditioned)",
@@ -2018,7 +2019,9 @@ window.TEUI.SectionModules.sect11 = (function () {
             displaySpan.textContent = percentageValue.toFixed(0) + "%";
           }
 
-          // Store via mode-aware helper (handles both state and StateManager sync)
+          // Store via mode-aware helper (handles both state and StateManager sync); under S10's hourly method on
+          // release only (change, below), as each commit runs the hourly years
+          if (window.TEUI.HourlyMethod?.onScreen()) return;
           const src = "user-modified";
           setModeValue("d_97", percentageValue.toString(), src);
           const mode = window.TEUI.ReferenceToggle?.isReferenceMode() ? "reference" : "target";
@@ -2352,7 +2355,7 @@ window.TEUI.SectionModules.sect11 = (function () {
   function geometryShading(o, prefix = modePrefix()) {
     if (o.kind !== "window") return null;
     const get = id => window.TEUI.StateManager?.getValue(prefix + id);
-    if ((get("d_80") || "NRC 40%") !== "ISO 52016-1") return null;
+    if (!["ISO 52016-1", "ISO 52016-1 Hourly"].includes(get("d_80") || "NRC 40%")) return null;
     const D = numOrBlank(get(`ed_${o.s10}`));
     if (!(D > 0)) return null;
     const CS = window.TEUI.ClimateStation;
@@ -2390,7 +2393,7 @@ window.TEUI.SectionModules.sect11 = (function () {
   function productShgc(o, prefix = modePrefix()) {
     if (o.kind === "door") return null;
     const get = id => window.TEUI.StateManager?.getValue(prefix + id);
-    if ((get("d_80") || "NRC 40%") !== "ISO 52016-1") return null;
+    if (!["ISO 52016-1", "ISO 52016-1 Hourly"].includes(get("d_80") || "NRC 40%")) return null;
     let link;
     try {
       link = JSON.parse(get(`ca_${o.s11}`) || "null");
@@ -2443,9 +2446,12 @@ window.TEUI.SectionModules.sect11 = (function () {
     const prefix = window.TEUI.ReferenceToggle?.isReferenceMode() ? "ref_" : "";
     const ids = OPENINGS.opaqueIds(prefix);
     OPENINGS.OPAQUE.forEach(o => {
+      // the dropdown shows the type chosen (kindOf: "Ceiling under vented attic" stays itself); hosting, the
+      // facing and the + buttons read it as summed (typeOf: an attic ceiling is a roof), as the totals do
       const type = OPENINGS.typeOf(o, prefix);
+      const kind = OPENINGS.kindOf(o, prefix);
       const typeSelect = document.querySelector(`select[data-field-id="c_${o.s11}"]`);
-      if (typeSelect && typeSelect.value !== type) typeSelect.value = type;
+      if (typeSelect && typeSelect.value !== kind) typeSelect.value = kind;
       const facing = document.querySelector(`select[data-field-id="cf_${o.s11}"]`);
       if (facing) {
         const value = getModeValue(`cf_${o.s11}`);

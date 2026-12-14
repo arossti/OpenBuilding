@@ -287,6 +287,44 @@ window.TEUI.SectionModules.sect05 = (function () {
         },
       },
     },
+
+    // Row 42: the thermal mass the ISO 52016-1 balances take (Andy 2026-12-14): stated under "Modelled Value"
+    // (d_42, kJ/m²K of floor; the doorway for ABCD's material-summed capacity), else the typology's class; i_42
+    // shows the one in use. d_42 is greyed unless d_39 is "Modelled Value" (postStamp). E.3.5 is the Builders'
+    // carbon row (js/objective-builders.mjs), drawn between row 41 and this one. A stated mass that is not a
+    // number of kJ/m²K above 10 and at most 1000 is refused by name where it is read (CoolingNodes; i_42 says
+    // Unavailable; the one check is CoolingISO52016.statedMass).
+    42: {
+      id: "E.3.6",
+      rowId: "E.3.6",
+      label: "Thermal Mass, Modelled Value",
+      cells: {
+        c: { content: "Thermal Mass, Modelled Value", type: "label" },
+        d: {
+          fieldId: "d_42",
+          semanticPath: "building.statedThermalMass",
+          type: "editable",
+          value: "165",
+          section: "emissions",
+          classes: ["user-input"],
+          tooltip: true,
+          label: "Thermal Mass, Modelled Value: kJ/m²K of floor",
+        },
+        e: { content: "kJ/m²K floor" },
+        f: { content: "E.3.7", classes: ["label-prefix"] },
+        g: { content: "Thermal Mass in Use, kJ/m²K", classes: ["label-main"] },
+        h: { content: "", classes: ["spacer"] },
+        i: {
+          fieldId: "i_42",
+          semanticPath: "building.thermalMassInUse",
+          type: "calculated",
+          value: "165",
+          section: "emissions",
+          dependencies: ["d_39", "d_42"],
+          label: "Thermal Mass in Use: kJ/m²K of floor",
+        },
+      },
+    },
   };
 
   //==========================================================================
@@ -470,7 +508,7 @@ window.TEUI.SectionModules.sect05 = (function () {
     }
 
     // 2. Event handlers for editable fields
-    const editableFields = ["i_41"];
+    const editableFields = ["i_41", "d_42"];
     editableFields.forEach(fieldId => {
       const field = document.querySelector(`[data-field-id="${fieldId}"]`);
       if (field && !field.hasEditableListeners) {
@@ -576,6 +614,10 @@ window.TEUI.SectionModules.sect05 = (function () {
     // Event handling and initialization - REQUIRED
     initializeEventHandlers: initializeEventHandlers,
     onSectionRendered: onSectionRendered,
+    // d_42 is greyed unless the model's typology is "Modelled Value" (DOMBridge.runPostStamp, after a recompute
+    // or a mode switch)
+    postStamp: () =>
+      window.TEUI.DOMBridge?.ghostField("d_42", getModeValue("d_39") !== "Modelled Value"),
 
   };
 })();

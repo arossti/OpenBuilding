@@ -8,6 +8,8 @@
 //  3. venting off never vents; venting on never lowers TED and vents some heat;
 //  4. a heavier mass never vents more, nor needs more heat;
 //  9. S10's Dirt takes its share off the sun through the glass, hourly and monthly.
+// 12. The sun through the glass (plan item 3a): none of its radiant share on a window or door, the rest on the
+//     massive elements by area; 2 % leaves back through the glass.
 // Prints the monthly ISO 52016-1 option's TED for the same house beside the hourly figures.
 const fs = require("fs");
 const path = require("path");
@@ -95,7 +97,8 @@ const check = (ok, what) => {
     const h = hours[i];
     const th = r.theta;
     let stored = (z.C_int * (th[0] - old[0])) / h.dt;
-    let gains = r.heat - r.vent + h.phi_int + h.phi_sol_extra;
+    // the sun through the glass less the share that leaves by it again (f_sol_out, plan item 3a)
+    let gains = r.heat - r.vent + h.phi_int + h.phi_sol_extra * (1 - z.f_sol_out);
     let losses = h.H_ve * (th[0] - h.theta_sup) + z.H_tb * (th[0] - h.theta_e);
     m.elements.forEach((e, k) => {
       for (let p = 0; p < e.n_nodes; p++) {
@@ -459,6 +462,99 @@ for (const typ of ["Very Light Framing", "Pt.9 Res. Stick Frame", "Pt.9 Small Ma
     r = e.message;
   }
   check(!!r && /control/.test(r), `an unknown control is refused: ${r}`);
+}
+
+// 12. The sun through the glass (plan item 3a, Andy 2026-12-14): its radiant share reaches no window or door and
+//     the massive elements by area; 2 % of it leaves back through the glass, so none of that reaches the room.
+{
+  const b = house("Pt.9 Res. Stick Frame");
+  const { model: m, hours } = T.HourlyBalance.build(b, station, solar);
+  const z = m.zone;
+  const H = T.HourlyISO52016;
+  check(z.f_sol_out === 0.02, `2 % of the sun through the glass leaves by it again (f_sol_out ${z.f_sol_out})`);
+  const sum = z.sol_share.reduce((s, x) => s + x, 0);
+  const onW = m.elements.filter((e, k) => e.subtype === "W" && z.sol_share[k] !== 0).length;
+  check(Math.abs(sum - 1) < 1e-12 && onW === 0, `the radiant sun: shares sum to ${sum.toFixed(12)}, ${onW} on a window or door`);
+  // one hour's right-hand side with the sun through the glass alone, less the same hour without it
+  const sunny = hours.reduce((best, x) => (x.phi_sol_extra > best.phi_sol_extra ? x : best), hours[0]);
+  const h = { ...sunny, phi_int: 0, I_sol: sunny.I_sol.map(() => 0) };
+  const old = new Float64Array(m.n).fill(20);
+  const lit = H.rhs(m, h, old, 0, 0);
+  const dark = H.rhs(m, { ...h, phi_sol_extra: 0 }, old, 0, 0);
+  let reached = lit[0] - dark[0];
+  let onPanes = 0;
+  let offArea = 0;
+  const massive = m.elements.filter((e) => e.subtype !== "W").reduce((s, e) => s + e.A, 0);
+  const rad = (1 - z.f_sol_c) * (1 - z.f_sol_out) * h.phi_sol_extra;
+  m.elements.forEach((e, k) => {
+    const j = m.first[k] + e.n_nodes - 1;
+    const d = (lit[j] - dark[j]) * e.A;
+    reached += d;
+    if (e.subtype === "W") onPanes += Math.abs(d);
+    else offArea = Math.max(offArea, Math.abs(d / e.A - rad / massive));
+  });
+  check(h.phi_sol_extra > 0, `the hour has sun through the glass (${h.phi_sol_extra.toFixed(0)} W)`);
+  check(
+    Math.abs(reached - 0.98 * h.phi_sol_extra) < 1e-6 && onPanes === 0 && offArea < 1e-9,
+    `the hour's sun reaches the room ${(reached / h.phi_sol_extra).toFixed(4)} of it, ${onPanes} W on the panes, by area within ${offArea.toExponential(1)} W/m2`
+  );
+  // the months say what reached the room and what left, and the two make the sun through the glass
+  const y = T.HourlyBalance.year(b, station, solar, { venting: false });
+  const inRoom = y.months.reduce((t, mo) => t + mo.gainsSolar, 0);
+  const out = y.months.reduce((t, mo) => t + mo.solarOut, 0);
+  check(
+    Math.abs(out / (inRoom + out) - 0.02) < 1e-12,
+    `the year's sun: ${inRoom.toFixed(0)} kWh reach the room, ${out.toFixed(0)} kWh leave (${((100 * out) / (inRoom + out)).toFixed(2)} %)`
+  );
+  // a wrong share is refused by name, never run
+  const refused = (zone) => {
+    try {
+      H.model({ ...z, ...zone }, m.elements);
+      return null;
+    } catch (e) {
+      return e.message;
+    }
+  };
+  const s1 = refused({ sol_share: z.sol_share.slice(1) });
+  const s2 = refused({ sol_share: z.sol_share.map((x) => x * 0.9) });
+  const s3 = refused({ f_sol_out: 1 });
+  check(!!s1 && /sol_share/.test(s1), `a sol_share short of an element is refused: ${s1}`);
+  check(!!s2 && /sol_share/.test(s2), `a sol_share not summing to 1 is refused: ${s2}`);
+  check(!!s3 && /f_sol_out/.test(s3), `an f_sol_out of 1 is refused: ${s3}`);
+}
+
+// 14. yearSet (the review of #254): the year, the no-gains twin and the no-ventilation year from ONE build, each
+//     equal to year() on the building so changed; and the time each takes.
+{
+  const b = house("Pt.9 Res. Stick Frame");
+  const t0 = Date.now();
+  const set = T.HourlyBalance.yearSet(b, station, solar);
+  const tSet = Date.now() - t0;
+  const t1 = Date.now();
+  const year = T.HourlyBalance.year(b, station, solar);
+  const noGains = T.HourlyBalance.year(
+    {
+      ...b,
+      internalKWh: 0,
+      internalMonthsKWh: new Array(12).fill(0),
+      internalHourly: undefined,
+      glazing: b.glazing.map((g) => ({ ...g, A: 0 }))
+    },
+    station,
+    solar
+  );
+  const envelope = T.HourlyBalance.year(b, station, solar, { ventilation: false });
+  const tThree = Date.now() - t1;
+  let worst = 0;
+  for (const [a, c] of [
+    [set.year, year],
+    [set.noGains, noGains],
+    [set.envelope, envelope]
+  ]) {
+    worst = Math.max(worst, Math.abs(a.ted - c.ted), Math.abs(a.vented - c.vented));
+    a.months.forEach((m, i) => (worst = Math.max(worst, Math.abs(m.heat - c.months[i].heat))));
+  }
+  check(worst < 1e-9, `yearSet = year() three times, to ${worst.toExponential(1)} kWh (${tSet} ms against ${tThree} ms)`);
 }
 
 console.log(fails ? `${fails} FAILED` : "ALL PASS");

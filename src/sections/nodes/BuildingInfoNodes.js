@@ -169,6 +169,17 @@
         label: "User Modelled Embodied Carbon (kgCO2e/m²)",
         defaultValue: 345.82,
       },
+      // S05's stated thermal mass (Andy 2026-12-14), kJ/m²K of conditioned floor: read only under "Modelled
+      // Value" (d_39), in place of a class; the doorway for ABCD's material-summed capacity (ABCD-OBJECTIVE-PRO
+      // §4.8). Its default is the Medium class's 165, the value "Modelled Value" took before, so nothing moves.
+      {
+        id: "building.statedThermalMass",
+        legacyId: "d_42",
+        section: "S05",
+        classification: "A", // Model-specific, as the typology
+        label: "Thermal Mass, Modelled Value (kJ/m²K)",
+        defaultValue: 165,
+      },
       // S02 metadata/text inputs
       {
         id: "building.projectName",
@@ -272,6 +283,27 @@
           return parseFloat(inputs["building.userModelledEmbodiedCarbon"]) || 0;
         }
         return TYPOLOGY_CAPS[typology] || 0;
+      },
+    });
+
+    // The thermal mass the ISO 52016-1 balances take (S05 i_42), kJ/m²K of floor: the typology's class
+    // (CoolingISO52016 CM_PER_AREA), or under "Modelled Value" the stated d_42. "Unavailable" where the stated
+    // mass is not a number of kJ/m²K above C_int's 10 and at most 1000 (the balances refuse it by name, CoolingNodes).
+    graph.registerNode({
+      id: "building.thermalMassInUse",
+      legacyId: "i_42",
+      section: "S05",
+      classification: "C",
+      dependencies: ["building.typologySelection", "building.statedThermalMass"],
+      label: "Thermal Mass in Use (kJ/m²K)",
+      compute: (inputs) => {
+        const ISO = window.TEUI?.CoolingISO52016;
+        if (!ISO) return null;
+        const typology = inputs["building.typologySelection"] || "";
+        if (typology !== "Modelled Value") return ISO.cmPerArea(typology) / 1000;
+        // the balances' own check (CoolingISO52016.statedMass): a number of kJ/m²K above 10 and at most 1000
+        const mass = ISO.statedMass(inputs["building.statedThermalMass"]);
+        return mass.why ? "Unavailable" : mass.cm / 1000;
       },
     });
 

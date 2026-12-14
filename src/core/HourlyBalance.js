@@ -9,6 +9,7 @@
  *    h_re), so the element's U is kept; all of its kappa_m at the inside node (class I).
  *    Roof: h_ci 5, sky view 1, the horizontal's sun. Wall: h_ci 2.5, sky view 0.5, the sun on its
  *    facing ("Average" = the mean of the 8 verticals). Exposed floor: h_ci 0.7, no sun, no sky.
+ *    A ceiling under a vented attic (tilt "attic", S11 atticCeiling): a roof's h_ci 5, no sun, no sky.
  *    A wall facing "Garage": no sun, no sky (as monthGains). Absorptance b.aSol (S10 d_82, the opaque
  *    surfaces' outer face, one value for the building; ISO's default 0.6).
  *  - Windows and doors: each `b.air` row with opaque = false; two nodes, no capacity, no
@@ -30,6 +31,9 @@
  *    of ELEMENT area) are not used: on a North American house, with 2 to 3 m2 of envelope per m2 of
  *    floor, they gave 1.5 to 1.8 times the capacity the same typology gives the monthly balance (ASHRAE
  *    140's light and heavy houses, O4-140), so the two methods disagreed on the same building.
+ *  - The sun through the glass: f_sol_c 0.1 of it to the air; the rest to the opaque and ground
+ *    elements by area, none to a window or door; SOL_OUT (2 %) of it leaves back through the
+ *    glass, taken off first (plan item 3a, Andy 2026-12-14).
  *  - C_int 10,000 J/m2K x floor area; H_tb 0 (in the U); H_ve the leakage (AIM-2's heating
  *    season rate in F280 Mode, as S12's i_103, else the N-factor's) plus ventilation x (1 -
  *    recovery), constant; internal gains flat (V6, sensible only); the workbook's
@@ -62,6 +66,11 @@
   const H_RE = 4.14;
   const H_CI = { roof: 5, wall: 2.5, floor: 0.7 };
   const C_INT = 10000; // J/m2K of floor: the air and furnishings (ISO 52016-1 default)
+  // The share of the sun through the glass that leaves by it again: about 2 % (Andy 2026-12-14, plan item 3a), as
+  // ASHRAE 140's Table 12-3 gives a house (L100A: 0.0226). Stated, not derived: a window's share of the inside area
+  // times its glass's g (1.6 to 6 % on the case studies, 13 % on 09) counts the sun as if it met the glass before
+  // the floor that first absorbs it.
+  const SOL_OUT = 0.02;
   const SURFACE = {
     North: "sol_N",
     NorthEast: "sol_NE",
@@ -172,8 +181,12 @@
     const H = root.TEUI.HourlyISO52016;
     const ISO = root.TEUI.CoolingISO52016;
     if (!(b.aSol > 0 && b.aSol <= 1)) throw new Error(`HourlyBalance: b.aSol (S10 d_82, opaque solar absorptance) is ${b.aSol}`);
-    const cm = ISO.cmPerArea(b.typology);
-    if (!(cm > C_INT)) throw new Error(`HourlyBalance: no thermal mass for typology "${b.typology}" (C_m ${cm})`);
+    const cm = ISO.cmOf(b);
+    if (!(cm > C_INT)) {
+      throw new Error(
+        `HourlyBalance: the thermal mass C_m ${cm / 1000} kJ/m²K (S05, "${b.typology}") is not above C_int's ${C_INT / 1000}`
+      );
+    }
     if (!(b.floorArea > 0)) throw new Error(`HourlyBalance: the floor area is ${b.floorArea}`);
     // the monthly balance's capacity, C_m x floor area, less C_int, over the massive elements by area
     const massiveArea =
@@ -192,6 +205,8 @@
       const garage = e.orientation === "Garage";
       if (e.opaque) {
         if (e.tilt === "roof") elements.push(element(e.key, "OP", e.A, U, H_CI.roof, 1, solar.sol_H, kappa, null, b.aSol));
+        // a ceiling under a vented attic: heat flows up, as a roof's, but the attic over it takes the sun and the sky
+        else if (e.tilt === "attic") elements.push(element(e.key, "OP", e.A, U, H_CI.roof, 0, null, kappa));
         else if (e.tilt === "floor") elements.push(element(e.key, "OP", e.A, U, H_CI.floor, 0, null, kappa));
         else
           elements.push(
@@ -217,6 +232,11 @@
     }
 
     const A_tot = elements.reduce((s, e) => s + e.A, 0);
+    // The sun through the glass (O4-140 Addendum 19, plan item 3a, Andy 2026-12-14): its radiant share lands on
+    // the massive elements by area, never on a window or door, whose nodes hold no heat (ISO spreads it over every
+    // inside surface, so a pane took its share by area and lost most of it outdoors). What leaves back through
+    // the glass is stated instead, SOL_OUT of all of it.
+    const solShare = elements.map((e) => (e.subtype === "W" ? 0 : e.A / massiveArea));
     const zone = {
       A_use: b.floorArea,
       C_int: C_INT * b.floorArea,
@@ -225,6 +245,8 @@
       H_tb: 0,
       f_int_c: 0.4,
       f_sol_c: 0.1,
+      f_sol_out: SOL_OUT,
+      sol_share: solShare,
       f_H_c: 0.5,
       f_C_c: 1,
       delta_theta_er: 11,
@@ -290,23 +312,48 @@
         theta_C_set: b.setpoint
       });
     }
-    return { model, hours, filmsYield };
+    // the leakage alone, for a run without ventilation on the same build (yearSet)
+    const H_veNoVentilation = RHO_C * (b.heatLeakLs ?? b.leakLs);
+    return { model, hours, filmsYield, H_veNoVentilation };
   }
 
   /**
-   * The year, kWh: { ted, vented, cooling, months: [{ heat, vent, cool, gainsInternal, gainsSolar }]
+   * The year, kWh: { ted, vented, cooling, months: [{ heat, vent, cool, gainsInternal, gainsSolar (the sun
+   * through the glass that reaches the room), solarOut (the SOL_OUT share that leaves by it again) }]
    * x 12, hoursAboveLimit (operative above the venting limit, the warm-up excluded) }.
    * opts: { venting (default true), ventilation (default true), cooling (default false: mechanical
    * cooling to b.setpoint), heating (default true), control ("operative", the default, V14 | "air", ASHRAE 140
    * §12.2.1.13) }.
    */
   function year(b, station, solar, opts = {}) {
+    if (opts.cooling === true && !Number.isFinite(b.setpoint)) {
+      throw new Error("HourlyBalance: cooling needs the cooling set point (S03 h_24)");
+    }
+    return runYear(build(b, station, solar, opts), opts);
+  }
+
+  /**
+   * The three years S10's hourly method reads, from ONE build (Andy 2026-12-14, the review of #254: a recalculation
+   * ran three builds): { year (venting on), noGains (no internal gains and no sun through the glass: the twin that
+   * gives the gains' usable share), envelope (no ventilation: S14's TED envelope) }. Each equals year() run on the
+   * building so changed (test/witness/hourly-balance.cjs).
+   */
+  function yearSet(b, station, solar, opts = {}) {
+    const built = build(b, station, solar, { ...opts, ventilation: true });
+    return {
+      year: runYear(built, opts),
+      noGains: runYear({ ...built, hours: built.hours.map((h) => ({ ...h, phi_int: 0, phi_sol_extra: 0 })) }, opts),
+      envelope: runYear({ ...built, hours: built.hours.map((h) => ({ ...h, H_ve: built.H_veNoVentilation })) }, opts)
+    };
+  }
+
+  /** One year on a build (build()'s { model, hours, filmsYield }): year()'s result. */
+  function runYear(built, opts = {}) {
     const venting = opts.venting !== false;
     const cooling = opts.cooling === true;
     const heating = opts.heating !== false;
-    if (cooling && !Number.isFinite(b.setpoint)) throw new Error("HourlyBalance: cooling needs the cooling set point (S03 h_24)");
-    const { model, hours, filmsYield } = build(b, station, solar, opts);
-    const months = DAYS.map(() => ({ heat: 0, vent: 0, cool: 0, gainsInternal: 0, gainsSolar: 0 }));
+    const { model, hours, filmsYield } = built;
+    const months = DAYS.map(() => ({ heat: 0, vent: 0, cool: 0, gainsInternal: 0, gainsSolar: 0, solarOut: 0 }));
     let hoursAboveLimit = 0;
     const control = opts.control || "operative";
     root.TEUI.HourlyISO52016.runIdeal(model, hours, { venting, cooling, heating, control }, (i, r) => {
@@ -317,12 +364,22 @@
       mo.vent += r.vent / 1000;
       mo.cool += r.cool / 1000;
       mo.gainsInternal += h.phi_int / 1000;
-      mo.gainsSolar += h.phi_sol_extra / 1000;
+      mo.gainsSolar += (h.phi_sol_extra * (1 - model.zone.f_sol_out)) / 1000; // what reaches the room
+      mo.solarOut += (h.phi_sol_extra * model.zone.f_sol_out) / 1000;
       if (r.op > h.theta_V + 1e-9) hoursAboveLimit++;
     });
     const sum = (k) => months.reduce((s, m) => s + m[k], 0);
-    return { ted: sum("heat"), vented: sum("vent"), cooling: sum("cool"), months, hoursAboveLimit, nodes: model.n, filmsYield };
+    return {
+      ted: sum("heat"),
+      vented: sum("vent"),
+      cooling: sum("cool"),
+      months,
+      hoursAboveLimit,
+      nodes: model.n,
+      filmsYield,
+      solarOutShare: model.zone.f_sol_out
+    };
   }
 
-  root.TEUI.HourlyBalance = { build, year };
+  root.TEUI.HourlyBalance = { build, year, yearSet };
 })();

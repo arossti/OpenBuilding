@@ -147,7 +147,7 @@
     "Pt.3 Office": 165000,
     "Pt.3 Concrete": 260000, // Heavy
   };
-  const CM_DEFAULT = 165000; // Medium; "Modelled Value" and anything unknown
+  const CM_DEFAULT = 165000; // Medium; anything unknown ("Modelled Value" states its own: cmOf)
 
   const SOLAR_KEY = {
     North: "sol_N",
@@ -174,6 +174,40 @@
 
   function cmPerArea(typology) {
     return CM_PER_AREA[typology] || CM_DEFAULT;
+  }
+
+  // S05's stated thermal mass (d_42) is typed in kJ/m²K of floor; the balances work in J/m²K. It must stand above
+  // C_int's 10 (the air and furnishings, HourlyBalance), and at most 1000: ISO 13790's Very Heavy class is 370, and
+  // a figure in the thousands is most likely J/m²K typed into a kJ field (the review of #255). Both bounds stated.
+  const CM_STATED_KJ = { min: 10, max: 1000 };
+
+  /**
+   * S05's stated mass as typed (d_42, kJ/m²K of floor) → { cm } in J/m²K, or { why } naming the field and unit.
+   * The one check: CoolingNodes refuses the balances on its why, S05's i_42 shows Unavailable.
+   */
+  function statedMass(raw) {
+    const text = String(raw ?? "").replace(/,/g, "").trim();
+    const kJ = text === "" ? NaN : Number(text);
+    const said = `S05's stated thermal mass (d_42) is "${raw ?? ""}"`;
+    if (!Number.isFinite(kJ)) return { why: `${said}: not a number of kJ/m²K of floor` };
+    if (!(kJ > CM_STATED_KJ.min)) return { why: `${said}: not above C_int's ${CM_STATED_KJ.min} kJ/m²K of floor` };
+    if (kJ > CM_STATED_KJ.max) {
+      return { why: `${said}: above ${CM_STATED_KJ.max} kJ/m²K of floor (is it in J/m²K? d_42 is kJ/m²K)` };
+    }
+    return { cm: kJ * 1000 };
+  }
+
+  /**
+   * The building's C_m, J/m²K of floor: S05's stated mass (b.cmStated, d_42) under "Modelled Value" (Andy
+   * 2026-12-14: the doorway for ABCD's material-summed capacity, ABCD-OBJECTIVE-PRO §4.8), else its class.
+   * "Modelled Value" with no stated mass is refused by name, never a class in its place (the review of #255).
+   */
+  function cmOf(b) {
+    if (b.typology !== "Modelled Value") return cmPerArea(b.typology);
+    if (!(b.cmStated > 0)) {
+      throw new Error(`CoolingISO52016: S05 "Modelled Value" takes its stated thermal mass (d_42, b.cmStated), and b carries none`);
+    }
+    return b.cmStated;
   }
 
   /** Month m's irradiation on a surface, kWh/m²; "Average" = the mean of the 8 verticals. */
@@ -227,7 +261,8 @@
    *
    * b = {
    *   setpoint, heatingSetpoint (°C), floorArea (m²), typology,
-   *   air:    [{key, A, U, tilt: "roof"|"wall"|"floor", orientation?, opaque}],  S11 rows 85-93
+   *   air:    [{key, A, U, tilt: "roof"|"wall"|"floor"|"attic", orientation?, opaque}],  S11 rows 85-93;
+   *           "attic" = a ceiling under a vented attic (S11 atticCeiling, summed as a roof): no sun, no sky
    *   ground: [{key, A, U}],                                                    S11 rows 94-95
    *   tbPercent,                                                                S11 thermal bridge %
    *   glazing:[{key, A, shgc, summerShading (%), winterShading (%)?, shadeMonths (12 %)?, dirt (%)?, orientation,
@@ -300,7 +335,8 @@
             ? F_SKY_VERTICAL
             : 0;
       sky += (rse * e.A * H_RE * fSky * D_THETA_SKY * t) / 1000;
-      if (e.opaque && e.tilt !== "floor") {
+      // an exposed floor, and a ceiling under a vented attic (tilt "attic"), take no sun; nor the sky (fSky 0)
+      if (e.opaque && e.tilt !== "floor" && e.tilt !== "attic") {
         const orient =
           e.tilt === "roof" ? "Horizontal" : e.orientation || "Average";
         gain[`opaque:${e.key}`] =
@@ -345,7 +381,7 @@
     const ventLs = opts.ventilation === false ? 0 : b.ventLs;
     const leakLs = b.heatLeakLs ?? b.leakLs;
     const hAirflow = RHO_C * (ventLs * (1 - b.hrvPercent / 100) + leakLs);
-    const cmA = cmPerArea(b.typology) * b.floorArea;
+    const cmA = cmOf(b) * b.floorArea;
     return DAYS.map((d, m) => {
       const t = d * 24;
       const dAir = b.heatingSetpoint - months.t_mean[m];
@@ -404,7 +440,7 @@
     const hAir = b.air.reduce((s, e) => s + e.A * e.U, 0);
     const hGround = b.ground.reduce((s, e) => s + e.A * e.U, 0);
     const tb = b.tbPercent / 100;
-    const cmA = cmPerArea(b.typology) * b.floorArea;
+    const cmA = cmOf(b) * b.floorArea;
     const extraLs = Math.max(0, b.boost - 1) * b.ventLs;
     const out = [];
     for (let m = 0; m < 12; m++) {
@@ -594,6 +630,9 @@
     DAYS,
     CM_PER_AREA,
     cmPerArea,
+    CM_STATED_KJ,
+    statedMass,
+    cmOf,
     irradiation,
     lossUtilisation,
     gainUtilisation,
