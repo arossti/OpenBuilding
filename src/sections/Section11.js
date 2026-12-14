@@ -1482,6 +1482,9 @@ window.TEUI.SectionModules.sect11 = (function () {
       : {
           eh: { fieldId: `eh_${o.s10}`, type: "editable", value: "", label: `${OPENINGS.s10RowId(o)}: Overhang above the head m` },
           ed: { fieldId: `ed_${o.s10}`, type: "editable", value: "", label: `${OPENINGS.s10RowId(o)}: Overhang depth m` },
+          // its fins (Andy 2026-12-14), one each side, alike: so a file carries them too
+          fg: { fieldId: `fg_${o.s10}`, type: "editable", value: "", label: `${OPENINGS.s10RowId(o)}: Fin gap from the jamb m` },
+          fd: { fieldId: `fd_${o.s10}`, type: "editable", value: "", label: `${OPENINGS.s10RowId(o)}: Fin depth m` },
         }),
   });
   OPENINGS.ALL.filter(o => !OPENINGS.isSlot(o)).forEach(o => Object.assign(sectionRows[o.s11].cells, openingCells(o)));
@@ -2171,10 +2174,7 @@ window.TEUI.SectionModules.sect11 = (function () {
       // premium; the hover spells each out); their word, Overhang, stands once in the header (below)
       const pair = document.createElement("span");
       pair.className = "overhang-pair";
-      [
-        ["eh", "H", "Height above window head, m"],
-        ["ed", "D", "Depth of shading or soffit, projected from the wall, m"],
-      ].forEach(([col, letter, meaning]) => {
+      const box = (into, [col, letter, meaning]) => {
         const input = document.createElement("input");
         input.type = "text";
         input.inputMode = "decimal";
@@ -2183,9 +2183,21 @@ window.TEUI.SectionModules.sect11 = (function () {
         input.title = meaning;
         input.dataset.overhang = `${col}_${o.s10}`;
         input.setAttribute("aria-label", meaning);
-        pair.appendChild(input);
-      });
-      span.appendChild(pair);
+        into.appendChild(input);
+      };
+      [
+        ["eh", "H", "Height above window head, m"],
+        ["ed", "D", "Depth of shading or soffit, projected from the wall, m"],
+      ].forEach(b => box(pair, b));
+      // its fins (Andy 2026-12-14: "lateral fin definitions"), one each side of the glass, alike: G and D. The ISO
+      // 52016-1 paths only (WindowShading.js; F280 Annex A has no fins): greyed on the others (refreshOpaqueRows)
+      const fins = document.createElement("span");
+      fins.className = "overhang-pair fin-pair";
+      [
+        ["fg", "G", "Fin gap from the window's jamb, each side, m"],
+        ["fd", "D", "Fin depth, projected from the wall, each side, m (the fins run from the sill to the overhang)"],
+      ].forEach(b => box(fins, b));
+      span.append(pair, fins);
       cell.appendChild(span);
     });
     // The word Overhang, once, in S10's header over the boxes (Andy 2026-12-11: "The word 'Overhang' hogs width
@@ -2201,7 +2213,14 @@ window.TEUI.SectionModules.sect11 = (function () {
       ghost.setAttribute("aria-hidden", "true");
       const word = document.createElement("span");
       word.className = "overhang";
-      word.textContent = "Overhang";
+      // each word over its own pair of boxes
+      const over = document.createElement("span");
+      over.className = "overhang-word";
+      over.textContent = "Overhang";
+      const fin = document.createElement("span");
+      fin.className = "overhang-word";
+      fin.textContent = "Fins";
+      word.append(over, fin);
       label.append(ghost, word);
       head.appendChild(label);
     }
@@ -2347,7 +2366,7 @@ window.TEUI.SectionModules.sect11 = (function () {
   }
 
   /**
-   * On S10's ISO 52016-1 path, a window with an overhang takes its shading from its geometry on the station's
+   * On S10's ISO 52016-1 path, a window with an overhang or fins takes its shading from its geometry on the station's
    * sun, month by month (CoolingNodes, WindowShading.forWindow); its winter and summer %, over S03's heating and
    * cooling days, for its sliders to show: { winter, summer }, or null where the sliders are the user's (or
    * Annex A's), or { pending } while the solar hours load, or { error } where it cannot be computed.
@@ -2357,7 +2376,9 @@ window.TEUI.SectionModules.sect11 = (function () {
     const get = id => window.TEUI.StateManager?.getValue(prefix + id);
     if (!["ISO 52016-1", "ISO 52016-1 Hourly"].includes(get("d_80") || "NRC 40%")) return null;
     const D = numOrBlank(get(`ed_${o.s10}`));
-    if (!(D > 0)) return null;
+    const fD = numOrBlank(get(`fd_${o.s10}`));
+    if (!(D > 0) && !(fD > 0)) return null;
+    const fin = { D: fD, L: numOrBlank(get(`fg_${o.s10}`)) };
     const CS = window.TEUI.ClimateStation;
     const WS = window.TEUI.WindowShading;
     const id = CS?.stationFor(String(get("d_19") || "").trim().toUpperCase(), String(get("h_19") || "").trim());
@@ -2371,7 +2392,8 @@ window.TEUI.SectionModules.sect11 = (function () {
       const r = WS.forWindow(id, parts, get(`e_${o.s10}`) || "Average", {
         W: numOrBlank(get(`dl_${o.s11}`)),
         H: numOrBlank(get(`dh_${o.s11}`)),
-        overhang: { D, L: numOrBlank(get(`eh_${o.s10}`)) },
+        ...(D > 0 ? { overhang: { D, L: numOrBlank(get(`eh_${o.s10}`)) } } : {}),
+        ...(fD > 0 ? { fins: { left: fin, right: fin } } : {}),
       });
       const summer = WS.summerOf(parseFloat(get("m_19")) || 0);
       return {
@@ -2607,7 +2629,15 @@ window.TEUI.SectionModules.sect11 = (function () {
       // figure, the summer slider shows it and is not draggable
       const overhangSpan = document.querySelector(`tr[data-id="${OPENINGS.s10RowId(o)}"] .overhang`);
       if (overhangSpan) overhangSpan.style.display = getModeValue(`e_${o.s10}`) === "Skylight" ? "none" : "";
+      const isoPath = ["ISO 52016-1", "ISO 52016-1 Hourly"].includes(getModeValue("d_80") || "NRC 40%");
       document.querySelectorAll(`tr[data-id="${OPENINGS.s10RowId(o)}"] .overhang-input`).forEach(input => {
+        // a fin box: read on the ISO 52016-1 paths only, the engine's own test (CoolingNodes isoPath)
+        if (/^f[gd]_/.test(input.dataset.overhang)) {
+          input.disabled = !isoPath;
+          input.title = isoPath
+            ? input.getAttribute("aria-label")
+            : "Fins are calculated on S10's ISO 52016-1 methods only (F280 Annex A, which the other methods' overhang takes, has no fins)";
+        }
         if (document.activeElement === input) return;
         const v = numOrBlank(getModeValue(input.dataset.overhang));
         input.value = v ? String(v) : "";
@@ -2635,7 +2665,7 @@ window.TEUI.SectionModules.sect11 = (function () {
         if (geo.error) s.title = `Its own shade cannot be calculated: ${geo.error}`;
         else if (geo.pending) s.title = "Its own shade: loading the station's solar hours";
         else {
-          s.title = `From its geometry on the station's sun (ISO 52016-1, month by month): ${geo[season].toFixed(1)} % over the ${season === "winter" ? "heating" : "cooling"} days. Clear D to set it by hand.`;
+          s.title = `From its geometry on the station's sun (ISO 52016-1, month by month): ${geo[season].toFixed(1)} % over the ${season === "winter" ? "heating" : "cooling"} days. Clear the overhang's and the fins' D to set it by hand.`;
           const def = window.TEUI.FieldManager?.getField?.(`${col}_${o.s10}`);
           if (def) window.TEUI.FieldManager.updateFieldDisplay(`${col}_${o.s10}`, String(+geo[season].toFixed(1)), def);
         }

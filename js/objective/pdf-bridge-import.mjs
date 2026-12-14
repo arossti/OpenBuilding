@@ -846,6 +846,9 @@ function writeEnvelope(SM, env, plan, arrowDeg) {
     if (o.kind !== "door") {
       set(`eh_${o.s10}`, "");
       set(`ed_${o.s10}`, "");
+      // its fins (S10 G and D), the user's as the overhang's depth is: cleared with the row
+      set(`fg_${o.s10}`, "");
+      set(`fd_${o.s10}`, "");
     }
   }
   const free = { window: OPEN.filter((o) => o.kind === "window"), door: OPEN.filter((o) => o.kind === "door") };

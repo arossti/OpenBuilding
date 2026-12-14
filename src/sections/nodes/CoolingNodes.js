@@ -74,18 +74,23 @@
   const HOURLY_RUNS = new Map();
   const HOURLY_RUNS_MAX = 8;
   // A window row's own shade, for the hourly balance and the monthly ISO path (WindowShading.js, Andy 2026-12-13): with an overhang
-  // stated (S10's D), its glass (one unit's W x H, S11) and the overhang; else none. A missing W or H is
+  // or fins stated (S10's D), its glass (one unit's W x H, S11) and them; else none. A missing W or H is
   // passed as given, so the hourly balance refuses the row by name rather than guess.
   function shadeOf(row, inputs) {
     const o = O.ALL.find((r) => r.s10 === row);
     if (!o || o.kind !== "window") return {};
     const D = parseNum(inputs[`radiantGains.row${row}.overhangDepth`]);
-    if (!(D > 0)) return {};
+    // its fins (Andy 2026-12-14), one each side, alike: the gap from the jamb and the depth; each runs from the sill
+    // to the overhang, or to the head without one (WindowShading's default)
+    const fD = parseNum(inputs[`radiantGains.row${row}.finDepth`]);
+    if (!(D > 0) && !(fD > 0)) return {};
+    const fin = { D: fD, L: parseNum(inputs[`radiantGains.row${row}.finGap`]) };
     return {
       shade: {
         W: parseNum(inputs[`transmissionLoss.${o.id}.width`]),
         H: parseNum(inputs[`transmissionLoss.${o.id}.height`]),
-        overhang: { D, L: parseNum(inputs[`radiantGains.row${row}.overhangAbove`]) }
+        ...(D > 0 ? { overhang: { D, L: parseNum(inputs[`radiantGains.row${row}.overhangAbove`]) } } : {}),
+        ...(fD > 0 ? { fins: { left: fin, right: fin } } : {})
       }
     };
   }
@@ -164,6 +169,8 @@
     ...O.ALL.filter((o) => o.kind === "window").flatMap((o) => [
       `radiantGains.row${o.s10}.overhangDepth`,
       `radiantGains.row${o.s10}.overhangAbove`,
+      `radiantGains.row${o.s10}.finDepth`,
+      `radiantGains.row${o.s10}.finGap`,
       `transmissionLoss.${o.id}.width`,
       `transmissionLoss.${o.id}.height`
     ]),
