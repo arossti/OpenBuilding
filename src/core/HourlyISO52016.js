@@ -19,7 +19,12 @@
  *    adiabatic: nothing); node n to the air through h_ci, to every inside surface by long-wave
  *    exchange (h_ri, area-weighted), and the radiant shares of the gains, per m2 of the total
  *    inside area: ((1 - f_int_c) phi_int + (1 - f_sol_c) phi_sol + (1 - f_HC_c) phi_HC) / A_tot.
- *  - Solar through windows: phi_sol = sum(tau_sol A I_sol) over the outdoor elements.
+ *  - Solar through windows: phi_sol = sum(tau_sol A I_sol) over the outdoor elements, plus the
+ *    hour's phi_sol_extra.
+ *  - Not ISO's, and only where the zone states them (HourlyBalance does, O4-140 plan item 3a): f_sol_out
+ *    takes that share of phi_sol off first (what leaves back through the glass), and sol_share sets each
+ *    element's share of the radiant (1 - f_sol_c) phi_sol in place of the area split. Without them the
+ *    network is the workbook's (test/witness/iso52016-hourly.cjs).
  *  - Control on the OPERATIVE temperature, (air + mean radiant) / 2: free float; below the
  *    heating set point, a trial at the available power; then the power that brings the
  *    operative temperature to the set point, by interpolation (exact: the system is linear in
@@ -42,6 +47,18 @@
    * a_sol_pl[5], tau_sol, n_nodes }].
    */
   function model(zone, elements) {
+    if (zone.f_sol_out !== undefined && !(zone.f_sol_out >= 0 && zone.f_sol_out < 1)) {
+      throw new Error(`HourlyISO52016: f_sol_out is ${zone.f_sol_out} (a share in [0, 1))`);
+    }
+    if (zone.sol_share !== undefined) {
+      const sh = zone.sol_share;
+      const sum = Array.isArray(sh) ? sh.reduce((t, x) => t + x, 0) : NaN;
+      if (!Array.isArray(sh) || sh.length !== elements.length || sh.some((x) => !(x >= 0)) || !(Math.abs(sum - 1) < 1e-9)) {
+        throw new Error(
+          `HourlyISO52016: sol_share needs one share >= 0 per element (${elements.length}), summing to 1 (${Array.isArray(sh) ? `${sh.length}, sum ${sum}` : sh})`
+        );
+      }
+    }
     const first = []; // index of each element's node 1 (node 0 is the air)
     let n = 1;
     for (const e of elements) {

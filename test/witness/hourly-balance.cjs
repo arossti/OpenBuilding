@@ -497,6 +497,29 @@ for (const typ of ["Very Light Framing", "Pt.9 Res. Stick Frame", "Pt.9 Small Ma
     Math.abs(reached - 0.98 * h.phi_sol_extra) < 1e-6 && onPanes === 0 && offArea < 1e-9,
     `the hour's sun reaches the room ${(reached / h.phi_sol_extra).toFixed(4)} of it, ${onPanes} W on the panes, by area within ${offArea.toExponential(1)} W/m2`
   );
+  // the months say what reached the room and what left, and the two make the sun through the glass
+  const y = T.HourlyBalance.year(b, station, solar, { venting: false });
+  const inRoom = y.months.reduce((t, mo) => t + mo.gainsSolar, 0);
+  const out = y.months.reduce((t, mo) => t + mo.solarOut, 0);
+  check(
+    Math.abs(out / (inRoom + out) - 0.02) < 1e-12,
+    `the year's sun: ${inRoom.toFixed(0)} kWh reach the room, ${out.toFixed(0)} kWh leave (${((100 * out) / (inRoom + out)).toFixed(2)} %)`
+  );
+  // a wrong share is refused by name, never run
+  const refused = (zone) => {
+    try {
+      H.model({ ...z, ...zone }, m.elements);
+      return null;
+    } catch (e) {
+      return e.message;
+    }
+  };
+  const s1 = refused({ sol_share: z.sol_share.slice(1) });
+  const s2 = refused({ sol_share: z.sol_share.map((x) => x * 0.9) });
+  const s3 = refused({ f_sol_out: 1 });
+  check(!!s1 && /sol_share/.test(s1), `a sol_share short of an element is refused: ${s1}`);
+  check(!!s2 && /sol_share/.test(s2), `a sol_share not summing to 1 is refused: ${s2}`);
+  check(!!s3 && /f_sol_out/.test(s3), `an f_sol_out of 1 is refused: ${s3}`);
 }
 
 console.log(fails ? `${fails} FAILED` : "ALL PASS");

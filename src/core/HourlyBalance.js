@@ -309,7 +309,8 @@
   }
 
   /**
-   * The year, kWh: { ted, vented, cooling, months: [{ heat, vent, cool, gainsInternal, gainsSolar }]
+   * The year, kWh: { ted, vented, cooling, months: [{ heat, vent, cool, gainsInternal, gainsSolar (the sun
+   * through the glass that reaches the room), solarOut (the SOL_OUT share that leaves by it again) }]
    * x 12, hoursAboveLimit (operative above the venting limit, the warm-up excluded) }.
    * opts: { venting (default true), ventilation (default true), cooling (default false: mechanical
    * cooling to b.setpoint), heating (default true), control ("operative", the default, V14 | "air", ASHRAE 140
@@ -321,7 +322,7 @@
     const heating = opts.heating !== false;
     if (cooling && !Number.isFinite(b.setpoint)) throw new Error("HourlyBalance: cooling needs the cooling set point (S03 h_24)");
     const { model, hours, filmsYield } = build(b, station, solar, opts);
-    const months = DAYS.map(() => ({ heat: 0, vent: 0, cool: 0, gainsInternal: 0, gainsSolar: 0 }));
+    const months = DAYS.map(() => ({ heat: 0, vent: 0, cool: 0, gainsInternal: 0, gainsSolar: 0, solarOut: 0 }));
     let hoursAboveLimit = 0;
     const control = opts.control || "operative";
     root.TEUI.HourlyISO52016.runIdeal(model, hours, { venting, cooling, heating, control }, (i, r) => {
@@ -332,7 +333,8 @@
       mo.vent += r.vent / 1000;
       mo.cool += r.cool / 1000;
       mo.gainsInternal += h.phi_int / 1000;
-      mo.gainsSolar += h.phi_sol_extra / 1000;
+      mo.gainsSolar += (h.phi_sol_extra * (1 - model.zone.f_sol_out)) / 1000; // what reaches the room
+      mo.solarOut += (h.phi_sol_extra * model.zone.f_sol_out) / 1000;
       if (r.op > h.theta_V + 1e-9) hoursAboveLimit++;
     });
     const sum = (k) => months.reduce((s, m) => s + m[k], 0);
