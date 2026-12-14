@@ -2018,7 +2018,9 @@ window.TEUI.SectionModules.sect11 = (function () {
             displaySpan.textContent = percentageValue.toFixed(0) + "%";
           }
 
-          // Store via mode-aware helper (handles both state and StateManager sync)
+          // Store via mode-aware helper (handles both state and StateManager sync); under S10's hourly method on
+          // release only (change, below), as each commit runs the hourly years
+          if (window.TEUI.HourlyMethod?.onScreen()) return;
           const src = "user-modified";
           setModeValue("d_97", percentageValue.toString(), src);
           const mode = window.TEUI.ReferenceToggle?.isReferenceMode() ? "reference" : "target";

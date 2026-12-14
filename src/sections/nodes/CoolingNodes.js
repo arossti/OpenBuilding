@@ -56,8 +56,23 @@
   // (O4-VENTING Phase 5). Both take the window's own shade, the product's glass and frame, and F_w.
   const HOURLY_METHOD = "ISO 52016-1 Hourly";
   const onIsoPath = (method) => method === "ISO 52016-1" || method === HOURLY_METHOD;
+  // Whether the model on screen takes S10's hourly method (the review of #254, Andy 2026-12-14): there, a recalculation
+  // runs its hourly years, so the sliders that calculate while dragged (S10's rows, S11's d_97, S13's d_118) commit
+  // on release instead, as FieldManager's sliders always do
+  window.TEUI = window.TEUI || {};
+  window.TEUI.HourlyMethod = {
+    NAME: HOURLY_METHOD,
+    onScreen: () => {
+      const pre = window.TEUI.ReferenceToggle?.isReferenceMode?.() ? "ref_" : "";
+      return window.TEUI.StateManager?.getValue(pre + "d_80") === HOURLY_METHOD;
+    }
+  };
   // a station's solar hours as the hourly balance takes them (SolarISO52010.totals), by its parts
   const SOLAR_TOTALS = new WeakMap();
+  // heating.hourly's results by station and building (the review of #254): every edit recomputes both models,
+  // and the model not edited comes back with the same building, so its three hourly years are not run again
+  const HOURLY_RUNS = new Map();
+  const HOURLY_RUNS_MAX = 8;
   // A window row's own shade, for the hourly balance and the monthly ISO path (WindowShading.js, Andy 2026-12-13): with an overhang
   // stated (S10's D), its glass (one unit's W x H, S11) and the overhang; else none. A missing W or H is
   // passed as given, so the hourly balance refuses the row by name rather than guess.
@@ -523,10 +538,12 @@
     // is cooler (V4, V5). The same shape as heating.iso52016: S10's g_80 /
     // i_80 and S14's TED read it under this method. Its utilisation is the
     // hourly year's effective one (a second year with no internal gains and
-    // no glass: usable = the heat that run needs more, over the months that
-    // need heat). Only computed under this method (undefined otherwise);
-    // null while the station or its solar hours load; "Unavailable" where it
-    // cannot run, the cause named in the console.
+    // no glass: usable = the heat that run needs more, over the months the
+    // year needs heat, over the gains of the same months; at most 1). Only
+    // computed under this method (undefined otherwise); null while the
+    // station or its solar hours load; "Unavailable" where it cannot run, the
+    // cause named in the console (the monthly balance's own refusals reach it
+    // as Unavailable through the engine, named by that node).
     // Cooling stays the monthly ISO 52016-1 balance (V9; Andy 2026-12-13:
     // "leave monthly cooling as is until Kieran answers").
     // ========================================================================
@@ -542,8 +559,6 @@
           console.warn(`[CoolingNodes] ISO 52016-1 hourly heating: ${why}`);
           return "Unavailable";
         };
-        // the monthly balance's refusals (no station, AIM-2, a window's own shade) are the hourly's too
-        if (inputs["heating.iso52016"] === "Unavailable") return unavailable("the building's balance is Unavailable (above)");
         const year = inputs["cooling.iso52016"];
         if (!year || !year.b) return null;
         const H = window.TEUI?.HourlyBalance;
@@ -565,18 +580,16 @@
           SOLAR_TOTALS.set(parts, solar);
         }
         const b = year.b;
-        // no internal gains and no glass: every path the hourly balance reads them by (the schedule, the
-        // months, the annual figure), so the twin's extra heat is the gains' usable share
-        const noGains = {
-          ...b,
-          internalKWh: 0,
-          internalMonthsKWh: new Array(12).fill(0),
-          internalHourly: undefined,
-          glazing: b.glazing.map((g) => ({ ...g, A: 0 }))
-        };
+        const key = `${id}|${JSON.stringify(b)}`;
+        if (HOURLY_RUNS.has(key)) return HOURLY_RUNS.get(key);
         try {
-          const r = H.year(b, station, solar);
-          const ng = H.year(noGains, station, solar);
+          // the year, its twin with no internal gains and no sun through the glass, and the year without
+          // ventilation, from one build (HourlyBalance.yearSet)
+          const set = H.yearSet(b, station, solar);
+          const r = set.year;
+          const ng = set.noGains;
+          // usable: the heat the twin needs more, over the months the year needs heat, over those months' gains
+          // (the monthly balance's span, so the two methods' g_80 mean the same)
           let usable = 0;
           let gains = 0;
           r.months.forEach((mo, i) => {
@@ -584,18 +597,26 @@
             usable += ng.months[i].heat - mo.heat;
             gains += mo.gainsInternal + mo.gainsSolar;
           });
-          return {
+          // at most 1, as ISO's eta (the review of #254): the mass can carry gains into a heating month from the month
+          // before, which needed no heat; the ratio before the cap is kept as utilisationCarried, and i_80 shows the
+          // usable heat itself
+          const ratio = gains > 0 ? usable / gains : 0;
+          const result = {
             ted: r.ted,
-            tedEnvelope: H.year(b, station, solar, { ventilation: false }).ted,
+            tedEnvelope: set.envelope.ted,
             losses: r.ted + usable,
             gains,
             usable,
-            utilisation: gains > 0 ? usable / gains : 0,
+            utilisation: Math.min(1, ratio),
+            ...(ratio > 1 ? { utilisationCarried: ratio } : {}),
             vented: r.vented,
             hoursAboveLimit: r.hoursAboveLimit,
             filmsYield: r.filmsYield,
             months: r.months
           };
+          if (HOURLY_RUNS.size >= HOURLY_RUNS_MAX) HOURLY_RUNS.delete(HOURLY_RUNS.keys().next().value);
+          HOURLY_RUNS.set(key, result);
+          return result;
         } catch (e) {
           return unavailable(e && e.message ? e.message : String(e));
         }

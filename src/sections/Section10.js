@@ -1574,7 +1574,8 @@ window.TEUI.SectionModules.sect10 = (function () {
         const fieldId = this.getAttribute("data-field-id");
         if (!fieldId) return;
 
-        setModeValue(fieldId, this.value, "user-modified");
+        // under S10's hourly method the value commits on release (change, below): each commit runs the hourly years
+        if (!window.TEUI.HourlyMethod?.onScreen()) setModeValue(fieldId, this.value, "user-modified");
 
         // CORRECTED PATTERN: Use the direct nextElementSibling property for the input handler as well.
         const displayElement = this.nextElementSibling;
@@ -1590,7 +1591,9 @@ window.TEUI.SectionModules.sect10 = (function () {
         }
       });
       slider.addEventListener("change", function () {
-        // Graph handles recalculation via StateManager listener
+        // Graph handles recalculation via StateManager listener; under the hourly method the value commits here
+        const fieldId = this.getAttribute("data-field-id");
+        if (fieldId && window.TEUI.HourlyMethod?.onScreen()) setModeValue(fieldId, this.value, "user-modified");
       });
     });
   }

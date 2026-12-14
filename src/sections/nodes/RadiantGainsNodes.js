@@ -307,8 +307,9 @@
 
         if (method === "ISO 52016-1" || method === "ISO 52016-1 Hourly") {
           const h = inputs[method === "ISO 52016-1" ? "heating.iso52016" : "heating.hourly"];
-          if (h === "Unavailable") return "Unavailable";
-          return h ? +h.utilisation.toFixed(4) : null;
+          // null while the station or its solar hours load: Unavailable until they arrive, never a default
+          if (h === "Unavailable" || h == null) return "Unavailable";
+          return +h.utilisation.toFixed(4);
         }
 
         // Fixed NRC methods
@@ -352,15 +353,29 @@
       }
     });
 
-    // Usable gains
+    // Usable gains. Under the ISO 52016-1 methods (monthly or hourly), the balance's own usable gains (the review of
+    // #254): its g_80 is the usable share of ITS heating months' gains, so e_80 x g_80 (the year's S10 gains times
+    // that share) was not the gain the balance credited.
     graph.registerNode({
       id: "radiantGains.usableGains",
       legacyId: "i_80",
       section: "S10",
       classification: "C",
-      dependencies: ["radiantGains.totalGains", "radiantGains.utilizationFactor"],
+      dependencies: [
+        "radiantGains.totalGains",
+        "radiantGains.utilizationFactor",
+        "radiantGains.utilizationMethod",
+        "heating.iso52016",
+        "heating.hourly"
+      ],
       label: "Usable Gains (kWh/yr)",
       compute: (inputs) => {
+        const method = inputs["radiantGains.utilizationMethod"] || "NRC 40%";
+        if (method === "ISO 52016-1" || method === "ISO 52016-1 Hourly") {
+          const h = inputs[method === "ISO 52016-1" ? "heating.iso52016" : "heating.hourly"];
+          if (h === "Unavailable" || h == null) return "Unavailable";
+          return +h.usable.toFixed(4);
+        }
         const f = inputs["radiantGains.utilizationFactor"];
         if (f === "Unavailable" || inputs["radiantGains.totalGains"] === "Unavailable") return "Unavailable";
         const totalGains = parseNum(inputs["radiantGains.totalGains"]);

@@ -40,13 +40,14 @@
 
   // S10's d_80 = "ISO 52016-1" (selectable): the monthly heating year (CoolingISO52016.heatingYear); "ISO
   // 52016-1 Hourly" (O4-VENTING Phase 5): the hourly year (heating.hourly, CoolingNodes.js), the same shape;
-  // "Unavailable" or null (station loading). Any other method: undefined, and the degree-day formula applies.
+  // "Unavailable" where it cannot run, and while the station or its solar hours load (the review of #254: a
+  // null had reached TED as 0, the readers' default). Any other method: undefined, and the degree-day formula applies.
   function isoHeating(inputs) {
     const method = inputs["radiantGains.utilizationMethod"] || "NRC 40%";
     const key = { "ISO 52016-1": "heating.iso52016", "ISO 52016-1 Hourly": "heating.hourly" }[method];
     if (!key) return undefined;
     const h = inputs[key];
-    return h === undefined ? null : h;
+    return h == null ? "Unavailable" : h;
   }
 
   // ============================================================================
