@@ -442,6 +442,24 @@ window.TEUI.SectionModules.sect03 = (function () {
           section: "climateCalculations",
           dependencies: ["h_23"],
         },
+        // B.1.5: what the thermostat holds at the set points, for S10's "ISO 52016-1 Hourly" only (CoolingNodes
+        // heating.hourly); greyed under any other method (postStamp). The integration plan's item 5, 2026-12-14
+        j: { content: "B.1.5", classes: ["label-prefix"] },
+        k: { content: "Thermostat Senses", classes: ["label-main"] },
+        l: {
+          fieldId: "l_23",
+          semanticPath: "climate.thermostat.control",
+          type: "dropdown",
+          label: "Thermostat Senses",
+          dropdownId: "dd_l_23",
+          value: "Operative",
+          section: "climateCalculations",
+          tooltip: true,
+          options: [
+            { value: "Operative", name: "Operative" },
+            { value: "Air", name: "Air" },
+          ],
+        },
         m: {
           fieldId: "m_23",
           semanticPath: "reference.heatingSetpointMin",
@@ -1374,18 +1392,22 @@ window.TEUI.SectionModules.sect03 = (function () {
       });
     }
 
-    // G.4.4 BASESIMP configuration
-    ["l_25"].forEach(fieldId => {
+    // G.4.4 BASESIMP configuration; B.1.5 the thermostat
+    [
+      ["l_25", updateGroundUI],
+      ["l_23", updateThermostatUI],
+    ].forEach(([fieldId, update]) => {
       const dropdown = getElement([`[data-dropdown-id="dd_${fieldId}"]`]);
       if (!dropdown) return;
       const fresh = dropdown.cloneNode(true);
       dropdown.parentNode.replaceChild(fresh, dropdown);
       fresh.addEventListener("change", function () {
         setModeValue(fieldId, this.value, "user-modified");
-        updateGroundUI();
+        update();
       });
     });
     updateGroundUI();
+    updateThermostatUI();
 
     // Weather data buttons
     ["showWeatherDataBtn", "weatherDataBtn"].forEach(id => {
@@ -1633,6 +1655,21 @@ window.TEUI.SectionModules.sect03 = (function () {
     }
   }
 
+  // B.1.5 shows the model on screen's choice, and is greyed unless that model's S10 method is the hourly one, the
+  // only one that reads it (the engine's own test, CoolingNodes heating.hourly)
+  function updateThermostatUI() {
+    const sensed = String(getModeValue("l_23") ?? "");
+    const select = getElement(['[data-dropdown-id="dd_l_23"]']);
+    if (select && sensed && select.value !== sensed) select.value = sensed;
+    const hourly = getModeValue("d_80") === "ISO 52016-1 Hourly";
+    window.TEUI.DOMBridge?.ghostField("l_23", !hourly);
+    if (select) {
+      select.title = hourly
+        ? ""
+        : "Read by S10's ISO 52016-1 Hourly method only: the other methods have no thermostat hour by hour";
+    }
+  }
+
   //==========================================================================
   // PART 5: PUBLIC API - Enhanced with DualState
   //==========================================================================
@@ -1646,7 +1683,10 @@ window.TEUI.SectionModules.sect03 = (function () {
     // Event handling and initialization
     initializeEventHandlers: initializeEventHandlers,
     onSectionRendered: onSectionRendered,
-    postStamp: updateGroundUI,
+    postStamp: () => {
+      updateGroundUI();
+      updateThermostatUI();
+    },
 
     // Utility functions
     showWeatherData: showWeatherData,

@@ -744,6 +744,8 @@
         e_118: "HRV",
         l_122: "0",
         i_122: "F280",
+        // B.1.5 the thermostat (2026-12-14): a file without it is operative, never the previous project's choice
+        l_23: "Operative",
         // Wombat's own settings (S19 19.1 / 19.RT / 19.W): a file without them takes Wombat's defaults,
         // never the previous project's - the aspect sets the footprint perimeter BASESIMP takes when
         // G.4.6 is blank, so a case's F280 figures hung on what was loaded before it (2026-11-20)
@@ -1306,6 +1308,7 @@
         "d_26b",
         // l_20 / l_21 are read from the climate station now, not exported
         "l_24",
+        "l_23", // B.1.5 the thermostat (2026-12-14), read by S10's hourly method only
         // d_21o: the user's CDD OVERRIDE only, empty when the city's value stands (2026-11-19, Andy:
         // "yes"; d_21 itself is the computed CDD - exported, it would pin the city's value). l_22
         // elevation is not exported: no node reads it and none takes an override (display only).

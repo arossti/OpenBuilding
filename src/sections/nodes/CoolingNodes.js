@@ -601,8 +601,9 @@
     // with the hourly method on the page"): S10's d_80 "ISO 52016-1 Hourly", a
     // selectable method; the NRC default stays (the best on the bills). The
     // same building as the monthly balance (cooling.iso52016's `b`) stepped
-    // through the station's year (HourlyBalance.year): operative control
-    // (V14), heated to S03's h_23, vented to S03's h_24 when the outdoor air
+    // through the station's year (HourlyBalance.year): the thermostat holds
+    // S03's B.1.5 (l_23): operative (V14, the default) or air (ASHRAE 140),
+    // heated to S03's h_23, vented to S03's h_24 when the outdoor air
     // is cooler (V4, V5). The same shape as heating.iso52016: S10's g_80 /
     // i_80 and S14's TED read it under this method. Its utilisation is the
     // hourly year's effective one (a second year with no internal gains and
@@ -617,7 +618,13 @@
     // ========================================================================
     {
       id: "heating.hourly",
-      dependencies: ["cooling.iso52016", "heating.iso52016", "radiantGains.utilizationMethod", "climate.station"],
+      dependencies: [
+        "cooling.iso52016",
+        "heating.iso52016",
+        "radiantGains.utilizationMethod",
+        "climate.station",
+        "climate.thermostat.control"
+      ],
       classification: "C",
       section: "S10",
       label: "ISO 52016-1 Hourly Heating",
@@ -631,6 +638,10 @@
           console.warn(`[CoolingNodes] ISO 52016-1 hourly heating: ${why}`);
           return "Unavailable";
         };
+        // S03 B.1.5, named when it is neither (no quiet fallback to operative)
+        const sensed = inputs["climate.thermostat.control"];
+        const control = { Operative: "operative", Air: "air" }[sensed];
+        if (!control) return unavailable(`S03's Thermostat Senses (l_23) is "${sensed}": Operative or Air`);
         const year = inputs["cooling.iso52016"];
         if (!year || !year.b) return null;
         const H = window.TEUI?.HourlyBalance;
@@ -652,12 +663,12 @@
           SOLAR_TOTALS.set(parts, solar);
         }
         const b = year.b;
-        const key = `${id}|${JSON.stringify(b)}`;
+        const key = `${id}|${control}|${JSON.stringify(b)}`;
         if (HOURLY_RUNS.has(key)) return HOURLY_RUNS.get(key);
         try {
           // the year, its twin with no internal gains and no sun through the glass, and the year without
           // ventilation, from one build (HourlyBalance.yearSet)
-          const set = H.yearSet(b, station, solar);
+          const set = H.yearSet(b, station, solar, { control });
           const r = set.year;
           const ng = set.noGains;
           // usable: the heat the twin needs more, over the months the year needs heat, over those months' gains
