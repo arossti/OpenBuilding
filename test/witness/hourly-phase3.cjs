@@ -91,8 +91,10 @@ const KWH_PER_MBTU = 293.07107;
 const NO_BILL_RATIO = /^(09|10)-/;
 const CASES_140 = opt("cases", null);
 const COOLING_140 = args.includes("--cooling");
-// --control air: the hourly thermostat holds the air temperature (ASHRAE 140 §12.2.1.13), not the operative (V14)
-const CONTROL = opt("control", "operative");
+// --control air | operative: the hourly thermostat. The 140 runs (--cases) hold the AIR temperature by default, as
+// ASHRAE 140 §12.2.1.13 specifies ("The thermostat senses only the air temperature"; Andy 2026-12-13: "yes use air
+// control for 140 runs"); the case studies keep O4's operative control (V14).
+const CONTROL = opt("control", CASES_140 ? "air" : "operative");
 if (!["air", "operative"].includes(CONTROL)) throw new Error(`--control ${CONTROL}: air | operative`);
 if (COOLING_140) args.splice(args.indexOf("--cooling"), 1);
 if (COOLING_140 && !CASES_140) throw new Error("--cooling needs --cases <140 cases dir>");
