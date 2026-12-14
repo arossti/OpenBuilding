@@ -29,6 +29,9 @@ Run from this repo's root; `<out>` is any folder for screenshots:
     node test/witness/easy-expert.cjs <out>        # Easy / Expert: the pill, the Cell IDs, Help; no column letters
     node test/witness/solar-iso52010.cjs           # node only, no server: the JS ISO 52010-1 port at every station
     node test/witness/stated-mass.cjs [--page]     # S05's stated thermal mass (d_42): its check, the balances; --page: refusal, round trip
+    node test/witness/window-fins.cjs              # S10's window fins (fg_ / fd_): greyed off ISO, the sliders' lock, the CSV
+    node test/witness/csv-round-trip.cjs [csv...]  # every case study: export, open, export; lost fields, moved results, undeclared reads
+    node test/witness/thermostat.cjs               # S03 B.1.5 Thermostat Senses (l_23): hourly only, per model, refusal, the CSV
 
 The printed report (2026-11-29): `print/` prints the page, every section expanded and every diagram activated,
 through Chrome and through the system WebKit (Safari's engine and print path, by `wkprint.swift`: Playwright's

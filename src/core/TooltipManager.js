@@ -309,9 +309,9 @@
     },
     l_23: {
       cell: "L23",
-      title: "Cooling Guidance",
+      title: "Thermostat Senses",
       message:
-        "ASHRAE may permit 26°C, where NBC 2025 may require 24°C. Residents will often set lower. Use 24°C as Default for design. ",
+        "What the thermostat holds at the heating set point, and what venting holds at the venting limit (S03 h_24), read by S10's ISO 52016-1 Hourly method only. Operative (the default; ASHRAE 55's operative temperature at still air): the mean of the room air and its surfaces' mean radiant temperature (MRT), what a person feels; a cold window or wall asks for warmer air, a sunlit one for cooler. Air: the air alone, as ASHRAE 140's Class II cases specify. On the case studies operative sits nearer the utility bills.",
     },
     m_23: {
       cell: "M23",

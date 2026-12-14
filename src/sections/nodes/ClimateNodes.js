@@ -222,6 +222,20 @@
       label: "Cooling Setpoint Override",
       unit: "°C"
     },
+    {
+      // S03 B.1.5: what the thermostat holds at S03's set points, read by S10's "ISO 52016-1 Hourly" only
+      // (heating.hourly): "Operative" (O4's own, V14: the mean of the air and the room's surfaces) or "Air" (ASHRAE
+      // 140 Class II, §12.2.1.13). The integration plan's item 5 (andy-rnd #32): a user choice, decided on the bill
+      // cases; operative stays the default (2026-12-14: under air no bill ratio came closer; six moved further, four
+      // stayed the same).
+      id: "climate.thermostat.control",
+      legacyId: "l_23",
+      defaultValue: "Operative",
+      classification: "C",
+      section: "S03",
+      label: "Thermostat Senses",
+      validate: (v) => ["Operative", "Air"].includes(v)
+    },
     // Editable-computed override: CDD is computed from climate lookup but
     // user can type a value (many Canadian cities have CDD24=666=unavailable).
     // Typing into d_21 routes here (recomputeForInput). Its own StateManager key

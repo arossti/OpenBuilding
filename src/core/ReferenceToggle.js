@@ -68,6 +68,7 @@ TEUI.ReferenceToggle = (function () {
     l_20: "G",
     l_21: "G",
     l_24: "G",
+    l_23: "C", // B.1.5 the thermostat: the model's own, as S10's method (d_80) is
     d_27: "A",
     d_28: "A",
     d_29: "A",

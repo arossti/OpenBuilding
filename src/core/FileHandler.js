@@ -744,6 +744,8 @@
         e_118: "HRV",
         l_122: "0",
         i_122: "F280",
+        // B.1.5 the thermostat (2026-12-14): a file without it is operative, never the previous project's choice
+        l_23: "Operative",
         // Wombat's own settings (S19 19.1 / 19.RT / 19.W): a file without them takes Wombat's defaults,
         // never the previous project's - the aspect sets the footprint perimeter BASESIMP takes when
         // G.4.6 is blank, so a case's F280 figures hung on what was loaded before it (2026-11-20)
@@ -818,6 +820,19 @@
           if (held === undefined || held === null || held === "") continue;
           this.stateManager.setValue(`ref_${id}`, "", "imported");
         }
+      }
+
+      // B.1.5, the thermostat: a value that is neither choice (a hand-edited "air", a blank cell) is the file's,
+      // in either model, kept so the hourly method refuses it by name (TED Unavailable) and S03 shows it marked.
+      // PASS 2's dropdown check would skip it, and the Target kept the previous project's choice (the review of #264).
+      for (const prefix of ["", "ref_"]) {
+        const sensed = importedData[`${prefix}l_23`];
+        if (sensed === undefined || ["Operative", "Air"].includes(String(sensed))) continue;
+        console.warn(
+          `[FileHandler] S03 B.1.5 Thermostat Senses (${prefix}l_23) is "${sensed}": Operative or Air. Kept as the file's; the hourly method refuses it.`
+        );
+        this.stateManager.setValue(`${prefix}l_23`, String(sensed), "imported");
+        delete importedData[`${prefix}l_23`];
       }
 
       // A project file: the opening rows shown are its own (those with an area), not those + showed
@@ -1306,6 +1321,7 @@
         "d_26b",
         // l_20 / l_21 are read from the climate station now, not exported
         "l_24",
+        "l_23", // B.1.5 the thermostat (2026-12-14), read by S10's hourly method only
         // d_21o: the user's CDD OVERRIDE only, empty when the city's value stands (2026-11-19, Andy:
         // "yes"; d_21 itself is the computed CDD - exported, it would pin the city's value). l_22
         // elevation is not exported: no node reads it and none takes an override (display only).

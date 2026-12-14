@@ -154,7 +154,7 @@ const cases = COOLING_140
 
 // ---- in the page ---------------------------------------------------------------------------------------------
 // The wrap: pass (the monthly year, carrying b), or "off" / "on" (the heating need replaced by the hourly year's).
-const WRAP = ([glass, internal, internalWm2, reveal, win]) => {
+const WRAP = ([glass, internal, internalWm2, reveal, win, control]) => {
   const T = window.TEUI;
   const ISO = T.CoolingISO52016;
   const f = ISO.annual;
@@ -184,8 +184,10 @@ const WRAP = ([glass, internal, internalWm2, reveal, win]) => {
     if (P.mode !== "pass" && P.solar && y.heating && !y.heating.unavailable) {
       const venting = P.mode === "on";
       const H = T.HourlyBalance;
-      const full = H.year(b, P.station, P.solar, { venting });
-      const env = H.year(b, P.station, P.solar, { venting, ventilation: false });
+      // --control: the bill columns carry the same thermostat as the printed years (before 2026-12-14 they ran
+      // operative whatever --control said)
+      const full = H.year(b, P.station, P.solar, { venting, control });
+      const env = H.year(b, P.station, P.solar, { venting, ventilation: false, control });
       y.heating = { ...y.heating, ted: full.ted, tedEnvelope: env.ted, __hourly: P.mode };
     }
     return y;
@@ -435,7 +437,7 @@ async function runCase(browser, file) {
   for (const f of ["SolarISO52010", "WindowShading", "HourlyISO52016", "HourlyBalance"]) {
     await page.addScriptTag({ path: path.join(ROOT, `src/core/${f}.js`) });
   }
-  await page.evaluate(WRAP, [GLASS, INTERNAL, INTERNAL_WM2, REVEAL, WINDOW]);
+  await page.evaluate(WRAP, [GLASS, INTERNAL, INTERNAL_WM2, REVEAL, WINDOW, CONTROL]);
   const settle = async (isOurs, what) => {
     let last = null;
     let same = 0;
