@@ -826,7 +826,7 @@ function keptValues(SM, OPEN) {
 // host, W, H and quantity on the S11 row; the area (W × H × Q) and the facing
 // on its S10 twin, which is where an opening's area lives; a window's head
 // below the top of its face as its overhang's height (eh_, F280 Annex A; its
-// depth ed_ is the user's). Every opening row is cleared first. Each row
+// depth ed_ is the user's). Every opening row is cleared first, its applied product (ca_) too. Each row
 // written takes the RSI (a wall, f_) or U-value (a window or door, g_) the
 // model had for its kind before, and a window or door its SHGC and shading too
 // (Andy 2026-12-06): a new row is never left on a default. Returns the count of rows written.
@@ -843,6 +843,9 @@ function writeEnvelope(SM, env, plan, arrowDeg) {
     set(`dh_${o.s11}`, "");
     set(`dq_${o.s11}`, 1);
     set(`d_${o.s10}`, 0);
+    // a product applied from the Opening Builder (its U, glass and frame) was the old row's: the row written here is
+    // another opening, given the kind's U and SHGC below, so the link goes (the arc review, 2026-12-14)
+    set(`ca_${o.s11}`, "");
     if (o.kind !== "door") {
       set(`eh_${o.s10}`, "");
       set(`ed_${o.s10}`, "");
