@@ -116,8 +116,9 @@
   // integration plan's item 3a; ASHRAE 140's Table 12-3 gives its house 0.0226): stated, one value for both
   // balances (HourlyBalance reads it here). On the ISO 52016-1 paths only, as F_W (b.solOut, 0 under the NRC table
   // and the PH Method); taken off the glass's sun in solarFactor, never a door's nor a frame's, which no glass
-  // transmits (the review of #258). Measured on the 140 kit (monthly ISO): the cooling moves toward the reference programs' mean in 16 of
-  // 17 cases, and every heating case stays in its range.
+  // transmits (the review of #258). Measured on the 140 kit (monthly ISO, main a6009f1): the cooling moves toward the
+  // reference programs' mean in 13 of 17 cases, none left above its range (one before); every heating case moves
+  // away from the mean, and one of the 21 leaves its range, within the 4 MBtu band (2026-12-14).
   const SOL_OUT = 0.02;
 
   // CSA F280-12 Annex B.6.3.1, the direct latent method: W per (L/s · g/kg)
