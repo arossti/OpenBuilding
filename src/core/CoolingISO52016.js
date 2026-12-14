@@ -112,6 +112,15 @@
   // the hourly balance); the NRC table and the PH Method keep their own calibration, so b.fw is 1 there.
   const F_W = 0.9;
 
+  // SOL_OUT, the share of the sun through a window's glass that leaves by the glass again (Andy 2026-12-14, the
+  // integration plan's item 3a; ASHRAE 140's Table 12-3 gives its house 0.0226): stated, one value for both
+  // balances (HourlyBalance reads it here). On the ISO 52016-1 paths only, as F_W (b.solOut, 0 under the NRC table
+  // and the PH Method); taken off the glass's sun in solarFactor, never a door's nor a frame's, which no glass
+  // transmits (the review of #258). Measured on the 140 kit (monthly ISO, main a6009f1): the cooling moves toward the
+  // reference programs' mean in 13 of 17 cases, none left above its range (one before); every heating case moves
+  // away from the mean, and one of the 21 leaves its range, within the 4 MBtu band (2026-12-14).
+  const SOL_OUT = 0.02;
+
   // CSA F280-12 Annex B.6.3.1, the direct latent method: W per (L/s · g/kg)
   // (ρ h_fg of air, 1.2 kg/m³ x 2501 kJ/kg / 1000), W per occupant, and the
   // indoor humidity ratio at design, g/kg.
@@ -276,7 +285,9 @@
    */
   /**
    * A glazing row's solar factor per m² of window, before its shading: what A x factor x (1 - shading) x the
-   * sun gives as the gain. fw: F_w on the glass (1, or F_W on the ISO 52016-1 paths); never on a door (g.door).
+   * sun gives as the gain. fw: F_w on the glass (1, or F_W on the ISO 52016-1 paths); out: the share of the glass's
+   * sun that leaves by the glass again (0, or SOL_OUT on the ISO 52016-1 paths). Neither on a door (g.door: its SHGC
+   * is an opaque door's sol-air share) nor on a product's frame (absorbed outside, conducted in: no glass passes it).
    *  - typed (S10's SHGC): shgc x fw x (1 - dirt);
    *  - a product (g.product, the Opening Builder's, CoolingNodes on the ISO path; Andy 2026-12-13, the frame
    *    term): the glass, g_glass x fw x (1 - dirt) on Ag / Aw of the window, and the frame as an opaque face
@@ -284,9 +295,12 @@
    *    the product's own frame absorptance (ASHRAE 140 L202A: "Window frames remain at 0.6" when the walls
    *    go to 0.2, so not S10's d_82). Dirt stops sun on the glass only.
    */
-  function solarFactor(g, b, fw) {
+  function solarFactor(g, b, fw, out) {
+    if (!(out >= 0 && out < 1)) {
+      throw new Error(`CoolingISO52016: solarFactor's out (the sun that leaves by the glass: 0, or SOL_OUT) is ${out}`);
+    }
     const clean = 1 - (g.dirt ?? 0) / 100;
-    const f = g.door ? 1 : fw;
+    const f = g.door ? 1 : fw * (1 - out);
     const p = g.product;
     if (!p) return g.shgc * f * clean;
     if (!(p.g > 0 && p.g < 1) || !(p.share > 0 && p.share <= 1) || !(p.uf > 0) || !(p.alpha > 0 && p.alpha <= 1)) {
@@ -301,6 +315,9 @@
     // no default: a balance that does not say which path it is on is refused, not run at 1 or at F_W
     if (!(b.aSol > 0 && b.aSol <= 1)) throw new Error(`CoolingISO52016: b.aSol (S10 d_82, opaque solar absorptance) is ${b.aSol}`);
     if (!(b.fw > 0 && b.fw <= 1)) throw new Error(`CoolingISO52016: b.fw (F_w: 1, or F_W on the ISO 52016-1 paths) is ${b.fw}`);
+    if (!(b.solOut >= 0 && b.solOut < 1)) {
+      throw new Error(`CoolingISO52016: b.solOut (the sun that leaves by the glass: 0, or SOL_OUT on the ISO 52016-1 paths) is ${b.solOut}`);
+    }
     // by month where S09 gives them (internalMonthsKWh, the lighting's season, S09-SCHEDULES §4.3), else by days
     const gain = {
       internal: Array.isArray(b.internalMonthsKWh) ? b.internalMonthsKWh[m] : (b.internalKWh * DAYS[m]) / 365
@@ -311,7 +328,7 @@
       const shading = Array.isArray(g.shadeMonths)
         ? g.shadeMonths[m]
         : season === "heating" ? g.winterShading || 0 : g.summerShading;
-      gain[g.key] = g.A * solarFactor(g, b, b.fw) * (1 - shading / 100) * irradiation(months, g.orientation, m);
+      gain[g.key] = g.A * solarFactor(g, b, b.fw, b.solOut) * (1 - shading / 100) * irradiation(months, g.orientation, m);
     }
     let sky = 0;
     for (const e of b.air) {
@@ -637,6 +654,7 @@
     F280_INDOOR_W,
     F280_PRESSURE,
     F_W,
+    SOL_OUT,
     solarFactor,
     A_SOL,
     annual,
