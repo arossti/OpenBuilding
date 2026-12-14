@@ -297,7 +297,8 @@
    * The year, kWh: { ted, vented, cooling, months: [{ heat, vent, cool, gainsInternal, gainsSolar }]
    * x 12, hoursAboveLimit (operative above the venting limit, the warm-up excluded) }.
    * opts: { venting (default true), ventilation (default true), cooling (default false: mechanical
-   * cooling to b.setpoint), heating (default true) }.
+   * cooling to b.setpoint), heating (default true), control ("operative", the default, V14 | "air", ASHRAE 140
+   * §12.2.1.13) }.
    */
   function year(b, station, solar, opts = {}) {
     const venting = opts.venting !== false;
@@ -307,7 +308,8 @@
     const { model, hours, filmsYield } = build(b, station, solar, opts);
     const months = DAYS.map(() => ({ heat: 0, vent: 0, cool: 0, gainsInternal: 0, gainsSolar: 0 }));
     let hoursAboveLimit = 0;
-    root.TEUI.HourlyISO52016.runIdeal(model, hours, { venting, cooling, heating }, (i, r) => {
+    const control = opts.control || "operative";
+    root.TEUI.HourlyISO52016.runIdeal(model, hours, { venting, cooling, heating, control }, (i, r) => {
       if (i < WARM) return;
       const h = hours[i];
       const mo = months[h.month - 1];

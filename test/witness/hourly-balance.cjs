@@ -434,5 +434,31 @@ for (const typ of ["Very Light Framing", "Pt.9 Res. Stick Frame", "Pt.9 Small Ma
   check(!!r && /floor area/.test(r), `no floor area is refused: ${r}`);
 }
 
+// 11. The thermostat (opts.control): operative by default (V14), as before; "air" (ASHRAE 140 §12.2.1.13) holds the
+//     air node at the set points, never ends an hour below heating or above cooling; an unknown control is refused.
+{
+  const b = house("Pt.9 Res. Stick Frame");
+  const op = T.HourlyBalance.year(b, station, solar, { venting: false });
+  const opNamed = T.HourlyBalance.year(b, station, solar, { venting: false, control: "operative" });
+  const air = T.HourlyBalance.year(b, station, solar, { venting: false, control: "air" });
+  check(op.ted === opNamed.ted, `control: operative by default (TED ${op.ted.toFixed(1)} kWh)`);
+  check(air.ted > 0 && air.ted !== op.ted, `control air: TED ${air.ted.toFixed(0)} kWh (operative ${op.ted.toFixed(0)})`);
+  const { model: m, hours } = T.HourlyBalance.build(b, station, solar);
+  let lo = Infinity;
+  let hi = -Infinity;
+  T.HourlyISO52016.runIdeal(m, hours, { control: "air", cooling: true }, (i, r) => {
+    lo = Math.min(lo, r.air - hours[i].theta_H_set);
+    hi = Math.max(hi, r.air - hours[i].theta_C_set);
+  });
+  check(lo > -1e-6 && hi < 1e-6, `control air: the air stays between the set points (${lo.toExponential(1)}, ${hi.toExponential(1)} K)`);
+  let r = null;
+  try {
+    T.HourlyBalance.year(b, station, solar, { control: "mean radiant" });
+  } catch (e) {
+    r = e.message;
+  }
+  check(!!r && /control/.test(r), `an unknown control is refused: ${r}`);
+}
+
 console.log(fails ? `${fails} FAILED` : "ALL PASS");
 process.exit(fails ? 1 : 0);
