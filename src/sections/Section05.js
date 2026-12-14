@@ -292,7 +292,8 @@ window.TEUI.SectionModules.sect05 = (function () {
     // (d_42, kJ/m²K of floor; the doorway for ABCD's material-summed capacity), else the typology's class; i_42
     // shows the one in use. d_42 is greyed unless d_39 is "Modelled Value" (postStamp). E.3.5 is the Builders'
     // carbon row (js/objective-builders.mjs), drawn between row 41 and this one. A stated mass that is not a
-    // number above 10 is refused by name where it is read (CoolingNodes; i_42 says Unavailable).
+    // number of kJ/m²K above 10 and at most 1000 is refused by name where it is read (CoolingNodes; i_42 says
+    // Unavailable; the one check is CoolingISO52016.statedMass).
     42: {
       id: "E.3.6",
       rowId: "E.3.6",

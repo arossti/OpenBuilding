@@ -717,7 +717,7 @@
       cell: "D42",
       title: "Thermal Mass, Modelled Value",
       message:
-        "The building's heat capacity per m² of conditioned floor, kJ/(m²K), read by the ISO 52016-1 balances (monthly and hourly) when the Typology is Modelled Value, in place of a class_x000a_The classes: Very Light Framing 80, Pt.9 Res. Stick Frame 110, Medium 165, Pt.3 Concrete 260_x000a_From ABCD: the sum, layer by layer, of the materials on the room side of the insulation, plus the interior partitions and floors, over the floor area",
+        "The building's heat capacity per m² of conditioned floor, kJ/(m²K), read by the ISO 52016-1 balances (monthly and hourly) when the Typology is Modelled Value, in place of a class_x000a_The classes: Very Light Framing 80, Pt.9 Res. Stick Frame 110, Medium 165, Pt.3 Concrete 260_x000a_From ABCD: the sum, layer by layer, of the materials on the room side of the insulation, plus the interior partitions and floors, over the floor area_x000a_Accepted: above 10 (the air and furnishings alone) and at most 1000; ISO 13790's Very Heavy class is 370. A figure in J/m²K is refused",
     },
     d_82: {
       cell: "J82",

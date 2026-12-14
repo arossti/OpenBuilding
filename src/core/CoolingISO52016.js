@@ -169,12 +169,38 @@
     return CM_PER_AREA[typology] || CM_DEFAULT;
   }
 
+  // S05's stated thermal mass (d_42) is typed in kJ/m²K of floor; the balances work in J/m²K. It must stand above
+  // C_int's 10 (the air and furnishings, HourlyBalance), and at most 1000: ISO 13790's Very Heavy class is 370, and
+  // a figure in the thousands is most likely J/m²K typed into a kJ field (the review of #255). Both bounds stated.
+  const CM_STATED_KJ = { min: 10, max: 1000 };
+
+  /**
+   * S05's stated mass as typed (d_42, kJ/m²K of floor) → { cm } in J/m²K, or { why } naming the field and unit.
+   * The one check: CoolingNodes refuses the balances on its why, S05's i_42 shows Unavailable.
+   */
+  function statedMass(raw) {
+    const text = String(raw ?? "").replace(/,/g, "").trim();
+    const kJ = text === "" ? NaN : Number(text);
+    const said = `S05's stated thermal mass (d_42) is "${raw ?? ""}"`;
+    if (!Number.isFinite(kJ)) return { why: `${said}: not a number of kJ/m²K of floor` };
+    if (!(kJ > CM_STATED_KJ.min)) return { why: `${said}: not above C_int's ${CM_STATED_KJ.min} kJ/m²K of floor` };
+    if (kJ > CM_STATED_KJ.max) {
+      return { why: `${said}: above ${CM_STATED_KJ.max} kJ/m²K of floor (is it in J/m²K? d_42 is kJ/m²K)` };
+    }
+    return { cm: kJ * 1000 };
+  }
+
   /**
    * The building's C_m, J/m²K of floor: S05's stated mass (b.cmStated, d_42) under "Modelled Value" (Andy
    * 2026-12-14: the doorway for ABCD's material-summed capacity, ABCD-OBJECTIVE-PRO §4.8), else its class.
+   * "Modelled Value" with no stated mass is refused by name, never a class in its place (the review of #255).
    */
   function cmOf(b) {
-    return b.cmStated > 0 ? b.cmStated : cmPerArea(b.typology);
+    if (b.typology !== "Modelled Value") return cmPerArea(b.typology);
+    if (!(b.cmStated > 0)) {
+      throw new Error(`CoolingISO52016: S05 "Modelled Value" takes its stated thermal mass (d_42, b.cmStated), and b carries none`);
+    }
+    return b.cmStated;
   }
 
   /** Month m's irradiation on a surface, kWh/m²; "Average" = the mean of the 8 verticals. */
@@ -591,6 +617,8 @@
     DAYS,
     CM_PER_AREA,
     cmPerArea,
+    CM_STATED_KJ,
+    statedMass,
     cmOf,
     irradiation,
     lossUtilisation,

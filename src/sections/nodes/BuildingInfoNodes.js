@@ -288,7 +288,7 @@
 
     // The thermal mass the ISO 52016-1 balances take (S05 i_42), kJ/m²K of floor: the typology's class
     // (CoolingISO52016 CM_PER_AREA), or under "Modelled Value" the stated d_42. "Unavailable" where the stated
-    // mass is not a number above C_int's 10 (HourlyBalance; the balances refuse it by name, CoolingNodes).
+    // mass is not a number of kJ/m²K above C_int's 10 and at most 1000 (the balances refuse it by name, CoolingNodes).
     graph.registerNode({
       id: "building.thermalMassInUse",
       legacyId: "i_42",
@@ -301,8 +301,9 @@
         if (!ISO) return null;
         const typology = inputs["building.typologySelection"] || "";
         if (typology !== "Modelled Value") return ISO.cmPerArea(typology) / 1000;
-        const stated = parseFloat(String(inputs["building.statedThermalMass"] ?? "").replace(/,/g, ""));
-        return stated > 10 ? stated : "Unavailable";
+        // the balances' own check (CoolingISO52016.statedMass): a number of kJ/m²K above 10 and at most 1000
+        const mass = ISO.statedMass(inputs["building.statedThermalMass"]);
+        return mass.why ? "Unavailable" : mass.cm / 1000;
       },
     });
 

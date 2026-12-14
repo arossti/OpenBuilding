@@ -380,11 +380,15 @@
         // its shading % month by month from its geometry on the station's sun (WindowShading.forWindow), in
         // the heating and the cooling balance alike, in place of S10's winter and summer %. The NRC options
         // and the PH Method keep S10's %; F280's peak gain keeps Annex A's. Refused by name where it cannot
-        // be computed (heating.iso52016 says Unavailable); null while the station's solar hours load.
-        const refuse = (why) => {
-          console.warn(`[CoolingNodes] ISO 52016-1: a window's own shade: ${why}`);
-          return { heating: { unavailable: `a window's own shade: ${why}` } };
+        // be computed (the whole year says Unavailable, refuseYear); null while the station's solar hours load.
+        // A year the balance cannot run is "Unavailable" whole (the review of #255): the engine then gives every
+        // reader, heating and cooling alike (S10-S13's rows, latent, cooling days, free cooling, recovered),
+        // "Unavailable", never the 0 a reader's `?? 0` would make of a year with no rows. The cause is named here.
+        const refuseYear = (why) => {
+          console.warn(`[CoolingNodes] ISO 52016-1: ${why}`);
+          return "Unavailable";
         };
+        const refuse = (why) => refuseYear(`a window's own shade: ${why}`);
         const isoPath = onIsoPath(inputs["radiantGains.utilizationMethod"]);
         // The frame term (Andy 2026-12-13: "frame from the Opening Builder product"): on the ISO 52016-1 path, a
         // window or skylight row whose S11 twin carries an Opening Builder product stating its glass and frame
@@ -429,16 +433,13 @@
             }
           }
         }
-        // S05 "Modelled Value": the mass is the stated d_42 (Andy 2026-12-14), never a class in its place; a stated
-        // mass that is not a number above C_int's 10 kJ/m²K is refused by name
+        // S05 "Modelled Value": the mass is the stated d_42 (Andy 2026-12-14), never a class in its place; one that is
+        // not a number of kJ/m²K above C_int's 10 and at most 1000 is refused by name (CoolingISO52016.statedMass)
         let cmStated = 0;
         if (inputs["building.typologySelection"] === "Modelled Value") {
-          const kJ = parseFloat(String(inputs["building.statedThermalMass"] ?? "").replace(/,/g, ""));
-          if (!(kJ > 10)) {
-            console.warn(`[CoolingNodes] ISO 52016-1: S05's stated thermal mass (d_42) is "${inputs["building.statedThermalMass"]}", not a number above 10 kJ/m²K`);
-            return { heating: { unavailable: "S05's stated thermal mass (d_42)" } };
-          }
-          cmStated = kJ * 1000;
+          const mass = ISO.statedMass(inputs["building.statedThermalMass"]);
+          if (mass.why) return refuseYear(mass.why);
+          cmStated = mass.cm;
         }
         const b = {
           setpoint,
