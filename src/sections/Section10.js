@@ -1757,6 +1757,10 @@ window.TEUI.SectionModules.sect10 = (function () {
     }
     const hourly = !!window.TEUI.HourlyMethod?.onScreen();
     window.TEUI.DOMBridge?.ghostField("d_80b", !hourly);
+    // ghostField greys the label to a cell's left, here i_80's "nGains"; G.3.1's label is to its right
+    const left = cell?.previousElementSibling;
+    if (left && !left.hasAttribute("data-field-id")) left.classList.remove("disabled-input");
+    cell?.nextElementSibling?.classList.toggle("disabled-input", !hourly);
     if (cell) {
       cell.title = refused
         ? `Venting is "${said}": On or Off (the hourly method refuses any other)`
