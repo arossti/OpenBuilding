@@ -283,6 +283,9 @@
     // For "ISO 52016-1" (O4-140 tranche D; selectable, not the default, Q18): the year's effective η_H,gn from the
     // monthly balance (heating.iso52016's utilisation, the usable share of the heating months' gains). TED then
     // reads the monthly balance itself (EnergyNodes), so i_80 = e_80 x g_80 is shown, not subtracted.
+    // "ISO 52016-1 Hourly" (O4-VENTING Phase 5): the same, from the hourly year (heating.hourly): the hourly
+    // balance has no utilisation factor (the gains enter each hour; the mass stores them or the zone floats),
+    // so the nGains is its result, not an input.
     graph.registerNode({
       id: "radiantGains.utilizationFactor",
       legacyId: "g_80",
@@ -290,6 +293,7 @@
       classification: "C",
       dependencies: [
         "heating.iso52016",
+        "heating.hourly",
         "radiantGains.utilizationMethod",
         "radiantGains.totalGains",
         "transmissionLoss.thermalBridgePenalty.heatLoss",
@@ -301,10 +305,11 @@
       compute: (inputs) => {
         const method = inputs["radiantGains.utilizationMethod"] || "NRC 40%";
 
-        if (method === "ISO 52016-1") {
-          const h = inputs["heating.iso52016"];
-          if (h === "Unavailable") return "Unavailable";
-          return h ? +h.utilisation.toFixed(4) : null;
+        if (method === "ISO 52016-1" || method === "ISO 52016-1 Hourly") {
+          const h = inputs[method === "ISO 52016-1" ? "heating.iso52016" : "heating.hourly"];
+          // null while the station or its solar hours load: Unavailable until they arrive, never a default
+          if (h === "Unavailable" || h == null) return "Unavailable";
+          return +h.utilisation.toFixed(4);
         }
 
         // Fixed NRC methods
@@ -348,15 +353,29 @@
       }
     });
 
-    // Usable gains
+    // Usable gains. Under the ISO 52016-1 methods (monthly or hourly), the balance's own usable gains (the review of
+    // #254): its g_80 is the usable share of ITS heating months' gains, so e_80 x g_80 (the year's S10 gains times
+    // that share) was not the gain the balance credited.
     graph.registerNode({
       id: "radiantGains.usableGains",
       legacyId: "i_80",
       section: "S10",
       classification: "C",
-      dependencies: ["radiantGains.totalGains", "radiantGains.utilizationFactor"],
+      dependencies: [
+        "radiantGains.totalGains",
+        "radiantGains.utilizationFactor",
+        "radiantGains.utilizationMethod",
+        "heating.iso52016",
+        "heating.hourly"
+      ],
       label: "Usable Gains (kWh/yr)",
       compute: (inputs) => {
+        const method = inputs["radiantGains.utilizationMethod"] || "NRC 40%";
+        if (method === "ISO 52016-1" || method === "ISO 52016-1 Hourly") {
+          const h = inputs[method === "ISO 52016-1" ? "heating.iso52016" : "heating.hourly"];
+          if (h === "Unavailable" || h == null) return "Unavailable";
+          return +h.usable.toFixed(4);
+        }
         const f = inputs["radiantGains.utilizationFactor"];
         if (f === "Unavailable" || inputs["radiantGains.totalGains"] === "Unavailable") return "Unavailable";
         const totalGains = parseNum(inputs["radiantGains.totalGains"]);

@@ -1327,6 +1327,7 @@
         // Section 05: Emissions
         "d_39",
         "i_41",
+        "d_42", // the stated thermal mass, read under "Modelled Value" (Andy 2026-12-14)
 
         // Section 06: Renewable Energy
         "d_44",
@@ -1403,6 +1404,8 @@
         "dt_77",
         "dt_78",
         "d_80",
+        // S10's opaque solar absorptance (#242, Andy 2026-12-13): missing from the file until 2026-12-14
+        "d_82",
 
         // Section 11: Transmission Losses
         "d_85",

@@ -52,6 +52,27 @@
   ];
   const GROUND_COMPONENTS = O.BELOW.map(o => o.id);
   const GLAZING_ROWS = O.ALL.map(o => o.s10);
+  // S10's d_80 methods on the climate station: the monthly ISO 52016-1 (O4-140 tranche D) and the hourly
+  // (O4-VENTING Phase 5). Both take the window's own shade, the product's glass and frame, and F_w.
+  const HOURLY_METHOD = "ISO 52016-1 Hourly";
+  const onIsoPath = (method) => method === "ISO 52016-1" || method === HOURLY_METHOD;
+  // Whether the model on screen takes S10's hourly method (the review of #254, Andy 2026-12-14): there, a recalculation
+  // runs its hourly years, so the sliders that calculate while dragged (S10's rows, S11's d_97, S13's d_118) commit
+  // on release instead, as FieldManager's sliders always do
+  window.TEUI = window.TEUI || {};
+  window.TEUI.HourlyMethod = {
+    NAME: HOURLY_METHOD,
+    onScreen: () => {
+      const pre = window.TEUI.ReferenceToggle?.isReferenceMode?.() ? "ref_" : "";
+      return window.TEUI.StateManager?.getValue(pre + "d_80") === HOURLY_METHOD;
+    }
+  };
+  // a station's solar hours as the hourly balance takes them (SolarISO52010.totals), by its parts
+  const SOLAR_TOTALS = new WeakMap();
+  // heating.hourly's results by station and building (the review of #254): every edit recomputes both models,
+  // and the model not edited comes back with the same building, so its three hourly years are not run again
+  const HOURLY_RUNS = new Map();
+  const HOURLY_RUNS_MAX = 8;
   // A window row's own shade, for the hourly balance and the monthly ISO path (WindowShading.js, Andy 2026-12-13): with an overhang
   // stated (S10's D), its glass (one unit's W x H, S11) and the overhang; else none. A missing W or H is
   // passed as given, so the hourly balance refuses the row by name rather than guess.
@@ -115,6 +136,8 @@
     "building.coolingLatentBasis",
     "building.conditionedFloorArea",
     "building.typologySelection",
+    // S05's stated thermal mass, read under "Modelled Value" (Andy 2026-12-14)
+    "building.statedThermalMass",
     ...[...AIR_COMPONENTS.map(([key]) => key), ...GROUND_COMPONENTS].flatMap((key) => [
       `transmissionLoss.${key}.area`,
       `transmissionLoss.${key}.uValue`
@@ -357,12 +380,16 @@
         // its shading % month by month from its geometry on the station's sun (WindowShading.forWindow), in
         // the heating and the cooling balance alike, in place of S10's winter and summer %. The NRC options
         // and the PH Method keep S10's %; F280's peak gain keeps Annex A's. Refused by name where it cannot
-        // be computed (heating.iso52016 says Unavailable); null while the station's solar hours load.
-        const refuse = (why) => {
-          console.warn(`[CoolingNodes] ISO 52016-1: a window's own shade: ${why}`);
-          return { heating: { unavailable: `a window's own shade: ${why}` } };
+        // be computed (the whole year says Unavailable, refuseYear); null while the station's solar hours load.
+        // A year the balance cannot run is "Unavailable" whole (the review of #255): the engine then gives every
+        // reader, heating and cooling alike (S10-S13's rows, latent, cooling days, free cooling, recovered),
+        // "Unavailable", never the 0 a reader's `?? 0` would make of a year with no rows. The cause is named here.
+        const refuseYear = (why) => {
+          console.warn(`[CoolingNodes] ISO 52016-1: ${why}`);
+          return "Unavailable";
         };
-        const isoPath = (inputs["radiantGains.utilizationMethod"] || "NRC 40%") === "ISO 52016-1";
+        const refuse = (why) => refuseYear(`a window's own shade: ${why}`);
+        const isoPath = onIsoPath(inputs["radiantGains.utilizationMethod"]);
         // The frame term (Andy 2026-12-13: "frame from the Opening Builder product"): on the ISO 52016-1 path, a
         // window or skylight row whose S11 twin carries an Opening Builder product stating its glass and frame
         // (Ag, Aw, g_glass, Uf, the frame's absorptance) takes its solar gain from them (CoolingISO52016.solarFactor), in place of S10's
@@ -406,11 +433,21 @@
             }
           }
         }
+        // S05 "Modelled Value": the mass is the stated d_42 (Andy 2026-12-14), never a class in its place; one that is
+        // not a number of kJ/m²K above C_int's 10 and at most 1000 is refused by name (CoolingISO52016.statedMass)
+        let cmStated = 0;
+        if (inputs["building.typologySelection"] === "Modelled Value") {
+          const mass = ISO.statedMass(inputs["building.statedThermalMass"]);
+          if (mass.why) return refuseYear(mass.why);
+          cmStated = mass.cm;
+        }
         const b = {
           setpoint,
           heatingSetpoint: parseNum(inputs["climate.heating.setpoint"], 22),
           floorArea: parseNum(inputs["building.conditionedFloorArea"]),
           typology: inputs["building.typologySelection"],
+          // S05's stated mass under "Modelled Value", J/m²K of floor (CoolingISO52016.cmOf); checked above
+          ...(cmStated ? { cmStated } : {}),
           air: AIR_COMPONENTS.map(component),
           // a ground row's type (slab or wall below grade) is read only by the hourly balance (HourlyBalance.js)
           ground: GROUND_COMPONENTS.map((key) => ({
@@ -418,10 +455,10 @@
             type: typeOf(O.BELOW.find((o) => o.id === key))
           })),
           tbPercent: parseNum(inputs["transmissionLoss.thermalBridgePenalty"], 5),
-          // F_w on the glazing's sun: ISO 52016-1's 0.90 when S10's d_80 is "ISO 52016-1" (heating and cooling
+          // F_w on the glazing's sun: ISO 52016-1's 0.90 when S10's d_80 is on the ISO path (monthly or hourly; heating and cooling
           // months alike), else 1: the NRC table and the PH Method keep their calibration (Andy 2026-12-13)
           aSol: parseNum(inputs["radiantGains.opaqueAbsorptance"]),
-          fw: (inputs["radiantGains.utilizationMethod"] || "NRC 40%") === "ISO 52016-1" ? ISO.F_W : 1,
+          fw: isoPath ? ISO.F_W : 1,
           glazing: GLAZING_ROWS.map((row) => ({
             key: `glazing${row}`,
             // S10's door rows (73, 73a…): a door's SHGC is the whole door's as entered (an opaque one's is its
@@ -469,6 +506,8 @@
           inputs["building.coolingLatentBasis"] === "Target" ? undefined : ISO.F280_INDOOR_W;
         const year = ISO.annual(b, station.months, CS.freeCooling(station, setpoint, indoorRH, wIn));
         if (aim2Mode && !aim2Ok) year.heating = { unavailable: "AIM-2 (S12) cannot run" };
+        // the building, for the hourly balance (heating.hourly): not enumerable, so no copy or export carries it
+        Object.defineProperty(year, "b", { value: b, enumerable: false });
         return year;
       }
     },
@@ -502,6 +541,101 @@
           return "Unavailable";
         }
         return null;
+      }
+    },
+
+    // ========================================================================
+    // ISO 52016-1 HOURLY heating (O4-VENTING Phase 5; Andy 2026-12-14: "start
+    // with the hourly method on the page"): S10's d_80 "ISO 52016-1 Hourly", a
+    // selectable method; the NRC default stays (the best on the bills). The
+    // same building as the monthly balance (cooling.iso52016's `b`) stepped
+    // through the station's year (HourlyBalance.year): operative control
+    // (V14), heated to S03's h_23, vented to S03's h_24 when the outdoor air
+    // is cooler (V4, V5). The same shape as heating.iso52016: S10's g_80 /
+    // i_80 and S14's TED read it under this method. Its utilisation is the
+    // hourly year's effective one (a second year with no internal gains and
+    // no glass: usable = the heat that run needs more, over the months the
+    // year needs heat, over the gains of the same months; at most 1). Only
+    // computed under this method (undefined otherwise); null while the
+    // station or its solar hours load; "Unavailable" where it cannot run, the
+    // cause named in the console (the monthly balance's own refusals reach it
+    // as Unavailable through the engine, named by that node).
+    // Cooling stays the monthly ISO 52016-1 balance (V9; Andy 2026-12-13:
+    // "leave monthly cooling as is until Kieran answers").
+    // ========================================================================
+    {
+      id: "heating.hourly",
+      dependencies: ["cooling.iso52016", "heating.iso52016", "radiantGains.utilizationMethod", "climate.station"],
+      classification: "C",
+      section: "S10",
+      label: "ISO 52016-1 Hourly Heating",
+      compute: (inputs) => {
+        if (inputs["radiantGains.utilizationMethod"] !== HOURLY_METHOD) return undefined;
+        const unavailable = (why) => {
+          console.warn(`[CoolingNodes] ISO 52016-1 hourly heating: ${why}`);
+          return "Unavailable";
+        };
+        const year = inputs["cooling.iso52016"];
+        if (!year || !year.b) return null;
+        const H = window.TEUI?.HourlyBalance;
+        const S = window.TEUI?.SolarISO52010;
+        const CS = window.TEUI?.ClimateStation;
+        if (!H || !window.TEUI?.HourlyISO52016) return unavailable("HourlyBalance.js or HourlyISO52016.js is not loaded");
+        if (!S) return unavailable("SolarISO52010.js is not loaded");
+        const id = inputs["climate.station"];
+        const station = CS.request(id);
+        if (!station) return CS.failure(id) ? unavailable(`station ${id}: ${CS.failure(id)}`) : null;
+        const parts = CS.requestSolar(id);
+        if (!parts) {
+          const why = CS.solarFailure(id);
+          return why ? unavailable(`station ${id}'s solar hours: ${why}`) : null;
+        }
+        let solar = SOLAR_TOTALS.get(parts);
+        if (!solar) {
+          solar = S.totals(parts);
+          SOLAR_TOTALS.set(parts, solar);
+        }
+        const b = year.b;
+        const key = `${id}|${JSON.stringify(b)}`;
+        if (HOURLY_RUNS.has(key)) return HOURLY_RUNS.get(key);
+        try {
+          // the year, its twin with no internal gains and no sun through the glass, and the year without
+          // ventilation, from one build (HourlyBalance.yearSet)
+          const set = H.yearSet(b, station, solar);
+          const r = set.year;
+          const ng = set.noGains;
+          // usable: the heat the twin needs more, over the months the year needs heat, over those months' gains
+          // (the monthly balance's span, so the two methods' g_80 mean the same)
+          let usable = 0;
+          let gains = 0;
+          r.months.forEach((mo, i) => {
+            if (!(mo.heat > 0)) return;
+            usable += ng.months[i].heat - mo.heat;
+            gains += mo.gainsInternal + mo.gainsSolar;
+          });
+          // at most 1, as ISO's eta (the review of #254): the mass can carry gains into a heating month from the month
+          // before, which needed no heat; the ratio before the cap is kept as utilisationCarried, and i_80 shows the
+          // usable heat itself
+          const ratio = gains > 0 ? usable / gains : 0;
+          const result = {
+            ted: r.ted,
+            tedEnvelope: set.envelope.ted,
+            losses: r.ted + usable,
+            gains,
+            usable,
+            utilisation: Math.min(1, ratio),
+            ...(ratio > 1 ? { utilisationCarried: ratio } : {}),
+            vented: r.vented,
+            hoursAboveLimit: r.hoursAboveLimit,
+            filmsYield: r.filmsYield,
+            months: r.months
+          };
+          if (HOURLY_RUNS.size >= HOURLY_RUNS_MAX) HOURLY_RUNS.delete(HOURLY_RUNS.keys().next().value);
+          HOURLY_RUNS.set(key, result);
+          return result;
+        } catch (e) {
+          return unavailable(e && e.message ? e.message : String(e));
+        }
       }
     },
 

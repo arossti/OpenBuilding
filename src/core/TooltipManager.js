@@ -705,13 +705,19 @@
       cell: "D80",
       title: "A Note on Methods:",
       message:
-        "ISO 52016-1: TED is the monthly ISO 52016-1 heating need on the location's climate station; the gains' utilisation follows each month's gain-to-loss ratio and the building's mass (S05 typology)_x000a_NRC: 0% = Intermittent Occupancies_x000a_NRC: 40% = Light-Wood Framed Buildings_x000a_NRC: 50% = Light-Wood Buildings + Transfer Strategies_x000a_NRC: 60% = Massive Buildings + Transfer Strategies_x000a_PH Method: Approximation of PHPP",
+        "ISO 52016-1: TED is the monthly ISO 52016-1 heating need on the location's climate station; the gains' utilisation follows each month's gain-to-loss ratio and the building's mass (S05 typology)_x000a_ISO 52016-1 Hourly: TED is the hourly heating need, the station's year hour by hour, the building's mass storing the sun or the house floating warm, vented when the outdoor air is cooler than the Cooling Setpoint (S03); cooling stays the monthly method_x000a_NRC: 0% = Intermittent Occupancies_x000a_NRC: 40% = Light-Wood Framed Buildings_x000a_NRC: 50% = Light-Wood Buildings + Transfer Strategies_x000a_NRC: 60% = Massive Buildings + Transfer Strategies_x000a_PH Method: Approximation of PHPP",
     },
     g_80: {
       cell: "G80",
       title: "A Note on Methods:",
       message:
-        "ISO 52016-1: calculated, the year's usable share of the heating months' gains_x000a_NRC: 40-60% for Canadian Light-Wood Framed Buildings_x000a_PHPP: Calculated (use for PH projects). _x000a__x000a_Intermittent Occupancy and Low Mass buildings should enter 0%_x000a_High Mass Buildings with regular occupancy can use 60%",
+        "ISO 52016-1 (monthly or hourly): calculated, the year's usable share of the heating months' gains_x000a_NRC: 40-60% for Canadian Light-Wood Framed Buildings_x000a_PHPP: Calculated (use for PH projects). _x000a__x000a_Intermittent Occupancy and Low Mass buildings should enter 0%_x000a_High Mass Buildings with regular occupancy can use 60%",
+    },
+    d_42: {
+      cell: "D42",
+      title: "Thermal Mass, Modelled Value",
+      message:
+        "The building's heat capacity per m² of conditioned floor, kJ/(m²K), read by the ISO 52016-1 balances (monthly and hourly) when the Typology is Modelled Value, in place of a class_x000a_The classes: Very Light Framing 80, Pt.9 Res. Stick Frame 110, Medium 165, Pt.3 Concrete 260_x000a_From ABCD: the sum, layer by layer, of the materials on the room side of the insulation, plus the interior partitions and floors, over the floor area_x000a_Accepted: above 10 (the air and furnishings alone) and at most 1000; ISO 13790's Very Heavy class is 370. A figure in J/m²K is refused",
     },
     d_82: {
       cell: "J82",
