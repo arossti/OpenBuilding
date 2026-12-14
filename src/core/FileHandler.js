@@ -1556,7 +1556,7 @@
         // U-values (g_88-g_93): Minimum 3dp for thermal accuracy
         const uValueFields = ["g_88", "g_89", "g_90", "g_91", "g_92", "g_93", ...window.TEUI.Openings.SLOTS.map(o => `g_${o.s11}`)];
 
-        // Coefficient fields that need 2dp precision
+        // Coefficient fields shown to at least 2dp
         const coefficient2dpFields = ["j_115", "j_116"];
 
         // Format value based on field type
@@ -1578,9 +1578,11 @@
             return decimals > 3 ? String(rawValue) : numVal.toFixed(3);
           }
 
-          // Coefficients: 2dp (e.g., "0.90", "2.66")
+          // Coefficients: 2dp MINIMUM (e.g., "0.90", "2.66"), never fewer than stored, as the U-values: toFixed(2)
+          // moved F280 review cases 10 and 12's Reference d_117 on a round trip (the arc review, 2026-12-14)
           if (coefficient2dpFields.includes(fieldId)) {
-            return numVal.toFixed(2);
+            const decimals = (String(rawValue).split(".")[1] || "").length;
+            return decimals > 2 ? String(rawValue) : numVal.toFixed(2);
           }
 
           // Default: return as-is (preserves existing precision)

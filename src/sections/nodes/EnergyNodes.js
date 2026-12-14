@@ -42,9 +42,14 @@
   // 52016-1 Hourly" (O4-VENTING Phase 5): the hourly year (heating.hourly, CoolingNodes.js), the same shape;
   // "Unavailable" where it cannot run, and while the station or its solar hours load (the review of #254: a
   // null had reached TED as 0, the readers' default). Any other method: undefined, and the degree-day formula applies.
+  const ISO_HEATING = { "ISO 52016-1": "heating.iso52016", "ISO 52016-1 Hourly": "heating.hourly" };
+  // The method alone, for a node that needs to know which balance applies but reads neither year (d_135: the
+  // review of 2026-12-14 found it calling isoHeating, which reads heating.iso52016 / heating.hourly, undeclared)
+  function onIsoHeating(inputs) {
+    return (inputs["radiantGains.utilizationMethod"] || "NRC 40%") in ISO_HEATING;
+  }
   function isoHeating(inputs) {
-    const method = inputs["radiantGains.utilizationMethod"] || "NRC 40%";
-    const key = { "ISO 52016-1": "heating.iso52016", "ISO 52016-1 Hourly": "heating.hourly" }[method];
+    const key = ISO_HEATING[inputs["radiantGains.utilizationMethod"] || "NRC 40%"];
     if (!key) return undefined;
     const h = inputs[key];
     return h == null ? "Unavailable" : h;
@@ -356,7 +361,7 @@
         const m121 = parseNum(inputs["ventilation.netHeatLoss"], 0);
         // "ISO 52016-1" (monthly or hourly): the heating term is the balance itself (i_104 + m_121 - i_80 is
         // the degree-day balance, and i_80 is no longer subtracted under these methods)
-        if (isoHeating(inputs) !== undefined) {
+        if (onIsoHeating(inputs)) {
           const balance = inputs["energy.ted.balance"];
           if (balance === "Unavailable") return "Unavailable";
           return +(m43 + k51 + h70 + d117 + parseNum(balance, 0)).toFixed(4);
