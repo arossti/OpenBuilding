@@ -566,8 +566,11 @@
     const OPAQUE_ROWS = window.TEUI.Openings.ABOVE;
     const DOOR_IDS = window.TEUI.Openings.DOORS.map(o => o.id);
     const DOOR_FACING = Object.fromEntries(window.TEUI.Openings.DOORS.map(o => [o.id, `radiantGains.row${o.s10}.orientation`]));
-    const typeOfRow = (o, inputs) =>
-      SC_BY_TYPE[inputs[`transmissionLoss.${o.id}.type`]] ? inputs[`transmissionLoss.${o.id}.type`] : o.type;
+    // F280 keeps its own methods: an attic ceiling is one of its "roofs and top storey ceilings" (Openings.sumType)
+    const typeOfRow = (o, inputs) => {
+      const t = window.TEUI.Openings.sumType(inputs[`transmissionLoss.${o.id}.type`]);
+      return SC_BY_TYPE[t] ? t : o.type;
+    };
 
     graph.registerNode({
       id: "f280.opaqueSolarCorrection",

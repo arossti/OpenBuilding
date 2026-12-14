@@ -17,7 +17,14 @@
  */
 
 // S11's element type (c_<row>) → the Assembly Builder's library group (the name prefix)
-const GROUP_OF = { roof: "Ra", walls: "Wa", exposedFloor: "Fa", wallsBelowGrade: "Wg", slabOnGrade: "Fg" };
+const GROUP_OF = {
+  roof: "Ra",
+  atticCeiling: "Ra",
+  walls: "Wa",
+  exposedFloor: "Fa",
+  wallsBelowGrade: "Wg",
+  slabOnGrade: "Fg"
+};
 // a door / window / skylight row → the Opening Builder's class
 const CLASS_OF = { door: "Door", window: "Window", skylight: "Skylight" };
 const SECTION = "envelopeTransmissionLosses";

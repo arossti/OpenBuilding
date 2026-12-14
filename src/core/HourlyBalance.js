@@ -9,6 +9,7 @@
  *    h_re), so the element's U is kept; all of its kappa_m at the inside node (class I).
  *    Roof: h_ci 5, sky view 1, the horizontal's sun. Wall: h_ci 2.5, sky view 0.5, the sun on its
  *    facing ("Average" = the mean of the 8 verticals). Exposed floor: h_ci 0.7, no sun, no sky.
+ *    A ceiling under a vented attic (tilt "attic", S11 atticCeiling): a roof's h_ci 5, no sun, no sky.
  *    A wall facing "Garage": no sun, no sky (as monthGains). Absorptance b.aSol (S10 d_82, the opaque
  *    surfaces' outer face, one value for the building; ISO's default 0.6).
  *  - Windows and doors: each `b.air` row with opaque = false; two nodes, no capacity, no
@@ -31,8 +32,9 @@
  *    floor, they gave 1.5 to 1.8 times the capacity the same typology gives the monthly balance (ASHRAE
  *    140's light and heavy houses, O4-140), so the two methods disagreed on the same building.
  *  - The sun through the glass: f_sol_c 0.1 of it to the air; the rest to the opaque and ground
- *    elements by area, none to a window or door; SOL_OUT (2 %) of it leaves back through the
- *    glass, taken off first (plan item 3a, Andy 2026-12-14).
+ *    elements by area, none to a window or door. CoolingISO52016's SOL_OUT (2 %) of the GLASS's sun
+ *    leaves back through it, taken off each row first (solarFactor; plan item 3a, Andy 2026-12-14),
+ *    never a door's nor a frame's, as in the monthly balance (the review of #258).
  *  - C_int 10,000 J/m2K x floor area; H_tb 0 (in the U); H_ve the leakage (AIM-2's heating
  *    season rate in F280 Mode, as S12's i_103, else the N-factor's) plus ventilation x (1 -
  *    recovery), constant; internal gains flat (V6, sensible only); the workbook's
@@ -69,7 +71,6 @@
   // ASHRAE 140's Table 12-3 gives a house (L100A: 0.0226). Stated, not derived: a window's share of the inside area
   // times its glass's g (1.6 to 6 % on the case studies, 13 % on 09) counts the sun as if it met the glass before
   // the floor that first absorbs it.
-  const SOL_OUT = 0.02;
   const SURFACE = {
     North: "sol_N",
     NorthEast: "sol_NE",
@@ -185,8 +186,12 @@
     const H = root.TEUI.HourlyISO52016;
     const ISO = root.TEUI.CoolingISO52016;
     if (!(b.aSol > 0 && b.aSol <= 1)) throw new Error(`HourlyBalance: b.aSol (S10 d_82, opaque solar absorptance) is ${b.aSol}`);
-    const cm = ISO.cmPerArea(b.typology);
-    if (!(cm > C_INT)) throw new Error(`HourlyBalance: no thermal mass for typology "${b.typology}" (C_m ${cm})`);
+    const cm = ISO.cmOf(b);
+    if (!(cm > C_INT)) {
+      throw new Error(
+        `HourlyBalance: the thermal mass C_m ${cm / 1000} kJ/m²K (S05, "${b.typology}") is not above C_int's ${C_INT / 1000}`
+      );
+    }
     if (!(b.floorArea > 0)) throw new Error(`HourlyBalance: the floor area is ${b.floorArea}`);
     // the monthly balance's capacity, C_m x floor area, less C_int, over the massive elements by area
     const massiveArea =
@@ -205,6 +210,8 @@
       const garage = e.orientation === "Garage";
       if (e.opaque) {
         if (e.tilt === "roof") elements.push(element(e.key, "OP", e.A, U, H_CI.roof, 1, solar.sol_H, kappa, null, b.aSol));
+        // a ceiling under a vented attic: heat flows up, as a roof's, but the attic over it takes the sun and the sky
+        else if (e.tilt === "attic") elements.push(element(e.key, "OP", e.A, U, H_CI.roof, 0, null, kappa));
         else if (e.tilt === "floor") elements.push(element(e.key, "OP", e.A, U, H_CI.floor, 0, null, kappa));
         else
           elements.push(
@@ -233,7 +240,7 @@
     // The sun through the glass (O4-140 Addendum 19, plan item 3a, Andy 2026-12-14): its radiant share lands on
     // the massive elements by area, never on a window or door, whose nodes hold no heat (ISO spreads it over every
     // inside surface, so a pane took its share by area and lost most of it outdoors). What leaves back through
-    // the glass is stated instead, SOL_OUT of all of it.
+    // the glass is stated instead, on each row's glass (solarFactor's out, below).
     const solShare = elements.map((e) => (e.subtype === "W" ? 0 : e.A / massiveArea));
     const zone = {
       A_use: b.floorArea,
@@ -243,7 +250,6 @@
       H_tb: 0,
       f_int_c: 0.4,
       f_sol_c: 0.1,
-      f_sol_out: SOL_OUT,
       sol_share: solShare,
       f_H_c: 0.5,
       f_C_c: 1,
@@ -279,10 +285,13 @@
     }
     // F_w (CoolingISO52016 F_W, ISO 52016-1 Table B.22): the hourly balance is an ISO 52016-1 path, so always;
     // never on the door row (g.door), whose SHGC is an opaque door's sol-air share
-    // solarFactor (ISO, above): S10's SHGC, or the product's glass and frame (the frame term), per m² of window
-    // A row whose product states its glass (g.product, its Ug): the glass at the sun's angle each hour
-    // (WindowAngle.js, the integration plan's item 4, Andy 2026-12-14) in place of F_W, the frame's absorbed sun
-    // (solarFactor's frame term) at normal incidence; both after the row's own shade where it has one.
+    // solarFactor (ISO, above): S10's SHGC, or the product's glass and frame (the frame term), per m² of window,
+    // less ISO.SOL_OUT of the glass's sun (what leaves by the glass again; never a door's or a frame's); kOut is
+    // that share, reported, not gained. A row whose product states its glass (g.product, its Ug): the glass at the
+    // sun's angle each hour (WindowAngle.js, the integration plan's item 4, Andy 2026-12-14) in place of F_W, the
+    // frame's absorbed sun (solarFactor's frame term) at normal incidence; both after the row's own shade where it
+    // has one.
+    const OUT = ISO.SOL_OUT;
     const glass = b.glazing
       .filter((g) => g.A > 0)
       .flatMap((g) => {
@@ -303,13 +312,15 @@
           }
           const glassOnly = p.g * p.share * (1 - (g.dirt ?? 0) / 100);
           return [
-            { k: g.A * glassOnly * keep, sun: ang.sun },
-            { k: g.A * (ISO.solarFactor(g, b, 1) - glassOnly) * keep, sun: ang.open }
+            { k: g.A * glassOnly * (1 - OUT) * keep, kOut: g.A * glassOnly * OUT * keep, sun: ang.sun },
+            { k: g.A * (ISO.solarFactor(g, b, 1, 0) - glassOnly) * keep, kOut: 0, sun: ang.open }
           ];
         }
+        const factor = ISO.solarFactor(g, b, ISO.F_W, OUT);
         return [
           {
-            k: g.A * ISO.solarFactor(g, b, ISO.F_W) * keep,
+            k: g.A * factor * keep,
+            kOut: g.A * (ISO.solarFactor(g, b, ISO.F_W, 0) - factor) * keep,
             sun: g.shade ? shadedSun(g, solar) : sunOn(solar, g.orientation)
           }
         ];
@@ -319,7 +330,12 @@
     for (let j = 0; j < WARM + HOURS; j++) {
       const k = j < WARM ? HOURS - WARM + j : j - WARM;
       let phiSol = 0;
-      for (const g of glass) if (g.sun) phiSol += g.k * g.sun[k];
+      let phiOut = 0;
+      for (const g of glass) {
+        if (!g.sun) continue;
+        phiSol += g.k * g.sun[k];
+        phiOut += g.kOut * g.sun[k];
+      }
       hours.push({
         dt: 3600,
         month: S.hourOf(k).month + 1,
@@ -327,7 +343,8 @@
         theta_sup: station.hourly.t[k],
         H_ve,
         phi_int: phiIntAt(k),
-        phi_sol_extra: phiSol,
+        phi_sol_extra: phiSol, // the sun through the glass that reaches the room
+        phi_sol_out: phiOut, // the sun that left by the glass again (reported only)
         I_sol: elements.map((e) => (e.sun ? e.sun[k] : 0)),
         theta_H_set: b.heatingSetpoint,
         theta_V: b.setpoint,
@@ -341,7 +358,7 @@
 
   /**
    * The year, kWh: { ted, vented, cooling, months: [{ heat, vent, cool, gainsInternal, gainsSolar (the sun
-   * through the glass that reaches the room), solarOut (the SOL_OUT share that leaves by it again) }]
+   * through the glass that reaches the room), solarOut (the glass's SOL_OUT share that left by it again) }]
    * x 12, hoursAboveLimit (operative above the venting limit, the warm-up excluded) }.
    * opts: { venting (default true), ventilation (default true), cooling (default false: mechanical
    * cooling to b.setpoint), heating (default true), control ("operative", the default, V14 | "air", ASHRAE 140
@@ -364,7 +381,10 @@
     const built = build(b, station, solar, { ...opts, ventilation: true });
     return {
       year: runYear(built, opts),
-      noGains: runYear({ ...built, hours: built.hours.map((h) => ({ ...h, phi_int: 0, phi_sol_extra: 0 })) }, opts),
+      noGains: runYear(
+        { ...built, hours: built.hours.map((h) => ({ ...h, phi_int: 0, phi_sol_extra: 0, phi_sol_out: 0 })) },
+        opts
+      ),
       envelope: runYear({ ...built, hours: built.hours.map((h) => ({ ...h, H_ve: built.H_veNoVentilation })) }, opts)
     };
   }
@@ -386,8 +406,8 @@
       mo.vent += r.vent / 1000;
       mo.cool += r.cool / 1000;
       mo.gainsInternal += h.phi_int / 1000;
-      mo.gainsSolar += (h.phi_sol_extra * (1 - model.zone.f_sol_out)) / 1000; // what reaches the room
-      mo.solarOut += (h.phi_sol_extra * model.zone.f_sol_out) / 1000;
+      mo.gainsSolar += h.phi_sol_extra / 1000; // what reaches the room
+      mo.solarOut += h.phi_sol_out / 1000;
       if (r.op > h.theta_V + 1e-9) hoursAboveLimit++;
     });
     const sum = (k) => months.reduce((s, m) => s + m[k], 0);
@@ -398,8 +418,7 @@
       months,
       hoursAboveLimit,
       nodes: model.n,
-      filmsYield,
-      solarOutShare: model.zone.f_sol_out
+      filmsYield
     };
   }
 

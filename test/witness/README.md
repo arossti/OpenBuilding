@@ -28,6 +28,7 @@ Run from this repo's root; `<out>` is any folder for screenshots:
     node test/witness/f280-summary.cjs <out>       # S21's calculation summary sheet (F280 Annex D / Table E.1)
     node test/witness/easy-expert.cjs <out>        # Easy / Expert: the pill, the Cell IDs, Help; no column letters
     node test/witness/solar-iso52010.cjs           # node only, no server: the JS ISO 52010-1 port at every station
+    node test/witness/stated-mass.cjs [--page]     # S05's stated thermal mass (d_42): its check, the balances; --page: refusal, round trip
 
 The printed report (2026-11-29): `print/` prints the page, every section expanded and every diagram activated,
 through Chrome and through the system WebKit (Safari's engine and print path, by `wkprint.swift`: Playwright's

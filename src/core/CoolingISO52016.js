@@ -113,10 +113,12 @@
   const F_W = 0.9;
 
   // SOL_OUT, the share of the sun through a window's glass that leaves by the glass again (Andy 2026-12-14, the
-  // integration plan's item 3a; ASHRAE 140's Table 12-3 gives its house 0.0226): stated, as the hourly balance
-  // states it. On the ISO 52016-1 paths only, as F_W (b.solOut, 0 under the NRC table and the PH Method); never on
-  // a door. Measured on the 140 kit (monthly ISO): the cooling moves toward the reference programs' mean in 16 of
-  // 17 cases, and every heating case stays in its range.
+  // integration plan's item 3a; ASHRAE 140's Table 12-3 gives its house 0.0226): stated, one value for both
+  // balances (HourlyBalance reads it here). On the ISO 52016-1 paths only, as F_W (b.solOut, 0 under the NRC table
+  // and the PH Method); taken off the glass's sun in solarFactor, never a door's nor a frame's, which no glass
+  // transmits (the review of #258). Measured on the 140 kit (monthly ISO, main a6009f1): the cooling moves toward the
+  // reference programs' mean in 13 of 17 cases, none left above its range (one before); every heating case moves
+  // away from the mean, and one of the 21 leaves its range, within the 4 MBtu band (2026-12-14).
   const SOL_OUT = 0.02;
 
   // CSA F280-12 Annex B.6.3.1, the direct latent method: W per (L/s · g/kg)
@@ -147,7 +149,7 @@
     "Pt.3 Office": 165000,
     "Pt.3 Concrete": 260000, // Heavy
   };
-  const CM_DEFAULT = 165000; // Medium; "Modelled Value" and anything unknown
+  const CM_DEFAULT = 165000; // Medium; anything unknown ("Modelled Value" states its own: cmOf)
 
   const SOLAR_KEY = {
     North: "sol_N",
@@ -174,6 +176,40 @@
 
   function cmPerArea(typology) {
     return CM_PER_AREA[typology] || CM_DEFAULT;
+  }
+
+  // S05's stated thermal mass (d_42) is typed in kJ/m²K of floor; the balances work in J/m²K. It must stand above
+  // C_int's 10 (the air and furnishings, HourlyBalance), and at most 1000: ISO 13790's Very Heavy class is 370, and
+  // a figure in the thousands is most likely J/m²K typed into a kJ field (the review of #255). Both bounds stated.
+  const CM_STATED_KJ = { min: 10, max: 1000 };
+
+  /**
+   * S05's stated mass as typed (d_42, kJ/m²K of floor) → { cm } in J/m²K, or { why } naming the field and unit.
+   * The one check: CoolingNodes refuses the balances on its why, S05's i_42 shows Unavailable.
+   */
+  function statedMass(raw) {
+    const text = String(raw ?? "").replace(/,/g, "").trim();
+    const kJ = text === "" ? NaN : Number(text);
+    const said = `S05's stated thermal mass (d_42) is "${raw ?? ""}"`;
+    if (!Number.isFinite(kJ)) return { why: `${said}: not a number of kJ/m²K of floor` };
+    if (!(kJ > CM_STATED_KJ.min)) return { why: `${said}: not above C_int's ${CM_STATED_KJ.min} kJ/m²K of floor` };
+    if (kJ > CM_STATED_KJ.max) {
+      return { why: `${said}: above ${CM_STATED_KJ.max} kJ/m²K of floor (is it in J/m²K? d_42 is kJ/m²K)` };
+    }
+    return { cm: kJ * 1000 };
+  }
+
+  /**
+   * The building's C_m, J/m²K of floor: S05's stated mass (b.cmStated, d_42) under "Modelled Value" (Andy
+   * 2026-12-14: the doorway for ABCD's material-summed capacity, ABCD-OBJECTIVE-PRO §4.8), else its class.
+   * "Modelled Value" with no stated mass is refused by name, never a class in its place (the review of #255).
+   */
+  function cmOf(b) {
+    if (b.typology !== "Modelled Value") return cmPerArea(b.typology);
+    if (!(b.cmStated > 0)) {
+      throw new Error(`CoolingISO52016: S05 "Modelled Value" takes its stated thermal mass (d_42, b.cmStated), and b carries none`);
+    }
+    return b.cmStated;
   }
 
   /** Month m's irradiation on a surface, kWh/m²; "Average" = the mean of the 8 verticals. */
@@ -227,7 +263,8 @@
    *
    * b = {
    *   setpoint, heatingSetpoint (°C), floorArea (m²), typology,
-   *   air:    [{key, A, U, tilt: "roof"|"wall"|"floor", orientation?, opaque}],  S11 rows 85-93
+   *   air:    [{key, A, U, tilt: "roof"|"wall"|"floor"|"attic", orientation?, opaque}],  S11 rows 85-93;
+   *           "attic" = a ceiling under a vented attic (S11 atticCeiling, summed as a roof): no sun, no sky
    *   ground: [{key, A, U}],                                                    S11 rows 94-95
    *   tbPercent,                                                                S11 thermal bridge %
    *   glazing:[{key, A, shgc, summerShading (%), winterShading (%)?, shadeMonths (12 %)?, dirt (%)?, orientation,
@@ -248,7 +285,9 @@
    */
   /**
    * A glazing row's solar factor per m² of window, before its shading: what A x factor x (1 - shading) x the
-   * sun gives as the gain. fw: F_w on the glass (1, or F_W on the ISO 52016-1 paths); never on a door (g.door).
+   * sun gives as the gain. fw: F_w on the glass (1, or F_W on the ISO 52016-1 paths); out: the share of the glass's
+   * sun that leaves by the glass again (0, or SOL_OUT on the ISO 52016-1 paths). Neither on a door (g.door: its SHGC
+   * is an opaque door's sol-air share) nor on a product's frame (absorbed outside, conducted in: no glass passes it).
    *  - typed (S10's SHGC): shgc x fw x (1 - dirt);
    *  - a product (g.product, the Opening Builder's, CoolingNodes on the ISO path; Andy 2026-12-13, the frame
    *    term): the glass, g_glass x fw x (1 - dirt) on Ag / Aw of the window, and the frame as an opaque face
@@ -256,9 +295,12 @@
    *    the product's own frame absorptance (ASHRAE 140 L202A: "Window frames remain at 0.6" when the walls
    *    go to 0.2, so not S10's d_82). Dirt stops sun on the glass only.
    */
-  function solarFactor(g, b, fw) {
+  function solarFactor(g, b, fw, out) {
+    if (!(out >= 0 && out < 1)) {
+      throw new Error(`CoolingISO52016: solarFactor's out (the sun that leaves by the glass: 0, or SOL_OUT) is ${out}`);
+    }
     const clean = 1 - (g.dirt ?? 0) / 100;
-    const f = g.door ? 1 : fw;
+    const f = g.door ? 1 : fw * (1 - out);
     const p = g.product;
     if (!p) return g.shgc * f * clean;
     if (!(p.g > 0 && p.g < 1) || !(p.share > 0 && p.share <= 1) || !(p.uf > 0) || !(p.alpha > 0 && p.alpha <= 1)) {
@@ -286,10 +328,10 @@
       const shading = Array.isArray(g.shadeMonths)
         ? g.shadeMonths[m]
         : season === "heating" ? g.winterShading || 0 : g.summerShading;
-      // g.angleMonths: the product's glass at the sun's angle, month by month (WindowAngle.js), in place of F_W
+      // g.angleMonths: the product's glass at the sun's angle, month by month (WindowAngle.js), in place of F_W;
+      // the sun that leaves by the glass (b.solOut) comes off that glass alone (solarFactor)
       const fw = Array.isArray(g.angleMonths) ? g.angleMonths[m] : b.fw;
-      const out = g.door ? 0 : b.solOut;
-      gain[g.key] = g.A * solarFactor(g, b, fw) * (1 - out) * (1 - shading / 100) * irradiation(months, g.orientation, m);
+      gain[g.key] = g.A * solarFactor(g, b, fw, b.solOut) * (1 - shading / 100) * irradiation(months, g.orientation, m);
     }
     let sky = 0;
     for (const e of b.air) {
@@ -302,7 +344,8 @@
             ? F_SKY_VERTICAL
             : 0;
       sky += (rse * e.A * H_RE * fSky * D_THETA_SKY * t) / 1000;
-      if (e.opaque && e.tilt !== "floor") {
+      // an exposed floor, and a ceiling under a vented attic (tilt "attic"), take no sun; nor the sky (fSky 0)
+      if (e.opaque && e.tilt !== "floor" && e.tilt !== "attic") {
         const orient =
           e.tilt === "roof" ? "Horizontal" : e.orientation || "Average";
         gain[`opaque:${e.key}`] =
@@ -347,7 +390,7 @@
     const ventLs = opts.ventilation === false ? 0 : b.ventLs;
     const leakLs = b.heatLeakLs ?? b.leakLs;
     const hAirflow = RHO_C * (ventLs * (1 - b.hrvPercent / 100) + leakLs);
-    const cmA = cmPerArea(b.typology) * b.floorArea;
+    const cmA = cmOf(b) * b.floorArea;
     return DAYS.map((d, m) => {
       const t = d * 24;
       const dAir = b.heatingSetpoint - months.t_mean[m];
@@ -406,7 +449,7 @@
     const hAir = b.air.reduce((s, e) => s + e.A * e.U, 0);
     const hGround = b.ground.reduce((s, e) => s + e.A * e.U, 0);
     const tb = b.tbPercent / 100;
-    const cmA = cmPerArea(b.typology) * b.floorArea;
+    const cmA = cmOf(b) * b.floorArea;
     const extraLs = Math.max(0, b.boost - 1) * b.ventLs;
     const out = [];
     for (let m = 0; m < 12; m++) {
@@ -596,6 +639,9 @@
     DAYS,
     CM_PER_AREA,
     cmPerArea,
+    CM_STATED_KJ,
+    statedMass,
+    cmOf,
     irradiation,
     lossUtilisation,
     gainUtilisation,
