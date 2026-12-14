@@ -192,6 +192,8 @@
       const garage = e.orientation === "Garage";
       if (e.opaque) {
         if (e.tilt === "roof") elements.push(element(e.key, "OP", e.A, U, H_CI.roof, 1, solar.sol_H, kappa, null, b.aSol));
+        // a ceiling under a vented attic: heat flows up, as a roof's, but the attic over it takes the sun and the sky
+        else if (e.tilt === "attic") elements.push(element(e.key, "OP", e.A, U, H_CI.roof, 0, null, kappa));
         else if (e.tilt === "floor") elements.push(element(e.key, "OP", e.A, U, H_CI.floor, 0, null, kappa));
         else
           elements.push(

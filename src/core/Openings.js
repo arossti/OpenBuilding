@@ -105,6 +105,19 @@
       tilt: "roof",
       base: "85",
     },
+    // A ceiling under a ventilated attic (Andy 2026-12-14, the integration plan's item 3b): a roof in every
+    // sum and standard (sumAs: transmissionLoss.roof.*, the Reference's roof RSI, F280's ceilings, BASESIMP,
+    // S12, S21), but the ISO 52016-1 balances give it neither the sun nor the sky (tilt "attic"): the attic
+    // over it takes both. Its outer side stays at the outdoor air, as a vented attic's.
+    atticCeiling: {
+      b: "B.4",
+      label: "Ceiling under vented attic",
+      grade: "above",
+      film: 0.1,
+      tilt: "attic",
+      base: "85",
+      sumAs: "roof",
+    },
     walls: {
       b: "B.5",
       label: "Wall above grade",
@@ -138,7 +151,13 @@
       base: "95",
     },
   };
-  const ABOVE_TYPES = ["roof", "walls", "exposedFloor"];
+  const ABOVE_TYPES = ["roof", "atticCeiling", "walls", "exposedFloor"];
+  // The types summed in their own right (transmissionLoss.<type>.*): every type but those summed as another
+  const SUM_TYPES = Object.keys(TYPES).filter(t => !TYPES[t].sumAs);
+  /** The type a row is summed and held to the standards as: an attic ceiling is a roof. */
+  function sumType(type) {
+    return TYPES[type]?.sumAs || type;
+  }
   const BELOW_TYPES = ["wallsBelowGrade", "slabOnGrade"];
 
   // Above grade: B.4-B.6 and 9 rows after them (12, Andy 2026-11-20); below grade: B.9-B.10 and 4 (6).
@@ -330,7 +349,13 @@
   }
 
   /** An opaque row's type in a model ("" the Target, "ref_" the Reference): its stored choice, or its default. */
+  /** An opaque row's type as summed (sumType): "roof" for an attic ceiling. kindOf gives the type chosen. */
   function typeOf(o, prefix = "") {
+    return sumType(kindOf(o, prefix));
+  }
+
+  /** An opaque row's type as chosen in S11 (c_), an attic ceiling included. */
+  function kindOf(o, prefix = "") {
     const stored = window.TEUI.StateManager?.getValue(`${prefix}c_${o.s11}`);
     return TYPES[stored] ? stored : o.type;
   }
@@ -354,7 +379,7 @@
 
   /** An opaque row's name in a model: "B.5.2 Wall above grade · N" (a wall's facing), "B.4 Roof". */
   function opaqueName(o, prefix = "") {
-    const type = typeOf(o, prefix);
+    const type = kindOf(o, prefix);
     const facing =
       window.TEUI.StateManager?.getValue(`${prefix}cf_${o.s11}`) ||
       (isSlot(o) ? "North" : "Average");
@@ -652,6 +677,9 @@
     OPAQUE,
     OPAQUE_SLOTS: OPAQUE.filter(isSlot),
     TYPES,
+    SUM_TYPES,
+    sumType,
+    kindOf,
     ABOVE_TYPES,
     BELOW_TYPES,
     FACINGS,

@@ -69,7 +69,9 @@
   };
 
   // A component's type and film: an opaque row's type from its input (the Openings default when unset)
-  const typeIn = (c, inputs) => (O.TYPES[inputs[`transmissionLoss.${c.id}.type`]] ? inputs[`transmissionLoss.${c.id}.type`] : c.opaque.type);
+  // the type a row is summed as (Openings.sumType: an attic ceiling is a roof)
+  const typeIn = (c, inputs) =>
+    O.sumType(O.TYPES[inputs[`transmissionLoss.${c.id}.type`]] ? inputs[`transmissionLoss.${c.id}.type`] : c.opaque.type);
   const filmFor = (c, inputs) => (c.opaque ? O.TYPES[typeIn(c, inputs)].film : R_SI_MAP[c.id]);
   const typeDeps = c => (c.opaque ? [`transmissionLoss.${c.id}.type`] : []);
 
@@ -453,7 +455,7 @@
     // RSI (BASESIMP reads it as the added insulation, so a single uninsulated row stays 0, not its film).
     // With no area, U and RSI are the first row of the type's: one row of a type reads exactly as it did.
     // ========================================================================
-    Object.entries(O.TYPES).forEach(([type, t]) => {
+    O.SUM_TYPES.map((type) => [type, O.TYPES[type]]).forEach(([type, t]) => {
       const pool = (t.grade === "above" ? AIR_FACING_COMPONENTS : GROUND_FACING_COMPONENTS).filter(c => c.opaque);
       const deps = suffixes => pool.flatMap(c => [`transmissionLoss.${c.id}.type`, ...suffixes.map(s => `transmissionLoss.${c.id}.${s}`)]);
       const rowsOf = inputs => pool.filter(c => typeIn(c, inputs) === type);

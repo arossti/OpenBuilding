@@ -254,11 +254,13 @@
     // row turned to Roof is held to the roof's.
     ...window.TEUI.Openings.OPAQUE.flatMap((o) => {
       const TYPES = window.TEUI.Openings.TYPES;
-      const typeOf = (inputs) => (TYPES[inputs[`transmissionLoss.${o.id}.type`]] ? inputs[`transmissionLoss.${o.id}.type`] : o.type);
+      // held to the type it is summed as: an attic ceiling to the roof's (Openings.sumType)
+      const typeOf = (inputs) =>
+        window.TEUI.Openings.sumType(TYPES[inputs[`transmissionLoss.${o.id}.type`]] ? inputs[`transmissionLoss.${o.id}.type`] : o.type);
       const deps = [
         `transmissionLoss.${o.id}.rsi`,
         `transmissionLoss.${o.id}.type`,
-        ...Object.keys(TYPES).map((type) => `reference.transmissionLoss.${type}.rsi`)
+        ...window.TEUI.Openings.SUM_TYPES.map((type) => `reference.transmissionLoss.${type}.rsi`)
       ];
       const pair = (inputs) => [
         parseNum(inputs[`transmissionLoss.${o.id}.rsi`]),

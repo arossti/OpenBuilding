@@ -1512,6 +1512,7 @@ window.TEUI.SectionModules.sect11 = (function () {
   // ------------------------------------------------------------------------------------------------
   const TYPE_NAMES = {
     roof: "Roof",
+    atticCeiling: "Ceiling under vented attic",
     walls: "Wall above grade (less its hosted openings)",
     exposedFloor: "Exposed floor",
     wallsBelowGrade: "Wall below grade (conditioned)",
