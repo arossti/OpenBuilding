@@ -140,7 +140,7 @@
     "Pt.3 Office": 165000,
     "Pt.3 Concrete": 260000, // Heavy
   };
-  const CM_DEFAULT = 165000; // Medium; "Modelled Value" and anything unknown
+  const CM_DEFAULT = 165000; // Medium; anything unknown ("Modelled Value" states its own: cmOf)
 
   const SOLAR_KEY = {
     North: "sol_N",
@@ -167,6 +167,14 @@
 
   function cmPerArea(typology) {
     return CM_PER_AREA[typology] || CM_DEFAULT;
+  }
+
+  /**
+   * The building's C_m, J/m²K of floor: S05's stated mass (b.cmStated, d_42) under "Modelled Value" (Andy
+   * 2026-12-14: the doorway for ABCD's material-summed capacity, ABCD-OBJECTIVE-PRO §4.8), else its class.
+   */
+  function cmOf(b) {
+    return b.cmStated > 0 ? b.cmStated : cmPerArea(b.typology);
   }
 
   /** Month m's irradiation on a surface, kWh/m²; "Average" = the mean of the 8 verticals. */
@@ -334,7 +342,7 @@
     const ventLs = opts.ventilation === false ? 0 : b.ventLs;
     const leakLs = b.heatLeakLs ?? b.leakLs;
     const hAirflow = RHO_C * (ventLs * (1 - b.hrvPercent / 100) + leakLs);
-    const cmA = cmPerArea(b.typology) * b.floorArea;
+    const cmA = cmOf(b) * b.floorArea;
     return DAYS.map((d, m) => {
       const t = d * 24;
       const dAir = b.heatingSetpoint - months.t_mean[m];
@@ -393,7 +401,7 @@
     const hAir = b.air.reduce((s, e) => s + e.A * e.U, 0);
     const hGround = b.ground.reduce((s, e) => s + e.A * e.U, 0);
     const tb = b.tbPercent / 100;
-    const cmA = cmPerArea(b.typology) * b.floorArea;
+    const cmA = cmOf(b) * b.floorArea;
     const extraLs = Math.max(0, b.boost - 1) * b.ventLs;
     const out = [];
     for (let m = 0; m < 12; m++) {
@@ -583,6 +591,7 @@
     DAYS,
     CM_PER_AREA,
     cmPerArea,
+    cmOf,
     irradiation,
     lossUtilisation,
     gainUtilisation,

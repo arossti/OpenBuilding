@@ -713,6 +713,12 @@
       message:
         "ISO 52016-1: calculated, the year's usable share of the heating months' gains_x000a_NRC: 40-60% for Canadian Light-Wood Framed Buildings_x000a_PHPP: Calculated (use for PH projects). _x000a__x000a_Intermittent Occupancy and Low Mass buildings should enter 0%_x000a_High Mass Buildings with regular occupancy can use 60%",
     },
+    d_42: {
+      cell: "D42",
+      title: "Thermal Mass, Modelled Value",
+      message:
+        "The building's heat capacity per m² of conditioned floor, kJ/(m²K), read by the ISO 52016-1 balances (monthly and hourly) when the Typology is Modelled Value, in place of a class_x000a_The classes: Very Light Framing 80, Pt.9 Res. Stick Frame 110, Medium 165, Pt.3 Concrete 260_x000a_From ABCD: the sum, layer by layer, of the materials on the room side of the insulation, plus the interior partitions and floors, over the floor area",
+    },
     d_82: {
       cell: "J82",
       title: "Opaque Solar Absorptance",

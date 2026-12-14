@@ -115,6 +115,8 @@
     "building.coolingLatentBasis",
     "building.conditionedFloorArea",
     "building.typologySelection",
+    // S05's stated thermal mass, read under "Modelled Value" (Andy 2026-12-14)
+    "building.statedThermalMass",
     ...[...AIR_COMPONENTS.map(([key]) => key), ...GROUND_COMPONENTS].flatMap((key) => [
       `transmissionLoss.${key}.area`,
       `transmissionLoss.${key}.uValue`
@@ -406,11 +408,24 @@
             }
           }
         }
+        // S05 "Modelled Value": the mass is the stated d_42 (Andy 2026-12-14), never a class in its place; a stated
+        // mass that is not a number above C_int's 10 kJ/m²K is refused by name
+        let cmStated = 0;
+        if (inputs["building.typologySelection"] === "Modelled Value") {
+          const kJ = parseFloat(String(inputs["building.statedThermalMass"] ?? "").replace(/,/g, ""));
+          if (!(kJ > 10)) {
+            console.warn(`[CoolingNodes] ISO 52016-1: S05's stated thermal mass (d_42) is "${inputs["building.statedThermalMass"]}", not a number above 10 kJ/m²K`);
+            return { heating: { unavailable: "S05's stated thermal mass (d_42)" } };
+          }
+          cmStated = kJ * 1000;
+        }
         const b = {
           setpoint,
           heatingSetpoint: parseNum(inputs["climate.heating.setpoint"], 22),
           floorArea: parseNum(inputs["building.conditionedFloorArea"]),
           typology: inputs["building.typologySelection"],
+          // S05's stated mass under "Modelled Value", J/m²K of floor (CoolingISO52016.cmOf); checked above
+          ...(cmStated ? { cmStated } : {}),
           air: AIR_COMPONENTS.map(component),
           // a ground row's type (slab or wall below grade) is read only by the hourly balance (HourlyBalance.js)
           ground: GROUND_COMPONENTS.map((key) => ({
