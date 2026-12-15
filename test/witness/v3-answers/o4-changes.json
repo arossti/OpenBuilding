@@ -2,7 +2,8 @@
  "rulings": {
   "heating-winter-shading": "The monthly ISO 52016-1 heating balance takes S10's WINTER shading (g_73-g_78), not the summer's (h_73-h_78) (O4-140 tranche D, #177). Under the NRC default it serves the cooling's share of each month (f_C = Q_C,nd / (Q_C,nd + Q_H,nd)), so the cooling's latent (d_129) and what follows move where a case's winter and summer shading differ",
   "occupant-sensible": "The ISO 52016-1 monthly balances (the cooling always, the heating under S10's 'ISO 52016-1') take the occupants' SENSIBLE gains only, from S09's new internal.occupants.sensibleAnnual (Excel SCHEDULES D32/D34/D39/D43, Btu/h x 0.29307107: Normal 63.01 of 117.23 W). Their latent was counted as heat and again as F280 Annex B's latent load (O4-140 Q19, Q20, Andy 2026-12-11). The NRC heating gains (i_71) are unchanged",
-  "seasonal-lighting": "S09's lighting (h_66) takes its own season (S09-SCHEDULES §4.3, Andy 2026-12-11: lighting by schedule, winter above summer by latitude; S1: annual totals stay). Its heating-season share i_66 is the share of NECB 2020 Schedule G's lit hours that fall in darkness on the days outside S03's cooling season (m_19 days centred on mid June-September), at the location's latitude; i_71 takes it in place of (365 - m_19) / 365 for the lighting alone. The ISO 52016-1 monthly and hourly balances take S09's gains by month (the lighting by the same season). The year's lighting energy, h_66 and h_70, is unchanged. Dwelling units only (C-Residential, F280 Mode Off: NECB Schedule G); other occupancies keep the split by days until their schedule is mapped (S09-SCHEDULES tranche 2)"
+  "seasonal-lighting": "S09's lighting (h_66) takes its own season (S09-SCHEDULES §4.3, Andy 2026-12-11: lighting by schedule, winter above summer by latitude; S1: annual totals stay). Its heating-season share i_66 is the share of NECB 2020 Schedule G's lit hours that fall in darkness on the days outside S03's cooling season (m_19 days centred on mid June-September), at the location's latitude; i_71 takes it in place of (365 - m_19) / 365 for the lighting alone. The ISO 52016-1 monthly and hourly balances take S09's gains by month (the lighting by the same season). The year's lighting energy, h_66 and h_70, is unchanged. Dwelling units only (C-Residential, F280 Mode Off: NECB Schedule G); other occupancies keep the split by days until their schedule is mapped (S09-SCHEDULES tranche 2)",
+  "e6-reference-own-embodied": "S01 e_6 (Reference lifetime carbon) reads the Reference's own modelled embodied carbon (ref_i_41), as h_6 reads the Target's i_41; it read ref_i_39, the Reference's typology cap, whatever ref_i_41 said. A Reference held to BR18 (Denmark) shows the BR18 limit, 4.8 kgCO2e/m²/yr, and m_6 under BR18 divides by 4.8, not the Excel's 12 (Andy 2026-12-15)."
  },
  "cases": {
   "01-assembly-obc-sb10.csv": {
@@ -442,6 +443,11 @@
     "v3": "84.7",
     "o4": "85.1",
     "ruling": "heating-winter-shading"
+   },
+   "e_6": {
+    "v3": "15.5",
+    "o4": "10.1",
+    "ruling": "e6-reference-own-embodied"
    },
    "e_80": {
     "v3": "11,317.11",
@@ -6153,6 +6159,11 @@
     "v3": "46.6",
     "o4": "46.8",
     "ruling": "heating-winter-shading"
+   },
+   "e_6": {
+    "v3": "4.9",
+    "o4": "5.4",
+    "ruling": "e6-reference-own-embodied"
    },
    "e_80": {
     "v3": "5,905.43",
