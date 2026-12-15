@@ -162,8 +162,8 @@ function init() {
 
   Viewer.init("viewer-container", "pdf-canvas", "overlay-canvas");
 
-  // Sheet deep-link: listen for hash changes so the same Parser tab can be
-  // re-targeted by successive BEAMweb sheet clicks (target="takeoffeh-tab").
+  // Sheet deep-link: listen for hash changes so the same Take Off tab can be
+  // re-targeted by successive sheet clicks in OBJECTIVE's Trust dialog (target="takeoffeh-tab").
   window.addEventListener("hashchange", function () {
     _applySheetHash();
   });
@@ -507,9 +507,9 @@ function _findPageBySheetId(sheetId) {
 /**
  * Read the URL hash. If it encodes #sheet=X, jump to the page whose
  * sheetId matches. Returns true if we navigated, false if the hash was
- * absent or did not resolve. BEAMweb's Import modal + fidelity badges
- * emit these links with target="takeoffeh-tab" so subsequent clicks
- * reuse the same Parser tab rather than spawning new ones.
+ * absent or did not resolve. OBJECTIVE's Trust dialog (js/objective4.mjs)
+ * emits these links with target="takeoffeh-tab" so subsequent clicks
+ * reuse the same Take Off tab rather than spawning new ones.
  */
 function _applySheetHash() {
   var hash = (window.location.hash || "").replace(/^#/, "");
@@ -996,9 +996,8 @@ function setWindowMode(mode) {
 
 /* ── Phase 4b.1 — Component tag + assembly preset ────── */
 
-// Options per tool — aligned to the bridge spec component taxonomy
-// (docs/workplans/PDF-BEAMweb-BRIDGE.md §3.2). Tags drive which BEAMweb
-// dim fields a polygon feeds via js/shared/polygon-map.mjs.
+// Options per tool: the component taxonomy. Tags drive which dimensions a
+// polygon feeds via js/shared/polygon-map.mjs (OBJECTIVE's Trust reads them).
 var COMPONENT_OPTIONS = {
   measure: [
     { value: "", label: "(no tag)" },
@@ -1018,7 +1017,7 @@ var COMPONENT_OPTIONS = {
     // Andy 2026-12-08: the eave is taken from the gable a user traces on the
     // elevation that shows it (its facing set): the eaves are the faces square to it
     { value: "roof_gable", label: "Roof — gable end (elevation)" },
-    // Informational — not mapped to a BEAMweb dim
+    // Informational: mapped to no dimension
     { value: "footprint", label: "Building footprint (reference)" },
     { value: "site_area", label: "Site area (reference)" },
     { value: "building_envelope", label: "Building envelope (reference)" }
@@ -1031,9 +1030,9 @@ var COMPONENT_OPTIONS = {
 };
 
 // Component tags where an assembly preset is meaningful — wall assemblies
-// carry cladding + insulation + framing mixes that seed the downstream
-// BEAMweb Phase 4 assembly tabs. Slabs, roofs, and footings take their
-// material spec from the consuming tab, not from the polygon.
+// carry cladding + insulation + framing mixes that the polygon's consumers
+// read. Slabs, roofs, and footings take their material spec from the
+// consumer, not from the polygon.
 var ASSEMBLY_COMPONENTS = {
   wall_exterior: true,
   elevation_view: true,
@@ -1042,10 +1041,10 @@ var ASSEMBLY_COMPONENTS = {
   exterior_perimeter: true
 };
 
-// Geometry parameters — scalars that lift polygon measurements into BEAMweb
-// dimensions (wall height × perimeter → area, etc.). Field IDs match the
-// param_* names on BEAMweb's PROJECT tab so the values round-trip via the
-// bridge. Stored on the Parser's project.params in IndexedDB.
+// Geometry parameters — scalars that lift polygon measurements into
+// dimensions (wall height × perimeter → area, etc.). OBJECTIVE's Trust
+// reads these param_* names (js/objective/pdf-bridge-import.mjs). Stored on
+// the project's params in IndexedDB.
 var GEOMETRY_PARAMS = [
   { id: "param_basement_height_m", label: "Basement Height", unit: "m", step: 0.01, length: true },
   // Andy 2026-12-04: a slab on grade's frost walls, slab to footing. In the
@@ -1228,8 +1227,8 @@ function _gridSaid() {
 }
 
 // Render the Project Data panel in the sidebar. Values persist via
-// ProjectStore.setParam → project.params → IndexedDB (where BEAMweb picks
-// them up as a fallback when its own StateManager param_* are blank).
+// ProjectStore.setParam → project.params → IndexedDB (where OBJECTIVE's
+// Trust reads them).
 /* ── The OBC Part: the OBC Matrix's Part menu, mirrored (Andy 2026-12-09) ──
  * One Part in this browser for both apps (OBC_Current_Part, as the matrix and
  * V3 keep it), copied into the project (param_obc_part) so its description
@@ -4504,7 +4503,7 @@ function _placeDetectedOutline(candidate, idx, total, textItems) {
   // + title keywords. Slab / roof / wall component tag + building/garage
   // scope + a wood-2x6 default preset for exterior walls. Fills in what
   // Andy calls "automated polygon data" so a user can click Auto-Detect
-  // and immediately hand the result to the BEAMweb bridge without
+  // and immediately hand the result to OBJECTIVE's Trust without
   // additional manual tagging.
   var polysNow = PolygonTool.getPolygons(_currentPage);
   var newPolyIdx = polysNow.length - 1;

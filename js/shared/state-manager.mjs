@@ -1,5 +1,6 @@
 // state-manager.mjs
-// Single source of truth for BEAMweb field values. Mirrors OBJECTIVE's
+// The page's own field values (js/objective4.mjs loads and clears it), apart
+// from V3's TEUI.StateManager, which src/ keeps. Mirrors OBJECTIVE's
 // TEUI.StateManager architecture (dependencies, listeners, dirty tracking,
 // localStorage autosave) but simplified — no dual Reference/Target state.
 //
@@ -11,7 +12,7 @@
 //   - Keep this stub's single-map API as the Target path
 //
 // Phase 1 stub — method signatures locked; internals match OBJECTIVE patterns
-// but values and registrations are BEAM-specific and land in later phases.
+// but values and registrations are the page's own and land in later phases.
 
 const VALUE_STATES = Object.freeze({
   DEFAULT: "default",
@@ -271,9 +272,8 @@ function importDimensionSources(data) {
 
 // ── Dependency graph export ──────────────────────────────
 // Emits a { nodes, links } payload in the shape OBJECTIVE's
-// 4011-Dependency.js consumes, so the eventual BEAMweb graph
-// renderer can port directly once the migration trigger in
-// BEAMweb.md §8 fires. Today this is read by the dormant
+// 4011-Dependency.js consumes, so a graph renderer can port
+// directly. Today this is read by the dormant
 // dependency-graph stub to show architecture + any registered
 // field edges. Field edges stay sparse until auto-fill.mjs's
 // listeners get rewritten as `registerDependency()` calls.
@@ -281,7 +281,7 @@ function importDimensionSources(data) {
 // Architectural nodes are fixed (mirrors OBJECTIVE's pattern):
 // Foundation = state/storage primitives, Coordination = the
 // bridges and orchestration glue, Application = the user-facing
-// tabs. Tab nodes map onto BEAM_TABS. Mode argument is reserved
+// tabs. Mode argument is reserved
 // for the day we add a dual-state (target / reference) view;
 // today only "target" is populated.
 
@@ -412,9 +412,8 @@ function exportDependencyGraph(options) {
     }
   }
 
-  // Field-level edges from the dependencies Map. Empty today for BEAMweb
-  // because auto-fill wires PROJECT \u2192 F&S via listeners rather than
-  // StateManager.registerDependency. Light-up happens during the §8 migration.
+  // Field-level edges from the dependencies Map. Empty today: nothing calls
+  // StateManager.registerDependency yet.
   const emitFieldEdge = (sourceId, targetId, dependencyMode) => {
     if (!nodesById.has(sourceId)) {
       nodesById.set(sourceId, { id: sourceId, type: "field", group: inferFieldGroup(sourceId), dependencyMode });
@@ -432,7 +431,7 @@ function exportDependencyGraph(options) {
   }
   if (mode === "reference" || mode === "both") {
     // Reference mode reserved for future dual-state (prefixed ref_ fields).
-    // Today BEAMweb has a single state so this path is a no-op; leaving the
+    // Today the page has a single state so this path is a no-op; leaving the
     // scaffold so OBJECTIVE-style dual analysis slots in when we need it.
   }
 

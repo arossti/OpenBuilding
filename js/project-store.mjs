@@ -22,8 +22,8 @@ function _emptyProject() {
     scheduleData: { rooms: null },
     volumes: [],
     // Project-level geometry params (wall height, roof pitch, etc.). Entered
-    // in the Parser sidebar; consumed by BEAMweb's bridge aggregator as a
-    // fallback when its own StateManager param_* fields are blank.
+    // in Take Off's Project Data panel; OBJECTIVE's Trust reads them
+    // (js/objective/pdf-bridge-import.mjs).
     params: {}
   };
 }
@@ -84,7 +84,7 @@ export function savePolygons(pageNum, polygons) {
   var page = _project.pages[pageNum - 1];
   if (page) {
     // Sheet metadata denormalized onto each polygon so downstream consumers
-    // (BEAMweb) don't have to join back to the page record. Page-level
+    // (OBJECTIVE's Trust) don't have to join back to the page record. Page-level
     // classification is authoritative; polygon's own sheet_id/sheet_class
     // fields are only used as a fallback when the page isn't classified yet.
     var pageSheetId = page.sheetId || null;
@@ -217,8 +217,8 @@ function _touch() {
   _scheduleAutosave();
 }
 
-// Debounced write to IndexedDB. BEAMweb reads this record (in a separate tab)
-// to flow polygon takeoffs into PROJECT dimensions, so "autosave" is also
+// Debounced write to IndexedDB. OBJECTIVE's Trust reads this record (in a separate tab)
+// to flow polygon takeoffs into the model's dimensions, so "autosave" is also
 // "cross-tab handoff". 500ms matches the typing debounce pattern elsewhere.
 function _scheduleAutosave() {
   if (!_autosaveEnabled) return;

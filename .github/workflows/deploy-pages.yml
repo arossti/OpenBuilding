@@ -35,8 +35,7 @@ jobs:
         # than upload the whole repo (which would otherwise include schema/
         # as source, docs/, the .md workplans, dev configs, etc.).
         #
-        # Local dev runs `npm run stage:data` to stage data/, including the
-        # local-only catalogue database.html reads.
+        # Local dev runs `npm run stage:data` to stage data/ (the sample PDF).
         run: |
           mkdir -p _site/data
 
@@ -48,9 +47,7 @@ jobs:
           cp obstyles.css _site/
           cp -r js graphics lib builders src climate _site/
 
-          # Runtime data. The BEAM material catalogue (schema/), database.html and
-          # the BEAM sample project are BfCA's data: kept in the repo for local use
-          # (`npm run stage:data`), never deployed (Andy 2026-11-25).
+          # Runtime data: Take Off's sample PDF (`npm run stage:data` stages it locally).
           cp docs/sample.pdf _site/data/sample.pdf
 
       - name: Upload artifact

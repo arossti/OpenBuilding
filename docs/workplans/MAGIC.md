@@ -24,7 +24,7 @@
    - **Per-edge drag** — hover a vertical orthogonal edge (`ew-resize` cursor) or horizontal (`ns-resize`), drag. On release the edge snaps to the nearest wall-candidate detent. For between-detent placement: Option/Alt-click the edge → inserts a vertex at the click point and drags it freely.
    - **Oculus contract / expand** (toolbar buttons + `O` shortcut for contract). Steps every orthogonal edge one detent inward (contract) or outward (expand) simultaneously. For the "polygon is uniformly off by one wall" case.
    - **Vertex drag** — grab any vertex, move it. Drop onto a neighbor to merge (effectively delete the vertex).
-4. **Summary Table** carries tag / preset / scope forward to the BEAMweb bridge.
+4. **Summary Table** carries tag / preset / scope forward to OBJECTIVE's Trust.
 
 ### Architecture landmarks
 
@@ -46,7 +46,7 @@
 | **Multi-page batch calibration** | ⏳ deferred. Re-calibrate the whole PDF when one sheet suggests a global print-scaling mismatch. Add if a user hits it. |
 | **Scale-disagreement three-way modal** | ⏳ deferred. C3 uses `window.confirm` today; a dedicated panel with inline reference-dim preview would read better. Add when a real ANSI D → 11×17 rescaled fixture surfaces. |
 | **Shrink-wrap threshold tuning** | ⏳ deferred. Thresholds tuned on p9 + p4. Edge-scrub reduces the pressure for perfect auto-detection. Tune when a real-world failure surfaces. |
-| **Polyline wall-run reconstruction** (stroked double-line → centerline polyline) | ⏳ deferred. Shrink-wrap surfaces the data; rendering it as a polyline is a Phase 4b.5 item gated on BEAMweb assembly-tab consumers. |
+| **Polyline wall-run reconstruction** (stroked double-line → centerline polyline) | ⏳ deferred. Shrink-wrap surfaces the data; rendering it as a polyline waits on a consumer that needs it. |
 | **Mixed imperial-metric dim strings** | ⏳ deferred. Flagged as v2 in the dim-extract spec. |
 | **Symbol recognition** (doors, windows, stairs as CAD blocks) | ❌ out of scope, per the original handoff. |
 

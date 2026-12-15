@@ -5,7 +5,6 @@
    ## Activation
    Set html classes to opt in to theme + app scope:
      <html class="theme-dark app-takeoffeh">   TakeOffEh
-     <html class="theme-dark app-database">    Database viewer (its own styles: database.css)
      <html class="theme-dark app-objective">     OBJECTIVE 4.0 (and the OBC Matrix: + app-obc)
      <html class="theme-dark app-deps">        Dependencies manifest
      <html class="theme-dark app-f280sheet">   OBJECTIVE's F280 calculation summary (its own tab, printed by the browser)
@@ -17,7 +16,7 @@
      §4  Theme: dark — dark-theme variables + body baseline
      §5  APP: Take Off, Eh! (area and volume takeoff)
      §6  Shared controls — what more than one page draws the same way
-     §7  (the Database's styles: database.css, beside database.html, never deployed)
+     §7  (the Database's, retired 2026-12-15 with its page)
      §8  APP: OBJECTIVE 4.0 — §8 the shell, §8b its V3 sections, §8c Target / Reference, §8e Easy / Expert,
          §8f utility bills, §8g reading aids, §8h the Builders inside it, §8i the OBC Matrix, §8d print (last)
      §9  (the old landing's, retired 2026-12-10: Take Off, Eh! is the landing)
@@ -124,7 +123,7 @@
 }
 
 /* ═════════════════════════════════════════════════════════════
-   §4  THEME: dark  +  baseline (used by TakeOffEh / Database / OBJECTIVE / Deps / Landing)
+   §4  THEME: dark  +  baseline (used by TakeOffEh / OBJECTIVE / Deps / Landing)
    ═════════════════════════════════════════════════════════════ */
 
 /* ── Dark Theme Tokens ────────────────────────────────── */
@@ -2025,7 +2024,7 @@ a.eco-note-name:hover,
    §6  SHARED CONTROLS — what more than one page draws the same way
    ═════════════════════════════════════════════════════════════ */
 
-/* A link in running text: O4's and the OBC Matrix's about panels, the Deps page, the Database */
+/* A link in running text: O4's and the OBC Matrix's about panels, the Deps page */
 .ob-link {
   color: var(--accent-lit);
   text-decoration: none;
@@ -2034,7 +2033,7 @@ a.eco-note-name:hover,
   text-decoration: underline;
 }
 
-/* The shared header's title (the Deps page; the Database): rules that lived in the retired Matrix section */
+/* The shared header's title (the Deps page): rules that lived in the retired Matrix section */
 .site-header {
   padding: 8px 16px;
   justify-content: space-between;
@@ -2298,7 +2297,7 @@ select.pdf-params-input,
 }
 
 /* An icon from the sprite that takes the size of the text it sits in, as the icon font it replaced did (O4, the
-   OBC Matrix, the landing page, Deps, the Database); a button's or a toolbar's icon is .ob-icon alone, 16 px. */
+   OBC Matrix, the landing page, Deps); a button's or a toolbar's icon is .ob-icon alone, 16 px. */
 .ob-icon-em {
   width: 1em;
   height: 1em;
@@ -3765,7 +3764,7 @@ a.op-field-link:hover {
   }
 }
 
-/* ── The section cards: BEAMweb's group chrome, which js/objective4.mjs sectionCard gives each V3 section ── */
+/* ── The section cards: the group chrome js/objective4.mjs sectionCard gives each V3 section ── */
 .bw-asm-group {
   background: var(--bg-surface);
   border: 1px solid var(--border);
