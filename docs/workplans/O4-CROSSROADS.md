@@ -7,21 +7,36 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-15 (afternoon)
+### Status as of 2026-12-15 (night)
 
-- **Phase 2's run is done** (§6.2): `test/witness/engine-reads.cjs`, the per-engine sensitivity run, on cases 01 and
-  03 under every engine. **No new grey came of it:** every engine-dependent input it found is read elsewhere when its
-  code path is read (§6.2). It found three faults, all now closed (§6.2): S11's "No host" lost a window's orientation
-  (**#271**, merged); `d_51` moved the Reference (branch `O4-dhw-reference`); `d_113` does not come back, by a ruling.
-- **OB `main`** = `57628d2`: #268 the Engine menu (Phase 1, §5), #271 and #272 (`engine-reads.cjs`) merged.
-  Everything ruled for the Engine is in §7.
+- **OB `main`** = `e225859`. Merged 2026-12-15 on Andy's word: #268 the Engine menu (Phase 1, §5), #271 and #272
+  (`engine-reads.cjs`), then:
+  - **#273** `d_51`: S07 wrote the Reference's DHW efficiency (`ref_d_52`) on a Target edit; now the model on screen
+    only. `d_113` not coming back is ruled (§6.2).
+  - **#274–#279** case 14, **Huntsville MURB** (Load Sample: "Wall Optimization"): an O4-only case study, no bills.
+    Target = the optimized wall (RSI 5.75), Reference = the design wall (RSI 4.88), not a code minimum; the same
+    windows (Uw 0.725, frame area), systems and interior in both, so only the walls differ. Areas by Take Off, Eh!
+    on true north (#276: `inside-faces.mjs` no longer counts an edge two zones of one storey share). S05 `i_41`
+    carries each model's embodied carbon from ABCD's material tally (27.58 / 28.94 kgCO2e/m², not whole-building).
+    TED Target vs Reference: Static −7.1 %, Monthly −9.4 %, Hourly −11.0 %.
+  - **#280** S01 `e_6` (Reference lifetime carbon) reads the Reference's own `i_41`, not its typology cap (`ref_i_39`);
+    BR18's limit is 4.8 kgCO2e/m²/yr, not the Excel's 12; and a Reference edit now recomputes what the Target reads
+    from its `reference.*` copy at once (`ComputationIntegration.recomputeForInput`), where `e_6` and S05's ratios
+    waited for the next Target edit or toggle. Parity ruling `e6-reference-own-embodied` (cases 02 and 12, F280).
+- **Checks on `main`** (2026-12-15 night): `parity.cjs` ALL MATCH; `csv-round-trip.cjs` ALL PASS on every case; the
+  F280 run, 45 cases, 0 cells differ from the morning's. `csv-round-trip.cjs` leaves a `*-roundtrip.csv` in
+  `src/template/case-studies/`: delete it before `parity.cjs`.
+- **Phase 2's run is done** (§6.2): no new grey; its three faults are closed (#271, #273, and `d_113` by a ruling).
 - **Open, held unmerged** (Andy 2026-12-14: _"We really need to STOP layering on new functions"_):
   - #265 `O4-venting-input`: S10 G.3.1 Venting On | Off (`d_80b`). Rebase on `main`; its witness
     (`venting-input.cjs`) must choose the Hourly engine (set `engine` with `d_80`, as `thermostat.cjs` now does).
   - #266 `O4-v3-side-by-side`: the side-by-side check (§7 Q6: point it at #134).
 - **Local only, not pushed:** branch `O4-capacitance-ground`, commit `ed84ca7`, the capacitance prototype (§4.3, Q4);
   it belongs to Static.
-- **NEXT:** Phase 3's duds (§6.2).
+- **Case 14, asked and unanswered:** the escalation or discount rate for its energy-cost projection (reported flat at
+  $0.13/kWh); the glass's g-value (SHGC stays 0.45); the template values it still carries (ERV 70 %, ACH50 3,
+  lighting 1.5 W/m², AIM-2). Exact orientation is a feature stub (§7), not built.
+- **NEXT:** not chosen. Phase 3's duds (§6.2), or case 14's questions above.
 
 ### What O4-CROSSROADS is
 
