@@ -7,16 +7,20 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-15 (end of session)
+### Status as of 2026-12-15 (midday)
 
-- **OB `main`** = `768c98e`: #268, the Engine menu (Phase 1, §5), merged. Everything ruled for it is in §7.
+- **Phase 2's run is done** (§6.2): `test/witness/engine-reads.cjs`, the per-engine sensitivity run, on cases 01 and
+  03 under every engine. **No new grey came of it:** every engine-dependent input it found is read elsewhere when its
+  code path is read (§6.2). It found three faults: `d_51` moves the Reference, `d_113` does not come back, and S11's
+  "No host" lost a window's orientation (fixed in **#271**, open).
+- **OB `main`** = `9841e4b`: #268, the Engine menu (Phase 1, §5), merged. Everything ruled for it is in §7.
 - **Open, held unmerged** (Andy 2026-12-14: _"We really need to STOP layering on new functions"_):
   - #265 `O4-venting-input`: S10 G.3.1 Venting On | Off (`d_80b`). Rebase on `main`; its witness
     (`venting-input.cjs`) must choose the Hourly engine (set `engine` with `d_80`, as `thermostat.cjs` now does).
   - #266 `O4-v3-side-by-side`: the side-by-side check (§7 Q6: point it at #134).
 - **Local only, not pushed:** branch `O4-capacitance-ground`, commit `ed84ca7`, the capacitance prototype (§4.3, Q4);
   it belongs to Static.
-- **NEXT: Phase 2** (§6.1).
+- **NEXT:** Andy reads §6.2; the faults `d_51` (Reference moves) and `d_113` (not back); Phase 3's duds (§6.2).
 
 ### What O4-CROSSROADS is
 
@@ -225,14 +229,14 @@ So the F280 latent load that O4 counts as energy was not physically spent. Its s
 
 ## 6. Phase breakdown
 
-| Phase | Scope                                                                                                                                             | Status             |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
-| 0     | Andy rules the engines                                                                                                                            | done 2026-12-15    |
-| 1     | The Engine menu, fixing S10's method and F280 Mode, with no engine change (§5)                                                                    | built, `O4-engine` |
-| 2     | Grey each engine's unread inputs, from the reachability script run per engine, kept as a witness                                                  |                    |
-| 3     | Static: rewire the duds (§4.2), capacitance first (§4.3, Q4). The side-by-side check against #134 (Q6) and reading the Actual column (§4.1)       |                    |
-| 4     | Monthly: what it reads of S03, S10 and S13, ruled input by input                                                                                  |                    |
-| 5     | Hourly's own: cooling and latent hour by hour (V9 when Kieran answers), and the thermostat, venting (#265) and mass with no other engine's inputs |                    |
+| Phase | Scope                                                                                                                                             | Status                         |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
+| 0     | Andy rules the engines                                                                                                                            | done 2026-12-15                |
+| 1     | The Engine menu, fixing S10's method and F280 Mode, with no engine change (§5)                                                                    | built, `O4-engine`             |
+| 2     | Grey each engine's unread inputs, from the reachability script run per engine, kept as a witness                                                  | run 2026-12-15: no grey (§6.2) |
+| 3     | Static: rewire the duds (§4.2), capacitance first (§4.3, Q4). The side-by-side check against #134 (Q6) and reading the Actual column (§4.1)       |                                |
+| 4     | Monthly: what it reads of S03, S10 and S13, ruled input by input                                                                                  |                                |
+| 5     | Hourly's own: cooling and latent hour by hour (V9 when Kieran answers), and the thermostat, venting (#265) and mass with no other engine's inputs |                                |
 
 ### 6.1 Phase 2: how to find what each engine reads
 
@@ -263,6 +267,54 @@ with the reason on the cell (as `l_23` is: `Section03.js` `updateThermostatUI`).
 Graph isolation per engine (engine-gated nodes and their own inputs) belongs to Phase 5, when Hourly computes its own
 cooling and latent.
 
+### 6.2 Phase 2's run (2026-12-15)
+
+`node test/witness/engine-reads.cjs` (default: case 01 under Static, Monthly and Hourly; case 03 F280 under Static
+with F280 Mode Off and On, Monthly and Hourly; about 1 1/2 hours at `--jobs 6`). Every input the page shows is edited
+through the page and put back; it reads S01, TED, cooling, the emissions and cost totals, S21's design loads and the
+Reference's totals. An input on an empty opening or assembly row is tried again with the row given 10 m².
+
+**Engine-dependent on these two buildings** (read under one engine, not another):
+
+| Input                                                | Case 01        | Case 03                        | Its code path                                                                                                                                                 | Grey?          |
+| ---------------------------------------------------- | -------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| S03 `l_23` Thermostat Senses                         | Hourly only    | Hourly only                    | the hourly balance only                                                                                                                                       | already greyed |
+| S11 `c_94`, `c_95*` below-grade type                 | Hourly only    | `c_94` all; `c_95` Hourly only | S11 hosting (a wall below grade takes a window, a slab not), S19's drawing, S21's F280 summary areas, BASESIMP's walls / slab split (`TransmissionLossNodes`) | **no**         |
+| S03 `h_20` Climate Timeframe                         | Static only    | Static only                    | Future swaps HDD to 2021–2050, which moves the climate zone and with it cooling's N-factor under any engine (`CoolingNodes` note)                             | **no**         |
+| S03 `m_19` Cooling Season Days                       | Static, Hourly | Static only                    | Static's seasonal split; Hourly's summer for S10's summer % (`HourlyBalance`); the lighting season and `d_25` under any engine                                | **no**         |
+| S09 `g_68` Gains Schedule                            | Hourly only    | all three                      | the lighting season, under any engine, for a schedule that follows the dark                                                                                   | **no**         |
+| F280 Mode On: `d_64`, `d_66`, `d_68`, `g_67`, `g_68` | –              | unread with F280 On            | F280's own gains replace S09's                                                                                                                                | already greyed |
+
+Andy said yes (2026-12-15) to greying `c_94` / `c_95*` under Static and Monthly and `h_20` under Monthly and Hourly;
+the code paths above came after, and the greys were not built. **A sensitivity run gives candidates, never a grey by
+itself:** two buildings cannot show an engine never reads an input, and outputs the run does not watch read it.
+
+**Future weather.** Andy, 2026-12-15: _"ECCC has published full hourly sets for future weather scenarios which we can
+leverage in future."_ That is the fix for `h_20` under Monthly and Hourly: a station's future hourly year, not a grey.
+
+**Faults** (the witness fails on them):
+
+- `d_51` Water Heating System Type: a Target edit moves the Reference (S01 `e_6`, `e_8`, `e_10`; on case 03 under
+  Monthly also `ref_j_32`, `ref_k_32`), under every engine. Reference and Target are not independent here.
+- `d_113` Primary Heating System Type (case 01): putting it back does not return the model (as the 2026-12-14
+  side-by-side found).
+- S11 `ch_` hosts: "No host" kept the host's facing in S10; the window's own orientation was lost. **#271** fixes it.
+
+**Read by no run on either building** (43, Phase 3's list, or idle in these two cases): capacitance `h_21` / `i_21`,
+`k_120`, `k_45`, `d_59` / `i_59`, `d_21` (greyed), `d_26` (greyed on a slab), `g_109` (greyed), `l_22` Elevation,
+`cf_85` / `cf_87` (roof and floor facing), `e_12`, `l_63` / `m_63`, `d_96`, `g_112c`; the prices and emission
+factors of fuels neither burns (`l_13`, `l_14`, `l_16`, `l_28`–`l_31`), `j_115`, `j_116`, `d_142`, `e_50`, `l_33`;
+S08's IAQ targets `d_56`–`d_58`; S19's drawing `d_150`, `d_151`, `d_158`–`d_160`; F280's record `f280_attest`,
+`f280_cert_type`, `f280_*_assumed`, `f280_front_facing`; `i_17`.
+
+**Case 02 against its bills, Hourly** (2026-12-15, Andy's monthly bills: Thermal Review 005, 2019). Only Nov 2018 –
+Feb 2019 have the finished envelope; there are no later bills. The model (the hourly year's heating need, efficiency 1,
+plus DHW by days and S09's monthly plug, light and equipment) is 0.57 of the bills over the four months (Monthly ISO
+0.54). Winter 2018–19 at ECCC's Collingwood station (6111792) was 4 % colder than the CWEC year over the four months
+(November 22 %): about 640 kWh of the 7,900 kWh gap. The rest is the first winter (slab drying, 29.4 °C supply,
+the ERV) or the model; four months cannot say which. The case's annual "bills" (`k_10` 103.5) are the report's
+estimate, July–December mirrored, construction months included. Case 01 stays the bill witness.
+
 ## 7. Open questions
 
 ### Still open
@@ -276,6 +328,8 @@ cooling and latent.
 
 ### Answered
 
+- 2026-12-15: Phase 2's greys `c_94` / `c_95*` and `h_20`: Andy said yes; withdrawn on reading their code paths
+  (§6.2), not built.
 - 2026-12-15: the engines are **Static, Monthly, Hourly** (_"yes, Static Monthly Hourly, F280 under Static, build
   it"_), in an **Engine** menu between Edit and View.
 - 2026-12-15 (was Q1): **per model** (_"yes per model"_). The `-f280` case files run the Target with F280 Mode Off and
