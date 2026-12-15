@@ -335,6 +335,14 @@ estimate, July–December mirrored, construction months included. Case 01 stays 
 - ❓ **Q6.** Should the side-by-side check (#266) default to #134's build (andy-rnd served locally) instead of the live
   site? Recommend yes.
 
+### Feature stubs (recorded, not built)
+
+- **Exact orientation** (Andy 2026-12-15, case 14): S10 takes one of eight facings, so Trust rounds a wall's
+  bearing to the nearest 45° (`compassFacing`). Florence's walls bear 127.4°, 217.4°, 307.4° and 37.4° and are read as
+  SE, SW, NW and NE, up to 22.5° off. _"Exact orientation should be considered for proper analysis"_: the solar gains
+  (ISO 52010-1 already takes any azimuth) and S21's F280 Annex A would read a wall's bearing in degrees, carried
+  from Take Off's North Arrow. Not started; the eight bins stay until it is.
+
 ### Answered
 
 - 2026-12-15: Phase 2's greys `c_94` / `c_95*` and `h_20`: Andy said yes; withdrawn on reading their code paths
