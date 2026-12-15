@@ -444,6 +444,23 @@
     };
   }
 
+  /**
+   * S03's Capacitance (h_21, i_21) on the monthly cooling's ground rows (S11 94-95), after V3's G.4.2
+   * (Andy 2026-12-14: "I still want to lean on Capacitance" to moderate the cooling of ground-coupled elements).
+   * V3 credited the ground rows in summer by i_21 (k_94/k_95 with h_22 negative) and gave Static none (h_22
+   * floored at 0); its help said "50% assumes equilibrium reached". Here the ground at the annual mean air IS
+   * that equilibrium: Capacitance at 50 % or more takes the whole credit, below 50 % its share (i/50), and
+   * Static none. A ground warmer than the setpoint is a gain whatever the switch. Heating is untouched.
+   * Returns {share} or {why}.
+   */
+  function groundCoolingOf(setting, percent) {
+    if (setting === "Static") return { share: 0 };
+    if (setting !== "Capacitance") return { why: `S03 h_21 reads "${setting}", neither Static nor Capacitance` };
+    const p = typeof percent === "number" ? percent : parseFloat(String(percent ?? "").replace("%", ""));
+    if (!Number.isFinite(p) || p < 0 || p > 100) return { why: `S03 i_21 reads "${percent}", not a % from 0 to 100` };
+    return { share: Math.min(p, 50) / 50 };
+  }
+
   function run(b, months, fc, opts) {
     const tYear = yearMean(months);
     const hAir = b.air.reduce((s, e) => s + e.A * e.U, 0);
@@ -455,7 +472,8 @@
     for (let m = 0; m < 12; m++) {
       const t = DAYS[m] * 24;
       const dAir = b.setpoint - months.t_mean[m];
-      const dGround = b.setpoint - tYear;
+      // S03's Capacitance takes its share of a ground cooler than the setpoint (the credit), never of a warmer one
+      const dGround = (b.setpoint - tYear) * (b.setpoint > tYear ? (b.groundCooling ?? 1) : 1);
       const eps = opts.recovery ? b.hrvPercent / 100 : 0;
       const hVent = RHO_C * b.ventLs * (1 - (eps * fc.hotHours[m]) / t); // time average
       const hLeak = RHO_C * b.leakLs;
@@ -649,6 +667,7 @@
     heatingBalance,
     heatingMonths,
     heatingNeeds,
+    groundCoolingOf,
     heatingYear,
     run,
     attribute,

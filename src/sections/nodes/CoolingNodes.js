@@ -143,6 +143,9 @@
     "building.typologySelection",
     // S05's stated thermal mass, read under "Modelled Value" (Andy 2026-12-14)
     "building.statedThermalMass",
+    // S03's Capacitance (h_21, i_21): how much of the ground's summer credit the cooling takes (groundCoolingOf)
+    "building.capacitance.setting",
+    "building.capacitance.percentage",
     ...[...AIR_COMPONENTS.map(([key]) => key), ...GROUND_COMPONENTS].flatMap((key) => [
       `transmissionLoss.${key}.area`,
       `transmissionLoss.${key}.uValue`
@@ -480,6 +483,8 @@
         }
         // S05 "Modelled Value": the mass is the stated d_42 (Andy 2026-12-14), never a class in its place; one that is
         // not a number of kJ/m²K above C_int's 10 and at most 1000 is refused by name (CoolingISO52016.statedMass)
+        const groundCooling = ISO.groundCoolingOf(inputs["building.capacitance.setting"], inputs["building.capacitance.percentage"]);
+        if (groundCooling.why) return refuseYear(groundCooling.why);
         let cmStated = 0;
         if (inputs["building.typologySelection"] === "Modelled Value") {
           const mass = ISO.statedMass(inputs["building.statedThermalMass"]);
@@ -499,6 +504,8 @@
             ...component([key, "ground", true]),
             type: typeOf(O.BELOW.find((o) => o.id === key))
           })),
+          // S03's Capacitance: the share of the ground rows' summer credit the monthly cooling takes (0 to 1)
+          groundCooling: groundCooling.share,
           tbPercent: parseNum(inputs["transmissionLoss.thermalBridgePenalty"], 5),
           // F_w on the glazing's sun: ISO 52016-1's 0.90 when S10's d_80 is on the ISO path (monthly or hourly; heating and cooling
           // months alike), else 1: the NRC table and the PH Method keep their calibration (Andy 2026-12-13)
