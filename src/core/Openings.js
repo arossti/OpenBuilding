@@ -634,7 +634,7 @@
    *   - a door / window row after the first: S10's area, orientation, SHGC, shading; S11's U-value;
    *   - every door / window row: its host (ch_, the S11 row whose wall or roof it sits in), its W and H
    *     (dl_, dh_, S11's L and H columns) and its quantity (dq_); a window also its overhang's H and D
-   *     (eh_, ed_);
+   *     (eh_, ed_), and its own S10 orientation while a host's stands in for it (eo_);
    *   - every opaque row: its type (c_), an above-grade row's facing (cf_), L and H (dl_, dh_); a row
    *     after the first also its area and RSI; its assembly (ca_, OBJECTIVE 4.0), when it has one.
    * { inUse: true } (the export): a door / window row after the first only when it is in use - an area
@@ -643,6 +643,9 @@
   // a row's assembly or product, in either model (the Reference's is its own: ref_ca_<row>)
   const hasBuilderLink = o =>
     !!(window.TEUI.StateManager?.getValue(`ca_${o.s11}`) || window.TEUI.StateManager?.getValue(`ref_ca_${o.s11}`));
+  // a row's own orientation, kept while it is hosted, in either model
+  const hasOwnOrientation = o =>
+    !!(window.TEUI.StateManager?.getValue(`eo_${o.s10}`) || window.TEUI.StateManager?.getValue(`ref_eo_${o.s10}`));
   function addedFields({ inUse: onlyInUse = false } = {}) {
     return [
       ...ALL.filter(o => !onlyInUse || !isSlot(o) || inUse(o)).flatMap(o => [
@@ -652,6 +655,9 @@
         `dh_${o.s11}`,
         `dq_${o.s11}`,
         ...(o.kind === "door" ? [] : [`eh_${o.s10}`, `ed_${o.s10}`, `fg_${o.s10}`, `fd_${o.s10}`]),
+        // its own orientation while a host's stands in for it (Section11 applyOpeningGeometry, 2026-12-15):
+        // saved only while it holds one
+        ...(!onlyInUse || hasOwnOrientation(o) ? [`eo_${o.s10}`] : []),
         // its product, as the Opening Builder's Apply Selected left it (OBJECTIVE 4.0, schema.md §10 B4)
         ...(!onlyInUse || hasBuilderLink(o) ? [`ca_${o.s11}`] : []),
       ]),
