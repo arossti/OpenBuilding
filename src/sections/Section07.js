@@ -654,17 +654,19 @@ window.TEUI.SectionModules.sect07 = (function () {
       newMaxValue = 450;
       newStep = 10;
       newValue = preservedValue || 300;
+
+      // a Gas or Oil efficiency kept is no COP: back to the heat pump's default
+      if (preservedValue && (preservedValue < 100 || preservedValue > 450)) {
+        newValue = 300;
+      }
     }
 
     console.log(
       `[S07] Setting d_52 slider: min=${newMinValue}, max=${newMaxValue}, value=${newValue}`
     );
 
-    // Write to both target and reference SM keys for d_52
-    if (window.TEUI?.StateManager) {
-      window.TEUI.StateManager.setValue("d_52", newValue.toString(), "system-update");
-      window.TEUI.StateManager.setValue("ref_d_52", newValue.toString(), "system-update");
-    }
+    // The model on screen only: a Target edit leaves the Reference's ref_d_52, and the reverse
+    setModeValue("d_52", newValue.toString(), "system-update");
     if (d52Slider) {
       d52Slider.min = newMinValue;
       d52Slider.max = newMaxValue;
