@@ -245,12 +245,18 @@ miss every branch-dead input.
 
 So the method is a **sensitivity run, O4 against itself**: for each engine, on a few cases (01 Static; a Part 9 F280
 file with F280 Mode On; a 140 kit case on Monthly and on Hourly), set the engine, then edit every input the way
-`v3-side-by-side.cjs` does (its DOM editing and restore can be reused), and record whether TED, cooling, TEUI or any
+`v3-side-by-side.cjs` does (its DOM editing and restore can be reused; it is on #266's branch
+`O4-v3-side-by-side`, not on `main`: `git show origin/O4-v3-side-by-side:test/witness/v3-side-by-side.cjs`), and record whether TED, cooling, TEUI or any
 S01 value moves. An input that moves nothing under an engine is greyed under it, using the engine's own predicate,
 with the reason on the cell (as `l_23` is: `Section03.js` `updateThermostatUI`).
 
 - Expect, from §4.2 and §3: Static leaves `l_23` and `d_80b` unread. Monthly and Hourly leave F280 Mode's inputs and
   the NRC / PH utilisation unread, and S03's capacitance (§4.3) until Q4 is ruled.
+- The 140 kit's cases (`../ASHRAE140-private`, private, never committed) need the test climates, held local and
+  untracked: `src/core/ClimateTestSites.js`, `climate/stations/a140-*`, and the one `<script>` line for
+  ClimateTestSites.js in `objectivepro.html`, kept unstaged (O4-140 Q13). Never `git commit -a`.
+- The gates after any `src/` change are in `CLAUDE.md` and `test/witness/README.md` (parity `ALL MATCH`; the F280 run
+  and the 140 kit need the private folders beside this repo).
 - Keep the run as a witness (`test/witness/engine-reads.cjs`), so a later change that wires or unwires an input shows.
 - An input unread under every engine is a dud for Phase 3, not something to grey.
 

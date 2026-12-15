@@ -23,6 +23,12 @@ V4-4 and V4-6 open, the version number; frost walls in S11 open), and §8's open
 
 **Ruled 2026-12-04 (Andy): ABCD opens the web tools in the external browser; their results come back as files (§5.3).**
 
+### ▶▶ OBJECTIVE'S ENGINE, CURRENT (2026-12-15): start at [`docs/workplans/O4-CROSSROADS.md`](../docs/workplans/O4-CROSSROADS.md) §0
+
+Test and triage before new features (Andy 2026-12-14). The Engine menu (Static, Monthly, Hourly, per model) is merged
+(#268); Phase 2, greying what each engine does not read, is next (§6.1 there). The START HERE sections below are
+older handoffs, kept for their history.
+
 ### ▶ START HERE (2026-12-04, the laptop `M2max`): the trace-to-description tool, PR 1 of 2
 
 **Built on branch `TakeOff-Description`.**
