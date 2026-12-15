@@ -36,6 +36,7 @@
     { id: "05", file: "05-apartment-necb-large.csv", name: "Part 3: <strong>MURB</strong>: (C-Occupancy) <strong>NECB PHIUS</strong> Large", type: "C-Residential", location: "ON, Hamilton" },
     { id: "07", file: "07-murb-necb-low-rise.csv", name: "Part 3: <strong>MURB</strong>: (C-Occupancy) <strong>NECB PHIUS</strong> Low-Rise", type: "C-Residential", location: "ON, Simcoe" },
     { id: "08", file: "08-murb-necb-mid-rise.csv", name: "Part 3: <strong>MURB</strong>: (C-Occupancy) <strong>NECB PHIUS</strong> Mid-Rise", type: "C-Residential", location: "ON, London" },
+    { id: "14", file: "14-murb-necb-huntsville.csv", name: "Part 3: <strong>MURB</strong>: (C-Occupancy) <strong>Architect vs Optimized</strong> Huntsville MURB", type: "C-Residential", location: "ON, Huntsville" },
     { id: "13", file: "13-murb-necb-montreal.csv", name: "Part 3: <strong>MURB</strong>: (C-Occupancy) <strong>NECB T1</strong> Montreal MURB", type: "C-Residential", location: "QC, Montréal" },
     // Part 3 Assembly (A2-Occupancy)
     { id: "09", file: "09-assembly-necb-recreation.csv", name: "Part 3: <strong>Athletic Centre</strong>: (A2-Occupancy) <strong>NECB Net-Zero</strong>", type: "A-Assembly", location: "ON, St. Catharines" },
