@@ -7,16 +7,16 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-15
+### Status as of 2026-12-15 (end of session)
 
-- **OB `main`** = `92edd03` (#267, this workplan). The Engine menu is built on branch `O4-engine` (§5, Phase 1).
+- **OB `main`** = `768c98e`: #268, the Engine menu (Phase 1, §5), merged. Everything ruled for it is in §7.
 - **Open, held unmerged** (Andy 2026-12-14: _"We really need to STOP layering on new functions"_):
-  - #265 `O4-venting-input`: S10 G.3.1 Venting On | Off (`d_80b`). Its review nits are fixed and its gates pass.
-    After the Engine, its witness chooses the Hourly engine, and `d_80b` greys outside Hourly.
-  - #266 `O4-v3-side-by-side`: `test/witness/v3-side-by-side.cjs`, which edits each shared input in V3 and in O4 and
-    flags where O4 does not move.
-- **Local only, not pushed:** branch `O4-capacitance-ground`, commit `ed84ca7`. This is the capacitance prototype
-  (§4.3), waiting on §7 Q4. Under the Engine it belongs to Static.
+  - #265 `O4-venting-input`: S10 G.3.1 Venting On | Off (`d_80b`). Rebase on `main`; its witness
+    (`venting-input.cjs`) must choose the Hourly engine (set `engine` with `d_80`, as `thermostat.cjs` now does).
+  - #266 `O4-v3-side-by-side`: the side-by-side check (§7 Q6: point it at #134).
+- **Local only, not pushed:** branch `O4-capacitance-ground`, commit `ed84ca7`, the capacitance prototype (§4.3, Q4);
+  it belongs to Static.
+- **NEXT: Phase 2** (§6.1).
 
 ### What O4-CROSSROADS is
 
@@ -52,8 +52,7 @@ Static (§7, Answered).
 
 ### Where to pick up next (cold-start one-liner)
 
-Andy reviews and merges the Engine (Phase 1). Then Phase 2: grey each engine's unread inputs, from the reachability
-script run per engine.
+Phase 2 (§6.1): grey each engine's unread inputs, found by a per-engine sensitivity run, not by the graph's edges.
 
 ---
 
@@ -234,6 +233,29 @@ So the F280 latent load that O4 counts as energy was not physically spent. Its s
 | 3     | Static: rewire the duds (§4.2), capacitance first (§4.3, Q4). The side-by-side check against #134 (Q6) and reading the Actual column (§4.1)       |                    |
 | 4     | Monthly: what it reads of S03, S10 and S13, ruled input by input                                                                                  |                    |
 | 5     | Hourly's own: cooling and latent hour by hour (V9 when Kieran answers), and the thermostat, venting (#265) and mass with no other engine's inputs |                    |
+
+### 6.1 Phase 2: how to find what each engine reads
+
+**No isolation of the graph per engine is needed for it.** The engine already decides which branch runs (`d_80` picks
+the heating node; `heating.hourly` computes nothing off its method). What Phase 2 needs is the list of inputs each
+engine leaves unread, and **the graph's declared edges cannot give it**. A node declares every input any branch may
+read: `energy.ted.balance` depends on `heating.hourly` under every engine, so S03's thermostat (`l_23`) "reaches" S01
+under Static too. The reachability trace (§4.2) found inputs that reach nothing under any setting; per engine it would
+miss every branch-dead input.
+
+So the method is a **sensitivity run, O4 against itself**: for each engine, on a few cases (01 Static; a Part 9 F280
+file with F280 Mode On; a 140 kit case on Monthly and on Hourly), set the engine, then edit every input the way
+`v3-side-by-side.cjs` does (its DOM editing and restore can be reused), and record whether TED, cooling, TEUI or any
+S01 value moves. An input that moves nothing under an engine is greyed under it, using the engine's own predicate,
+with the reason on the cell (as `l_23` is: `Section03.js` `updateThermostatUI`).
+
+- Expect, from §4.2 and §3: Static leaves `l_23` and `d_80b` unread. Monthly and Hourly leave F280 Mode's inputs and
+  the NRC / PH utilisation unread, and S03's capacitance (§4.3) until Q4 is ruled.
+- Keep the run as a witness (`test/witness/engine-reads.cjs`), so a later change that wires or unwires an input shows.
+- An input unread under every engine is a dud for Phase 3, not something to grey.
+
+Graph isolation per engine (engine-gated nodes and their own inputs) belongs to Phase 5, when Hourly computes its own
+cooling and latent.
 
 ## 7. Open questions
 
