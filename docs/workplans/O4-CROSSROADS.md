@@ -7,20 +7,21 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-15 (midday)
+### Status as of 2026-12-15 (afternoon)
 
 - **Phase 2's run is done** (§6.2): `test/witness/engine-reads.cjs`, the per-engine sensitivity run, on cases 01 and
   03 under every engine. **No new grey came of it:** every engine-dependent input it found is read elsewhere when its
-  code path is read (§6.2). It found three faults: `d_51` moves the Reference, `d_113` does not come back, and S11's
-  "No host" lost a window's orientation (fixed in **#271**, open).
-- **OB `main`** = `9841e4b`: #268, the Engine menu (Phase 1, §5), merged. Everything ruled for it is in §7.
+  code path is read (§6.2). It found three faults, all now closed (§6.2): S11's "No host" lost a window's orientation
+  (**#271**, merged); `d_51` moved the Reference (branch `O4-dhw-reference`); `d_113` does not come back, by a ruling.
+- **OB `main`** = `57628d2`: #268 the Engine menu (Phase 1, §5), #271 and #272 (`engine-reads.cjs`) merged.
+  Everything ruled for the Engine is in §7.
 - **Open, held unmerged** (Andy 2026-12-14: _"We really need to STOP layering on new functions"_):
   - #265 `O4-venting-input`: S10 G.3.1 Venting On | Off (`d_80b`). Rebase on `main`; its witness
     (`venting-input.cjs`) must choose the Hourly engine (set `engine` with `d_80`, as `thermostat.cjs` now does).
   - #266 `O4-v3-side-by-side`: the side-by-side check (§7 Q6: point it at #134).
 - **Local only, not pushed:** branch `O4-capacitance-ground`, commit `ed84ca7`, the capacitance prototype (§4.3, Q4);
   it belongs to Static.
-- **NEXT:** Andy reads §6.2; the faults `d_51` (Reference moves) and `d_113` (not back); Phase 3's duds (§6.2).
+- **NEXT:** Phase 3's duds (§6.2).
 
 ### What O4-CROSSROADS is
 
@@ -294,11 +295,19 @@ leverage in future."_ That is the fix for `h_20` under Monthly and Hourly: a sta
 
 **Faults** (the witness fails on them):
 
-- `d_51` Water Heating System Type: a Target edit moves the Reference (S01 `e_6`, `e_8`, `e_10`; on case 03 under
-  Monthly also `ref_j_32`, `ref_k_32`), under every engine. Reference and Target are not independent here.
-- `d_113` Primary Heating System Type (case 01): putting it back does not return the model (as the 2026-12-14
-  side-by-side found).
-- S11 `ch_` hosts: "No host" kept the host's facing in S10; the window's own orientation was lost. **#271** fixes it.
+- `d_51` Water Heating System Type: a Target edit moved the Reference (S01 `e_6`, `e_8`, `e_10`, `ref_j_32`,
+  `ref_k_32`), under every engine. **Cause:** S07's `handleDHWSourceChange` reset the D.3.2 efficiency and wrote it to
+  both `d_52` and `ref_d_52`, whichever model was on screen (V3's code; andy-rnd has it too). Case 03, Target Electric
+  → Gas: `ref_d_52` 100 → 90. Its "not back" on case 01: the heat pump kept Gas's 90 % as a COP, unchecked against
+  100–450 (Gas and Oil are checked against 50–98). **Fixed** (Andy 2026-12-15, _"yes to both, fix d_51"_; branch
+  `O4-dhw-reference`): `d_52` is written for the model on screen only, and a heat pump's kept value outside 100–450
+  becomes 300. Andy: _"As long as we can have model independence and sensible values restore when systems are changed
+  on Target or Reference sides."_ `engine-reads.cjs --only '^d_51$'` ALL PASS; parity ALL MATCH; F280 0 differences.
+- `d_113` Primary Heating System Type (case 01): putting it back does not return the model. **A ruling, not a
+  fault** (Andy 2026-12-15): leaving the heat pump makes its cooling Separate Cooling at the standard's COPc
+  (2026-11-18), and back on the heat pump that cooling stays (case 01 `h_10` 92.4 → 89.4). The witness lists it as
+  _ruled_ when the page holds Separate Cooling (`RULED_NOT_BACK`).
+- S11 `ch_` hosts: "No host" kept the host's facing in S10; the window's own orientation was lost. Fixed in **#271** (merged).
 
 **Read by no run on either building** (43, Phase 3's list, or idle in these two cases): capacitance `h_21` / `i_21`,
 `k_120`, `k_45`, `d_59` / `i_59`, `d_21` (greyed), `d_26` (greyed on a slab), `g_109` (greyed), `l_22` Elevation,

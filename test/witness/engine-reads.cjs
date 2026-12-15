@@ -87,6 +87,15 @@ const REFERENCE = ["ref_j_32", "ref_k_32", "ref_d_127", "ref_d_129", "ref_d_117"
 const OUTPUTS = [...S01, ...TARGET, ...F280, ...REFERENCE];
 const isRef = (k) => REFERENCE.includes(k) || (S01.includes(k) && k.startsWith("e_"));
 const SKIP = new Set(["d_80", "f280_mode", "engine", "d_19"]);
+// Not back by a ruling: an edit that changes another input on purpose, and the check that it did
+const RULED_NOT_BACK = {
+  // S13: leaving the heat pump makes its cooling Separate Cooling at the standard's COPc (Andy
+  // 2026-11-18); back on the heat pump that cooling stays (Andy 2026-12-15)
+  d_113: {
+    ruling: "leaving the heat pump makes its cooling Separate Cooling (2026-11-18)",
+    check: () => window.TEUI.StateManager.getValue("d_116") === window.TEUI.CoolingSystem?.SEPARATE
+  }
+};
 
 const caseText = (file) =>
   fs.readFileSync(fs.existsSync(file) ? file : path.join(__dirname, "../../src/template/case-studies", file), "utf8");
@@ -305,6 +314,9 @@ async function tryEdits(o, id, s, row) {
     const back = await settle(o.p);
     if (movedOf(o.base, back).length) {
       row.notBack = movedOf(o.base, back);
+      if (RULED_NOT_BACK[id] && (await o.p.evaluate(RULED_NOT_BACK[id].check))) {
+        row.ruled = RULED_NOT_BACK[id].ruling;
+      }
       return "notBack";
     }
     if (row.moved.length || row.refused) return "read";
@@ -431,7 +443,8 @@ async function runChunk(b, run, ids, inputs, log) {
     );
   const greyedRead = faults((r) => r.greyed && isRead(r));
   const movesReference = faults((r) => r.moved.some(isRef));
-  const notBack = faults((r) => r.notBack);
+  const notBack = faults((r) => r.notBack && !r.ruled);
+  const notBackRuled = faults((r) => r.notBack && r.ruled);
   const pageErrors = faults((r) => r.pageErrors);
   const everEdited = [...new Set(results.flatMap((r) => Object.keys(r)))].sort();
   const readByNone = everEdited.filter((id) => results.every((r) => !isRead(r[id])));
@@ -451,6 +464,7 @@ async function runChunk(b, run, ids, inputs, log) {
         greyedRead,
         movesReference,
         notBack,
+        notBackRuled,
         pageErrors,
         readByNone,
         results: Object.fromEntries(plans.map((pl, i) => [pl.run.name, results[i]])),
@@ -503,6 +517,8 @@ async function runChunk(b, run, ids, inputs, log) {
     ``,
     `**Not back:** ${list(notBack)}`,
     ``,
+    `**Not back, by a ruling:** ${list(notBackRuled)}`,
+    ``,
     `**Page errors:** ${list(pageErrors)}`,
     ``,
     `## Read by no run (a dud for Phase 3, or idle in these cases)`,
@@ -526,6 +542,7 @@ async function runChunk(b, run, ids, inputs, log) {
     fails += count(o);
     console.log(`${count(o) ? "FAIL" : "PASS"}  ${what}: ${list(o)}`);
   }
+  if (count(notBackRuled)) console.log(`RULED not back: ${list(notBackRuled)}`);
   for (const file of cases) {
     for (const [m, ids] of Object.entries(byCase[file].toGrey)) {
       if (STRICT) fails += ids.length;
