@@ -18,6 +18,7 @@ import { fillToolsMenu } from "./ob-apps.mjs";
 import { fillDisclaimers } from "./ob-disclaimer.mjs";
 import * as PdfBridge from "./objective/pdf-bridge-import.mjs";
 import { initBuilders } from "./objective-builders.mjs";
+import { initEngineMenu } from "./objective/engine-menu.mjs";
 import { initShare, obcCsvRows, obcCsvImport } from "./shared/obc-objective-share.mjs";
 
 // The OBC Matrix's rows 4 and 5 in OBJECTIVE's CSV, for V3's FileHandler (a classic script) to call.
@@ -640,6 +641,7 @@ function wireActionBar() {
     if (e.key === VIEW_KEY || e.key === HELP_KEY) syncView();
   });
   wireMenus();
+  initEngineMenu(setStatus);
 }
 
 // The File / Edit / View menus are Bootstrap's dropdowns; this adds what a menu bar does beyond them. With one

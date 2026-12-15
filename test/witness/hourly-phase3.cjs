@@ -15,9 +15,10 @@
 //     (internal gains 0 by schedule, month and year, every glazing A 0; the sun on opaque elements stays, in both runs). Over the months the run
 //     with gains needs heat: usable = heat(no gains) - heat; gains = internal + solar through the glass;
 //     utilisation = sum(usable) / sum(gains).
-// The bill ratio under each heating method, for the Target (h_10 / k_10): S10 d_80 is set to "ISO 52016-1", so
-// TED takes heating.iso52016.ted (EnergyNodes isoHeating), and the wrap replaces that need (and tedEnvelope) with the
-// hourly year's, off then on; TEUI.Calculator.calculateAll() carries it through the page's own wiring to h_10. The
+// The bill ratio under each heating method, for the Target (h_10 / k_10): the Monthly engine (the Engine menu) sets
+// S10 d_80 to "ISO 52016-1", so TED takes heating.iso52016.ted (EnergyNodes isoHeating), and the wrap replaces that
+// need (and tedEnvelope) with the hourly year's, off then on; TEUI.Calculator.calculateAll() carries it through the
+// page's own wiring to h_10. The
 // monthly ISO run is the wrap passing through. Nothing else in heating.iso52016 changes (its utilisation, months).
 // 09 and 10 have no bill ratio (their TEUI nets out renewables, O4-140 §0).
 //
@@ -144,13 +145,13 @@ const DIR = CASES_140 ? path.resolve(CASES_140) : CASES_DIR;
 const cases = COOLING_140
   ? COOLING_140_CASES.filter((f) => !ONLY || new RegExp(ONLY).test(f))
   : CASES_140
-  ? HEATING_140.filter((id) => !ONLY || new RegExp(ONLY).test(id)).map(
-      (id) => [`${id}@CO.csv`, `${id}.csv`].find((f) => fs.existsSync(path.join(DIR, f))) || `${id}@CO.csv`
-    )
-  : fs
-      .readdirSync(CASES_DIR)
-      .filter((f) => f.endsWith(".csv") && (!ONLY || new RegExp(ONLY).test(f)))
-      .sort();
+    ? HEATING_140.filter((id) => !ONLY || new RegExp(ONLY).test(id)).map(
+        (id) => [`${id}@CO.csv`, `${id}.csv`].find((f) => fs.existsSync(path.join(DIR, f))) || `${id}@CO.csv`
+      )
+    : fs
+        .readdirSync(CASES_DIR)
+        .filter((f) => f.endsWith(".csv") && (!ONLY || new RegExp(ONLY).test(f)))
+        .sort();
 
 // ---- in the page ---------------------------------------------------------------------------------------------
 // The wrap: pass (the monthly year, carrying b), or "off" / "on" (the heating need replaced by the hourly year's).
@@ -349,7 +350,9 @@ const HOURLY = ([cooling140, control]) => {
         on: run(true),
         // 140's cooling run (§12.2.1.14): heating OFF, no venting, cooled to S03's h_24
         ...(cooling140
-          ? { cooling140: H.year(b, station, solar, { venting: false, cooling: true, heating: false, control }).cooling }
+          ? {
+              cooling140: H.year(b, station, solar, { venting: false, cooling: true, heating: false, control }).cooling
+            }
           : {})
       };
     } catch (e) {
@@ -359,12 +362,11 @@ const HOURLY = ([cooling140, control]) => {
   return out;
 };
 
-const SET_D80 = (value) => {
-  const s = document.querySelector(`select[data-field-id="d_80"], [data-field-id="d_80"] select`);
-  if (!s) throw new Error("S10 has no d_80 select");
-  if (![...s.options].some((o) => o.value === value)) throw new Error(`d_80 offers no "${value}"`);
-  s.value = value;
-  s.dispatchEvent(new Event("change", { bubbles: true }));
+// The Engine, as a user picks it from the menu bar (2026-12-15): Monthly runs S10's "ISO 52016-1"
+const SET_ENGINE = (engine) => {
+  const item = document.querySelector(`#op-engine-menu [data-engine="${engine}"]`);
+  if (!item) throw new Error(`the Engine menu offers no "${engine}"`);
+  item.click();
 };
 
 // S03 to a test site, as a user picks it (ashrae140.cjs's PLACE): the province, then the city its list now offers
@@ -507,7 +509,7 @@ async function runCase(browser, file) {
       what
     );
   };
-  await page.evaluate(SET_D80, "ISO 52016-1");
+  await page.evaluate(SET_ENGINE, "Monthly");
   const isoMonthly = await recalc("pass", "monthly ISO");
   const hourlyOff = await recalc("off", "hourly, venting off");
   const hourlyOn = await recalc("on", "hourly, venting on");

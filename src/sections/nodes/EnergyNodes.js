@@ -38,6 +38,32 @@
     return value === "Unavailable" || value === "N/A";
   }
 
+  // The Engine (the menu bar's Engine menu, Andy 2026-12-15; docs/workplans/O4-CROSSROADS.md): one per model, it says
+  // which methods the model runs, so the methods are never mixed. Static: O3's (S10's NRC or PH Method utilisation
+  // on the degree days, the monthly ISO 52016-1 cooling of objective #134), and F280 Mode may be On (Andy: "F280
+  // under Static"); Monthly: ISO 52016-1's monthly heating; Hourly: ISO 52016-1's hourly heating. Named for what
+  // each does, never for a standard (Andy 2026-12-14). The Engine menu sets S10's d_80 and S21's F280 Mode to match;
+  // a model whose switches disagree with its engine (a file, a copy) is refused by name: its TED is Unavailable.
+  const ENGINES = {
+    Static: { methods: ["NRC 0%", "NRC 40%", "NRC 50%", "NRC 60%", "PH Method"], f280: true },
+    Monthly: { methods: ["ISO 52016-1"], f280: false },
+    Hourly: { methods: ["ISO 52016-1 Hourly"], f280: false }
+  };
+  // The engine a file's switches mean, for a file saved before the Engine (2026-12-15)
+  const engineOfMethod = (method) =>
+    Object.keys(ENGINES).find((e) => ENGINES[e].methods.includes(method)) || "Static";
+  // Why a model's switches disagree with its engine, or null
+  function engineRefusal(engine, method, f280Mode) {
+    const e = ENGINES[engine];
+    if (!e) return `the Engine reads "${engine}", not one of ${Object.keys(ENGINES).join(", ")}`;
+    if (!e.methods.includes(method)) {
+      return `the ${engine} engine runs S10's ${e.methods.join(" / ")}, and d_80 reads "${method}"`;
+    }
+    if (!e.f280 && f280Mode === "On") return "F280 Mode is On, which runs under the Static engine only";
+    return null;
+  }
+  window.TEUI.Engines = { ENGINES, engineOfMethod, engineRefusal };
+
   // S10's d_80 = "ISO 52016-1" (selectable): the monthly heating year (CoolingISO52016.heatingYear); "ISO
   // 52016-1 Hourly" (O4-VENTING Phase 5): the hourly year (heating.hourly, CoolingNodes.js), the same shape;
   // "Unavailable" where it cannot run, and while the station or its solar hours load (the review of #254: a
@@ -68,6 +94,17 @@
     // - d_122 (ventilation cooling gain) = ventilation.heatGain from VentilationNodes
     // - d_113, d_114, d_116, d_117 are in MechanicalNodes
     // - m_43 is in RenewableNodes
+
+    // The Engine (ENGINES above): per model, set from the menu bar's Engine menu
+    {
+      id: "building.engine",
+      legacyId: "engine",
+      section: "S01",
+      classification: "C",
+      label: "Engine",
+      defaultValue: "Static",
+      validate: (v) => v in ENGINES
+    },
 
     // ==== Section 04: Raw Energy Use from Utility Bills (d_27, d_28, d_30) ====
     // These are raw user inputs. The "actual" values (f_27..f_31) are computed
@@ -137,6 +174,8 @@
       id: "energy.ted.balance",
       legacyId: "m_128",
       dependencies: [
+        "building.engine",
+        "f280.mode",
         "radiantGains.utilizationMethod",
         "heating.iso52016",
         "heating.hourly",
@@ -151,6 +190,15 @@
       label: "Heating Balance, Losses less Usable Gains (Unclamped)",
       unit: "kWh/yr",
       compute: (inputs) => {
+        const refused = engineRefusal(
+          inputs["building.engine"] || "Static",
+          inputs["radiantGains.utilizationMethod"] || "NRC 40%",
+          inputs["f280.mode"] || "Off"
+        );
+        if (refused) {
+          console.warn(`[EnergyNodes] TED: ${refused}`);
+          return "Unavailable";
+        }
         const iso = isoHeating(inputs);
         if (iso !== undefined) return iso === "Unavailable" || iso === null ? iso : +iso.ted.toFixed(4);
         // i_97 + i_98 + i_103 + m_121 - i_80 (Section14.js line 1148, Excel's D127)

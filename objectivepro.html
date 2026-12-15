@@ -484,6 +484,47 @@
                 </ul>
               </div>
 
+              <!-- Engine (Andy 2026-12-15, docs/workplans/O4-CROSSROADS.md): which methods the model on screen runs,
+                   so they are never mixed; one per model. js/objective/engine-menu.mjs -->
+              <div class="dropdown">
+                <button
+                  class="op-menu-btn"
+                  id="op-menu-engine"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  aria-expanded="false"
+                >
+                  Engine
+                </button>
+                <ul class="dropdown-menu dropdown-menu-dark op-menu" id="op-engine-menu" aria-labelledby="op-menu-engine">
+                  <li><h6 class="dropdown-header" id="op-engine-model">Target model</h6></li>
+                  <li>
+                    <button class="dropdown-item op-engine-item" type="button" role="menuitemradio" data-engine="Static" title="O3's methods: heating on the degree days with S10's NRC or PH Method utilisation, cooling by the monthly balance; F280 Mode may be On">
+                      <svg class="ob-icon ob-icon-em op-engine-check" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-check" />
+                      </svg>
+                      Static
+                    </button>
+                  </li>
+                  <li>
+                    <button class="dropdown-item op-engine-item" type="button" role="menuitemradio" data-engine="Monthly" title="Heating and cooling by ISO 52016-1's monthly balances">
+                      <svg class="ob-icon ob-icon-em op-engine-check" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-check" />
+                      </svg>
+                      Monthly
+                    </button>
+                  </li>
+                  <li>
+                    <button class="dropdown-item op-engine-item" type="button" role="menuitemradio" data-engine="Hourly" title="Heating hour by hour (ISO 52016-1), with S03's thermostat; cooling by the monthly balance for now">
+                      <svg class="ob-icon ob-icon-em op-engine-check" aria-hidden="true">
+                        <use href="graphics/icons.svg#lucide-check" />
+                      </svg>
+                      Hourly
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
               <!-- View -->
               <div class="dropdown">
                 <button
@@ -826,6 +867,6 @@
     <script src="src/sections/Section20.js"></script>
     <script src="src/sections/Section21.js"></script>
     <script src="js/objective-boot.js?v=2026-12-04"></script>
-    <script type="module" src="js/objective4.mjs?v=2026-12-13a"></script>
+    <script type="module" src="js/objective4.mjs?v=2026-12-15a"></script>
   </body>
 </html>

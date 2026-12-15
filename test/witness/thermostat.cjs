@@ -84,8 +84,11 @@ async function settle(p) {
     `greyed off the hourly method (${start.title.slice(0, 50)}…)`
   );
 
+  // the Hourly engine runs S10's hourly method (the Engine menu, 2026-12-15): both models, as the menu would
   await set("d_80", "ISO 52016-1 Hourly");
+  await set("engine", "Hourly");
   await set("ref_d_80", "ISO 52016-1 Hourly");
+  await set("ref_engine", "Hourly");
   const op = await settle(p);
   check(!op.greyed && Number.isFinite(op.ted), `S10 hourly: B.1.5 open, TED ${op.ted?.toFixed(0)} kWh (operative)`);
   const air = await choose("Air");

@@ -1183,7 +1183,8 @@
 
       // Section supplementary display stamps
       const modules = window.TEUI.SectionModules || {};
-      for (const key of ["sect01", "sect03", "sect05", "sect12", "sect13", "sect16", "sect21"]) {
+      // A subset of DOMBridge.runPostStamp's: sect11 and sect19 redraw rows; sect10 sets d_80's methods (the Engine)
+      for (const key of ["sect01", "sect03", "sect05", "sect10", "sect12", "sect13", "sect16", "sect21"]) {
         if (modules[key]?.postStamp) modules[key].postStamp();
       }
 
