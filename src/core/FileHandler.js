@@ -12,8 +12,10 @@
   // Engine (the menu bar's Engine menu, 2026-12-15)
   const STORED_KEYS_WITHOUT_FIELD = ["d_21o", "engine"];
   // ... and an opaque S11 row's assembly, ca_<row> (OBJECTIVE 4.0, schema.md §10 B3: the Assembly Builder's
-  // Apply Selected), listed by Openings.addedFields
-  const isStoredKeyWithoutField = id => STORED_KEYS_WITHOUT_FIELD.includes(id) || /^ca_\w+$/.test(id);
+  // Apply Selected), and an opening row's own orientation while it is hosted, eo_<S10 row> (2026-12-15), listed by
+  // Openings.addedFields
+  const isStoredKeyWithoutField = id =>
+    STORED_KEYS_WITHOUT_FIELD.includes(id) || /^ca_\w+$/.test(id) || /^eo_\w+$/.test(id);
 
   // A "CSA F280 Review Format" row (reviewOf) sits indented under its Part 9 house: the same case with the
   // Target run as an F280 annual model (S21 F280 Mode On, BASESIMP + AIM-2, the house's foundation and AIM-2

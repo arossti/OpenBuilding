@@ -2324,6 +2324,9 @@ window.TEUI.SectionModules.sect11 = (function () {
    *   - W x H x quantity given: its S10 area;
    *   - hosted: its S10 orientation is its host's - a wall's facing, a roof's "Skylight"; a wall below
    *     grade (no facing) leaves the row's own.
+   *   - the row's own orientation is kept while a host's stands in for it (eo_<s10>, in the house CSV:
+   *     Openings.addedFields), and given back when the row has no host or one with no facing (2026-12-15,
+   *     O4-CROSSROADS: "No host" left the host's facing in S10, and the window's own was lost).
    * Its host's area nets it (TransmissionLossNodes, transmissionLoss.<row>.area).
    */
   function applyOpeningGeometry(s11) {
@@ -2334,11 +2337,20 @@ window.TEUI.SectionModules.sect11 = (function () {
     const Q = numOrBlank(getModeValue(`dq_${o.s11}`)) || 1;
     if (W && H) setModeValue(`d_${o.s10}`, String(+(W * H * Q).toFixed(4)), "user-modified");
     const host = OPENINGS.OPAQUE.find(r => String(r.s11) === String(getModeValue(`ch_${o.s11}`) || ""));
-    if (host) {
-      const prefix = window.TEUI.ReferenceToggle?.isReferenceMode() ? "ref_" : "";
-      const type = OPENINGS.typeOf(host, prefix);
-      const facing = type === "roof" ? "Skylight" : type === "walls" ? getModeValue(`cf_${host.s11}`) || (OPENINGS.isSlot(host) ? "North" : "Average") : null;
-      if (facing && getModeValue(`e_${o.s10}`) !== facing) setModeValue(`e_${o.s10}`, facing, "user-modified");
+    const prefix = window.TEUI.ReferenceToggle?.isReferenceMode() ? "ref_" : "";
+    const type = host ? OPENINGS.typeOf(host, prefix) : null;
+    const facing = type === "roof" ? "Skylight" : type === "walls" ? getModeValue(`cf_${host.s11}`) || (OPENINGS.isSlot(host) ? "North" : "Average") : null;
+    const own = getModeValue(`eo_${o.s10}`);
+    if (facing) {
+      const held = getModeValue(`e_${o.s10}`);
+      if (!own && held) setModeValue(`eo_${o.s10}`, held, "user-modified");
+      if (held !== facing) setModeValue(`e_${o.s10}`, facing, "user-modified");
+    } else if (own) {
+      setModeValue(`e_${o.s10}`, own, "user-modified");
+      setModeValue(`eo_${o.s10}`, "", "user-modified");
+      // the StateManager stamps no dropdown: show the orientation given back
+      const select = document.querySelector(`select[data-field-id="e_${o.s10}"]`);
+      if (select) select.value = own;
     }
     applyOverhang(o);
   }
