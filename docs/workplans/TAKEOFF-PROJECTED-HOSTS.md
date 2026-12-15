@@ -17,7 +17,7 @@
   no product, its assembly named in its note (ABCD's ledger, `a_curtain_wall_counts_as_window_area`: "A curtain
   wall is a WALL (class Wa …), and only the take-off reads it as glass"); OBJECTIVE reads its area as a window's
   (Andy 2026-12-05).
-- **Checks**: the 10 saved projects byte for byte; WebKit on Florence A203: the two dropdowns, a product picked
+- **Checks**: the 10 saved projects byte for byte; WebKit on the Huntsville MURB A203: the two dropdowns, a product picked
   then a wall assembly (the product cleared), the status and sidebar, an unknown assembly shown, the export.
 
 ### Status as of 2026-12-12 (the schedule's curtain walls, merged #236)
@@ -32,10 +32,10 @@
   reads a face-filling one as its face. A window traced with a curtain-wall preset keeps its own where its row says
   another, or a product: written as traced and counted in one warning per tag. A curtain wall the assembly library
   lacks stays shown, "(not in the Assembly Builder's library)", and is warned at the top of the file.
-- **Checks**: the 10 saved projects byte for byte; node on Florence: the plans' W2 a curtain wall (zone rows and
+- **Checks**: the 10 saved projects byte for byte; node on the Huntsville MURB: the plans' W2 a curtain wall (zone rows and
   the West matrix entry noted, no product), the elevations' W2 tag-wide (12 openings), two W2 traced as another
   curtain wall under a product row and under another preset row (one warning each), a plan window across the whole
-  West face (`fills = "face"`, width 19169 mm = its face in the list, no face-end warning); WebKit on Florence A203:
+  West face (`fills = "face"`, width 19169 mm = its face in the list, no face-end warning); WebKit on the Huntsville MURB A203:
   the two groups (9 windows, 2 curtain walls), the pick stored as `preset`, the status and sidebar, an unknown
   curtain wall shown, the export warned.
 
@@ -52,10 +52,10 @@
   an `[assemblies]` row.
 - **Checks**: the 10 saved projects' descriptions byte for byte; node: the plans' W1 / W2 with products (both
   written, their `[assemblies]` rows with the library's names), both kept (the elevation's numbers, the schedule's
-  product), a product the library lacks (said; in node without the library, written unsaid); WebKit on Florence
+  product), a product the library lacks (said; in node without the library, written unsaid); WebKit on the Huntsville MURB
   A203: the dropdown's 9 windows, the pick stored and said, the sidebar, an unknown product shown, the export.
 - **Every window of its tag** (Andy 2026-12-12: "yes, apply it to every window of the tag"): an elevation's window
-  takes its tag's product by its label less the storey in brackets ("W1 (L2)" is W1). Florence with a schedule row
+  takes its tag's product by its label less the storey in brackets ("W1 (L2)" is W1). The Huntsville MURB with a schedule row
   for W2 alone: all 12 W2 take it, written on 5 entries and rows; "W2 size, louvre / mech grille", a label that is
   not its tag, takes none.
 
@@ -74,10 +74,10 @@
   identical in all 10; every S11 row keeps its count; w, h and head land on the whole mm (half a mm at most). Two
   more: Christin's one window whose head stood 1.5 mm over its storey's top now stands at the top, 1 mm shorter (the
   description's rule); a row's head is its windows' most common one, so Christin's East curtain-wall row reads 0.232
-  for 0.228 (the same five windows). After Trust: Florence h_10 / k_10 67.8 / 35.8 → 67.7 / 35.8 (S11's opening
+  for 0.228 (the same five windows). After Trust: the Huntsville MURB h_10 / k_10 67.8 / 35.8 → 67.7 / 35.8 (S11's opening
   area 419.653 → 419.568 m²), Christin 67.8 / 30.4 unchanged, Greystone 74.6 / 89.1 unchanged; no page errors.
   `src/` untouched.
-- **Plan windows in OBJECTIVE** (Florence's West face, node): both kept: S11's West rows as traced, 9 `both` + 3
+- **Plan windows in OBJECTIVE** (the Huntsville MURB's West face, node): both kept: S11's West rows as traced, 9 `both` + 3
   `elevation`, no double count; A402's West openings hidden and W1 / W2 placed on A203 and A204: 9 windows in S11
   (W2 × 6, W1 × 3, head 0.67), the ground storey's three gone with their elevation; one 30 mm off: neither of the
   pair read on storeys 2 and 3, both named. A402's grid taken away: its 73 openings read from their rectangles,
@@ -92,13 +92,13 @@
   resolved and matched them; `toDescription` returns it as `openings`, with `notWritten` (each opening a resolver
   refused: its `id@page`, what, why, in the warning's words) and `disputes`; `openingsOnWalls(project)` is the
   entry point OBJECTIVE will call (3b). The list is taken before the writer groups storeys into a typical plan and
-  sills into a matrix row, so each storey keeps its own reading: Florence's West W1 / W2 on L4 read sill 609 mm
+  sills into a matrix row, so each storey keeps its own reading: the Huntsville MURB's West W1 / W2 on L4 read sill 609 mm
   on A402, 610 mm from the schedule (one opening within 2 mm, one row in the description, two readings in the list).
 - **Checks** (node): the 10 saved projects' descriptions byte for byte against main (3091f9c); 2c's five West-face
   cases unchanged; in the list, both kept: 9 `both` + 3 `elevation` (the ground storey's, which no plan shows), the
   same cells; 30 mm off: the 2 disputed absent, in `disputes`; ruled plan: 2 `plan` entries at 9285, ruled
   `plan`; ruled elevation: the same cells, 2 ruled `elevation`. Every entry's lengths whole mm in all 7 projects
-  that describe (149 Florence, 175 / 171 Christin, 66 Greystone), each count the description's "N OPENING(S)".
+  that describe (149 Huntsville MURB, 175 / 171 Christin, 66 Greystone), each count the description's "N OPENING(S)".
   `notWritten` forced three ways (a tag with no row: 1; a host facing "Up": 12; a frame without level lines: 12).
 - **Open**: nothing before 3b: §7 Q5–Q7 answered by inference from ABCD's rulings ledger (Andy 2026-12-12).
 
@@ -122,7 +122,7 @@
   is. The ruling is kept on the plan window (`win.ruled`), cleared by a retyped tag; unruled (Escape), neither is
   written, said at the top of the file. Reading §4.3's "centres within 2 quanta" as the test of agreement, and
   overlap as the test of one opening, keeps a window traced 30 mm off from being written twice.
-- **Checks**: node on Florence's West face (`west.mjs`): its A402 windows hidden, W1 / W2 placed on A203 and A204
+- **Checks**: node on the Huntsville MURB's West face (`west.mjs`): its A402 windows hidden, W1 / W2 placed on A203 and A204
   from a typed schedule write the elevation's cells exactly; both kept: byte for byte; one 30 mm off: a dispute on
   storeys 2 and 3, neither written; ruled plan: the plan's written; ruled elevation: byte for byte. WebKit
   (`arb.cjs`): the dialogue, "The plan is right", the download with the plan's W2 at 9285 mm, the ruling in the
@@ -140,7 +140,7 @@
   window in the sidebar's "Windows on the plan" shows its row (height, sill) or why it cannot be written:
   untagged, not in the schedule, its row incomplete, or its jambs more than 2 mm off the row's width (said, not
   refused). The description still names plan windows only; 2c writes them.
-- **Checks**: WebKit on Florence A203 (page 12): W3 (1681 × 1524, sill 610) and W4 typed; "abc" refused as a sill;
+- **Checks**: WebKit on the Huntsville MURB A203 (page 12): W3 (1681 × 1524, sill 610) and W4 typed; "abc" refused as a sill;
   a second W3 refused; windows W3 (on its width: ✓ "1524 high, sill 610 mm"), W4 (836 mm wider: said) and W9 (not
   in the schedule: said, and listed); Imperial shows 5'-6 1/8", 5'-0", 2'-0"; W4's row deleted → W4 listed; the
   schedule kept in the project's JSON.
@@ -156,7 +156,7 @@
   it along its edge; ⌘Z undoes each step. The description names them, not written yet (2b, 2c). Also: ⌘Z / ⇧⌘Z
   on a polygon now reach the project store (an undone change had stayed in the description and the saved project
   until the page was next saved).
-- **Checks**: WebKit on Florence A203: two windows placed on the floor's south edge (1681 mm, on the drawing's
+- **Checks**: WebKit on the Huntsville MURB A203: two windows placed on the floor's south edge (1681 mm, on the drawing's
   jamb lines), tagged by the box and retyped in the list (W3 → F1.A), one untagged and said, Escape after one jamb,
   a node stretched to 3342 mm, ⌘Z back to 1681 and ⇧⌘Z to 3342 in the store, the description naming both.
 
@@ -166,9 +166,9 @@ _"the 'wall area' per level OBJECTIVE consumes must include its floor, the area 
 considers a 'ONE ZONE' model and so the wall that may consist of multiple stories, must be contiguous (with
 projected or overhanging floors notwithstanding, literally) - so no horizontal gaps between levels for tehse
 walls"_. Each face is counted its storey's whole height, level to level, whatever its zone's step
-(`facesBehind`, branch `Objective-walls-contiguous`). Florence, against main before #225: North 620.86, East
+(`facesBehind`, branch `Objective-walls-contiguous`). The Huntsville MURB, against main before #225: North 620.86, East
 366.82, South 620.86 unchanged; West 332.31 → 366.82 m² (the 0.6 m band the West host had clipped under the
-raised zone). Christin: unchanged. Hosts and frames read the same walls. Open: a zone stepped DOWN (Florence's
+raised zone). Christin: unchanged. Hosts and frames read the same walls. Open: a zone stepped DOWN (the Huntsville MURB's
 lower lobby, −1.4 m) still counts its storey's height from the storey's level; the band below it is mostly below
 grade (S11 `d_94`, basement walls?), for Andy to rule.
 
@@ -182,17 +182,17 @@ grade (S11 `d_94`, basement walls?), for Andy to rule.
   without the floors' Levels, is named and not read; a frame's opening without a level line, or whose sill is in
   no storey, likewise. A host's opening whose sill is in no storey keeps its head from the host's top edge, said.
 - **What moves** (Trust into OBJECTIVE's default case, main → branch):
-  - Florence's walls: North 620.86 → 617.30, East 366.82 → 355.32, South 620.86 → 617.30, West 332.31 → 355.32
+  - The Huntsville MURB's walls: North 620.86 → 617.30, East 366.82 → 355.32, South 620.86 → 617.30, West 332.31 → 355.32
     m². The zone raised 0.6 m on L1 had been counted at the full storey height (N, E, S), and the West host,
     drawn from that zone's floor, clipped the other L1 zones' west faces by 0.6 m.
   - Christin's walls: unchanged.
-  - `eh_`: Florence's L1 window 6.68 m (below the four-storey host's top) → 0.67 m (below its storey's top).
+  - `eh_`: the Huntsville MURB's L1 window 6.68 m (below the four-storey host's top) → 0.67 m (below its storey's top).
     Christin had no `eh_` (its rows were grouped by size only); its heads now agree storey by storey, so its rows
-    keep them: 0.65 and 0.75 m. Florence's window rows 39 → 19, Christin's 21 → 27.
-  - `h_10` / `k_10` after Trust: Florence 67.7 / 35.8 on both, Christin 67.8 / 30.4 on both (the import clears
+    keep them: 0.65 and 0.75 m. The Huntsville MURB's window rows 39 → 19, Christin's 21 → 27.
+  - `h_10` / `k_10` after Trust: the Huntsville MURB 67.7 / 35.8 on both, Christin 67.8 / 30.4 on both (the import clears
     `ed_`, so `eh_` counts only once a depth is typed). The case studies: parity ALL MATCH (no `src/` change).
 - **Frames and hosts agree**: hosts retagged as frames 1 m loose, with level lines at their datum, read the same
-  walls, rows and heads as the hosts on nine of ten files; on the oldest Florence copy (no stepped lobby) the
+  walls, rows and heads as the hosts on nine of ten files; on the oldest Huntsville MURB copy (no stepped lobby) the
   lobby's eight windows, their sills in no storey, are refused by name through a frame and kept through a host.
 
 - **What landed in 1c**: the tag View frame (elevation), `elevation_view`: a facing and a Preset, no area (the
@@ -202,10 +202,10 @@ grade (S11 `d_94`, basement walls?), for Andy to rule.
   none is refused by name, and a host whose edge stands more than 2 quanta off its Level by the line is said
   (§3.5). Only a host is held to the plan (#219). `isView` (description-export) is the one test of a view.
   OBJECTIVE names a frame in its import report and does not read it (Phase 1d).
-- **Checks**: every saved project (Florence's levels-on-the-lattice file and four scratch copies, Christin's five)
+- **Checks**: every saved project (the Huntsville MURB's levels-on-the-lattice file and four scratch copies, Christin's five)
   writes byte for byte as main; with level lines drawn at each host's datum, byte for byte; with every host
   retagged as a frame on its own outline, byte for byte less the #219 warnings. Frames drawn 1 m loose move three
-  of Florence's A401 openings and four matrix columns by 1 mm: the wider North frame takes in grid line 9, which
+  of the Huntsville MURB's A401 openings and four matrix columns by 1 mm: the wider North frame takes in grid line 9, which
   the East host's overlap had kept out of its fit. Christin with loose frames: byte for byte less #219.
 - **What landed in 1b**: `js/projected-faces.mjs` (pure): for each traced host with a facing, the zone faces of
   that facing within its span, each from its zone's floor to its storey's top, solid where no face stands further
@@ -218,7 +218,7 @@ grade (S11 `d_94`, basement walls?), for Andy to rule.
 - **What landed in 1a**: `js/shared/level-lines.mjs` (the storeys, the check, the elevation's level; pure);
   `js/grid-tool.mjs` (the `lvl` family: pulled from an elevation's top and bottom margins, named by storey in its
   card, drawn green or red); `js/app.mjs` (the arbitration dialogue, `#to-levels`, and the retype). The description
-  and OBJECTIVE's import ignore level lines (checked byte for byte on Florence).
+  and OBJECTIVE's import ignore level lines (checked byte for byte on the Huntsville MURB).
 - **Rulings (Andy 2026-12-11)**: "yes to all four" (§7), with the arbitration rule (§3.2) and Q4 amended to it.
 - **Why now**: Andy 2026-12-11: a plan extruded by its storeys' levels is the wall, in Take Off as in ABCD, and
   windows map onto it by projective geometry, from exact floor levels and grid references. The traced host wall
@@ -241,7 +241,7 @@ grade (S11 `d_94`, basement walls?), for Andy to rule.
 ### What it is NOT
 
 - No change to ABCD's reader: the description writes the same zones, `[[openings]]` matrix and zone rows.
-- Not reading a window schedule off the PDF (fragile on vector sheets, impossible on raster ones like Florence's
+- Not reading a window schedule off the PDF (fragile on vector sheets, impossible on raster ones like the Huntsville MURB's
   elevations). The schedule is typed.
 - Not redrawing existing projects. A traced host keeps working (§3.5). Christin's hosts stay as they are until its
   OBJECTIVE case moves onto the take-off (Andy 2026-12-11).
@@ -260,7 +260,7 @@ stepped-down zone's band below its storey's level.
    and never redraws it.
 2. Remove the hand-traced host's precision: one level line snapped to the drawn line replaces four edges.
 3. Openings on faces no elevation shows, placed from the plan with schedule heights, said and never assumed.
-4. Same answers: Florence and Christin write the same description, less the #219 warnings, and OBJECTIVE reads the
+4. Same answers: the Huntsville MURB and Christin write the same description, less the #219 warnings, and OBJECTIVE reads the
    same wall areas.
 
 ## 2. What the traced host does today
@@ -310,7 +310,7 @@ disagreeing point at the sheet's scale. The user rules: **the storeys are right*
 architect drew it, its ruling kept on it), **the elevation is right** (the storey's level is retyped from the sheet
 on every floor, roof plan and host that carries it, refused if it would pass a neighbouring storey), or **remove the
 line**. Unruled, the line stays red, and a later phase does not use it. A sheet of several views is split where the
-levels stop falling down the page (two elevations stacked, as Florence's A401).
+levels stop falling down the page (two elevations stacked, as the Huntsville MURB's A401).
 
 ### 3.3 The projected faces
 
@@ -389,19 +389,19 @@ rows. No new key.
 
 ## 6. Checks (witnesses)
 
-- Florence, the "walls to the plan…" file: with its hosts read as frames and a level line on A401 and A402, the
+- The Huntsville MURB, the "walls to the plan…" file: with its hosts read as frames and a level line on A401 and A402, the
   description is byte for byte today's, and OBJECTIVE's walls by facing are unchanged.
-- Florence, the earlier file (hosts 500 mm past the end grids, up to the parapet): the same description as the
+- The Huntsville MURB, the earlier file (hosts 500 mm past the end grids, up to the parapet): the same description as the
   "walls to the plan" file, less the #219 warnings.
 - Christin (A200–A204, courts on A203 and A204): the same openings, positions within 1 mm; OBJECTIVE's walls by
   facing unchanged; `eh_` tabulated before and after (§3.6).
-- Phase 2: a Florence face with its elevation hidden, its windows placed from A202–A204 and a typed schedule, writes
+- Phase 2: a Huntsville MURB face with its elevation hidden, its windows placed from A202–A204 and a typed schedule, writes
   the same openings as the elevation does.
 - Phase 3a: the 10 saved projects write their descriptions byte for byte against main; `west.mjs`'s five cases
   (hidden, both kept, 30 mm off, ruled plan, ruled elevation) as in 2c.
-- Phase 3b: OBJECTIVE's S11 window and door rows, its `d_` walls and `eh_` heads, and h_10 / k_10, for Florence,
+- Phase 3b: OBJECTIVE's S11 window and door rows, its `d_` walls and `eh_` heads, and h_10 / k_10, for the Huntsville MURB,
   Christin and Greystone (Christin-style), tabulated before and after: the same but for Q5's rounding, each
-  difference named. Florence with A402's West windows hidden and W1 / W2 on A203 and A204 from the schedule: the
+  difference named. The Huntsville MURB with A402's West windows hidden and W1 / W2 on A203 and A204 from the schedule: the
   same S11 rows as with A402. A dispute left unruled: neither read, both named in the import's preview.
 
 ## 7. Questions for Andy

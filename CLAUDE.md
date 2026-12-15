@@ -174,7 +174,7 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
 - `js/wall-snap.mjs` — Take Off, Eh!'s polyline vertices for interior walls: drawn on centrelines, ortho by default
   (Shift releases), snapped to the sheet's grid, other runs' centrelines, the sheet's wall centres, else the quantum
   from line 1/A. The description writes each run in the `runs` of the zone whose floor holds its midpoint (Andy
-  2026-12-11, Florence): `{ name = "i{floor}_n", kind, points, note }`, a `[kinds.<k>]` per traced type (its label
+  2026-12-11, the Huntsville MURB): `{ name = "i{floor}_n", kind, points, note }`, a `[kinds.<k>]` per traced type (its label
   less its count), every kind `use = "partition"` and undressed for now: a partition cuts no zone (demising later).
 - `js/door-plan.mjs` — Take Off, Eh!'s doors in interior runs (`plan_door`): the door tool on a run takes the hinge,
   then a point in the quarter it swings into; drawn as a leaf at 90° and a quarter arc; its nodes stretch it along the
