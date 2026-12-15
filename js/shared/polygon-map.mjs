@@ -1,16 +1,16 @@
 // polygon-map.mjs
-// Shared bridge logic between TakeOffEh polygons and BEAMweb PROJECT
+// Shared bridge logic between Take Off, Eh!'s polygons and OBJECTIVE's
 // dimensions. Pure data + pure functions — no DOM, no I/O — so both
 // sides can consume without tangling dependencies.
 //
 // Consumers:
-//   - BEAMweb's pdf-bridge-import.mjs uses `computeAllDimensions` to run
-//     the full aggregation when the user clicks "Import from TakeOffEh".
+//   - OBJECTIVE's js/objective/pdf-bridge-import.mjs uses `computeAllDimensions`
+//     to run the full aggregation when the user Trusts a take-off.
 //   - Future inline fidelity badges (spec §5.2) call `aggregateOne` for a
 //     single dim so the badge can describe what fed it.
 //
-// Design ref: docs/workplans/PDF-BEAMweb-BRIDGE.md §3.2 (taxonomy),
-// §4 (dimension mapping), §6.3 (Phase 4b.2 scope).
+// The bridge's original design note was retired (2026-12-15); the mapping
+// table below is the record.
 
 // ── Dimension mapping table ──────────────────────────────
 // targetDim + targetDimExtras: one source can feed multiple dims

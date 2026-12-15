@@ -5,9 +5,9 @@
  * (schema/schema.md §9). Live: S01 Key Values, S02 PROJECT,
  * S17 Dependency Graph, S23 Glossary; the rest arrive in the port (P2: S11,
  * S12; P3: the others). The S01 heads-up display rides the masthead on every
- * section. The BEAM calculator's tabs are gone (Andy 2026-11-25: no legacy).
+ * section. The old calculator's tabs are gone (Andy 2026-11-25: no legacy).
  *
- * Code names: js/objective/, app-objective, the op-* IDs, window.O4 (renamed from BEAM's, 2026-12-04).
+ * Code names: js/objective/, app-objective, the op-* IDs, window.O4 (renamed 2026-12-04).
  */
 
 import { GLOSSARY } from "./objective/reference-data.mjs";

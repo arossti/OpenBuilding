@@ -93,7 +93,7 @@ export var DOOR_EDGE = "#ff8c42";
 export var DOOR_FILL = "rgba(255, 140, 66, 0.10)";
 // Polyline — red, no fill. Used for linear features (interior walls,
 // interior footings) whose length × a PROJECT-level param gives an area
-// or volume. See PDF-BEAMweb-BRIDGE.md §3.1 / §3.2.
+// or volume (js/shared/polygon-map.mjs).
 export var POLYLINE_EDGE = "#e63946";
 // A stair hole (the Stair tool): the rectangle a stair must fit in, ABCD's to fill
 export var STAIR_EDGE = "#b388ff";

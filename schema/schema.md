@@ -6,8 +6,8 @@
 > document for V4"_); that schema is in git history. Moved here from andy-rnd `docs/OBJECTIVE-V4.md` (andy-rnd keeps
 > a pointer) by way of `docs/workplans/`. Sections 3, 4, 7 and 8 are the andy-rnd plan as written; 0, 5, 6 and 9 are new.
 >
-> The rest of `schema/` is the BEAM material catalogue `database.html` reads: BfCA's data, kept in the repo for local
-> use and never deployed (Andy: _"We may use some of the BfCA database later but we'd need permission first."_).
+> The rest of `schema/` is `materials.json` (the Builders' list) and the build scripts. The earlier material catalogue
+> and its Database page were removed (Andy 2026-12-08, #156); they are in git history.
 
 > Andy 2026-11-25: _"V3 is the upgrade with F280. V4 is the bridge to dynamic hourly analysis and ABCD integration
 > and ASHRAE 140 compliance."_ and _"My preference is in V4.0, not to offer the complex support of non-oriented walls
@@ -458,7 +458,8 @@ value typed within a second of a reload lost.
 - **The CSS audit also renames the code names** (`js/beam/` → `js/objective/`, `app-beamweb` →
   `app-objective`, the `beam-*` IDs).
 - **The BfCA data stays in the repo** (`docs/csv files from BEAM/`, `docs/beam-samples/`, `schema/materials/`,
-  `database.html`) until Andy has asked BfCA whether we may a) use it or b) trash it.
+  `database.html`) until Andy has asked BfCA whether we may a) use it or b) trash it. (Removed 2026-12-15, #156, on
+  Andy's ruling of 2026-12-08.)
 - **No material editing in the web Material Builder for now** (_"it must be right or users will contribute to
   slop-ifying their own ABCD installation"_).
 
@@ -1512,7 +1513,7 @@ window rows cleared first. A sheet with no confirmed facing is listed in Trust +
 emissions, etc. That will need to get properly ported at some point - and should show reference mode when
 reference model is toggled."*): the Cooling / Show Emissions / Energy Balance views, the Reference model's flows,
 and dark-legible labels; this page has no Target / Reference toggle yet (V3's ReferenceToggle). Serve:
-`python3 schema/scripts/nocache-serve.py 8796` (`npm run stage:data` only for the local Database).
+`python3 schema/scripts/nocache-serve.py 8796`.
 
 ## 1. Goals
 

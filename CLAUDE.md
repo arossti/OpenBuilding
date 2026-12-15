@@ -6,8 +6,8 @@
 ## Project Purpose
 
 Browser-native tools by OpenBuilding.ca: **OBJECTIVE 4.0** (the targeted energy use intensity tool, the PC form of
-OBJECTIVE Pro), **Take Off, Eh!** (area and volume takeoff from drawings), the material **Database**, and the
-**Builders** published from ABCD.EARTH. One design system, one dependency manifest, deployed to GitHub Pages.
+OBJECTIVE Pro), **Take Off, Eh!** (area and volume takeoff from drawings), and the **Builders** published from
+ABCD.EARTH. One design system, one dependency manifest, deployed to GitHub Pages.
 
 **Scope: Canada.** US codes only where a Canadian standard references them (e.g. ASHRAE 140 for NECB, CSA F280).
 
@@ -47,7 +47,6 @@ The workflow stages a clean `_site/` (HTML, CSS, `js/`, `graphics/`, `lib/`, `bu
 | `/f280-summary.html` | `f280-summary.html` | OBJECTIVE's F280 calculation summary sheet: opened from S21 in its own tab, printed by the browser         |
 | `/takeoffeh.html`    | `takeoffeh.html`    | Take Off, Eh! — area + volume takeoff from drawings                                                        |
 | `/obcmatrix.html`    | `obcmatrix.html`    | The OBC Matrix: V3's (`src/obc/`) in OBJECTIVE 4.0's shell and dark styling (§8i)                          |
-| (local only)         | `database.html`     | The BEAM material catalogue viewer (821 records, BfCA data): kept in the repo, never deployed              |
 | `/builders/*.html`   | `builders/`         | Material, Section, Opening and Assembly Builders (published from ABCD.EARTH)                               |
 | `/dependencies.html` | `dependencies.html` | Dev dependency manifest (not nav-linked)                                                                   |
 
@@ -57,7 +56,7 @@ The workflow stages a clean `_site/` (HTML, CSS, `js/`, `graphics/`, `lib/`, `bu
 OBJECTIVE, `app-deps`, `app-f280sheet`; the OBC Matrix is `app-objective app-obc`) under `§N  APP: name`
 banners, in the order its file map lists; §6 holds the controls more than one page draws. `builders/tokens.css`
 (published from ABCD.EARTH) is the one set of design tokens shared with the Builders (cyan on the web). No per-app
-`.css` files, but one: `database.css`, the never-deployed Database's (`app-database`). The consolidation run is
+`.css` files. The consolidation run is
 `docs/workplans/CSS-CONSOLIDATION.md`; `test/witness/css-guard.cjs` proves a change looks the same.
 
 Take Off's sidebar panels write no inline styles: their kinds take the canvas's colours through CSS variables
@@ -76,7 +75,7 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
 
 ### JS — ES modules, no build
 
-- `js/*.mjs` — Take Off, Eh! core + per-page entries (`app.mjs`, `objective4.mjs` = OBJECTIVE's router, `database.mjs`, …)
+- `js/*.mjs` — Take Off, Eh! core + per-page entries (`app.mjs`, `objective4.mjs` = OBJECTIVE's router, …)
 - `js/dxf-export.mjs` — Take Off, Eh!'s Export DXF (toolbar): the page on screen at its scale (inches for a sheet
   measured in feet, else mm), sorted onto layers (WALLS, LINES-\*, DASHES, TEXT, HATCH, SOLID, POCHE-/FILL- per fill
   colour, MASK-WHITE, SHEET) for ABCD's DXF-IN. Reads outlined-stroke plots (no strokes, only fills) back into
@@ -324,13 +323,9 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
 - `js/shared/*.mjs` — cross-page utilities (`state-manager.mjs`, `indexed-db-store.mjs`, …)
 - Global namespace: `window.O4.*` (to become OBJECTIVE's `window.TEUI.*` in the port).
 
-### Data — the material catalogue
+### Data — the materials
 
-- `schema/materials/*.json` (8 files, 821 records, one per 2-digit material group) + `index.json` (picker catalogue)
-- `schema/material.schema.json` — Draft 2020-12 validator; `schema/scripts/validate.mjs` after any schema change
-- `schema/lookups/*.json` — enum + inference tables
-- Runtime: staged into `data/schema/` (Pages workflow, or `npm run stage:data` locally).
-
-The catalogue, `docs/csv files from BEAM/` (the BEAM workbook's tab exports) and `docs/beam-samples/` are BfCA's
-data: kept in the repo, **never deployed** (Andy 2026-11-25: _"We may use some of the BfCA database later but we'd need
-permission first."_). The site's materials are the Material Builder's, published from ABCD.EARTH.
+The site's materials are the Material Builder's, published from ABCD.EARTH (`builders/`); `schema/materials.json` is
+the Builders' own list. The earlier material catalogue, its Database page and the workbook exports it came from were
+removed from the repo (Andy 2026-12-08; #156): they are in git history. `npm run stage:data` stages Take Off's sample
+PDF into the gitignored `data/`.

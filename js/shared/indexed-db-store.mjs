@@ -1,25 +1,17 @@
 // indexed-db-store.mjs
-// Shared IndexedDB persistence for cross-tab workflows. TakeOffEh writes
-// projects + PDF blobs; BEAMweb reads them to flow polygon takeoffs into
-// PROJECT dimensions. EPD-Parser writes pending material-record changes;
-// the Database viewer reads them and applies Trust / Trust + Verify decisions.
+// Shared IndexedDB persistence for cross-tab workflows. Take Off, Eh! writes
+// projects + PDF blobs; OBJECTIVE's Trust (js/objective/pdf-bridge-import.mjs)
+// reads them to bring a take-off's areas and openings into the model on screen.
 // One origin = one database; both apps open the same instance and see the same records.
 //
-// Four object stores:
+// Two object stores:
 //   - parser-projects: { uuid, pdfFileName, pdfPageCount, projectJson, updatedAt }
-//       Full TakeOffEh ProjectStore JSON, indexed by uuid.
+//       Full Take Off ProjectStore JSON, indexed by uuid.
 //   - parser-pdfs:     { uuid, blob }
 //       The original PDF bytes so a returning user doesn't re-drop the file.
-//   - epd-pending-changes: { source_file, state, candidate_record, audit_meta, ... }
-//       EPD-Parser candidate records keyed by EPD source filename. state is
-//       "draft" (still being edited) or "captured" (ready for Trust). The DB
-//       viewer queries state == "captured".
-//   - epd-committed-patches: { id, record, index_entry, commit_type, source_file,
-//                              committed_at, audit_meta }
-//       Records that were Trust-committed. The Database viewer merges these
-//       into state.indexEntries on boot so committed entries are searchable
-//       across reloads. Cleared after a future apply-patch step writes them
-//       to schema/materials/*.json on disk (Database.md §7).
+// A browser that opened the site before 2026-12-15 also holds two EPD stores
+// (epd-pending-changes, epd-committed-patches), the deleted EPD-Parser's and
+// Database page's: nothing reads them, and DB_VERSION stays 3, so no upgrade runs.
 //
 // All calls are Promises. Errors bubble; callers handle (typically by falling
 // back to cold-start behaviour — IndexedDB isn't load-bearing for the happy
@@ -33,8 +25,6 @@ const LEGACY_DB_NAME = ["bfca", "openbuilding"].join("-");
 const DB_VERSION = 3;
 const STORE_PROJECTS = "parser-projects";
 const STORE_PDFS = "parser-pdfs";
-const STORE_EPD_PENDING = "epd-pending-changes";
-const STORE_EPD_COMMITTED = "epd-committed-patches";
 
 let _dbPromise = null;
 
@@ -53,16 +43,6 @@ function openDB() {
       }
       if (!db.objectStoreNames.contains(STORE_PDFS)) {
         db.createObjectStore(STORE_PDFS, { keyPath: "uuid" });
-      }
-      if (!db.objectStoreNames.contains(STORE_EPD_PENDING)) {
-        // Keyed by EPD source filename — re-dropping the same file updates
-        // the existing draft rather than spawning a duplicate.
-        db.createObjectStore(STORE_EPD_PENDING, { keyPath: "source_file" });
-      }
-      if (!db.objectStoreNames.contains(STORE_EPD_COMMITTED)) {
-        // Keyed by record id (so refresh-type patches replace the previous
-        // commit on the same record without piling up).
-        db.createObjectStore(STORE_EPD_COMMITTED, { keyPath: "id" });
       }
     };
     req.onsuccess = () => migrateLegacy(req.result).then(() => resolve(req.result), reject);
@@ -146,80 +126,6 @@ export async function getPdfBytes(uuid) {
   const s = await store(STORE_PDFS, "readonly");
   const rec = await awaitReq(s.get(uuid));
   return rec ? rec.blob : null;
-}
-
-/* ── EPD-Parser pending-changes API ──────────────────────────────────
-   Cross-tab queue feeding the Database viewer. Producer: EPD-Parser
-   (auto-saves drafts; Capture promotes draft → captured). Consumer:
-   Database viewer (Trust / Trust + Verify on captured rows). */
-
-export async function putPending(record) {
-  if (!record || !record.source_file) {
-    throw new Error("putPending: record.source_file required");
-  }
-  record.updated_at = new Date().toISOString();
-  if (!record.created_at) record.created_at = record.updated_at;
-  const s = await store(STORE_EPD_PENDING, "readwrite");
-  await awaitReq(s.put(record));
-  return record;
-}
-
-export async function getPending(sourceFile) {
-  const s = await store(STORE_EPD_PENDING, "readonly");
-  return awaitReq(s.get(sourceFile));
-}
-
-export async function listPending(filter) {
-  const s = await store(STORE_EPD_PENDING, "readonly");
-  const all = (await awaitReq(s.getAll())) || [];
-  const filtered = filter ? all.filter(filter) : all;
-  filtered.sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""));
-  return filtered;
-}
-
-export async function listCapturedPending() {
-  return listPending((r) => r.state === "captured");
-}
-
-export async function deletePending(sourceFile) {
-  const s = await store(STORE_EPD_PENDING, "readwrite");
-  await awaitReq(s.delete(sourceFile));
-}
-
-/* ── EPD committed-patches API ───────────────────────────────────────
-   Durable record of Trust-committed candidates so the Database viewer
-   can re-merge them into the in-memory catalogue on every boot. Cleared
-   after the team runs apply-patch.mjs against schema/materials/*.json
-   in the normal git workflow. */
-
-export async function putCommittedPatch(record) {
-  if (!record || !record.id) throw new Error("putCommittedPatch: record.id required");
-  if (!record.committed_at) record.committed_at = new Date().toISOString();
-  const s = await store(STORE_EPD_COMMITTED, "readwrite");
-  await awaitReq(s.put(record));
-  return record;
-}
-
-export async function listCommittedPatches() {
-  const s = await store(STORE_EPD_COMMITTED, "readonly");
-  const all = (await awaitReq(s.getAll())) || [];
-  all.sort((a, b) => (b.committed_at || "").localeCompare(a.committed_at || ""));
-  return all;
-}
-
-export async function getCommittedPatch(id) {
-  const s = await store(STORE_EPD_COMMITTED, "readonly");
-  return awaitReq(s.get(id));
-}
-
-export async function deleteCommittedPatch(id) {
-  const s = await store(STORE_EPD_COMMITTED, "readwrite");
-  await awaitReq(s.delete(id));
-}
-
-export async function clearCommittedPatches() {
-  const s = await store(STORE_EPD_COMMITTED, "readwrite");
-  await awaitReq(s.clear());
 }
 
 export function generateUUID() {

@@ -68,7 +68,7 @@ OpenBuilding/
 │   ├── objective-boot.js            OBJECTIVE's start-up
 │   ├── objective-builders.mjs       The Builders inside OBJECTIVE
 │   ├── f280-summary.mjs             Draws the F280 sheet
-│   ├── beam/                        OBJECTIVE's modules (folder name kept until the rename)
+│   ├── objective/                   OBJECTIVE's modules
 │   │   ├── pdf-bridge-import.mjs    Trust / Trust + Verify from Take Off, Eh!
 │   │   └── reference-data.mjs       S23 Glossary
 │   ├── app.mjs                      Take Off, Eh! entry

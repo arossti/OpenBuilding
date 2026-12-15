@@ -269,7 +269,7 @@
        *           markup: the same, matched against the page's HTML (Bootstrap's data-bs-*).
        */
 
-      const USED_BY_APPS = ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Builders", "Deps", "Database"];
+      const USED_BY_APPS = ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Builders", "Deps"];
 
       const MANIFEST = [
         {
@@ -462,13 +462,13 @@
           path: "obstyles.css",
           purpose:
             "Every deployed page's styles in one file, scoped by html class: app-objective (OBJECTIVE), app-f280sheet, app-takeoffeh, app-deps, under §N APP: banners; §6 the controls they share.",
-          usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Deps", "Database"]
+          usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Deps"]
         },
         {
           path: "builders/tokens.css",
           purpose:
             "THE design tokens (--ob-*), published from ABCD.EARTH: obstyles.css @imports it; each Builder carries its own copy inline.",
-          usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Deps", "Database"]
+          usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Deps"]
         },
         {
           path: "js/shared/state-manager.mjs",
@@ -479,12 +479,12 @@
         {
           path: "js/shared/html-utils.mjs",
           purpose: "esc() — HTML escaping.",
-          usedBy: ["OBJECTIVE", "Database"]
+          usedBy: ["OBJECTIVE"]
         },
         {
           path: "js/shared/indexed-db-store.mjs",
           purpose: "IndexedDB wrapper: Take Off, Eh! saves projects to it, OBJECTIVE reads them back.",
-          usedBy: ["OBJECTIVE", "Take Off, Eh!", "Database"]
+          usedBy: ["OBJECTIVE", "Take Off, Eh!"]
         },
         {
           path: "js/shared/polygon-map.mjs",
@@ -509,7 +509,7 @@
           path: "graphics/icons.svg",
           purpose:
             "The icon sprite: Lucide icons (ISC, vendored in graphics/icons/lucide/), GitHub's mark from Octicons (MIT, graphics/icons/brand/) and ABCD.EARTH's own Architecture glyphs (graphics/icons/abcd/), built by npm run icons from graphics/icons/icons.json.",
-          usedBy: ["Take Off, Eh!", "OBJECTIVE", "OBC Matrix", "Deps", "Database"]
+          usedBy: ["Take Off, Eh!", "OBJECTIVE", "OBC Matrix", "Deps"]
         },
 
         // ── Builders ──
@@ -523,23 +523,7 @@
 
         // ── Deps ──
         { group: "This page" },
-        { path: "dependencies.html", purpose: "This page.", usedBy: ["Deps"] },
-
-        // ── Local only ──
-        { group: "Local only — never deployed" },
-        {
-          path: "database.html + js/database.mjs + database.css",
-          purpose: "The legacy material catalogue viewer. Kept in the repo, never deployed (Andy 2026-11-25).",
-          usedBy: ["Database"],
-          status: "local"
-        },
-        {
-          path: "data/schema/materials/",
-          purpose:
-            "The legacy catalogue (821 records, 8 groups + index.json), staged by npm run stage:data for local use only.",
-          usedBy: ["Database"],
-          status: "local"
-        }
+        { path: "dependencies.html", purpose: "This page.", usedBy: ["Deps"] }
       ];
 
       // ── Render CDN table ──────────────────────────────────────────────
@@ -706,8 +690,7 @@
     </header>
     <!-- page here -->
     <!-- Its styles go in obstyles.css under the next "§N  APP: name" banner (§12),
-         scoped with html.app-myapp — no per-page .css files
-         (database.css is the one, and the Database is never deployed).
+         scoped with html.app-myapp — no per-page .css files.
          Add the page to the cp line in .github/workflows/deploy-pages.yml,
          and to APP_FILES + USED_BY_APPS in dependencies.html. -->
     <script type="module" src="js/my-page.mjs"><\/script>
@@ -748,10 +731,9 @@
           "builders/opening-builder.html",
           "builders/assembly-builder.html"
         ],
-        Deps: ["dependencies.html"],
-        Database: ["database.html"]
+        Deps: ["dependencies.html"]
       };
-      const LOCAL_ONLY = new Set(["Database"]); // a 404 on Pages is expected
+      const LOCAL_ONLY = new Set(); // apps whose page is not deployed: a 404 on Pages is expected
 
       async function runDriftDetector() {
         const report = document.getElementById("drift-report");
