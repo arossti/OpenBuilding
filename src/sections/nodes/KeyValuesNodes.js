@@ -121,16 +121,18 @@
       },
     });
 
-    // e_6 = ref_i_41 / ref_h_13 + e_8 (Reference Lifetime Carbon)
+    // e_6 = ref_i_41 / ref_h_13 + e_8 (Reference Lifetime Carbon): the Reference's own modelled embodied carbon, as
+    // h_6 reads the Target's i_41 (Andy 2026-12-15, case 14: a Reference that is a design, not a benchmark). It read
+    // ref_i_39, the Reference's typology cap (350 for Pt.3 Mass Timber), whatever the Reference's i_41 said.
     graph.registerNode({
       id: "keyValues.reference.lifetimeCarbon",
       legacyId: "e_6",
       section: "S01",
       classification: "C",
-      dependencies: ["reference.emissions.embodied", "reference.building.serviceLife", "keyValues.reference.annualCarbon"],
+      dependencies: ["reference.emissions.userModelled", "reference.building.serviceLife", "keyValues.reference.annualCarbon"],
       label: "Reference Lifetime Carbon (kgCO2e/m²)",
       compute: (inputs) => {
-        const refEmbodied = parseNum(inputs["reference.emissions.embodied"]);
+        const refEmbodied = parseNum(inputs["reference.emissions.userModelled"]);
         const refServiceLife = parseNum(inputs["reference.building.serviceLife"], 50);
         const e_8 = parseNum(inputs["keyValues.reference.annualCarbon"]);
         return refServiceLife > 0
