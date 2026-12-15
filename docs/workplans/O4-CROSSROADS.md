@@ -1,20 +1,22 @@
-# O4-CROSSROADS — one mode at a time: Annual, Peak, Hourly
+# O4-CROSSROADS — one engine at a time: Static, Monthly, Hourly
 
 > **Workplan + cold-start handoff for O4's methods after the 2026-12-14 triage.** Read §0 first. Questions for Andy
-> are in §7, marked ❓. Written 2026-12-14 at the end of a long day: nothing here is ruled unless §7 says so.
+> are in §7, marked ❓. Written 2026-12-14; the Engine ruled and built 2026-12-15 (§5).
 
 ---
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-14 (end of day)
+### Status as of 2026-12-15
 
-- **OB `main`** = `6160cc6` (#264, S03 B.1.5 thermostat, merged).
+- **OB `main`** = `92edd03` (#267, this workplan). The Engine menu is built on branch `O4-engine` (§5, Phase 1).
 - **Open, held unmerged** (Andy 2026-12-14: _"We really need to STOP layering on new functions"_):
   - #265 `O4-venting-input`: S10 G.3.1 Venting On | Off (`d_80b`). Its review nits are fixed and its gates pass.
-  - #266 `O4-v3-side-by-side`: `test/witness/v3-side-by-side.cjs`, which edits each shared input in V3 and in O4 and flags where O4 does not move.
-- **Local only, not pushed:** branch `O4-capacitance-ground`, commit `ed84ca7`. This is the capacitance prototype (§4.3), waiting on §7 Q4.
-- **First thing tomorrow: the three-mode toggle (§5, §7 Q1–Q3).** Then the engine under each mode (§6).
+    After the Engine, its witness chooses the Hourly engine, and `d_80b` greys outside Hourly.
+  - #266 `O4-v3-side-by-side`: `test/witness/v3-side-by-side.cjs`, which edits each shared input in V3 and in O4 and
+    flags where O4 does not move.
+- **Local only, not pushed:** branch `O4-capacitance-ground`, commit `ed84ca7`. This is the capacitance prototype
+  (§4.3), waiting on §7 Q4. Under the Engine it belongs to Static.
 
 ### What O4-CROSSROADS is
 
@@ -26,60 +28,79 @@ O4 has grown method switches section by section:
 - S03's thermostat (`l_23`);
 - S10's venting (`d_80b`).
 
-Each switch is set per model, and any combination is allowed. That gives over a hundred combinations per model, and no witness covers more than a handful.
+Each switch is set per model, and any combination was allowed. That gives over a hundred combinations per model, and
+no witness covers more than a handful.
 
-The triage of 2026-12-14 found inputs that still show on the page but no longer move anything (§4). Each one is a V3 input whose engine was replaced underneath it.
+The triage of 2026-12-14 found inputs that still show on the page but no longer move anything (§4). Each one is a V3
+input whose engine was replaced underneath it.
 
-Andy's proposal, 2026-12-14: _"a global toggle to run OBJECTIVE in Static/Annual mode (O3 classic), F280 Mode (we can call it 'Peak Mode' for sizing peak Heating/Cooling Loads) and 'Hourly Mode' - the dynamic, ASHRAE 140 methods. That way we won't mix methods with an impossible number of permutations and combinations to manage. And that may restore some of the functions we expect to see under O3, while letting Hourly use its OWN methods with NO interference from the other two modes."_
+Andy's proposal, 2026-12-14: _"a global toggle to run OBJECTIVE in Static/Annual mode (O3 classic), F280 Mode (we can
+call it 'Peak Mode' for sizing peak Heating/Cooling Loads) and 'Hourly Mode' - the dynamic, ASHRAE 140 methods. That
+way we won't mix methods with an impossible number of permutations and combinations to manage."_ Ruled and renamed
+2026-12-15: an **Engine** menu between Edit and View, **Static, Monthly, Hourly**, per model, with F280 Mode under
+Static (§7, Answered).
 
 ### What O4-CROSSROADS is NOT
 
-- **Not a return to the live V3 site's engine.** `objective.openbuilding.ca` is build `6866510`, 2026-03-29, which predates the ISO 52016-1 monthly cooling. Andy, 2026-12-14: _"We had a functional O3 cooling engine, the one that is in a PR for Mark (CTO) to review presently, I don't think we should go backwards on that."_
+- **Not a return to the live V3 site's engine.** `objective.openbuilding.ca` is build `6866510`, 2026-03-29, which
+  predates the ISO 52016-1 monthly cooling. Andy, 2026-12-14: _"We had a functional O3 cooling engine, the one that is
+  in a PR for Mark (CTO) to review presently, I don't think we should go backwards on that."_
 - **Not new features.** It removes combinations and rewires inputs that are dead. The engine work is §6.
+- **Not a choice of standard.** Andy, 2026-12-15: _"Engine is not a choice of building code minimum vs a higher
+  standard, that should still be allowed."_ The Reference standard stays its own input.
 - **Not a change to propane and wood.** Their Target copies the bills, and that is intentional (§4.4).
 
 ### Where to pick up next (cold-start one-liner)
 
-Andy rules §7 Q1–Q3. Then Phase 1 (§6): the toggle as a map onto the existing switches, with no engine change. Parity must read `ALL MATCH` in Annual.
+Andy reviews and merges the Engine (Phase 1). Then Phase 2: grey each engine's unread inputs, from the reachability
+script run per engine.
 
 ---
 
 ## 1. Goals
 
-The three modes, in Andy's order and under his names (2026-12-14):
+The three engines (Andy 2026-12-15), and what each is checked against:
 
-1. **Annual**: close to O3.
-2. **Peak**: as required to pass F280. This is done (§2).
-3. **Hourly**: ASHRAE 140.
+1. **Static**: close to O3 (objective #134). F280 Mode runs under Static, as required to pass F280 (done, §2).
+2. **Monthly**: ISO 52016-1's monthly heating and cooling. The 140 kit's cases run it today.
+3. **Hourly**: the hourly heating, its own thermostat, venting and mass; ASHRAE 140.
 
-**The names describe what a mode does, never which standard it was made to pass.** Andy, 2026-12-14: _"we will use the names I specified otherwise it reads as if we fitted our methods to the standards, which is only a small part of the picture."_ So:
+**The names describe what an engine does, never which standard it was made to pass.** Andy, 2026-12-14: _"we will
+use the names I specified otherwise it reads as if we fitted our methods to the standards, which is only a small part
+of the picture."_ So the page, the CSV and the code say Static, Monthly and Hourly; F280 and ASHRAE 140 appear only as
+the witnesses an engine is checked against.
 
-- the page, the CSV and the code say Annual, Peak and Hourly;
-- F280 and ASHRAE 140 appear only as the witnesses a mode is checked against.
+Comparing one building under two methods (F280 against PHPP, say) is two runs, not two models (Andy 2026-12-15: _"the
+better way to do that is probably with two distinct runs"_; the per-model F280 Mode of 2026-11-19 _"was a hack"_).
+The engine stays per model, so the case files keep their F280 References.
 
-## 2. Reference source: one witness per mode
+## 2. Reference source: one witness per engine
 
-| Mode   | Witness                                                                                                                                                                                                                                                                                                                                                                                                         | State                                                                                                                                                  |
-| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Annual | **O3 = objective PR #134** (branch `objective-2026-11-20`, head `071f25a`, open for Mark's review). This is andy-rnd `main` `645784e`, frozen as `test/witness/v3-answers/`. It carries the ISO 52016-1 monthly cooling (andy-rnd `36b8062`, 2026-10-30), the F280 latent method and its selector (`45630cb`, `90babd0`), and case 01's bill calibration (`128fe96`). `node test/witness/parity.cjs` checks it. | `ALL MATCH` on `main`. O4 differs from O3 by three rulings in `o4-changes.json`: `heating-winter-shading`, `occupant-sensible` and `seasonal-lighting` |
-| Peak   | Kieran's 45 F280 validation cases (private), run with `test/witness/f280-run.cjs`                                                                                                                                                                                                                                                                                                                               | 0 differences; his report Rev. 1 signed 2026-12-05 (100 / 107)                                                                                         |
-| Hourly | The private ASHRAE 140 kit, plus the case studies' bills (`test/witness/hourly-phase3.cjs`)                                                                                                                                                                                                                                                                                                                     | In progress (O4-140.md, O4-VENTING.md)                                                                                                                 |
+| Engine            | Witness                                                                                                                                                                                                                                                                                                                                                                                                         | State                                                                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Static            | **O3 = objective PR #134** (branch `objective-2026-11-20`, head `071f25a`, open for Mark's review). This is andy-rnd `main` `645784e`, frozen as `test/witness/v3-answers/`. It carries the ISO 52016-1 monthly cooling (andy-rnd `36b8062`, 2026-10-30), the F280 latent method and its selector (`45630cb`, `90babd0`), and case 01's bill calibration (`128fe96`). `node test/witness/parity.cjs` checks it. | `ALL MATCH`. O4 differs from O3 by three rulings in `o4-changes.json`: `heating-winter-shading`, `occupant-sensible` and `seasonal-lighting` |
+| Static, F280 Mode | Kieran's 45 F280 validation cases (private), run with `test/witness/f280-run.cjs`                                                                                                                                                                                                                                                                                                                               | 0 differences; his report Rev. 1 signed 2026-12-05 (100 / 107)                                                                               |
+| Monthly           | The private ASHRAE 140 kit (`test/witness/ashrae140.cjs`), every case on S10 "ISO 52016-1"                                                                                                                                                                                                                                                                                                                      | Kieran's set (cases-angle) runs                                                                                                              |
+| Hourly            | The private ASHRAE 140 kit, plus the case studies' bills (`test/witness/hourly-phase3.cjs`)                                                                                                                                                                                                                                                                                                                     | In progress (O4-140.md, O4-VENTING.md)                                                                                                       |
 
-**#266 compares against the wrong site.** The side-by-side check defaults to the live site, which predates #134's cooling. Its V3 should be #134: andy-rnd served locally (§7 Q6). Several rows it flagged come from #134 itself and not from O4 (§4.3).
+**#266 compares against the wrong site.** The side-by-side check defaults to the live site, which predates #134's
+cooling. Its V3 should be #134: andy-rnd served locally (§7 Q6). Several rows it flagged come from #134 itself and not
+from O4 (§4.3).
 
-## 3. The switches today, and where each would go
+## 3. The switches, under each engine
 
-| Switch                          | Options today                                                                    | Annual                                                  | Peak                         | Hourly                                                                                                                                                 |
-| ------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| S10 `d_80` heating method       | NRC 40 / 50 / 60 %, PH Method, ISO 52016-1 (monthly), ISO 52016-1 Hourly         | O3's options: NRC, PH Method (§7 Q2 on the monthly ISO) | as Annual underneath (§7 Q3) | the hourly year                                                                                                                                        |
-| Cooling                         | always the monthly ISO 52016-1 balance (#134)                                    | the monthly ISO 52016-1 balance, as #134                | as Annual underneath         | still monthly today. V9 is held: Andy 2026-12-13, _"leave monthly cooling as is until Kieran answers"_. An hourly cooling is Hourly's own (§6 Phase 5) |
-| S13 `i_122` latent              | F280, OBJECTIVE, ASHRAE140                                                       | F280 (#134's default)                                   | F280                         | its own (to rule with Phase 5)                                                                                                                         |
-| S21 `f280_mode`                 | Off / On, per model: BASESIMP, AIM-2, F280's internal gains in the annual stream | Off                                                     | On                           | Off                                                                                                                                                    |
-| S03 `l_23` thermostat           | Operative / Air (read by the hourly method only)                                 | greyed                                                  | greyed                       | read                                                                                                                                                   |
-| S10 `d_80b` venting (#265)      | On / Off (hourly only)                                                           | greyed                                                  | greyed                       | read                                                                                                                                                   |
-| S03 `h_21` / `i_21` capacitance | Static / Capacitance, %                                                          | rewired (§4.3)                                          | as Annual                    | greyed: the hourly year carries its own mass                                                                                                           |
+| Switch                          | Static                                                | Monthly              | Hourly                                                                                                     |
+| ------------------------------- | ----------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------- |
+| S10 `d_80` heating method       | NRC 0 / 40 / 50 / 60 %, PH Method (the user's choice) | "ISO 52016-1", fixed | "ISO 52016-1 Hourly", fixed                                                                                |
+| Cooling                         | the monthly ISO 52016-1 balance, as #134              | the monthly balance  | still monthly: V9 is held (Andy 2026-12-13, _"leave monthly cooling as is until Kieran answers"_); Phase 5 |
+| S21 `f280_mode`                 | Off or On, per model (BASESIMP, AIM-2, F280's gains)  | Off, fixed           | Off, fixed                                                                                                 |
+| S13 `i_122` latent              | free today (F280 is #134's default)                   | free today           | its own (to rule with Phase 5)                                                                             |
+| S03 `l_23` thermostat           | greyed                                                | greyed               | read                                                                                                       |
+| S10 `d_80b` venting (#265)      | greyed                                                | greyed               | read                                                                                                       |
+| S03 `h_21` / `i_21` capacitance | rewired (§4.3, Q4)                                    | to rule              | greyed: the hourly year carries its own mass                                                               |
 
-Each mode greys every input it does not read, using the engine's own predicate (the reachability script in §4.2, run once per mode).
+Phase 1 (built) fixes `d_80` and `f280_mode`; the thermostat greys by `d_80`, as it did. Phase 2 greys the rest, each
+engine's unread inputs by the engine's own predicate (the reachability script in §4.2, run once per engine).
 
 ## 4. The triage so far (2026-12-14)
 
@@ -185,46 +206,61 @@ Andy, 2026-12-14, on case 01's first year:
 - the slab driven by the same Mitsubishi City Multi heat pump;
 - no commercial kitchen and no dishwashers.
 
-So the F280 latent load that O4 counts as energy was not physically spent. Its summer energy is sensible slab cooling plus events. Recalibrating case 01 is open; it belongs to Annual.
+So the F280 latent load that O4 counts as energy was not physically spent. Its summer energy is sensible slab cooling plus events. Recalibrating case 01 is open; it belongs to Static.
 
-## 5. The toggle (sketch, for §7 Q1–Q3)
+## 5. The Engine (Phase 1, built 2026-12-15, branch `O4-engine`)
 
-- One control in the row of controls beside Target / Reference: **Annual | Peak | Hourly**. It is kept in the project and its CSV. Whether it is one per project or one per model is §7 Q1.
-- **Phase 1 changes no engine.** Each mode fixes or greys the existing switches as §3 lays out, so Annual on the case studies reads `ALL MATCH`.
-- A saved project's switches map to a mode when it is opened. One that fits no mode is refused by name (_"fallbacks quietly mask error"_, Andy 2026-12-08).
+- **The menu** (`js/objective/engine-menu.mjs`): Engine, between Edit and View, names the model on screen (Target
+  model / Reference model) and checks its engine. Choosing sets that model's F280 Mode and S10 method with it, then its
+  engine. Leaving Monthly or Hourly returns S10 to the Static method the model ran, else S10's default (NRC 40 %),
+  said; F280 Mode set Off is said.
+- **The rules** (`EnergyNodes.js`, `window.TEUI.Engines`): the input `building.engine` (legacy `engine`, per model,
+  default Static). TED (`m_128`) refuses by name a model whose S10 method or F280 Mode its engine does not run, so a
+  file or a copy is never set to fit.
+- **The page:** S10's `d_80` offers only the engine's methods (one, fixed, under Monthly and Hourly); S21's F280 Mode
+  is fixed Off outside Static. A value the engine does not run stays shown, marked, with the reason on the cell.
+- **The file:** the CSV carries `building.engine`; a file without it takes its S10 method's engine (every case study
+  opens Static; the 140 kit's cases open Monthly). Copy from Target copies it with `d_80`.
+- **Unchanged:** parity `ALL MATCH`; the F280 run byte-identical; the bills (`hourly-phase3.cjs`) and the 140 kit's
+  cases-angle identical to `main`. Witness: `test/witness/engine-menu.cjs`.
 
 ## 6. Phase breakdown
 
-| Phase | Scope                                                                                                                                                                    | Status          |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- |
-| 0     | Andy rules §7 Q1–Q3                                                                                                                                                      | tomorrow, first |
-| 1     | The toggle, mapped onto the existing switches, with no engine change. Parity `ALL MATCH` in Annual; F280 run 0 differences in Peak; hourly witnesses unchanged in Hourly |                 |
-| 2     | Grey per mode, from the reachability script run per mode, kept as a witness                                                                                              |                 |
-| 3     | Annual: rewire the duds (§4.2), capacitance first (§4.3, Q4). The side-by-side check against #134 (Q6) and reading the Actual column (§4.1)                              |                 |
-| 4     | Peak: S01 and S21 under the mode (Q3). Nothing in the F280 method changes                                                                                                |                 |
-| 5     | Hourly's own: cooling and latent hour by hour (V9 when Kieran answers), and the thermostat, venting (#265) and mass with no other mode's inputs                          |                 |
+| Phase | Scope                                                                                                                                             | Status             |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ |
+| 0     | Andy rules the engines                                                                                                                            | done 2026-12-15    |
+| 1     | The Engine menu, fixing S10's method and F280 Mode, with no engine change (§5)                                                                    | built, `O4-engine` |
+| 2     | Grey each engine's unread inputs, from the reachability script run per engine, kept as a witness                                                  |                    |
+| 3     | Static: rewire the duds (§4.2), capacitance first (§4.3, Q4). The side-by-side check against #134 (Q6) and reading the Actual column (§4.1)       |                    |
+| 4     | Monthly: what it reads of S03, S10 and S13, ruled input by input                                                                                  |                    |
+| 5     | Hourly's own: cooling and latent hour by hour (V9 when Kieran answers), and the thermostat, venting (#265) and mass with no other engine's inputs |                    |
 
 ## 7. Open questions
 
 ### Still open
 
-- ❓ **Q1.** One mode per project, Target and Reference always in the same mode? Recommend yes: a Target in Hourly measured against a Reference in Annual compares two methods, not two buildings. This narrows Andy's 2026-11-19 per-model F280 Mode (_"Target and Reference models can be nearly 100% independent by design"_). Everything else stays per model.
-- ❓ **Q2.** Should Annual's heating offer only O3's options (NRC 40 / 50 / 60 %, PH Method), with "ISO 52016-1" (monthly) taken off the menu? Its code stays, because the cooling's f*C reads it. Recommend yes: the case studies have been back on NRC and PH since 2026-12-11 (Q18, *"the ISO 52016-1 default moved the case studies off their utility bills"\_).
-- ❓ **Q3.** In Peak, should S01 still show Annual's TEUI, with the design loads on S21 and the F280 summary sheet? Recommend yes, so the dashboard never goes blank.
-- ❓ **Q4.** Should capacitance be rewired as the prototype does (§4.3), and the five Static case files set to Capacitance 50 so their numbers stay? Recommend yes.
-- ❓ **Q5.** Should Attawapiskat's CDD read 0 instead of 666? Recommend yes, and in the climate data, for every station with no cooling season.
-- ❓ **Q6.** Should the side-by-side check (#266) default to #134's build (andy-rnd served locally) instead of the live site? Recommend yes.
+- ❓ **Q4.** Should capacitance be rewired as the prototype does (§4.3), and the five Static case files set to
+  Capacitance 50 so their numbers stay? Recommend yes.
+- ❓ **Q5.** Should Attawapiskat's CDD read 0 instead of 666? Recommend yes, and in the climate data, for every station
+  with no cooling season.
+- ❓ **Q6.** Should the side-by-side check (#266) default to #134's build (andy-rnd served locally) instead of the live
+  site? Recommend yes.
 
-### Answered (2026-12-14)
+### Answered
 
-- The modes are named **Annual, Peak, Hourly**: _"we will use the names I specified"_.
-- Annual does not go back past #134's cooling: _"I don't think we should go backwards on that."_
-- Propane and wood in the Target: intentional (§4.4).
-- S04 moves S01's Actual column only (§4.4).
+- 2026-12-15: the engines are **Static, Monthly, Hourly** (_"yes, Static Monthly Hourly, F280 under Static, build
+  it"_), in an **Engine** menu between Edit and View.
+- 2026-12-15 (was Q1): **per model** (_"yes per model"_). The `-f280` case files run the Target with F280 Mode Off and
+  the Reference On (Andy 2026-11-19); one engine per project would have moved them.
+- 2026-12-15 (was Q2): the monthly ISO 52016-1 is not dropped: it is the Monthly engine. Dropping it from S10 would
+  have broken the 140 kit, whose cases all run it.
+- 2026-12-15 (was Q3): moot. Peak is not an engine: F280 Mode runs under Static, and S21 sizes F280's way under any.
+- 2026-12-14: Static does not go back past #134's cooling: _"I don't think we should go backwards on that."_
+- 2026-12-14: propane and wood in the Target: intentional (§4.4). S04 moves S01's Actual column only (§4.4).
 
 ## 10. Relationship to sibling workstreams
 
 - **O4-140.md**: the 140 harness and test climates; the witness for Hourly.
 - **O4-VENTING.md**: the hourly engine (V1–V14). V9, hourly cooling, is Phase 5 here.
-- **S09-SCHEDULES.md**: the schedules feed Annual (seasonal lighting) and Hourly (hourly gains) alike.
-- **objective PR #134**: O3, the witness for Annual. Mark's review there is the O3 reference's own gate.
+- **S09-SCHEDULES.md**: the schedules feed Static (seasonal lighting) and Hourly (hourly gains) alike.
+- **objective PR #134**: O3, the witness for Static. Mark's review there is the O3 reference's own gate.

@@ -307,10 +307,15 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   moved whole into `#op-hud` (`renderHud`), so `Section01.js` still eases its numbers and fills its bars. It has no
   frame on screen (`obstyles.css` §8, "S01 Key Values"); print opens with the logo and V3's framed table (§8d).
 - The row of controls sits over the sections, in `#op-pane` beside the sidebar (which runs full height up to the
-  dashboard), not in the masthead: the File / Edit / View menus (Bootstrap dropdowns; each item keeps the ID its
+  dashboard), not in the masthead: the File / Edit / Engine / View menus (Bootstrap dropdowns; each item keeps the ID its
   button had, so V3's `FileHandler` and `ReferenceToggle` wire them unchanged; File > Load Sample is a flyout that
   `FileHandler` fills, `#sample-project-list`), the Target / Reference and Easy / Expert pills, the project's name
   and + / −. `js/objective4.mjs` `wireMenus` adds the menu-bar behaviour.
+- The Engine menu (Andy 2026-12-15, `js/objective/engine-menu.mjs`, docs/workplans/O4-CROSSROADS.md): Static, Monthly
+  or Hourly, per model (the model on screen), named for what each does, never for a standard. It fixes S10's method
+  (`d_80`: Static the NRC options and PH Method, Monthly "ISO 52016-1", Hourly "ISO 52016-1 Hourly") and S21's F280
+  Mode (Static only); the rules are `EnergyNodes.js`'s `window.TEUI.Engines`, and TED refuses a model whose switches
+  disagree with its engine. The CSV carries it (`building.engine`); a file without it takes its method's engine.
 - Easy / Expert (the second pill in the row of controls): `js/objective4.mjs` `showView` sets the class `op-easy` on
   `<html>`, kept in the browser as `objective4View`. Display only; what Easy hides is `obstyles.css` §8e (so
   far the Cell IDs: the ID column and the cells `FieldManager.js` `markCellId` marks `cell-id`). View > Show Help /

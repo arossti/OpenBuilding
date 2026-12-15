@@ -31,6 +31,7 @@ Run from this repo's root; `<out>` is any folder for screenshots:
     node test/witness/stated-mass.cjs [--page]     # S05's stated thermal mass (d_42): its check, the balances; --page: refusal, round trip
     node test/witness/window-fins.cjs              # S10's window fins (fg_ / fd_): greyed off ISO, the sliders' lock, the CSV
     node test/witness/csv-round-trip.cjs [csv...]  # every case study: export, open, export; lost fields, moved results, undeclared reads
+    node test/witness/engine-menu.cjs              # the Engine menu: Static / Monthly / Hourly per model, S10 and F280 Mode fixed, refusal, the CSV
     node test/witness/thermostat.cjs               # S03 B.1.5 Thermostat Senses (l_23): hourly only, per model, refusal, the CSV
 
 The printed report (2026-11-29): `print/` prints the page, every section expanded and every diagram activated,
