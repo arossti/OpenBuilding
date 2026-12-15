@@ -16,6 +16,9 @@
 > `2020.03.06_KA_PHPP (RDH+EB).xlsx`, is a different house in Tay Valley; case 12 is the Aberdeen House (Vankleek
 > Hill, near Hawkesbury). Phase 3c needs Aberdeen's own PHPP (not on disk; Andy is asking the architect). See O4-140 §0.
 
+> **Superseded as the cold start (2026-12-15):** start at [`O4-CROSSROADS.md`](O4-CROSSROADS.md) §0. The hourly
+> engine is now the Hourly engine there; this workplan keeps the hourly method's design (V1–V14).
+
 ### ▶ START HERE (2026-12-14 close; main `bcb9201`): the integration plan, items 1–3 merged, item 4 in review
 
 The plan is the last comment on andy-rnd #32 ("For the next O4 session: integrating the harness's methods into O4");
