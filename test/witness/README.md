@@ -33,6 +33,7 @@ Run from this repo's root; `<out>` is any folder for screenshots:
     node test/witness/csv-round-trip.cjs [csv...]  # every case study: export, open, export; lost fields, moved results, undeclared reads
     node test/witness/engine-menu.cjs              # the Engine menu: Static / Monthly / Hourly per model, S10 and F280 Mode fixed, refusal, the CSV
     node test/witness/thermostat.cjs               # S03 B.1.5 Thermostat Senses (l_23): hourly only, per model, refusal, the CSV
+    node test/witness/engine-reads.cjs [--strict]  # which inputs each engine reads (~1.5 h): candidates to grey, wrong greys, Reference moves (O4-CROSSROADS §6.1)
 
 The printed report (2026-11-29): `print/` prints the page, every section expanded and every diagram activated,
 through Chrome and through the system WebKit (Safari's engine and print path, by `wkprint.swift`: Playwright's
