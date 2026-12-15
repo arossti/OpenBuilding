@@ -27,6 +27,10 @@
     return isNaN(num) ? defaultVal : num;
   }
 
+  // BR18 (Denmark)'s lifetime carbon limit, kgCO2e/m²/yr (Andy 2026-12-15; the Excel divided by 12): m_6 under
+  // BR18 is the Target's lifetime carbon over it, and a Reference held to BR18 shows it as its e_6.
+  const BR18_LIMIT = 4.8;
+
   function isUnavailable(value) {
     return value === "Unavailable" || value === "N/A";
   }
@@ -76,6 +80,16 @@
       classification: "C",
       label: "Reference Typology Embodied Carbon (kgCO2e/m²)",
       defaultValue: 0,
+    });
+
+    // The Reference's own carbon standard (its d_15), for e_6 under BR18
+    graph.registerInput({
+      id: "reference.building.carbonStandard",
+      legacyId: "ref_d_15",
+      section: "S01",
+      classification: "C",
+      label: "Reference Carbon Benchmarking Standard",
+      defaultValue: "",
     });
 
     graph.registerInput({
@@ -129,9 +143,16 @@
       legacyId: "e_6",
       section: "S01",
       classification: "C",
-      dependencies: ["reference.emissions.userModelled", "reference.building.serviceLife", "keyValues.reference.annualCarbon"],
+      dependencies: [
+        "reference.emissions.userModelled",
+        "reference.building.serviceLife",
+        "keyValues.reference.annualCarbon",
+        "reference.building.carbonStandard",
+      ],
       label: "Reference Lifetime Carbon (kgCO2e/m²)",
       compute: (inputs) => {
+        // A Reference held to BR18 is the limit itself (Andy 2026-12-15)
+        if (inputs["reference.building.carbonStandard"] === "BR18 (Denmark)") return BR18_LIMIT;
         const refEmbodied = parseNum(inputs["reference.emissions.userModelled"]);
         const refServiceLife = parseNum(inputs["reference.building.serviceLife"], 50);
         const e_8 = parseNum(inputs["keyValues.reference.annualCarbon"]);
@@ -389,6 +410,7 @@
     });
 
     // m_6 = Lifetime Carbon percentage (complex formula based on carbon standard)
+    // BR18: the limit is BR18_LIMIT, 4.8 (Andy 2026-12-15), not the Excel's 12.
     // Formula: IF(I40="N/A","N/A",IF(D15="BR18",((I41/H13)+K8)/12,IF(D15="IPCC EPC",3.39,IF(D15="IPCC EA",4.07,IF(D15="TGS4",I41/I39,"N/A")))))
     graph.registerNode({
       id: "keyValues.lifetimeCarbon.percent",
@@ -427,7 +449,7 @@
         // Excel formula logic
         if (d_15 === "BR18 (Denmark)") {
           if (h_13 > 0) {
-            const result = (i_41 / h_13 + k_8_calc) / 12;
+            const result = (i_41 / h_13 + k_8_calc) / BR18_LIMIT;
             return `${Math.round(result * 100)}%`;
           }
         } else if (d_15 === "IPCC AR6 EPC" || d_15 === "IPCC AR6 EA") {

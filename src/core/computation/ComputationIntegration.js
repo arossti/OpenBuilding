@@ -866,6 +866,7 @@
     "building.conditionedFloorArea": "reference.building.conditionedFloorArea",
     "building.serviceLife":          "reference.building.serviceLife",
     "building.typologyEmbodiedCarbon": "reference.emissions.embodied",
+    "building.carbonStandard":       "reference.building.carbonStandard", // e_6 under BR18 (2026-12-15)
 
     // S05 compliance ratio reference values
     "emissions.operational.mt":      "reference.emissions.operational.mt",
@@ -1159,6 +1160,14 @@
         state.setValueForModel(refModelId, "forestry.annualOffset", 0);
         engine.onValueChange("forestry.annualOffset", 0, refModelId);
         syncCrossModelValues();
+        // The adapter wrote this edit into the Target's own reference.* copy as well (LegacyAdapter's dual-write: ref_i_41
+        // is reference.emissions.userModelled), so the sync above found it unchanged and recomputed nothing: what the
+        // Target reads from that copy (S01's e_6, S05's ratios) kept the old value until the next Target edit or toggle
+        // (2026-12-15, the e_6 ruling). Recompute it now.
+        const targetCopy = lookupMap.get(legacyFieldId);
+        if (targetCopy?.startsWith("reference.")) {
+          engine.onValueChange(targetCopy, state.getValueForModel(targetId, targetCopy), targetId);
+        }
       } else {
         // Target C/A-field: recompute Target only + cross-model sync
         engine.computeAllForModel(targetId);
