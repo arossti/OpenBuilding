@@ -35,7 +35,7 @@ Run from this repo's root; `<out>` is any folder for screenshots:
     node test/witness/thermostat.cjs               # S03 B.1.5 Thermostat Senses (l_23): hourly only, per model, refusal, the CSV
     node test/witness/engine-reads.cjs [--strict]  # which inputs each engine reads (~1.5 h): candidates to grey, wrong greys, Reference moves (O4-CROSSROADS §6.1)
     node test/witness/unhost-orientation.cjs       # S11's host and S10's orientation: No host gives a window its own back; the CSV carries it (eo_)
-    node test/witness/v3-side-by-side.cjs          # every shared input edited on the LIVE V3 and on O4: NO CHANGE / NEARLY NONE / OPPOSITE / NOT BACK
+    node test/witness/v3-side-by-side.cjs          # every shared input edited on V3 (andy-rnd on 8791) and on O4: NO CHANGE / NEARLY NONE / OPPOSITE / NOT BACK
 
 The printed report (2026-11-29): `print/` prints the page, every section expanded and every diagram activated,
 through Chrome and through the system WebKit (Safari's engine and print path, by `wkprint.swift`: Playwright's

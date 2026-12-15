@@ -1,8 +1,11 @@
-// Every input, one at a time, on the live V3 and on O4, side by side (Andy 2026-12-14: "build the side-by-side check
-// against live V3 ... we expect methods to differ ... but what I was seeing was NO change").
+// Every input, one at a time, on V3 and on O4, side by side (Andy 2026-12-14: "build the side-by-side check
+// against live V3 ... we expect methods to differ ... but what I was seeing was NO change"). V3 is, by default,
+// andy-rnd served locally (Andy 2026-12-15, O4-CROSSROADS §7 Q6): the build O4's frozen answers came from
+// (test/witness/v3-answers/source.json). The live site and the dev page are older builds (#283).
 //
 //   node test/witness/v3-side-by-side.cjs [--v3 URL] [--o4 URL] [--only <field id regex>] [--out <dir>]
-//     --v3   default https://objective.openbuilding.ca/ (the live V3, read only: nothing is saved there)
+//     --v3   default http://localhost:8791/index.html (andy-rnd: node test/static-server.cjs 8791 there);
+//            https://objective.openbuilding.ca/ is the live V3 (read only: nothing is saved there)
 //     --o4   default http://localhost:8831/objectivepro.html (a served OB)
 //
 // Each app opens on its own default case (the Event Centre, Alexandria). Every input both apps show (a dropdown, a
@@ -31,7 +34,7 @@ const opt = (k, d) => {
   const i = args.indexOf(`--${k}`);
   return i >= 0 ? args[i + 1] : d;
 };
-const V3 = opt("v3", "https://objective.openbuilding.ca/");
+const V3 = opt("v3", "http://localhost:8791/index.html");
 const O4 = opt("o4", "http://localhost:8831/objectivepro.html");
 const ONLY = opt("only", null);
 const OUT = opt("out", path.join(process.cwd(), "v3-side-by-side"));
