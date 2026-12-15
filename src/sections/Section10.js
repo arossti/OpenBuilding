@@ -1656,6 +1656,37 @@ window.TEUI.SectionModules.sect10 = (function () {
   }
 
   /**
+   * D.80's methods are the Engine's (the menu bar's Engine menu, Andy 2026-12-15, per model): Static offers the
+   * NRC options and the PH Method; Monthly and Hourly each run one method, shown and fixed. A value the engine
+   * does not run (a file, a copy) is shown, marked, and refused by the engine by name (TED Unavailable).
+   */
+  function updateMethodUI() {
+    const E = window.TEUI.Engines;
+    const select = document.querySelector('select[data-dropdown-id="dd_d_80"]');
+    if (!E || !select) return;
+    const engine = getModeValue("engine") || "Static";
+    const allowed = E.ENGINES[engine]?.methods || [];
+    const value = getModeValue("d_80") || select.value;
+    for (const opt of select.options) {
+      const runs = allowed.includes(opt.value);
+      opt.hidden = !runs && opt.value !== value;
+      opt.disabled = !runs;
+      if (runs) opt.removeAttribute("data-refused");
+      else opt.toggleAttribute("data-refused", opt.value === value);
+    }
+    if (select.value !== value) select.value = value;
+    select.disabled = allowed.length === 1 && allowed[0] === value;
+    const td = select.closest("td");
+    if (td) {
+      td.title = allowed.includes(value)
+        ? allowed.length === 1
+          ? `Set by the ${engine} engine (Engine menu)`
+          : `The ${engine} engine's methods (Engine menu)`
+        : `The ${engine} engine does not run "${value}": choose a method, or another engine (Engine menu)`;
+    }
+  }
+
+  /**
    * Called when the section is rendered
    * This is a good place to initialize values and run initial calculations
    */
@@ -1697,7 +1728,11 @@ window.TEUI.SectionModules.sect10 = (function () {
     setupDropdownDefaults: setupDropdownDefaults,
     registerWithStateManager: registerWithStateManager,
 
-    // After each stamp (an import, a recompute, a mode switch): a row with an area shows
-    postStamp: () => OPENINGS.applyVisibility("S10"),
+    // After each stamp (an import, a recompute, a mode switch): a row with an area shows, and d_80 offers
+    // the methods of the model's Engine
+    postStamp: () => {
+      OPENINGS.applyVisibility("S10");
+      updateMethodUI();
+    },
   };
 })();

@@ -59,8 +59,13 @@ async function open(b) {
     `NRC: the fin boxes greyed (${nrc.box.title.slice(0, 60)}…)`
   );
 
-  for (const method of ["ISO 52016-1", "ISO 52016-1 Hourly"]) {
+  // each ISO method under its engine (the Engine menu, 2026-12-15: Monthly runs "ISO 52016-1", Hourly the hourly)
+  for (const [method, engine] of [
+    ["ISO 52016-1", "Monthly"],
+    ["ISO 52016-1 Hourly", "Hourly"]
+  ]) {
     await set("d_80", method);
+    await set("engine", engine);
     await p.waitForTimeout(3000);
     await type("fd_74", "");
     await type("fg_74", "");

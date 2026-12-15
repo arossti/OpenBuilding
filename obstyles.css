@@ -3307,6 +3307,14 @@ body {
 .op-menu .dropdown-item:focus > .ob-icon-em {
   color: inherit;
 }
+/* The Engine menu (js/objective/engine-menu.mjs): the model on screen's engine carries the check */
+.op-menu .op-engine-item > .op-engine-check {
+  visibility: hidden;
+}
+.op-menu .op-engine-item.op-on > .op-engine-check {
+  visibility: visible;
+  color: var(--ob-accent);
+}
 .op-menu .dropdown-divider {
   margin: 4px 0;
   border-top: 1px solid var(--border);

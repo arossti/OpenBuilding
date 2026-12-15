@@ -8,8 +8,9 @@
 (function (window) {
   "use strict";
 
-  // Keys the house CSV carries that have no field on the page: d_21o, the CDD override (2026-11-19)
-  const STORED_KEYS_WITHOUT_FIELD = ["d_21o"];
+  // Keys the house CSV carries that have no field on the page: d_21o, the CDD override (2026-11-19), and the
+  // Engine (the menu bar's Engine menu, 2026-12-15)
+  const STORED_KEYS_WITHOUT_FIELD = ["d_21o", "engine"];
   // ... and an opaque S11 row's assembly, ca_<row> (OBJECTIVE 4.0, schema.md §10 B3: the Assembly Builder's
   // Apply Selected), listed by Openings.addedFields
   const isStoredKeyWithoutField = id => STORED_KEYS_WITHOUT_FIELD.includes(id) || /^ca_\w+$/.test(id);
@@ -726,6 +727,16 @@
         if (importedData[`${p}d_12`] === undefined || `${p}f280_mode` in importedData) continue;
         const f280 = importedData[`${p}h_25`] === "BASESIMP" || importedData[`${p}d_111`] === "AIM2";
         importedData[`${p}f280_mode`] = f280 ? "On" : "Off";
+      }
+
+      // The Engine (Andy 2026-12-15, per model): a file without the column takes the engine its S10 heating method
+      // (d_80) runs under (Static for NRC and PH Method, Monthly for "ISO 52016-1", Hourly for "ISO 52016-1 Hourly").
+      // Never set to fit: a file whose engine, method and F280 Mode disagree keeps what it says, and its TED is
+      // refused by name (EnergyNodes engineRefusal); the Engine menu sets them together
+      for (const p of ["", "ref_"]) {
+        if (importedData[`${p}d_12`] === undefined || `${p}engine` in importedData) continue;
+        const method = importedData[`${p}d_80`] ?? this.stateManager.getValue(`${p}d_80`);
+        importedData[`${p}engine`] = window.TEUI.Engines.engineOfMethod(method);
       }
 
       // Fields added 2026-11-18 that older files lack: the field's own default,
@@ -1488,6 +1499,8 @@
         // Section 21: F280 Mode (Off hides the F280-only inputs; two streams, 2026-11-19) and the F280
         // form - project, capacities, designer (not exported before 2026-11-19: lost on every save)
         "f280_mode",
+        // The Engine (the menu bar's Engine menu, 2026-12-15): Static, Monthly or Hourly, per model
+        "engine",
         "f280_proj_num",
         "f280_code_ref",
         "f280_cap_heat",

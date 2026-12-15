@@ -1854,6 +1854,22 @@ window.TEUI.SectionModules.sect21 = (function () {
     });
     const select = s21?.querySelector(`select[data-field-id="${FIELDS.f280Mode}"]`);
     if (select && select.value !== (on ? "On" : "Off")) select.value = on ? "On" : "Off";
+    // F280 Mode runs under the Static engine only (the menu bar's Engine menu, Andy 2026-12-15: "F280 under
+    // Static"): under Monthly or Hourly it is fixed Off; one On there (a file, a copy) stays shown, and the
+    // engine refuses the model by name (TED Unavailable)
+    if (select) {
+      const engine = getModeValue("engine") || "Static";
+      const fixed = engine !== "Static" && !on;
+      select.disabled = fixed;
+      const td = select.closest("td");
+      if (td) {
+        td.title = engine === "Static"
+          ? ""
+          : on
+            ? `F280 Mode runs under the Static engine only: set it Off, or choose Static (Engine menu)`
+            : `Off under the ${engine} engine: F280 Mode runs under Static only (Engine menu)`;
+      }
+    }
   }
 
   /**

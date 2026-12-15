@@ -147,6 +147,7 @@ TEUI.ReferenceToggle = (function () {
     // Row 91-100
     h_78: "G",
     d_80: "C",
+    engine: "C", // the Engine (2026-12-15) travels with S10's method (d_80), which it sets
     d_85: "G",
     f_85: "C",
     d_86: "C",
