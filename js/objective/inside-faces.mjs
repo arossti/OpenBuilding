@@ -236,22 +236,57 @@ export function exposedFloors(st) {
 // is right of travel; the nearest plan direction) and its span on that
 // facing's axis (the frame's x for North / South, y for East / West).
 // Each with its zone's step (#217), for a reader that needs it; OBJECTIVE's walls do not (facesBehind).
+// A storey's exterior faces: each zone's ring edges, less the stretches another zone of the same storey
+// shares (one edge laid on another, facing the other way). OBJECTIVE is one zone, so the line between two
+// zones of a storey (Florence's ground floor: +600 / 0 / -1400) is inside the building, not exterior wall;
+// before, it was counted from both sides (Florence: 2 x 44.48 m x 3.372 m = 299.98 m², Andy 2026-12-15).
 function* faceEdges(s) {
   const zones = s.zones && s.zones.length ? s.zones : s.rings.map((ring) => ({ ring, step: 0 }));
-  for (const { ring: r, step } of zones)
+  const edges = [];
+  zones.forEach(({ ring: r, step }, z) => {
     for (let i = 0; i < r.length; i++) {
       const a = r[i];
       const b = r[(i + 1) % r.length];
-      const dx = b.x - a.x;
-      const dy = b.y - a.y;
-      const len = Math.hypot(dx, dy);
-      if (len < 1e-6) continue;
-      const nx = dy / len;
-      const ny = -dx / len;
-      const facing = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? "East" : "West") : ny > 0 ? "North" : "South";
-      const ax = facing === "North" || facing === "South" ? "x" : "y";
-      yield { facing, lo: Math.min(a[ax], b[ax]), hi: Math.max(a[ax], b[ax]), len, step: step || 0 };
+      const len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (len >= 1e-6) edges.push({ z, a, b, len, step: step || 0 });
     }
+  });
+  const TOL = 0.002; // 2 mm: two zones' rings share coordinates within 2 quanta
+  for (const e of edges) {
+    const ux = (e.b.x - e.a.x) / e.len;
+    const uy = (e.b.y - e.a.y) / e.len;
+    // the stretches of e (0..len along it) that another zone's edge lies on, running the other way
+    const covered = [];
+    for (const f of edges) {
+      if (f.z === e.z) continue;
+      const fx = (f.b.x - f.a.x) / f.len;
+      const fy = (f.b.y - f.a.y) / f.len;
+      if (ux * fx + uy * fy > -0.9999) continue;
+      const off = (q) => Math.abs((q.x - e.a.x) * uy - (q.y - e.a.y) * ux);
+      if (off(f.a) > TOL || off(f.b) > TOL) continue;
+      const t = (q) => (q.x - e.a.x) * ux + (q.y - e.a.y) * uy;
+      const lo = Math.max(0, Math.min(t(f.a), t(f.b)));
+      const hi = Math.min(e.len, Math.max(t(f.a), t(f.b)));
+      if (hi - lo > TOL) covered.push([lo, hi]);
+    }
+    covered.sort((p, q) => p[0] - q[0]);
+    const pieces = [];
+    let at = 0;
+    for (const [lo, hi] of covered) {
+      if (lo - at > TOL) pieces.push([at, lo]);
+      at = Math.max(at, hi);
+    }
+    if (e.len - at > TOL) pieces.push([at, e.len]);
+    const nx = uy;
+    const ny = -ux;
+    const facing = Math.abs(nx) > Math.abs(ny) ? (nx > 0 ? "East" : "West") : ny > 0 ? "North" : "South";
+    const ax = facing === "North" || facing === "South" ? "x" : "y";
+    for (const [t0, t1] of pieces) {
+      const p = { x: e.a.x + ux * t0, y: e.a.y + uy * t0 };
+      const q = { x: e.a.x + ux * t1, y: e.a.y + uy * t1 };
+      yield { facing, lo: Math.min(p[ax], q[ax]), hi: Math.max(p[ax], q[ax]), len: t1 - t0, step: e.step };
+    }
+  }
 }
 
 // A view read on its sheet's grid: its span along its facing's axis (m, the
