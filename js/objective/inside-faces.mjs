@@ -238,8 +238,8 @@ export function exposedFloors(st) {
 // Each with its zone's step (#217), for a reader that needs it; OBJECTIVE's walls do not (facesBehind).
 // A storey's exterior faces: each zone's ring edges, less the stretches another zone of the same storey
 // shares (one edge laid on another, facing the other way). OBJECTIVE is one zone, so the line between two
-// zones of a storey (Florence's ground floor: +600 / 0 / -1400) is inside the building, not exterior wall;
-// before, it was counted from both sides (Florence: 2 x 44.48 m x 3.372 m = 299.98 m², Andy 2026-12-15).
+// zones of a storey (the Huntsville MURB's ground floor: +600 / 0 / -1400) is inside the building, not exterior wall;
+// before, it was counted from both sides (the Huntsville MURB: 2 x 44.48 m x 3.372 m = 299.98 m², Andy 2026-12-15).
 function* faceEdges(s) {
   const zones = s.zones && s.zones.length ? s.zones : s.rings.map((ring) => ({ ring, step: 0 }));
   const edges = [];

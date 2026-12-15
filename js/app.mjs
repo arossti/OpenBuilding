@@ -5019,7 +5019,7 @@ function _renderLevelsInput(poly, polyIdx, pageNum) {
   );
 }
 
-// A floor's STEP (Andy 2026-12-11, ABCD BUILDING-GENERATION §9.19): a stepped area of a storey (Florence's lower
+// A floor's STEP (Andy 2026-12-11, ABCD BUILDING-GENERATION §9.19): a stepped area of a storey (the Huntsville MURB's lower
 // lobby, -1400; its west zone, +600) is a zone of that storey, its floor at the storey's level + the step. Said
 // here, signed, never inferred from a level near the storey's; the floor keeps its storey's level.
 function _renderStepInput(poly, polyIdx, pageNum, imperial) {

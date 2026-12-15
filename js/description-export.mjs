@@ -894,7 +894,7 @@ function zonesDescription(c) {
     };
   });
 
-  // the interior runs and their doors (Andy 2026-12-11, Florence; the desktop's format, ABCD's zone reader): each
+  // the interior runs and their doors (Andy 2026-12-11, the Huntsville MURB; the desktop's format, ABCD's zone reader): each
   // wall_interior polyline on a floor's sheet is a run of the zone whose floor holds its midpoint, of a kind per
   // traced type (its label less its count), every kind a partition for now (a partition cuts no zone: the suites
   // are not zones yet, demising on Andy's word); each plan door an opening on its host run, on its segment exactly
@@ -1693,7 +1693,7 @@ export function openingsOnWalls(project, opts) {
  * Fills each zone's `openings`; returns how many were written.
  */
 /**
- * The interior runs and the doors in them (Andy 2026-12-11, Florence; the desktop's format for ABCD's zone
+ * The interior runs and the doors in them (Andy 2026-12-11, the Huntsville MURB; the desktop's format for ABCD's zone
  * reader). Each `wall_interior` polyline on a storey's floor sheet becomes a run in the `runs` of the zone whose
  * floor holds its midpoint: { name = "i{floor}_n", kind, points, note }, on the floor's frame and quantum. Its kind
  * is its traced type (the label less its count), every kind a partition for now: a partition cuts no zone, so the
@@ -1931,7 +1931,7 @@ function zoneOpenings(c, storeys, base, heightN, groundK) {
   var n = 0;
   var hosted = {};
   var clamped = [];
-  // a storey reaches down to its lowest zone's floor (a step down: Florence's lower lobby)
+  // a storey reaches down to its lowest zone's floor (a step down: the Huntsville MURB's lower lobby)
   var low = base.map(function (lv, j) {
     return (
       lv +
