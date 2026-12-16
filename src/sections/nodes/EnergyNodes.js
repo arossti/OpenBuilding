@@ -981,29 +981,33 @@
       }
     },
 
-    // l_141: Other Energy Cost = (L13*D28) + (D29*L14) + (L15*D31) + (L16*D30)
+    // l_141: Other Energy Cost = (L13*H28) + (H29*L14) + (L15*H31) + (L16*H30): the model's own gas, propane, wood
+    // and oil (S04's Target volumes, h_28-h_31) at S02's prices, as d_141 / h_141 price the model's electricity
+    // (Andy 2026-12-16: "yes l_141 prices the model"). The workbook priced the bills (D28-D31), so S15's cost row
+    // mixed the model's electricity with the bills' other fuels, and no engine moved it; the bills are S01's
+    // Actual column only (O4-CROSSROADS §4.4).
     {
       id: "energy.cost.otherFuel",
       legacyId: "l_141",
       dependencies: [
-        "energy.price.gas", "energy.raw.gas",
-        "energy.actual.propane.kg", "energy.price.propane",
-        "energy.price.wood", "forestry.woodVolume",
-        "energy.price.oil", "energy.raw.oil"
+        "energy.price.gas", "energy.target.gas.volume",
+        "energy.price.propane", "energy.target.propane.volume",
+        "energy.price.wood", "energy.target.wood.volume",
+        "energy.price.oil", "energy.target.oil.volume"
       ],
       classification: "C",
       section: "S15",
       label: "Other Energy Cost ($)",
       compute: (inputs) => {
         const l13 = parseNum(inputs["energy.price.gas"]);
-        const d28 = parseNum(inputs["energy.raw.gas"]);
-        const d29 = parseNum(inputs["energy.actual.propane.kg"]);
+        const h28 = parseNum(inputs["energy.target.gas.volume"]);
         const l14 = parseNum(inputs["energy.price.propane"]);
+        const h29 = parseNum(inputs["energy.target.propane.volume"]);
         const l15 = parseNum(inputs["energy.price.wood"]);
-        const d31 = parseNum(inputs["forestry.woodVolume"]);
+        const h31 = parseNum(inputs["energy.target.wood.volume"]);
         const l16 = parseNum(inputs["energy.price.oil"]);
-        const d30 = parseNum(inputs["energy.raw.oil"]);
-        return (l13 * d28) + (d29 * l14) + (l15 * d31) + (l16 * d30);
+        const h30 = parseNum(inputs["energy.target.oil.volume"]);
+        return l13 * h28 + h29 * l14 + l15 * h31 + l16 * h30;
       }
     }
   ];
