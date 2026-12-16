@@ -407,10 +407,34 @@ window.TEUI.SectionModules.sect08 = (function () {
     }
   }
 
+  /**
+   * A.5.2's cooling-season RH (i_59) is the cooling's indoor state only under the "Target RH" basis (g_59): under
+   * "F280 50%" the latent load and free cooling's drier test take CSA F280's Hi, 9.3 g/kg (24 °C / 50 %), and i_59
+   * moves nothing but S08's ✓ (CoolingNodes, ClimateStation.freeCooling). Greyed there, per model, its reason on the
+   * cell (O4-CROSSROADS §6.3, 2026-12-16). d_59, the heating-season RH, is a target S08 checks, as the CO2, radon and
+   * TVOC targets are: nothing in O4 humidifies.
+   */
+  function updateRHUI() {
+    const isRef = window.TEUI.ReferenceToggle?.isReferenceMode?.();
+    const sm = window.TEUI.StateManager;
+    const basis = (isRef && sm?.getValue("ref_g_59")) || sm?.getValue("g_59") || "F280";
+    const read = basis === "Target";
+    window.TEUI.DOMBridge?.ghostField("i_59", !read);
+    const cell = document.querySelector('td[data-field-id="i_59"]');
+    if (cell) {
+      cell.title = read
+        ? ""
+        : "The cooling reads this RH under the Target RH basis (A.5.2) only: under F280 50% the latent load and free cooling take CSA F280's 9.3 g/kg (24 °C / 50 %)";
+    }
+  }
+
   return {
     getFields,
     getDropdownOptions,
     getLayout,
     onSectionRendered,
+    // After every stamp and recompute, and on a model switch: i_59 greys by the model's basis
+    postStamp: updateRHUI,
+    onModeSwitch: updateRHUI,
   };
 })();
