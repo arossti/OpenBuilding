@@ -34,7 +34,7 @@
 3. **The Actual column** (§4.4, #299): S01's Actual column reads no engine; S15's `l_141` priced the bills and now
    prices the model (Andy 2026-12-16); the witness fails a bill that moves the Target.
 4. **Phase 4, Monthly** (§6.4): capacitance ruled (Monthly reads it as Static does); Static greys `i_21` and keeps
-   it. Next: `h_20` and `m_19` (§6.4), then case 14's S10 window areas (a fault under any engine), then the rest of
+   it; `h_20` and `m_19` ruled and built (§6.4). Next: case 14's S10 window areas (a fault under any engine), then the rest of
    S03, S10 and S13, one at a time. Then Phase 5 (Hourly's own: V9 cooling when Kieran answers, the thermostat,
    venting #265, mass).
 
@@ -512,6 +512,17 @@ share, which only the split reads; the monthly profile S09 hands the balance doe
 the monthly balance. `h_20` and `m_19` are shared by the two models (G), each of which has its own engine: a grey
 must wait until neither model's engine reads them.
 
+Ruled (Andy 2026-12-16, _"yes to h_20 and m_19"_):
+
+- **`h_20`**: under Monthly and Hourly the N-factor takes the present HDD's zone (`climate.zone.present`,
+  `VolumeMetricsNodes` `g_110` by `building.engine`); Static keeps S03's zone, Future's when `h_20` says so. S03
+  greys `h_20` when neither model runs Static. 100 Mile House, both models Monthly, Future: `g_110` stays 19.40,
+  TED 56,594. On Present the two zones are the same lookup, so no file on Present moves (parity ALL MATCH; case
+  09, the one case file on Future, runs Static).
+- **`m_19`**: greyed when both models run Monthly; no calculation change.
+- The witness still lists both as candidates under Monthly (and `h_20` under Hourly) on runs whose Reference is
+  Static, as filed: there the Reference reads them, so they stay ungreyed.
+
 **Case 14's S10 window areas** (`d_73`–`d_78o`): greyed (S11's W × H sets them), yet a typed area is taken, moves the
 model, and putting the old value back does not restore it, under Static and Monthly alike. A fault, not Monthly's;
 traced after the Monthly rulings.
@@ -560,6 +571,8 @@ traced after the Monthly rulings.
 
 ### Answered
 
+- 2026-12-16: `h_20` unread under Monthly and Hourly (the N-factor takes the present HDD's zone), greyed when
+  neither model runs Static; `m_19` greyed when both run Monthly (_"yes to h_20 and m_19"_; §6.4).
 - 2026-12-16: capacitance under Monthly read as under Static, no code change; Static greys `i_21` and keeps it
   (_"yes to both"_; §6.4).
 

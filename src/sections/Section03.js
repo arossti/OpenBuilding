@@ -1459,6 +1459,7 @@ window.TEUI.SectionModules.sect03 = (function () {
 
     // After the loop above, which makes every editable field editable
     ghostUnusedCDD();
+    updateEngineUI();
 
     // ✅ INITIALIZE SLIDERS VIA FIELDMANAGER (Standard Architecture)
     if (window.TEUI?.FieldManager?.initializeSliders) {
@@ -1718,6 +1719,17 @@ window.TEUI.SectionModules.sect03 = (function () {
     window.TEUI.DOMBridge?.ghostField("i_21", getModeValue("h_21") === "Static");
   }
 
+  // h_20 and m_19 are shared by the two models (G), each of which has its own engine: greyed only when neither
+  // model's engine reads them (Andy 2026-12-16, "yes to h_20 and m_19"; O4-CROSSROADS §6.4). h_20 is read by Static
+  // alone (the N-factor's zone under Monthly and Hourly is the present HDD's, VolumeMetricsNodes g_110); m_19 by
+  // Static's seasons and Hourly's summer shading, never by the monthly balances.
+  function updateEngineUI() {
+    const SM = window.TEUI.StateManager;
+    const engines = [SM?.getValue("engine"), SM?.getValue("ref_engine")].map((e) => e || "Static");
+    window.TEUI.DOMBridge?.ghostField("h_20", engines.every((e) => e !== "Static"));
+    window.TEUI.DOMBridge?.ghostField("m_19", engines.every((e) => e === "Monthly"));
+  }
+
   //==========================================================================
   // PART 5: PUBLIC API - Enhanced with DualState
   //==========================================================================
@@ -1735,6 +1747,7 @@ window.TEUI.SectionModules.sect03 = (function () {
       updateGroundUI();
       updateThermostatUI();
       updateCapacitanceUI();
+      updateEngineUI();
     },
 
     // Utility functions
