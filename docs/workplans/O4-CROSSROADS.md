@@ -30,7 +30,7 @@
    records `h_21` and `h_22` under the ruling `capacitance-ground`.
 2. **Static's inputs that move nothing** (§6.2's "Read by no run", 43 inputs, sorted 2026-12-16 into §6.3): 8 are
    read by nothing; each gets its code path read, then Andy rules rewire, grey or remove, one at a time. Done:
-   `k_120` (#290), `k_45` (#292), `d_59` / `i_59` (#294). Next: `l_22`, `cf_85` / `cf_87`, `e_12`.
+   `k_120` (#290), `k_45` (#292), `d_59` / `i_59` (#294), `l_22` (#295). Next: `cf_85` / `cf_87`, `e_12`.
 3. **The Actual column** (§4.1, §4.4): what S01 reads of S04 under each engine.
 4. Then Phase 4 (Monthly: S03, S10 and S13 inputs, ruled one at a time) and Phase 5 (Hourly's own: V9 cooling when
    Kieran answers, the thermostat, venting #265, mass).
@@ -336,14 +336,14 @@ S08's IAQ targets `d_56`–`d_58`; S19's drawing `d_150`, `d_151`, `d_158`–`d_
 
 A first sort, from each input's name and a search of its code; each is read in full when its turn comes.
 
-| Group                                                    | Inputs                                                                                        | Count | Action                    |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----- | ------------------------- |
-| Done                                                     | `h_21`, `i_21` (Q4, #289); `k_120` (#290), `k_45` (#292), `d_59` / `i_59` (#294)              | 6     | –                         |
-| Already greyed where they do not apply                   | `d_21`, `d_26`, `g_109`                                                                       | 3     | –                         |
-| Idle in cases 01 and 03 only: a fuel or system they lack | `l_13`, `l_14`, `l_16`, `l_28`–`l_31`, `j_115`, `j_116`, `e_50`, `g_112c`, `l_63`, `m_63`     | 13    | –                         |
-| Read by outputs the run did not watch                    | `l_33` (nuclear waste), `d_142` (S15), `d_96` (embodied carbon)                               | 3     | –                         |
-| Records, not calculation inputs                          | `i_17`; five F280 record fields; S08's `d_56`–`d_58`; S19's `d_150`, `d_151`, `d_158`–`d_160` | 14    | –                         |
-| Read by nothing                                          | `l_22`, `cf_85`, `cf_87`, `e_12`                                                              | 4     | Andy rules, one at a time |
+| Group                                                    | Inputs                                                                                          | Count | Action                    |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------- | ----- | ------------------------- |
+| Done                                                     | `h_21`, `i_21` (Q4, #289); `k_120` (#290), `k_45` (#292), `d_59` / `i_59` (#294), `l_22` (#295) | 7     | –                         |
+| Already greyed where they do not apply                   | `d_21`, `d_26`, `g_109`                                                                         | 3     | –                         |
+| Idle in cases 01 and 03 only: a fuel or system they lack | `l_13`, `l_14`, `l_16`, `l_28`–`l_31`, `j_115`, `j_116`, `e_50`, `g_112c`, `l_63`, `m_63`       | 13    | –                         |
+| Read by outputs the run did not watch                    | `l_33` (nuclear waste), `d_142` (S15), `d_96` (embodied carbon)                                 | 3     | –                         |
+| Records, not calculation inputs                          | `i_17`; five F280 record fields; S08's `d_56`–`d_58`; S19's `d_150`, `d_151`, `d_158`–`d_160`   | 14    | –                         |
+| Read by nothing                                          | `cf_85`, `cf_87`, `e_12`                                                                        | 3     | Andy rules, one at a time |
 
 **`k_120` Unoccupied Setback** (Andy 2026-12-16, #290). Read by nothing in O4 or V3: the by-Schedule ventilation
 methods ventilated the occupied hours only, a 100 % setback whatever was typed. Andy: _"The setback is meant to
@@ -409,6 +409,16 @@ cooling 64,617 → 86,872 kWh at 45 %). Under "F280 50%", every case study's bas
 (24 °C / 50 %), and `i_59` moves only S08's ✓. So it is greyed under F280, per model, its reason on the cell: a
 display rule, no value moves. `d_59` (heating season) is a target S08 checks against 30–60 %, as the CO2, radon and
 TVOC targets are: nothing in O4 humidifies, so it stays live and unread by the engines.
+
+**`l_22` Elevation** (2026-12-16, #295). The city's elevation from the climate table, drawn as a cyan input: no engine
+read it and no file carried it (FileHandler leaves it out), so a typed value moved nothing and was lost on save. Now a
+plain readout of the city's value, its help text saying the calculations take air at sea level. No value moves.
+Every engine's air ρc is 1.21 kJ/m³K, sea level (`VentilationNodes`, `CoolingISO52016`, `HourlyBalance`); the station's
+own elevation is read only by free cooling's drier test under S08's Target RH basis (`ClimateStation.pressureAt`).
+Reading the elevation into ρc (× e^(−z/8400)) would take ventilation and infiltration down about 1 % at Alexandria
+(80 m), 4 % at Huntsville (335 m), 12 % at Calgary (1,084 m), and 20 % at ASHRAE 140's Colorado Springs (1,873 m),
+whose infiltration 140 gives already adjusted for altitude, for tools that do not correct air density (O4-140,
+§12.2.1.7): the 140 kit would then take the unadjusted rate. Not ruled; a calculation change for Andy.
 
 **Case 02 against its bills, Hourly** (2026-12-15, Andy's monthly bills: Thermal Review 005, 2019). Only Nov 2018 –
 Feb 2019 have the finished envelope; there are no later bills. The model (the hourly year's heating need, efficiency 1,
