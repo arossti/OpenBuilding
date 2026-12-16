@@ -895,7 +895,7 @@
       cell: "K120",
       title: "Unoccupied Ventilation Setback %",
       message:
-        "Per Engineer. Affects Free Cooling Capacity. ie. 90% = 90% of Occupied Ventilation Rate applied to Unoccupied Hours. ",
+        "Per Engineer. Reduces the ventilation rate in unoccupied hours by this %: 90% = the unoccupied hours (beyond S09's Occupied Hours per Day) ventilate at 10% of the occupied rate; 100% = no ventilation when unoccupied; 0% = the full rate every hour. Read by the two by-Schedule methods (V.1.1); the Constant methods ventilate every hour at the full rate.",
     },
     d_121: {
       cell: "D121",
