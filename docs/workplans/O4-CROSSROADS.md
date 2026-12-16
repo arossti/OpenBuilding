@@ -28,8 +28,9 @@
    takes none of the ground rows' summer credit, Capacitance i_21 / 50 of it. The five Static case files (05's
    Target, 06, 07, 12 and 12 F280) are set to Capacitance 50, so none of their calculated values moves; parity
    records `h_21` and `h_22` under the ruling `capacitance-ground`.
-2. **Static's inputs that move nothing** (§6.2's "Read by no run", 43 inputs): read each one's code path, then Andy
-   rules rewire, grey or remove, one at a time. A sensitivity run gives candidates, never a grey by itself.
+2. **Static's inputs that move nothing** (§6.2's "Read by no run", 43 inputs, sorted 2026-12-16 into §6.3): 8 are
+   read by nothing; each gets its code path read, then Andy rules rewire, grey or remove, one at a time. Done:
+   `k_120` (#290). Next: `k_45`, `d_59` / `i_59`, `l_22`, `cf_85` / `cf_87`, `e_12`.
 3. **The Actual column** (§4.1, §4.4): what S01 reads of S04 under each engine.
 4. Then Phase 4 (Monthly: S03, S10 and S13 inputs, ruled one at a time) and Phase 5 (Hourly's own: V9 cooling when
    Kieran answers, the thermostat, venting #265, mass).
@@ -331,6 +332,36 @@ factors of fuels neither burns (`l_13`, `l_14`, `l_16`, `l_28`–`l_31`), `j_115
 S08's IAQ targets `d_56`–`d_58`; S19's drawing `d_150`, `d_151`, `d_158`–`d_160`; F280's record `f280_attest`,
 `f280_cert_type`, `f280_*_assumed`, `f280_front_facing`; `i_17`.
 
+### 6.3 Phase 3: the 43, sorted (2026-12-16)
+
+A first sort, from each input's name and a search of its code; each is read in full when its turn comes.
+
+| Group                                                    | Inputs                                                                                        | Count | Action                    |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----- | ------------------------- |
+| Done                                                     | `h_21`, `i_21` (Q4, #289); `k_120` (#290)                                                     | 3     | –                         |
+| Already greyed where they do not apply                   | `d_21`, `d_26`, `g_109`                                                                       | 3     | –                         |
+| Idle in cases 01 and 03 only: a fuel or system they lack | `l_13`, `l_14`, `l_16`, `l_28`–`l_31`, `j_115`, `j_116`, `e_50`, `g_112c`, `l_63`, `m_63`     | 13    | –                         |
+| Read by outputs the run did not watch                    | `l_33` (nuclear waste), `d_142` (S15), `d_96` (embodied carbon)                               | 3     | –                         |
+| Records, not calculation inputs                          | `i_17`; five F280 record fields; S08's `d_56`–`d_58`; S19's `d_150`, `d_151`, `d_158`–`d_160` | 14    | –                         |
+| Read by nothing                                          | `k_45`, `d_59`, `i_59`, `l_22`, `cf_85`, `cf_87`, `e_12`                                      | 7     | Andy rules, one at a time |
+
+**`k_120` Unoccupied Setback** (Andy 2026-12-16, #290). Read by nothing in O4 or V3: the by-Schedule ventilation
+methods ventilated the occupied hours only, a 100 % setback whatever was typed. Andy: _"The setback is meant to
+reduce ventilation rate when unoccupied (ie. 12hrs of a 24hr day or as set in g_63) by the percentage set by the
+user ... It should grey when ventilation is not a 'By Schedule' method, but be on otherwise, for the static engine at
+least, maybe monthly and hourly will set this in a smarter way?"_; _"Setback is the typical term."_ Now `d_120` =
+rate × (occupied + (1 − `k_120`/100) × unoccupied) / 8,760 under the by-Schedule methods, read by every engine
+through `d_120` until Phases 4 and 5 take it by the hour; greyed under the Constant methods, its reason on the cell.
+
+| Case                    | Method               | `k_120`      | TEUI before | After | Bills |
+| ----------------------- | -------------------- | ------------ | ----------- | ----- | ----- |
+| 01, assembly            | Volume by Schedule   | 90 %         | 92.4        | 94.8  | 93.1  |
+| 09, recreation (Target) | Occupant by Schedule | 80 %         | −0.2        | 3.6   | 0     |
+| 11, community centre    | Volume by Schedule   | 10 % → 100 % | 503.7       | 503.7 | 508.5 |
+
+Case 11's 10 % was typed while the field was inert; read as a setback it ventilates at 90 % all night (TEUI 909.8),
+so it is set to 100 %, the ventilation it was calibrated with.
+
 **Case 02 against its bills, Hourly** (2026-12-15, Andy's monthly bills: Thermal Review 005, 2019). Only Nov 2018 –
 Feb 2019 have the finished envelope; there are no later bills. The model (the hourly year's heating need, efficiency 1,
 plus DHW by days and S09's monthly plug, light and equipment) is 0.57 of the bills over the four months (Monthly ISO
@@ -353,6 +384,14 @@ estimate, July–December mirrored, construction months included. Case 01 stays 
   SE, SW, NW and NE, up to 22.5° off. _"Exact orientation should be considered for proper analysis"_: the solar gains
   (ISO 52010-1 already takes any azimuth) and S21's F280 Annex A would read a wall's bearing in degrees, carried
   from Take Off's North Arrow. Not started; the eight bins stay until it is.
+- **A CO2 Sensor-Driven ventilation method** (Andy 2026-12-16: _"Occupancy based ventilation is meant to be driven
+  by CO2 sensors, we should note that, I think right now it defaults to occupied hours. We could add a CO2
+  Sensor-Driven method in the dropdown?"_). Today "Occupant by Schedule" is the per-person rate × occupants at the
+  full rate through S09's occupied hours, less the setback (`k_120`) beyond them: nothing follows the occupancy
+  within the day. Demand-controlled ventilation would follow the people present hour by hour (S09's schedules),
+  so it is Hourly's to model (Phase 5); Static and Monthly would need a stated average. Andy, 2026-12-16: _"Then it
+  would conform to schedules properly in an hourly system, but not for residences, only other part 3 type
+  occupancies..."_: offered for Part 3 occupancies other than residential, not for dwellings. Not started.
 - **S04's bills by period** (Andy 2026-12-15: _"an expanding toggle in S04's utility bill input fields to allow input
   of totals by month and where when the cell collapses it shows the total? This could facilitate user input but also
   give better insights... when users opt to share files with us"_). Ruled to record, not to build yet.
