@@ -755,7 +755,7 @@
       cell: "D97",
       title: "TB Penalty",
       message:
-        "For PH projects enter min. 5% to account for Construction Error, Unaccounted for TB. Enter between 5- 70% depending on level of effort to mitigate Thermal Bridges.  ",
+        "A gross factor on the envelope's conductance: construction quality, details the assemblies leave out (over-framed corners), fasteners. An assembly or opening from the Builders already carries its own framing or frame: don't count it again here. Without detailed assemblies, it is the catch-all for the level of effort to mitigate thermal bridges, typically 5-70 %. For PH projects, at least 5 %.",
     },
     j_98: {
       cell: "J98",
