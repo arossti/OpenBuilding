@@ -2,7 +2,7 @@
 //   node test/witness/venting-input.cjs [page URL, default http://localhost:8831/objectivepro.html]
 //  1. the default case: On in both models, greyed under S10's default method (only the hourly method reads it), the
 //     reason on the cell (a disabled control shows no hover in Firefox);
-//  2. S10 "ISO 52016-1 Hourly": G.3.1 opens; Off on the Target moves the Target's TED and vents nothing, never the
+//  2. the Hourly engine (the Engine menu, 2026-12-15, which sets S10's d_80 to "ISO 52016-1 Hourly"): G.3.1 opens; Off on the Target moves the Target's TED and vents nothing, never the
 //     Reference's, and the Reference keeps On (Reference and Target are independent); On again gives the same TED;
 //  3. a value neither On nor Off makes TED Unavailable, the field named in the console (no quiet fallback);
 //  4. the house CSV carries Off into a fresh page, the same TED; a file whose Target says "off" (hand-edited) is
@@ -82,8 +82,14 @@ async function settle(p) {
     `greyed off the hourly method, the reason on the cell (${start.title.slice(0, 50)}…)`
   );
 
-  await set("d_80", "ISO 52016-1 Hourly");
-  await set("ref_d_80", "ISO 52016-1 Hourly");
+  // the Engine menu sets the model on screen: the Reference's first, then the Target's
+  const menu = (e) => p.evaluate((e) => document.querySelector(`#op-engine-menu [data-engine="${e}"]`).click(), e);
+  const toggle = () => p.evaluate(() => window.TEUI.ReferenceToggle.toggleReferenceDisplay());
+  await toggle();
+  await menu("Hourly");
+  await settle(p);
+  await toggle();
+  await menu("Hourly");
   const on = await settle(p);
   check(
     !on.greyed && on.title === "" && Number.isFinite(on.ted) && on.vented > 0,
@@ -97,13 +103,13 @@ async function settle(p) {
   check(off.refSaid === "On" && off.refTed === on.refTed, `the Reference keeps On and its TED (${on.refTed})`);
   const back = await choose("On");
   check(back.ted === on.ted, `On again: the same TED (${back.ted})`);
-  // the method changed in its own dropdown (an edit, not a full recompute): G.3.1 greys again at once
-  await p.selectOption('[data-dropdown-id="dd_d_80"]', "NRC 40%");
+  // the engine changed (S10's method with it): G.3.1 greys again at once
+  await menu("Static");
   const nrc = await settle(p);
-  check(nrc.greyed && /Hourly method only/.test(nrc.title), "NRC 40% chosen in S10: greyed again");
-  await p.selectOption('[data-dropdown-id="dd_d_80"]', "ISO 52016-1 Hourly");
+  check(nrc.greyed && /Hourly method only/.test(nrc.title), "the Static engine chosen: greyed again");
+  await menu("Hourly");
   const again = await settle(p);
-  check(!again.greyed && again.ted === on.ted, "ISO 52016-1 Hourly chosen again: open, the same TED");
+  check(!again.greyed && again.ted === on.ted, "the Hourly engine chosen again: open, the same TED");
 
   await set("d_80b", "Sometimes");
   const bad = await settle(p);
