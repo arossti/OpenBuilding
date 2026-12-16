@@ -164,7 +164,7 @@ window.TEUI.SectionModules.sect04 = (function () {
           label: "Actual Total Fossil Gas Use: ekWh",
           value: "0",
           section: "actualTargetEnergy",
-          dependencies: ["d_28"], // Excel: =D28*0.0373*277.7778 (gas to ekWh)
+          dependencies: ["d_28"], // d_28 m³ × Fuels.GAS_KWH_PER_M3, StatCan's 10.6751 (Andy 2026-12-16, #293; Excel: =D28*0.0373*277.7778)
         },
         g: {
           fieldId: "g_28",
@@ -193,7 +193,7 @@ window.TEUI.SectionModules.sect04 = (function () {
           label: "Target Total Fossil Gas Use: ekWh",
           value: "0",
           section: "actualTargetEnergy",
-          dependencies: ["h_28"], // Excel: =H28*0.0373*277.7778 (target gas to ekWh)
+          dependencies: ["h_28"], // h_28 m³ × Fuels.GAS_KWH_PER_M3, StatCan's 10.6751 (Andy 2026-12-16, #293; Excel: =H28*0.0373*277.7778)
         },
         k: {
           fieldId: "k_28",
