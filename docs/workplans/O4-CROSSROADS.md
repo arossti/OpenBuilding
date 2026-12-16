@@ -9,9 +9,9 @@
 
 ### Status for the 2026-12-16 cold start
 
-- **Where the split stands:** Phases 0–2 done (the engines ruled; the Engine menu, §5; Phase 2's run, no grey,
-  §6.2). **Next is Phase 3, Static** (§6). Phases 4 (Monthly) and 5 (Hourly's own) are not started.
-- **OB `main`** = `bfbe795`. Merged 2026-12-15 on Andy's word: #268 (the Engine menu), #271–#273 (Phase 2's faults),
+- **Where the split stands:** Phases 0–3 done (the engines ruled; the Engine menu, §5; Phase 2's run, no grey,
+  §6.2; Phase 3, Static, #289–#299). **Phase 4, Monthly, is under way** (§6.4). Phase 5 (Hourly's own) is not started.
+- **OB `main`** = `6a5184f` (#289–#299 merged 2026-12-16). Merged 2026-12-15 on Andy's word: #268 (the Engine menu), #271–#273 (Phase 2's faults),
   #274–#280 (case 14, the Huntsville MURB; S01 `e_6` and BR18 4.8; Reference edits reach the Target at once), #282,
   #284, #156 (BEAM remnants), #266 (the side-by-side check reads andy-rnd served locally: Q6 answered), #285 (the two
   ASHRAE 140 test climates on main), #286 and #287 (docs). Open: only #265 (venting, Phase 5).
@@ -33,8 +33,10 @@
    `k_120` (#290), `k_45` (#292), `d_59` / `i_59` (#294), `l_22` (#295), `cf_85` / `cf_87` (#296); the air density switch `m_22` (#297); `e_12`, a check (#298). None is left read by nothing.
 3. **The Actual column** (§4.4, #299): S01's Actual column reads no engine; S15's `l_141` priced the bills and now
    prices the model (Andy 2026-12-16); the witness fails a bill that moves the Target.
-4. Then Phase 4 (Monthly: S03, S10 and S13 inputs, ruled one at a time) and Phase 5 (Hourly's own: V9 cooling when
-   Kieran answers, the thermostat, venting #265, mass).
+4. **Phase 4, Monthly** (§6.4): capacitance ruled (Monthly reads it as Static does); Static greys `i_21` and keeps
+   it. Next: `h_20` and `m_19` (§6.4), then case 14's S10 window areas (a fault under any engine), then the rest of
+   S03, S10 and S13, one at a time. Then Phase 5 (Hourly's own: V9 cooling when Kieran answers, the thermostat,
+   venting #265, mass).
 
 **Also open:** Q5 (Attawapiskat's CDD 0 instead of 666). Case 14's questions (escalation rate; the glass's g-value,
 SHGC 0.45 until then; its template values: ERV 70 %, ACH50 3, lighting 1.5 W/m², AIM-2). Feature stubs, not built:
@@ -118,7 +120,7 @@ from O4 (§4.3).
 | S13 `i_122` latent              | free today (F280 is #134's default)                   | free today           | its own (to rule with Phase 5)                                                                             |
 | S03 `l_23` thermostat           | greyed                                                | greyed               | read                                                                                                       |
 | S10 `d_80b` venting (#265)      | greyed                                                | greyed               | read                                                                                                       |
-| S03 `h_21` / `i_21` capacitance | rewired (§4.3, Q4, #289)                              | to rule              | greyed: the hourly year carries its own mass                                                               |
+| S03 `h_21` / `i_21` capacitance | rewired (§4.3, Q4, #289)                              | read, as Static      | read, as Static, until Phase 5: its cooling is the monthly balance                                         |
 
 Phase 1 (built) fixes `d_80` and `f280_mode`; the thermostat greys by `d_80`, as it did. Phase 2 greys the rest, each
 engine's unread inputs by the engine's own predicate (the reachability script in §4.2, run once per engine).
@@ -271,8 +273,8 @@ So the F280 latent load that O4 counts as energy was not physically spent. Its s
 | 0     | Andy rules the engines                                                                                                                            | done 2026-12-15                |
 | 1     | The Engine menu, fixing S10's method and F280 Mode, with no engine change (§5)                                                                    | built, `O4-engine`             |
 | 2     | Grey each engine's unread inputs, from the reachability script run per engine, kept as a witness                                                  | run 2026-12-15: no grey (§6.2) |
-| 3     | Static: rewire the duds (§4.2), capacitance first (§4.3, Q4). The side-by-side check against #134 (Q6) and reading the Actual column (§4.1)       | NEXT (Q6 #266, Q4 #289 done)   |
-| 4     | Monthly: what it reads of S03, S10 and S13, ruled input by input                                                                                  |                                |
+| 3     | Static: rewire the duds (§4.2), capacitance first (§4.3, Q4). The side-by-side check against #134 (Q6) and reading the Actual column (§4.1)       | done 2026-12-16 (#289–#299)    |
+| 4     | Monthly: what it reads of S03, S10 and S13, ruled input by input                                                                                  | NEXT (§6.4)                    |
 | 5     | Hourly's own: cooling and latent hour by hour (V9 when Kieran answers), and the thermostat, venting (#265) and mass with no other engine's inputs |                                |
 
 ### 6.1 Phase 2: how to find what each engine reads
@@ -476,6 +478,44 @@ plus DHW by days and S09's monthly plug, light and equipment) is 0.57 of the bil
 the ERV) or the model; four months cannot say which. The case's annual "bills" (`k_10` 103.5) are the report's
 estimate, July–December mirrored, construction months included. Case 01 stays the bill witness.
 
+### 6.4 Phase 4: Monthly (2026-12-16)
+
+The run: `engine-reads.cjs --only` S03 rows 19–24, S10 rows 73–80 and S13 rows 113–124 (336 inputs), cases 01, 03,
+11 and 14 under Static and Monthly.
+
+**Capacitance** (`h_21`, `i_21`). Monthly and Static share the monthly cooling, so both read it by #289's rule; so
+does Hourly, whose cooling is still monthly, until Phase 5. Heating is untouched under every engine. Case 01:
+
+| Engine  | Capacitance 50: cooling, TEUI | 25 %         | 0 % or Static | TED, any setting |
+| ------- | ----------------------------- | ------------ | ------------- | ---------------- |
+| Static  | 64,617 kWh, 94.8              | 65,687, 95.0 | 67,017, 95.3  | 103,500          |
+| Monthly | 64,305, 83.1                  | 65,363, 83.4 | 66,680, 83.7  | 43,112           |
+| Hourly  | 64,305, 83.3                  | 65,363, 83.6 | 66,680, 83.9  | 44,096           |
+
+Ruled (Andy 2026-12-16, _"yes to both"_): Monthly keeps it, no code change. And Static greys `i_21` and keeps its
+value: V3 wrote 0 there, so a round trip through Static came back at 0 % (the witness's "not back", every case and
+engine). No value moves (Static reads none of it); the grey follows the model on screen.
+
+**`h_20` Climate Timeframe**, unread under Monthly on all four cases. Its code path: Future swaps S03's HDD
+(`d_20`) for 2021–2050's. Under Monthly the weather stays the station's present CWEC year, and HDD reaches the
+monthly balance only by the climate zone (`j_19`) that keys S12's N-factor (`g_110`). The N-factor's zone groups
+are ≤ 4, 5–6 and ≥ 7: Future changes the group in 94 of 677 cities (the zone in 265), none of them the four cases'.
+Where it does, Future moves the infiltration and nothing else: case 01 moved to 100 Mile House (zone 7.1 → 6),
+Monthly, `g_110` 19.40 → 16.70, TED 56,594 → 59,134 kWh, TEUI 72.1 → 72.5, a higher figure for a warmer future.
+Everything else Future moves under Monthly is shown, not read: S10's zone gain factors (`m_73`…), S11's and S12's
+HDD columns, S13's `d_121`, S14's `d_131`. The fix for a future year stays ECCC's hourly sets (§6.2).
+
+**`m_19` Cooling Season Days**, unread under Monthly on all four cases. Its code path: Static's seasonal split
+(S09's `i_` column, S10's `e_80`, S11's ground rows, `d_22`, `h_22`, `d_25`), Hourly's summer for S10's summer
+shading % (`HourlyBalance`, only where a row's summer and winter % differ), and S09's lighting season's heating
+share, which only the split reads; the monthly profile S09 hands the balance does not depend on it. No path reaches
+the monthly balance. `h_20` and `m_19` are shared by the two models (G), each of which has its own engine: a grey
+must wait until neither model's engine reads them.
+
+**Case 14's S10 window areas** (`d_73`–`d_78o`): greyed (S11's W × H sets them), yet a typed area is taken, moves the
+model, and putting the old value back does not restore it, under Static and Monthly alike. A fault, not Monthly's;
+traced after the Monthly rulings.
+
 ## 7. Open questions
 
 ### Still open
@@ -519,6 +559,9 @@ estimate, July–December mirrored, construction months included. Case 01 stays 
   - Not started.
 
 ### Answered
+
+- 2026-12-16: capacitance under Monthly read as under Static, no code change; Static greys `i_21` and keeps it
+  (_"yes to both"_; §6.4).
 
 - 2026-12-16 (was Q4): capacitance rewired as the prototype did, and the five Static case files set to
   Capacitance 50 (_"yes, rebase it and set the five to Capacitance 50"_; §4.3, #289).
