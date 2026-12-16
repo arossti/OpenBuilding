@@ -30,7 +30,7 @@
    records `h_21` and `h_22` under the ruling `capacitance-ground`.
 2. **Static's inputs that move nothing** (§6.2's "Read by no run", 43 inputs, sorted 2026-12-16 into §6.3): 8 are
    read by nothing; each gets its code path read, then Andy rules rewire, grey or remove, one at a time. Done:
-   `k_120` (#290), `k_45` (#292), `d_59` / `i_59` (#294), `l_22` (#295), `cf_85` / `cf_87` (#296). Next: `e_12`.
+   `k_120` (#290), `k_45` (#292), `d_59` / `i_59` (#294), `l_22` (#295), `cf_85` / `cf_87` (#296); the air density switch `m_22` (#297). Next: `e_12`.
 3. **The Actual column** (§4.1, §4.4): what S01 reads of S04 under each engine.
 4. Then Phase 4 (Monthly: S03, S10 and S13 inputs, ruled one at a time) and Phase 5 (Hourly's own: V9 cooling when
    Kieran answers, the thermostat, venting #265, mass).
@@ -419,6 +419,17 @@ Reading the elevation into ρc (× e^(−z/8400)) would take ventilation and inf
 (80 m), 4 % at Huntsville (335 m), 12 % at Calgary (1,084 m), and 20 % at ASHRAE 140's Colorado Springs (1,873 m),
 whose infiltration 140 gives already adjusted for altitude, for tools that do not correct air density (O4-140,
 §12.2.1.7): the 140 kit would then take the unadjusted rate. Not ruled; a calculation change for Andy.
+
+**Air density switch, S03 `m_22`** (Andy 2026-12-16: _"This should be a switch - for the 140 scenarios - we calibrate
+for it"_; _"yes to the switch"_). Beside the elevation, the model's own, set by the user under every engine: **Sea-level
+air** (the default, and every file without it: nothing moves) or **Site air**, the air at the weather station's
+elevation (`climate.airDensity.ratio` = `ClimateStation.pressureAt(elev)` / 101,325; the station's, since the engines'
+weather is its). Every OBJECTIVE air flow's heat takes the ratio: ventilation `d_121`, infiltration `i_103`, and
+Monthly's and Hourly's ventilation, leakage and latent terms (`b.airDensity`); F280's own sheet (S21) keeps sea-level
+air. A station without an elevation is refused, never sea level in its place. In S03, not S12: elevation is the site's,
+and the switch reaches S13's ventilation as much as S12's leakage. Case 14 (Huntsville, station 282 m, ratio 0.967),
+Site air on the Target: `d_121` 157,213 → 152,024 kWh, `i_103` 38,309 → 37,045; Hourly heating `d_127` 47,567 →
+45,342; the Reference stays on sea-level air. The 140 kit keeps Sea-level air (140's infiltration is already adjusted).
 
 **`cf_85` / `cf_87` Roof and floor facing** (2026-12-16, #296). Not duds: a row's facing is read for a wall only
 (the cooling's opaque solar, `CoolingNodes`; F280's sol-air term, `F280ComplianceNodes`; S11's hosting), and S11 already

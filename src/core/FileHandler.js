@@ -763,6 +763,8 @@
         i_122: "F280",
         // B.1.5 the thermostat (2026-12-14): a file without it is operative, never the previous project's choice
         l_23: "Operative",
+        // L.1.3's Air Density (2026-12-16): a file without it is sea level, every calculation's air before it
+        m_22: "Sea level",
         // Wombat's own settings (S19 19.1 / 19.RT / 19.W): a file without them takes Wombat's defaults,
         // never the previous project's - the aspect sets the footprint perimeter BASESIMP takes when
         // G.4.6 is blank, so a case's F280 figures hung on what was loaded before it (2026-11-20)
@@ -1330,6 +1332,7 @@
         "h_21",
         "i_21",
         "m_19",
+        "m_22", // L.1.3's Air Density switch (2026-12-16): Sea level or Site elevation
         // G.4.4-G.4.8: BASESIMP's inputs (2026-11-19; G.4.3's method is F280 Mode's)
         "l_25",
         "d_26",

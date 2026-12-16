@@ -64,7 +64,9 @@
   const HOURS = 8760;
   const WARM = 744; // December
   const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  const RHO_C = 1.21; // W/K per L/s, as CoolingISO52016
+  const RHO_C = 1.21; // W/K per L/s at sea level, as CoolingISO52016
+  // × b.airDensity, S03's Air Density switch (m_22, Andy 2026-12-16; CoolingISO52016 airOf): 1 at sea level
+  const rhoC = (b) => RHO_C * (b && Number.isFinite(b.airDensity) ? b.airDensity : 1);
   const H_RI = 5.13;
   const H_CE = 20;
   const H_RE = 4.14;
@@ -258,7 +260,7 @@
     const model = H.model(zone, elements);
 
     const ventLs = opts.ventilation === false ? 0 : b.ventLs;
-    const H_ve = RHO_C * (ventLs * (1 - b.hrvPercent / 100) + (b.heatLeakLs ?? b.leakLs));
+    const H_ve = rhoC(b) * (ventLs * (1 - b.hrvPercent / 100) + (b.heatLeakLs ?? b.leakLs));
     // By hour where S09 gives its schedule (internalHourly, S09-SCHEDULES tranche 2): each kind on its profile,
     // the DHW losses flat. Else flat within a month where S09 gives months (internalMonthsKWh), else flat all year.
     const monthsInt = Array.isArray(b.internalMonthsKWh) ? b.internalMonthsKWh : null;
@@ -371,7 +373,7 @@
       });
     }
     // the leakage alone, for a run without ventilation on the same build (yearSet)
-    const H_veNoVentilation = RHO_C * (b.heatLeakLs ?? b.leakLs);
+    const H_veNoVentilation = rhoC(b) * (b.heatLeakLs ?? b.leakLs);
     return { model, hours, filmsYield, H_veNoVentilation };
   }
 
