@@ -6,7 +6,6 @@ const CONFIG = {
   // System Value Limits and Defaults
   EMISSIONS: {
     GAS_INTENSITY: 1921, // gCO2e/m3
-    GAS_ENERGY_DENSITY: 10.36, // ekWh/m3
     DEFAULT_GAS_COST: 0.507, // $/m3 Ontario average
     DEFAULT_ELECTRICITY_COST: 0.13, // $/kWh Ontario average
   },

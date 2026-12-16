@@ -219,7 +219,8 @@
       },
     });
 
-    // f_28: Gas m³ → kWh (Section04.js line 1288: =D28*0.0373*277.7778)
+    // f_28: Gas m³ → kWh at Fuels.js's one value, Statistics Canada's 10.6751 kWh/m³ (Andy 2026-12-16, #293; the
+    // workbook's =D28*0.0373*277.7778 until then)
     graph.registerNode({
       id: "energy.actual.gas",
       legacyId: "f_28",
@@ -387,7 +388,8 @@
       },
     });
 
-    // j_28: Target Gas = h_28 * 0.0373 * 277.7778 (volume to kWh)
+    // j_28: Target Gas = h_28 m³ × Fuels.js's one value, Statistics Canada's 10.6751 kWh/m³ (Andy 2026-12-16, #293;
+    // the workbook's h_28 * 0.0373 * 277.7778 until then)
     // h_28 = IF(AND(d_113="Gas", d_51="Gas"), e_51+h_115, IF(d_51="Gas", e_51, IF(d_113="Gas", h_115, 0)))
     graph.registerNode({
       id: "energy.target.gas",
@@ -417,7 +419,7 @@
           h_28 = spaceGasVolume;
         }
 
-        // Convert m³ to kWh: h_28 * 0.0373 * 277.7778
+        // m³ to kWh: Fuels.js (Statistics Canada, Andy 2026-12-16)
         return h_28 * window.TEUI.Fuels.GAS_KWH_PER_M3; // Fuels.js
       },
     });

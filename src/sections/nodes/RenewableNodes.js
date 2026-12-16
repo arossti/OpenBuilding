@@ -56,7 +56,7 @@
       },
     });
 
-    // i_45 = k_45 x S04's gas energy content (Fuels.js): the green gas's energy, shown; its carbon offset is S04's
+    // i_45 = k_45 x the gas energy content (Fuels.js, Statistics Canada's 10.6751 kWh/m³, Andy 2026-12-16, #293): the green gas's energy, shown; its carbon offset is S04's
     // gas rows' (g_28, k_28), its energy offsets nothing (Andy 2026-12-16: "green gas carbon only")
     graph.registerNode({
       id: "renewable.greenGasEnergy",

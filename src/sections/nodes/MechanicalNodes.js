@@ -394,7 +394,7 @@
         const fuelImpact = parseNum(inputs["mechanical.heating.fuelImpact"], 0);
 
         if (systemType === "Gas") {
-          // Gas energy content: S04's Actual row's (Fuels.js)
+          // Gas energy content: Fuels.js, Statistics Canada's 10.6751 kWh/m³ (Andy 2026-12-16, #293)
           return +(fuelImpact / window.TEUI.Fuels.GAS_KWH_PER_M3).toFixed(2);
         }
         return 0;

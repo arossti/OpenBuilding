@@ -387,6 +387,22 @@ Portfolio Manager's Canadian figure cites Statistics Canada's Report on Energy S
 2009). The 0.0373 GJ/m³ is a 1000 Btu/cf convention, about 3 % under the two Canadian statistics. The emission
 factor `l_28` (g/m³) is per volume, so the choice moves energy, not the bills' carbon.
 
+**Decided** (Andy 2026-12-16, #293: _"yes switch gas to StatCan's value, be sure comments show the decision"_):
+`Fuels.js` now holds Portfolio Manager's Canadian 36.425 kBtu/m³ = 10.6751 kWh/m³ (Statistics Canada), the decision
+and its history in its header. The model's gas energy is unchanged, so its m³ are 2.9 % fewer and its gas carbon falls
+by as much; the bills' m³ are 3.0 % more energy, so the Actual TEUI rises where gas is billed:
+
+| Case | Target TEUI `h_10` | Actual TEUI `k_10` (bills) | Target carbon `h_8` |
+| ---- | ------------------ | -------------------------- | ------------------- |
+| 06   | 103.6 (no change)  | 103.2 → 104.7              | 13.0 → 12.7         |
+| 07   | 105.5 (no change)  | 104.6 → 105.1              | 9.1 → 9.0           |
+| 08   | 125.0 (no change)  | 120.7 → 122.2              | 12.9 → 12.7         |
+| 11   | 503.7 (no change)  | 508.5 → 518.5              | 75.5 → 73.5         |
+| 13   | 188.5 (no change)  | no bills                   | 11.7 → 11.4         |
+
+Case 06 now models under its bills (103.6 against 104.7; it sat over, 103.2); case 11's shortfall widens (503.7
+against 518.5, was 508.5); 07 and 08 stay over. Not refitted.
+
 **Case 02 against its bills, Hourly** (2026-12-15, Andy's monthly bills: Thermal Review 005, 2019). Only Nov 2018 –
 Feb 2019 have the finished envelope; there are no later bills. The model (the hourly year's heating need, efficiency 1,
 plus DHW by days and S09's monthly plug, light and equipment) is 0.57 of the bills over the four months (Monthly ISO
