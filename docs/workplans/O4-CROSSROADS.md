@@ -272,9 +272,9 @@ with the reason on the cell (as `l_23` is: `Section03.js` `updateThermostatUI`).
 
 - Expect, from §4.2 and §3: Static leaves `l_23` and `d_80b` unread. Monthly and Hourly leave F280 Mode's inputs and
   the NRC / PH utilisation unread, and S03's capacitance (§4.3) until Q4 is ruled.
-- The 140 kit's cases (`../ASHRAE140-private`, private, never committed) need the test climates, held local and
-  untracked: `src/core/ClimateTestSites.js`, `climate/stations/a140-*`, and the one `<script>` line for
-  ClimateTestSites.js in `objectivepro.html`, kept unstaged (O4-140 Q13). Never `git commit -a`.
+- The 140 kit's cases (`../ASHRAE140-private`, private, never committed) need the test climates:
+  `src/core/ClimateTestSites.js`, `climate/stations/a140-*` and its `<script>` line in `objectivepro.html`, on main
+  since 2026-12-15 (O4-140 Q13, superseded).
 - The gates after any `src/` change are in `CLAUDE.md` and `test/witness/README.md` (parity `ALL MATCH`; the F280 run
   and the 140 kit need the private folders beside this repo).
 - Keep the run as a witness (`test/witness/engine-reads.cjs`), so a later change that wires or unwires an input shows.

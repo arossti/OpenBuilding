@@ -25,7 +25,7 @@
 // Phase 3b, --cases <dir>: the 21 ASHRAE 140 Class II heating cases instead (the operator's private kit, O4-140 Q8:
 // the files and the figures stay private, so --json must name a file outside this repo). Each case's <id>@CO.csv
 // (else <id>.csv) is opened as above, S03 is moved to Colorado Springs (province A140, as ashrae140.cjs places it;
-// the test sites are held local, O4-140 Q13), and the hourly year is run for the Target, venting OFF (Class II
+// src/core/ClimateTestSites.js, on main since 2026-12-15), and the hourly year is run for the Target, venting OFF (Class II
 // heating: no window opening, §12.2.1.14). No bill ratio, no recalculation through d_80.
 // --cooling with --cases: the 17 Class II COOLING cases instead (§12.2.1.1: the L cases cool on Las Vegas, <id>@LV.csv;
 // the P cases on Colorado Springs, <id>@CO.csv), each the Target's hourly cooling year as 140 runs it (§12.2.1.14:
