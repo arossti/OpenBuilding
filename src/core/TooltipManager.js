@@ -883,13 +883,13 @@
       cell: "I122",
       title: "Latent Load Method",
       message:
-        "F280: CSA F280 Annex B as written - the design latent gives an ERV no credit. OBJECTIVE: our own method - the design latent credits the ERV's LRE and uses the S08 indoor state. ASHRAE 140: Class II extracts no latent heat (Section 12.2.1.13), so the latent load is zero and cooling is sensible only. F280 is for Part 9 and small buildings; a Part 3 (large) building takes ASHRAE 140, in the Target and the Reference alike. The annual latent credits an ERV under F280 and OBJECTIVE alike, so the two give the same TEUI and differ only in the design latent (equipment sizing).",
+        "Moisture the cooling must remove: from humid outdoor air brought in, and from people. F280: counted; equipment sizing gives an ERV no credit. OBJECTIVE: counted; equipment sizing credits the ERV. ASHRAE 140: not counted; cooling removes heat only (Section 12.2.1.13). F280 and OBJECTIVE give the same energy use and differ only in equipment size.",
     },
     l_122: {
       cell: "L122",
       title: "ERV Latent Recovery Efficiency (LRE)",
       message:
-        "The ERV's rated latent recovery (moisture transfer) at the cooling test condition, from its HVI / CSA C439 data sheet. Reduces the ventilation's latent load by this share. Active only when the recovery type is ERV. A MOISTURE figure for the cooling season: not the SRE (sensible heat, rated at the 0°C / -25°C heating tests), and not a winter moisture-transfer rating.",
+        "The ERV's rated latent recovery (moisture transfer) at the cooling test condition, from its HVI / CSA C439 data sheet. Reduces the ventilation's latent load by this share. Active only when the recovery type is ERV and the latent method counts moisture (not ASHRAE 140). A MOISTURE figure for the cooling season: not the SRE (sensible heat, rated at the 0°C / -25°C heating tests), and not a winter moisture-transfer rating.",
     },
     l_123: {
       cell: "L123",

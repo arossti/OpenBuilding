@@ -1516,8 +1516,8 @@ window.TEUI.SectionModules.sect13 = (function () {
       noteCoolingOff(coolingBeforeChange);
     }
 
-    // Special handling for cooling system (d_116) and recovery type (e_118) changes
-    if (fieldId === "d_116" || fieldId === "e_118") {
+    // Special handling for cooling system (d_116), recovery type (e_118) and latent method (i_122) changes
+    if (fieldId === "d_116" || fieldId === "e_118" || fieldId === "i_122") {
       const currentHeatingSystem = getModeValue("d_113") || "Heatpump";
       handleHeatingSystemChangeForGhosting(currentHeatingSystem);
     }
@@ -1794,9 +1794,11 @@ window.TEUI.SectionModules.sect13 = (function () {
     // --- ROW 116: the cooling choice (options, M.3.3, its sink) ---
     updateCoolingUI(systemType);
 
-    // Row 122 l_122 (ERV latent recovery): active only for an ERV (e_118)
+    // Row 122 l_122 (ERV latent recovery): active only for an ERV (e_118), and
+    // not under ASHRAE 140 (i_122), which counts no latent load for it to recover
     const isERV = getModeValue("e_118") === "ERV";
-    setFieldGhosted("l_122", !isERV);
+    const latentCounted = getModeValue("i_122") !== "ASHRAE140";
+    setFieldGhosted("l_122", !(isERV && latentCounted));
 
     // Row 115: Heating Fuel Impact - Ghost entire row if not Gas or Oil
     const row115 = document.querySelector('tr[data-id="M.2.2"]');

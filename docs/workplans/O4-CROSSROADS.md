@@ -571,6 +571,15 @@ and OBJECTIVE differ only where an ERV's LRE is credited at design (case 01's eq
 reads it as Static does. Case 13 (ASHRAE 140 in both models, 2026-12-06) has no cooling (`d_117` 0 under every
 method), and its design latent is Unavailable: AIM-2's table stops at 3 storeys (the §7 stub).
 
+**`l_122` ERV LRE and `l_123` ATRE**, read under Monthly as under Static (the Phase 4 run, cases 01, 03, 11, 14).
+`l_123` moves only S21's F280 design cooling capacity, a sizing figure, whatever the engine; no change. `l_122` moves
+the cooling where the unit is an ERV, but under ASHRAE 140 (`i_122`), which counts no latent load, it moved nothing on
+case 14 and was not greyed. Ruled (Andy 2026-12-16, _"yes to both ... and the LRE grey"_): S13 greys `l_122` unless
+the unit is an ERV and the latent method is not ASHRAE 140, per model, under every engine; no value moves (parity ALL
+MATCH; the witness on S13 rows 120–123, case 14 Static and Monthly and case 03 Monthly, ALL PASS). The `i_122`
+tooltip now says what each method counts, without the Part 9 / Part 3 sentence (#306; the 12-06 ruling stands in the
+case files).
+
 **Case 14's S10 window areas** (`d_73`–`d_78o`) and orientations (`e_73`…): traced, the witness's, not the model's.
 Each is set by another field and locked for it, and the engine reads it by design: the area is S11's W × H × quantity
 (stored to 4 places, 2.4084 m², shown 2.41), the orientation its host wall's or roof's. The witness took the lock for a
