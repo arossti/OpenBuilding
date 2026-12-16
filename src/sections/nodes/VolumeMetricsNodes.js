@@ -28,25 +28,13 @@
     return value === "Unavailable" || value === "N/A";
   }
 
-  // N-factor lookup table from Section12.js calculateNFactor()
-  // Indexed by [climateZone][shielding][stories]
-  const N_FACTOR_TABLE = {
-    1: {
-      Shielded: { 1: 18.6, 1.5: 16.7, 2: 14.8, 3: 13.0, 4: 11.2, 5: 9.4, 6: 7.6 },
-      Normal:   { 1: 15.5, 1.5: 14.0, 2: 12.4, 3: 10.9, 4: 9.4, 5: 7.9, 6: 6.4 },
-      Exposed:  { 1: 14.0, 1.5: 12.6, 2: 11.2, 3: 9.8, 4: 13.0, 5: 13.0, 6: 13.0 }
-    },
-    2: {
-      Shielded: { 1: 22.2, 1.5: 20.0, 2: 17.8, 3: 15.5, 4: 13.2, 5: 10.9, 6: 8.6 },
-      Normal:   { 1: 18.5, 1.5: 16.7, 2: 14.8, 3: 13.0, 4: 11.2, 5: 9.4, 6: 7.6 },
-      Exposed:  { 1: 16.7, 1.5: 15.0, 2: 13.3, 3: 11.7, 4: 10.1, 5: 8.5, 6: 6.9 }
-    },
-    3: {
-      Shielded: { 1: 25.8, 1.5: 23.1, 2: 20.6, 3: 18.1, 4: 15.6, 5: 13.1, 6: 10.6 },
-      Normal:   { 1: 21.5, 1.5: 19.4, 2: 17.2, 3: 15.1, 4: 13.0, 5: 10.9, 6: 8.8 },
-      Exposed:  { 1: 19.4, 1.5: 17.4, 2: 15.5, 3: 13.5, 4: 11.5, 5: 9.5, 6: 7.5 }
-    }
-  };
+  // S12's N-factor (g_110): LBL's leakage-infiltration ratio, M. H. Sherman, "Estimation of Infiltration from Leakage
+  // and Climate Indicators", Energy and Buildings 10 (1986) 81-86 (Eq. 12): the station's N0 (Eq. 11, from its own
+  // hourly year: climate.location.lblN0) x Table 1's height correction x Table 2's shielding correction. Sherman's
+  // heights stop at 3 storeys; 4 to 6 continue his step of 0.1 a storey, as the TEUI workbook's columns did (its
+  // own extrapolation, S12's tooltip says so; O4-CROSSROADS §7, the stub for taller buildings).
+  const LBL_HEIGHT = { 1: 1.0, 1.5: 0.9, 2: 0.8, 3: 0.7, 4: 0.6, 5: 0.5, 6: 0.4 };
+  const LBL_SHIELDING = { Shielded: 1.2, Normal: 1.0, Exposed: 0.9 };
 
   function getStoryKey(stories) {
     if (stories <= 1) return 1;
@@ -551,47 +539,21 @@
       }
     });
 
-    // g_110: N-Factor (calculated from climate zone, shielding, stories)
+    // g_110: N-Factor (the station's N0 x Sherman's height and shielding corrections, above)
     // From Section12.js calculateNFactor() lines 2219-2368
     graph.registerNode({
       id: "airTightness.nFactor",
       legacyId: "g_110",
       section: "S12",
       classification: "C",
-      dependencies: [
-        "climate.zone",
-        "climate.zone.present",
-        "building.engine",
-        "airTightness.shielding",
-        "volume.numStoreys"
-      ],
+      dependencies: ["climate.location.lblN0", "airTightness.shielding", "volume.numStoreys"],
       label: "N-Factor",
       compute: (inputs) => {
-        // Static: S03's zone, Future's HDD when h_20 says so. Monthly and Hourly: the present HDD's zone, matching
-        // the present year they run on (climate.zone.present; Andy 2026-12-16)
-        const engine = inputs["building.engine"] || "Static";
-        const climateZone = parseNum(inputs[engine === "Static" ? "climate.zone" : "climate.zone.present"], 6);
-        const shielding = inputs["airTightness.shielding"] || "Normal";
-        const stories = parseNum(inputs["volume.numStoreys"], 1.5);
-
-        // Determine zone number from climate zone (1-3)
-        let zoneNum = 2;
-        if (climateZone <= 4) zoneNum = 1;
-        else if (climateZone >= 7) zoneNum = 3;
-
-        // Determine shielding key
-        const shieldingKey = shielding === "Shielded" ? "Shielded"
-          : shielding === "Exposed" ? "Exposed"
-          : "Normal";
-
-        // Get story key
-        const storyKey = getStoryKey(stories);
-
-        // Lookup N-factor, default to Normal zone 2, 1.5 stories
-        const nFactor = N_FACTOR_TABLE[zoneNum]?.[shieldingKey]?.[storyKey]
-          ?? N_FACTOR_TABLE[2]["Normal"][1.5];
-
-        return nFactor;
+        const n0 = inputs["climate.location.lblN0"];
+        if (typeof n0 !== "number") return "Unavailable"; // a location with no station year: never a guessed ratio
+        const shielding = LBL_SHIELDING[inputs["airTightness.shielding"]] ?? LBL_SHIELDING.Normal;
+        const height = LBL_HEIGHT[getStoryKey(parseNum(inputs["volume.numStoreys"], 1.5))];
+        return Math.round(n0 * height * shielding * 100) / 100;
       }
     });
 
@@ -987,20 +949,16 @@
       compute: (inputs) => sumWallOpenings(inputs, "heatLoss"),
     });
 
-    // i_110: Air Leakage Climate Zone Number (1/2/3 from climate zone)
+    // i_110: the station's N0, the N-factor before its height and shielding corrections (Sherman 1986, Eq. 11). Was
+    // V3's "Ae10 Zone" (1 / 2 / 3 from S03's climate zone), which users took for a thermal zone (Andy 2026-12-16)
     graph.registerNode({
       id: "airTightness.climateZoneNum",
       legacyId: "i_110",
       section: "S12",
       classification: "C",
-      dependencies: ["climate.zone"],
-      label: "Air Leakage Climate Zone",
-      compute: (inputs) => {
-        const cz = parseNum(inputs["climate.zone"], 6);
-        if (cz <= 4) return 1;
-        if (cz < 7) return 2;
-        return 3;
-      },
+      dependencies: ["climate.location.lblN0"],
+      label: "N0, the station's leakage-infiltration ratio",
+      compute: (inputs) => inputs["climate.location.lblN0"],
     });
 
     // l_101-l_104: Heat loss percentages
