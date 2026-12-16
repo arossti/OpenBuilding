@@ -26,6 +26,27 @@ window.TEUI.SectionModules.sect06 = (function () {
 
   window.TEUI.sect06 = window.TEUI.sect06 || {};
 
+  /**
+   * R.7 Green Natural Gas (k_45) offsets the carbon of the gas burned, never its energy, and no more than the gas
+   * burned (S04 g_28 Actual from the bills d_28, k_28 Target from the model's h_28; Andy 2026-12-16: "green gas
+   * carbon only"). An excess offsets nothing: said on the cell, never quietly dropped.
+   */
+  function noteGreenGas() {
+    const cell = document.querySelector('td[data-field-id="k_45"]');
+    if (!cell) return;
+    const num = (id) => window.TEUI.parseNumeric?.(getModeValue(id), 0) || 0;
+    const green = num("k_45");
+    const over = [
+      ["the bills' gas (S04 T.3.2, Actual)", num("d_28")],
+      ["the model's gas (S04 T.3.2, Target)", num("h_28")],
+    ].filter(([, burned]) => green > burned);
+    cell.classList.toggle("warning", green > 0 && over.length > 0);
+    cell.title =
+      green > 0 && over.length
+        ? over.map(([what, burned]) => `Green gas ${green} m³ exceeds ${what}, ${Math.round(burned)} m³: the excess offsets nothing`).join("; ")
+        : "Offsets the carbon of the gas burned (S04's gas rows), never its energy; no more than the gas burned";
+  }
+
   //==========================================================================
   // FIELD DEFINITIONS AND LAYOUT
   //==========================================================================
@@ -318,5 +339,7 @@ window.TEUI.SectionModules.sect06 = (function () {
     initializeEventHandlers: initializeEventHandlers,
     onSectionRendered: onSectionRendered,
 
+    // After every DOMBridge stamp: say on R.7 when the green gas exceeds the gas burned
+    postStamp: noteGreenGas,
   };
 })();
