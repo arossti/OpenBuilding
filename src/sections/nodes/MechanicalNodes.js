@@ -394,8 +394,8 @@
         const fuelImpact = parseNum(inputs["mechanical.heating.fuelImpact"], 0);
 
         if (systemType === "Gas") {
-          // Gas energy content: 10.36 kWh/m³
-          return +(fuelImpact / 10.36).toFixed(2);
+          // Gas energy content: S04's Actual row's (Fuels.js)
+          return +(fuelImpact / window.TEUI.Fuels.GAS_KWH_PER_M3).toFixed(2);
         }
         return 0;
       }

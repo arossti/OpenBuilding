@@ -28,7 +28,7 @@
   // Fuel type energy factors (kWh per unit)
   const FUEL_FACTORS = {
     "Electric": { unit: "kWh", factor: 1 },
-    "Gas": { unit: "m³", factor: 10.3321 },
+    "Gas": { unit: "m³", get factor() { return window.TEUI.Fuels.GAS_KWH_PER_M3; } }, // Fuels.js
     "Propane": { unit: "L", factor: 7.0833 },
     "Oil": { unit: "L", factor: 10.7444 },
     "Heatpump": { unit: "kWh", factor: 1 },
@@ -226,7 +226,7 @@
         if (type !== "Gas") return 0;
         const netDemand = parseFloat(inputs["waterHeating.netDemandAfterRecovery"]) || 0;
         const effDecimal = parseFloat(inputs["waterHeating.efficiencyDecimal"]) || 1;
-        const divisor = 0.0373 * 277.7778 * effDecimal;
+        const divisor = window.TEUI.Fuels.GAS_KWH_PER_M3 * effDecimal; // Fuels.js
         return divisor > 0 ? netDemand / divisor : 0;
       },
     });

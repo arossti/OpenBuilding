@@ -11,7 +11,7 @@
 
   const FUEL_FACTORS = {
     "Electricity": { unit: "kWh", factor: 1 },
-    "Gas": { unit: "m³", factor: 10.3321 },
+    "Gas": { unit: "m³", get factor() { return window.TEUI.Fuels.GAS_KWH_PER_M3; } }, // Fuels.js
     "Propane": { unit: "L", factor: 7.0833 },
     "Oil": { unit: "L", factor: 10.7444 },
     "Heatpump": { unit: "kWh", factor: 1 },
