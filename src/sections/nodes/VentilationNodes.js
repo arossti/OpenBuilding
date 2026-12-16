@@ -106,16 +106,19 @@
       legacyId: "d_121",
       section: "S13",
       classification: "C",
-      dependencies: ["ventilation.volumetricRate", "climate.heating.degreedays"],
+      dependencies: ["ventilation.volumetricRate", "climate.heating.degreedays", "climate.airDensity.ratio"],
       label: "Ventilation Heating Load (kWh/yr)",
       compute: (inputs) => {
         const hdd = inputs["climate.heating.degreedays"];
         if (isUnavailable(hdd)) return "Unavailable";
+        // S03's Air Density (m_22): 1 at sea level; refused when the site's cannot be read
+        const air = inputs["climate.airDensity.ratio"];
+        if (!(typeof air === "number" && air > 0)) return "Unavailable";
 
         const volumeRate = parseNum(inputs["ventilation.volumetricRate"]);
         // Formula from Section13: (1.21 * ventRate * hdd * 24) / 1000
-        // 1.21 is volumetric heat capacity of air (kJ/(m³·K))
-        return (1.21 * volumeRate * parseNum(hdd) * 24) / 1000;
+        // 1.21 is volumetric heat capacity of air (kJ/(m³·K)) at sea level, × the air density ratio
+        return (1.21 * air * volumeRate * parseNum(hdd) * 24) / 1000;
       }
     });
 

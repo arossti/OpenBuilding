@@ -81,8 +81,15 @@
 
   const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
-  /** W/K per L/s: ρc of air, the app's own figure (VentilationNodes' 1.21 kJ/(m³K)). */
+  /** W/K per L/s: ρc of air, the app's own figure (VentilationNodes' 1.21 kJ/(m³K)), at sea level. */
   const RHO_C = 1.21;
+  /**
+   * The building's air: ρc at sea level × b.airDensity, S03's Air Density switch (m_22, Andy 2026-12-16): 1 at "Sea
+   * level", the station's pressure over sea level's at "Site elevation" (ClimateNodes climate.airDensity.ratio). Every
+   * air flow's heat, sensible and latent, scales with it; b without it (a caller outside the page) is sea level.
+   */
+  const airOf = (b) => (b && Number.isFinite(b.airDensity) ? b.airDensity : 1);
+  const rhoC = (b) => RHO_C * airOf(b);
 
   // The loss-utilisation reference parameters, informative Table B.35; the
   // workbook's Method_input D218-D219.
@@ -389,7 +396,7 @@
     const hGround = b.ground.reduce((s, e) => s + e.A * e.U, 0) * tb;
     const ventLs = opts.ventilation === false ? 0 : b.ventLs;
     const leakLs = b.heatLeakLs ?? b.leakLs;
-    const hAirflow = RHO_C * (ventLs * (1 - b.hrvPercent / 100) + leakLs);
+    const hAirflow = rhoC(b) * (ventLs * (1 - b.hrvPercent / 100) + leakLs);
     const cmA = cmOf(b) * b.floorArea;
     return DAYS.map((d, m) => {
       const t = d * 24;
@@ -475,21 +482,21 @@
       // S03's Capacitance takes its share of a ground cooler than the setpoint (the credit), never of a warmer one
       const dGround = (b.setpoint - tYear) * (b.setpoint > tYear ? (b.groundCooling ?? 1) : 1);
       const eps = opts.recovery ? b.hrvPercent / 100 : 0;
-      const hVent = RHO_C * b.ventLs * (1 - (eps * fc.hotHours[m]) / t); // time average
-      const hLeak = RHO_C * b.leakLs;
+      const hVent = rhoC(b) * b.ventLs * (1 - (eps * fc.hotHours[m]) / t); // time average
+      const hLeak = rhoC(b) * b.leakLs;
       // losses, kWh (negative = heat in)
       const loss = {};
       for (const e of b.air) loss[e.key] = (e.A * e.U * dAir * t) / 1000;
       for (const e of b.ground) loss[e.key] = (e.A * e.U * dGround * t) / 1000;
       loss.tb = (tb * (hAir * dAir + hGround * dGround) * t) / 1000;
-      loss.vent = (RHO_C * b.ventLs * (dAir * t + eps * fc.hotKh[m])) / 1000;
+      loss.vent = (rhoC(b) * b.ventLs * (dAir * t + eps * fc.hotKh[m])) / 1000;
       loss.leak = (hLeak * dAir * t) / 1000;
-      const fcKWh = opts.freeCooling ? (RHO_C * extraLs * fc.kh[m]) / 1000 : 0;
+      const fcKWh = opts.freeCooling ? (rhoC(b) * extraLs * fc.kh[m]) / 1000 : 0;
       loss.freeCooling = fcKWh;
       const { gain, sky } = monthGains(b, months, m, t);
       const qht = Object.values(loss).reduce((s, v) => s + v, 0);
       const qgn = Object.values(gain).reduce((s, v) => s + v, 0) - sky;
-      const hFc = (RHO_C * extraLs * (opts.freeCooling ? fc.hours[m] : 0)) / t;
+      const hFc = (rhoC(b) * extraLs * (opts.freeCooling ? fc.hours[m] : 0)) / t;
       const sumH = hAir + hGround + tb * (hAir + hGround) + hVent + hLeak + hFc;
       const bal = monthBalance({ qht, qgn, cmA, sumH });
       out.push({ month: m, loss, gain, sky, qht, qgn, ...bal });
@@ -551,8 +558,8 @@
       const dhd = on * Math.max(0, months.w_mean[m] - wIn);
       const mo = {
         dhd,
-        vent: (LATENT_W_PER_LS_GKG * b.ventLs * (1 - lre) * dhd * t) / 1000,
-        leak: (LATENT_W_PER_LS_GKG * b.leakLs * dhd * t) / 1000,
+        vent: (LATENT_W_PER_LS_GKG * airOf(b) * b.ventLs * (1 - lre) * dhd * t) / 1000,
+        leak: (LATENT_W_PER_LS_GKG * airOf(b) * b.leakLs * dhd * t) / 1000,
         people:
           (LATENT_W_PER_PERSON * (b.occupants || 0) * occupiedShare * t) / 1000,
       };
@@ -643,7 +650,7 @@
       recovered: sum(none) - sum(hr),
       freeCooling: sum(hr) - sum(both),
       freeCoolingPotential:
-        (RHO_C * extraLs * fc.kh.reduce((s, v) => s + v, 0)) / 1000,
+        (rhoC(b) * extraLs * fc.kh.reduce((s, v) => s + v, 0)) / 1000,
       mitigated: sum(both) + latent.total,
       rowsSensible,
       rows,

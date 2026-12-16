@@ -306,7 +306,13 @@
       cell: "L22",
       title: "Elevation ASL in metres",
       message:
-        "The city's elevation above sea level, from the climate table. Shown for reference: the calculations take air at sea level (1.21 kJ/m³K), whatever the elevation.",
+        "The city's elevation above sea level, from the climate table. Shown for reference: the Air Density switch beside it sets the air the calculations take (Sea-level air, 1.21 kJ/m³K, unless Site air is chosen).",
+    },
+    m_22: {
+      cell: "M22",
+      title: "Air Density",
+      message:
+        "The air every ventilation and infiltration heat flow is calculated with. Sea-level air (the default, and every calculation before this switch): 1.21 kJ/m³K, whatever the elevation. Site air: the air at the weather station's elevation, which holds less heat per litre, about 1 % less for every 85 m (4 % at 335 m, 12 % at 1,084 m, 20 % at 1,873 m), so every air-flow heat loss and gain, sensible and latent, falls by as much under every engine. Choose Site air for a site above about 500 m, where the difference passes 5 %, and when the air flows entered (ventilation rates, air leakage at 50 Pa) are not already corrected for altitude. Keep Sea-level air when they are: ASHRAE 140 gives its infiltration already adjusted for altitude, for tools that do not correct air density. F280's own calculations (S21) keep sea-level air.",
     },
     l_23: {
       cell: "L23",

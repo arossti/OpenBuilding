@@ -387,7 +387,7 @@ window.TEUI.SectionModules.sect03 = (function () {
         },
         i: { content: "ºC•days", classes: ["unit-label"] },
         j: { content: "L.1.3", classes: ["label-prefix"] },
-        k: { content: "Elevation (ASL)", classes: ["label-main"] },
+        k: { content: "Elevation (ASL), m", classes: ["label-main"] },
         l: {
           fieldId: "l_22",
           semanticPath: "climate.elevation",
@@ -400,7 +400,22 @@ window.TEUI.SectionModules.sect03 = (function () {
           section: "climateCalculations",
           dependencies: ["d_19", "h_19"], // Populated from city climate data lookup
         },
-        m: { content: "m", classes: ["unit-label"] },
+        // The Air Density switch (Andy 2026-12-16): the air every OBJECTIVE air flow's heat takes, at sea level or at
+        // the weather station's elevation (ClimateNodes climate.airDensity.ratio). The model's own; any engine.
+        m: {
+          fieldId: "m_22",
+          semanticPath: "climate.airDensity.basis",
+          type: "dropdown",
+          label: "Air Density",
+          dropdownId: "dd_m_22",
+          value: "Sea level",
+          section: "climateCalculations",
+          tooltip: true,
+          options: [
+            { value: "Sea level", name: "Sea-level air" },
+            { value: "Site elevation", name: "Site air" },
+          ],
+        },
       },
     },
 
@@ -1398,6 +1413,7 @@ window.TEUI.SectionModules.sect03 = (function () {
     [
       ["l_25", updateGroundUI],
       ["l_23", updateThermostatUI],
+      ["m_22", () => {}], // the Air Density switch: the graph computes
     ].forEach(([fieldId, update]) => {
       const dropdown = getElement([`[data-dropdown-id="dd_${fieldId}"]`]);
       if (!dropdown) return;

@@ -69,6 +69,7 @@ TEUI.ReferenceToggle = (function () {
     l_21: "G",
     l_24: "G",
     l_23: "C", // B.1.5 the thermostat: the model's own, as S10's method (d_80) is
+    m_22: "C", // L.1.3 the Air Density switch: the model's own (2026-12-16)
     d_27: "A",
     d_28: "A",
     d_29: "A",

@@ -134,6 +134,8 @@
   }
 
   const ISO_DEPENDENCIES = [
+    // S03's Air Density (m_22): the building's air, b.airDensity
+    "climate.airDensity.ratio",
     "climate.station",
     "climate.cooling.setpoint",
     "climate.heating.setpoint",
@@ -361,6 +363,9 @@
         const ISO = window.TEUI?.CoolingISO52016;
         const station = CS && ISO ? CS.request(inputs["climate.station"]) : null;
         if (!station) return null;
+        // the site's air cannot be read (Site elevation, no station elevation): no year, as with no station
+        const air = inputs["climate.airDensity.ratio"];
+        if (!(typeof air === "number" && air > 0)) return null;
         const setpoint = parseNum(inputs["climate.cooling.setpoint"], 24);
         const indoorRH = parseNum(inputs["building.indoorRH"], 45);
         const typeOf = o => (O.TYPES[inputs[`transmissionLoss.${o.id}.type`]] ? inputs[`transmissionLoss.${o.id}.type`] : o.type);
@@ -537,6 +542,8 @@
           // the ISO 52016-1 path, as F_w (Andy 2026-12-14)
           solOut: isoPath ? ISO.SOL_OUT : 0,
           ventLs: parseNum(inputs["ventilation.volumetricRate"]),
+          // S03's Air Density (m_22): every air flow's heat in the monthly and hourly balances × it (airOf)
+          airDensity: inputs["climate.airDensity.ratio"],
           boost: Math.max(1, parseNum(inputs["mechanical.ventilation.summerBoost"], 1)),
           hrvPercent: parseNum(inputs["mechanical.ventilation.efficiency"], 89),
           leakLs: nFactor > 0

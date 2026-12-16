@@ -223,6 +223,19 @@
       unit: "°C"
     },
     {
+      // S03 L.1.3's Air Density (m_22, Andy 2026-12-16: "This should be a switch - for the 140 scenarios - we
+      // calibrate for it"; "yes to the switch"): "Sea level", every calculation's air before it (ρc 1.21 kJ/m³K), or
+      // "Site elevation", the air at the weather station's elevation (climate.airDensity.ratio). The model's own,
+      // set by the user under every engine; a file without it is sea level.
+      id: "climate.airDensity.basis",
+      legacyId: "m_22",
+      defaultValue: "Sea level",
+      classification: "C",
+      section: "S03",
+      label: "Air Density",
+      validate: (v) => ["Sea level", "Site elevation"].includes(v)
+    },
+    {
       // S03 B.1.5: what the thermostat holds at S03's set points, read by S10's "ISO 52016-1 Hourly" only
       // (heating.hourly): "Operative" (O4's own, V14: the mean of the air and the room's surfaces) or "Air" (ASHRAE
       // 140 Class II, §12.2.1.13). The integration plan's item 5 (andy-rnd #32): a user choice, decided on the bill
@@ -269,6 +282,27 @@
     // reads (ClimateStation.js, ClimateStations.js). The id only; the station
     // itself loads on demand and the cooling node reads it from the cache.
     // ========================================================================
+    // The air's density over sea level's (S03 m_22): 1 at "Sea level"; at "Site elevation" the weather station's
+    // pressure over 101,325 Pa (ClimateStation.pressureAt, hypsometric, 8.4 km scale height; ρ ∝ p), the station the
+    // engines' weather is (its own elevation, not the city table's l_22). Every OBJECTIVE air flow's heat, sensible
+    // and latent, takes it (VentilationNodes d_121, VolumeMetricsNodes i_103, CoolingISO52016 / HourlyBalance via
+    // b.airDensity); F280's own sheet keeps sea-level air. A station not yet loaded, or one without an elevation, is
+    // refused: never sea level in its place.
+    {
+      id: "climate.airDensity.ratio",
+      dependencies: ["climate.airDensity.basis", "climate.station"],
+      classification: "G",
+      section: "S03",
+      label: "Air Density Ratio",
+      compute: (inputs) => {
+        if ((inputs["climate.airDensity.basis"] || "Sea level") !== "Site elevation") return 1;
+        const CS = window.TEUI?.ClimateStation;
+        const station = CS && inputs["climate.station"] ? CS.request(inputs["climate.station"]) : null;
+        const elev = station?.meta?.elev;
+        if (!Number.isFinite(elev)) return "Unavailable";
+        return CS.pressureAt(elev) / 101325;
+      }
+    },
     {
       id: "climate.station",
       dependencies: ["climate.location.province", "climate.location.city"],

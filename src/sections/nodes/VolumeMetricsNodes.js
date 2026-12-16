@@ -698,13 +698,17 @@
         "climate.heating.degreedays",
         "airTightness.infiltrationMethodInEffect",
         "airTightness.aim2",
-        "volume.conditioned"
+        "volume.conditioned",
+        "climate.airDensity.ratio"
       ],
       label: "Air Leakage Heat Loss (kWh/yr)",
       compute: (inputs) => {
         const hdd = inputs["climate.heating.degreedays"];
         if (isUnavailable(hdd)) return "Unavailable";
-        const leakageFactor = 1.21;
+        // ρc of air at sea level × S03's Air Density (m_22): 1 at sea level; refused when the site's cannot be read
+        const air = inputs["climate.airDensity.ratio"];
+        if (!(typeof air === "number" && air > 0)) return "Unavailable";
+        const leakageFactor = 1.21 * air;
 
         // F280 Mode On (AIM-2): the same form with AIM-2's heating-season mean rate in place of the
         // N-factor's (airTightness.aim2.seasonal, AC/H -> L/s = rate x volume / 3.6)
