@@ -20,6 +20,13 @@ const CONTROLS = [
   ["S03", "climate", "h_23", "Heating Set-point (energy)", "The annual model's heating set-point."],
   ["S03", "climate", "l_24", "Cooling Set-point Override", "The cooling set-point, where the test states one."],
   [
+    "S03",
+    "climate",
+    "l_23",
+    "Thermostat Senses",
+    "Under the hourly method: Air, as the test's thermostat senses the air alone (§12.2.1.13); Operative is the default."
+  ],
+  [
     "S09",
     "occupant-gains",
     "g_68",
@@ -52,7 +59,14 @@ const CONTROLS = [
     "radiant-gains",
     "d_80",
     "Gains Utilization Method",
-    "NRC 0 to 60 % (the default, bill-calibrated), PH Method, or ISO 52016-1 (monthly)."
+    "NRC 0 to 60 % (the default, bill-calibrated), PH Method, ISO 52016-1 (monthly) or ISO 52016-1 Hourly."
+  ],
+  [
+    "S10",
+    "radiant-gains",
+    "d_80b",
+    "Venting",
+    "Under the hourly method: Off for the heating runs, which have no window opening (§12.2.1.7); On is the default."
   ],
   ["S13", "mechanical", "i_122", "Latent Load Method", "F280, OBJECTIVE, or ASHRAE 140 (Part 3)."]
 ];
@@ -96,8 +110,8 @@ export function renderAshrae140Panel() {
         Passive House Canada and the Passive House Institute). Given PHPP's window factors and internal gains,
         OBJECTIVE's ISO 52016-1 balance comes within 2 % of a PHPP model on one of its Passive House case studies.</li>
         <li><strong>ISO 52016-1.</strong> The monthly heating balance is S10 ${field("radiant-gains", "d_80")}'s
-        ISO 52016-1 option. The hourly method is built and checked against the EPB workbook, and this page does not
-        load it yet.</li>
+        ISO 52016-1 option; its ISO 52016-1 Hourly option steps the station's year hour by hour, checked against the EPB
+        workbook, with S03 ${field("climate", "l_23")} and S10 ${field("radiant-gains", "d_80b")} set as the test states.</li>
       </ul>
 
       <h4>The sun through the glass</h4>

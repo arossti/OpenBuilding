@@ -149,6 +149,7 @@ TEUI.ReferenceToggle = (function () {
     h_78: "G",
     d_80: "C",
     engine: "C", // the Engine (2026-12-15) travels with S10's method (d_80), which it sets
+    d_80b: "C", // G.3.1 Venting: the model's own, as its method (d_80) is
     d_85: "G",
     f_85: "C",
     d_86: "C",

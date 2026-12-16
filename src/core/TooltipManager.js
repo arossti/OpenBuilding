@@ -712,7 +712,13 @@
       cell: "D80",
       title: "A Note on Methods:",
       message:
-        "ISO 52016-1: TED is the monthly ISO 52016-1 heating need on the location's climate station; the gains' utilisation follows each month's gain-to-loss ratio and the building's mass (S05 typology)_x000a_ISO 52016-1 Hourly: TED is the hourly heating need, the station's year hour by hour, the building's mass storing the sun or the house floating warm, vented when the outdoor air is cooler than the Cooling Setpoint (S03); cooling stays the monthly method_x000a_NRC: 0% = Intermittent Occupancies_x000a_NRC: 40% = Light-Wood Framed Buildings_x000a_NRC: 50% = Light-Wood Buildings + Transfer Strategies_x000a_NRC: 60% = Massive Buildings + Transfer Strategies_x000a_PH Method: Approximation of PHPP",
+        "ISO 52016-1: TED is the monthly ISO 52016-1 heating need on the location's climate station; the gains' utilisation follows each month's gain-to-loss ratio and the building's mass (S05 typology)_x000a_ISO 52016-1 Hourly: TED is the hourly heating need, the station's year hour by hour, the building's mass storing the sun or the house floating warm, vented when the outdoor air is cooler than the Cooling Setpoint (S03) and Venting (beside it) is On; cooling stays the monthly method_x000a_NRC: 0% = Intermittent Occupancies_x000a_NRC: 40% = Light-Wood Framed Buildings_x000a_NRC: 50% = Light-Wood Buildings + Transfer Strategies_x000a_NRC: 60% = Massive Buildings + Transfer Strategies_x000a_PH Method: Approximation of PHPP",
+    },
+    d_80b: {
+      cell: "K80",
+      title: "Venting",
+      message:
+        "The occupant who opens the windows, read by the ISO 52016-1 Hourly method only. On (the default): above the Cooling Setpoint (S03 h_24), when the outdoor air is cooler, the windows open and the surplus heat is lost, not stored, as in real buildings; the utility bills test it. Off: no window opens, as ASHRAE 140's test building, whose heating runs have no window opening; the sun's surplus stays in the house and its mass.",
     },
     g_80: {
       cell: "G80",

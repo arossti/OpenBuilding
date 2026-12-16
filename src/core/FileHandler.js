@@ -765,6 +765,8 @@
         l_23: "Operative",
         // L.1.3's Air Density (2026-12-16): a file without it is sea level, every calculation's air before it
         m_22: "Sea level",
+        // S10 G.3.1 Venting (2026-12-14, O4-VENTING V7): a file without it vents, never the previous project's choice
+        d_80b: "On",
         // Wombat's own settings (S19 19.1 / 19.RT / 19.W): a file without them takes Wombat's defaults,
         // never the previous project's - the aspect sets the footprint perimeter BASESIMP takes when
         // G.4.6 is blank, so a case's F280 figures hung on what was loaded before it (2026-11-20)
@@ -841,17 +843,24 @@
         }
       }
 
-      // B.1.5, the thermostat: a value that is neither choice (a hand-edited "air", a blank cell) is the file's,
-      // in either model, kept so the hourly method refuses it by name (TED Unavailable) and S03 shows it marked.
-      // PASS 2's dropdown check would skip it, and the Target kept the previous project's choice (the review of #264).
-      for (const prefix of ["", "ref_"]) {
-        const sensed = importedData[`${prefix}l_23`];
-        if (sensed === undefined || ["Operative", "Air"].includes(String(sensed))) continue;
-        console.warn(
-          `[FileHandler] S03 B.1.5 Thermostat Senses (${prefix}l_23) is "${sensed}": Operative or Air. Kept as the file's; the hourly method refuses it.`
-        );
-        this.stateManager.setValue(`${prefix}l_23`, String(sensed), "imported");
-        delete importedData[`${prefix}l_23`];
+      // The hourly method's choices (S03 B.1.5 the thermostat, S10 G.3.1 Venting): a value that is neither choice (a
+      // hand-edited "air", a blank cell) is the file's, in either model, kept so the hourly method refuses it by name
+      // (TED Unavailable) and its section shows it marked. PASS 2's dropdown check would skip it, and the Target kept
+      // the previous project's choice (the review of #264).
+      const HOURLY_CHOICES = {
+        l_23: ["S03 B.1.5 Thermostat Senses", ["Operative", "Air"]],
+        d_80b: ["S10 G.3.1 Venting", ["On", "Off"]],
+      };
+      for (const [id, [name, choices]] of Object.entries(HOURLY_CHOICES)) {
+        for (const prefix of ["", "ref_"]) {
+          const said = importedData[`${prefix}${id}`];
+          if (said === undefined || choices.includes(String(said))) continue;
+          console.warn(
+            `[FileHandler] ${name} (${prefix}${id}) is "${said}": ${choices.join(" or ")}. Kept as the file's; the hourly method refuses it.`
+          );
+          this.stateManager.setValue(`${prefix}${id}`, String(said), "imported");
+          delete importedData[`${prefix}${id}`];
+        }
       }
 
       // A project file: the opening rows shown are its own (those with an area), not those + showed
@@ -1440,6 +1449,7 @@
         "dt_77",
         "dt_78",
         "d_80",
+        "d_80b",
         // S10's opaque solar absorptance (#242, Andy 2026-12-13): missing from the file until 2026-12-14
         "d_82",
 
