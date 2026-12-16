@@ -347,8 +347,6 @@ estimate, July–December mirrored, construction months included. Case 01 stays 
   Capacitance 50 so their numbers stay? Recommend yes.
 - ❓ **Q5.** Should Attawapiskat's CDD read 0 instead of 666? Recommend yes, and in the climate data, for every station
   with no cooling season.
-- ❓ **Q6.** Should the side-by-side check (#266) default to #134's build (andy-rnd served locally) instead of the live
-  site? Recommend yes.
 
 ### Feature stubs (recorded, not built)
 
@@ -357,8 +355,29 @@ estimate, July–December mirrored, construction months included. Case 01 stays 
   SE, SW, NW and NE, up to 22.5° off. _"Exact orientation should be considered for proper analysis"_: the solar gains
   (ISO 52010-1 already takes any azimuth) and S21's F280 Annex A would read a wall's bearing in degrees, carried
   from Take Off's North Arrow. Not started; the eight bins stay until it is.
+- **S04's bills by period** (Andy 2026-12-15: _"an expanding toggle in S04's utility bill input fields to allow input
+  of totals by month and where when the cell collapses it shows the total? This could facilitate user input but also
+  give better insights... when users opt to share files with us"_). Ruled to record, not to build yet.
+  - Why: an annual total cannot separate heating. The cohort's first pass (O4-140 §0, andy-rnd #32 Addenda 20–21)
+    separated it only where monthly bills were on disk: case 01 by winter's excess over its April–May daily load,
+    case 02 and case 11 by subtracting O4's own non-heating use. The other nine case files hold annual totals.
+  - What: each S04 fuel row (`d_27`–`d_31`, electricity, gas, propane, oil, wood) expands into its bills, one line
+    per bill: from, to, quantity. Bills follow the meter reads, not calendar months (case 01: a 17-day and a 42-day
+    bill across January and February), so a bill is entered as its period, never spread into months by the page.
+    Each line shows its rate per day.
+  - Collapsed, the row shows the total and the days it covers. When the bills cover the reporting period (`h_12`)
+    the row's annual value is their sum. When days are missing, the total is named incomplete ("11 of 12 months,
+    Oct 2022 missing"), never filled in (no quiet fallbacks).
+  - S04 stays Actual only: the bills move S01's Actual column alone (§4.4), as the annual totals do now.
+  - The CSV carries the periods, so a file shared with OpenBuilding brings its months with it. A file without
+    them reads as today.
+  - Later, not part of it: the bills set beside the Monthly and Hourly engines' months, and heating separated from
+    a fuel that also carries other loads.
+  - Not started.
 
 ### Answered
+
+- 2026-12-15 (was Q6): the side-by-side check defaults to #134's build, andy-rnd served locally (#266, merged).
 
 - 2026-12-15: Phase 2's greys `c_94` / `c_95*` and `h_20`: Andy said yes; withdrawn on reading their code paths
   (§6.2), not built.
