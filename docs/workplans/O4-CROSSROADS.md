@@ -31,7 +31,8 @@
 2. **Static's inputs that move nothing** (§6.2's "Read by no run", 43 inputs, sorted 2026-12-16 into §6.3): 8 were
    read by nothing; each had its code path read, and Andy ruled each change, one at a time. Done:
    `k_120` (#290), `k_45` (#292), `d_59` / `i_59` (#294), `l_22` (#295), `cf_85` / `cf_87` (#296); the air density switch `m_22` (#297); `e_12`, a check (#298). None is left read by nothing.
-3. **The Actual column** (§4.1, §4.4): what S01 reads of S04 under each engine.
+3. **The Actual column** (§4.4, #299): S01's Actual column reads no engine; S15's `l_141` priced the bills and now
+   prices the model (Andy 2026-12-16); the witness fails a bill that moves the Target.
 4. Then Phase 4 (Monthly: S03, S10 and S13 inputs, ruled one at a time) and Phase 5 (Hourly's own: V9 cooling when
    Kieran answers, the thermostat, venting #265, mass).
 
@@ -216,6 +217,25 @@ The Static cases were calibrated with the whole ground credit in, because their 
 - The bills (`d_27`, `d_28`, `d_30`) reach only S01's Actual column (`k_6`, `k_8`, `k_10`).
 - They also reach `j_8`, `j_10` and `m_6`, which read Actual only when S02's `d_14` is Utility Bills.
 - Propane (`d_29`) and wood (`d_31`) also reach the Target (`h_29` = D29, `h_31` = D31, as in the workbook). Andy, 2026-12-14: intentional, _"I don't want to open that whole can of worms, but I know the issue and it is intentional."_
+
+**Under each engine** (Phase 3 step 3, 2026-12-16, #299). Each fuel's bills convert to ekWh (`f_27`–`f_31`: gas at
+`Fuels.js`'s 10.6751 kWh/m³, propane 14.019 kWh/kg, oil 10.2 kWh/L, wood 1,000 kWh/m³), as the model's fuels do
+(`j_27`–`j_31`), and each TEUI is its ekWh over `h_15` (Andy: _"By Normalized I meant fuels all convert to a common
+ekWh for TEUI purposes"_; per area only, the bills are not weather-normalized). The graph upstream of `k_6`, `k_8`
+and `k_10` holds no engine input: the bills, S06's renewables and green gas, `h_15`, `d_14`, `h_12`, `h_13`, `i_41`,
+the emission factors and the province. Case 11, each bill +10 % under Static, Monthly and Hourly: the Actual column
+moves alike under all three (gas: `k_10` 518.5 → 552.4); the engine moves only the Target (`h_10` 503.7 / 527.7 /
+522.3) and so S15's ratio `l_144`. `d_35` (primary energy) and `l_34` (nuclear waste) read the bills under d_14's
+Utility Bills, the model's electricity under Targeted Use, as S01's `j_8` / `j_10` / `m_6` do.
+
+One leak: S15's **`l_141` Σ Other Energy Costs** priced the bills (the workbook's `L13*D28 + D29*L14 + L15*D31 +
+L16*D30`), while `d_141` / `h_141` beside it price the model's electricity, so the row mixed the two and no engine
+moved it. Andy, 2026-12-16: _"yes l_141 prices the model"_. Now it prices S04's Target volumes `h_28`–`h_31` at
+S02's prices. Case 11: $179,992 (the bills, every engine) → $186,851 Static, $199,982 Monthly, $197,134 Hourly.
+
+`test/witness/engine-reads.cjs` now fails a bill (`d_27`–`d_31`) that moves a Target output (S01's `h_`, the Target's
+energy, emissions and costs, F280), propane and wood listed as ruled; `g_32` is the bills' own subtotal. Cases 01 and
+11, every engine: ALL PASS.
 
 ### 4.5 Case 01's systems
 
