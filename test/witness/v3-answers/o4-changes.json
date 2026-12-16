@@ -6,7 +6,8 @@
   "e6-reference-own-embodied": "S01 e_6 (Reference lifetime carbon) reads the Reference's own modelled embodied carbon (ref_i_41), as h_6 reads the Target's i_41; it read ref_i_39, the Reference's typology cap, whatever ref_i_41 said. A Reference held to BR18 (Denmark) shows the BR18 limit, 4.8 kgCO2e/m²/yr, and m_6 under BR18 divides by 4.8, not the Excel's 12 (Andy 2026-12-15).",
   "capacitance-ground": "S03 Capacitance (h_21, i_21) sets the share of the ground rows' summer credit the monthly cooling takes (CoolingISO52016.groundCoolingOf, O4-CROSSROADS §4.3, Q4): Static takes none, Capacitance i_21/50 of it, 50 % or more the whole (V3's 'equilibrium reached'); a ground warmer than the setpoint stays a gain, heating untouched. The five case files calibrated with the whole credit under Static (05 Target, 06, 07, 12, 12 F280 both models) are set to Capacitance 50, so their calculated values stay (Andy 2026-12-16: 'yes, rebase it and set the five to Capacitance 50'); h_21 reads Capacitance and S03's Ground Facing CDD h_22 its unfloored value, -1,680, as V3's own Capacitance gave",
   "unoccupied-setback": "S13 k_120 Unoccupied Setback is read (Andy 2026-12-16: 'The setback is meant to reduce ventilation rate when unoccupied ... by the percentage set by the user'; 'Setback is the typical term'): under the two by-Schedule ventilation methods (g_118) the occupied hours (S09 g_63 x 365) take the full rate and the unoccupied hours the rate less k_120 %, so d_120 = rate x (occupied + (1 - k_120/100) x unoccupied) / 8760; before, nothing read it and the unoccupied hours had no ventilation (a 100 % setback). The Constant methods are unchanged, and k_120 is greyed under them. Case 01 (90 %) and case 09's Target (80 %) move with their typed values; case 11's typed 10 % is set to 100 %, so its calculated values stay (bills 508.5, TEUI 503.7)",
-  "gas-single-source": "One natural gas energy content, S04's Actual row's (Andy 2026-12-16: 'The Actual row value should be a single source of truth'): 0.0373 GJ/m3 x 277.7778 = 10.3611 kWh/m3 (src/core/Fuels.js; the Canada Energy Regulator's conversion table, 1000 Btu/cf). S13's gas consumption h_115 took 10.36 and S06's green gas and the fuel tables 10.3321 (Bullfrog Energy's); h_115 and what reads it (h_28, the gas carbon and energy totals) move by 0.01 % on case 11, the gas-heated case. Green gas (k_45) offsets the gas rows' carbon only (g_28, k_28), no more than the gas burned; no case study carries green gas"
+  "gas-single-source": "One natural gas energy content, S04's Actual row's (Andy 2026-12-16: 'The Actual row value should be a single source of truth'): 0.0373 GJ/m3 x 277.7778 = 10.3611 kWh/m3 (src/core/Fuels.js; the Canada Energy Regulator's conversion table, 1000 Btu/cf). S13's gas consumption h_115 took 10.36 and S06's green gas and the fuel tables 10.3321 (Bullfrog Energy's); h_115 and what reads it (h_28, the gas carbon and energy totals) move by 0.01 % on case 11, the gas-heated case. Green gas (k_45) offsets the gas rows' carbon only (g_28, k_28), no more than the gas burned; no case study carries green gas",
+  "gas-statcan": "Natural gas energy content is Statistics Canada's, as ENERGY STAR Portfolio Manager gives it for Canadian properties: 36.425 kBtu/m3 = 10.6751 kWh/m3 (Andy 2026-12-16: 'yes switch gas to StatCan's value'; src/core/Fuels.js), in place of the workbook's 0.0373 GJ/m3 = 10.3611 (the CER's 1000 Btu/cf convention). The bills' gas (S04 d_28 m3) is 3.0 % more energy, so the Actual TEUI rises where gas is billed (06, 07, 08, 11); the model's gas energy is unchanged and its m3 (h_115, e_51, h_28) 2.9 % fewer, so the Target's gas carbon falls by as much; the Target TEUI does not move"
  },
  "cases": {
   "01-assembly-obc-sb10.csv": {
@@ -3199,30 +3200,45 @@
     "o4": "56%",
     "ruling": "occupant-sensible"
    },
+   "d_33": {
+    "v3": "655.62",
+    "o4": "668.57",
+    "ruling": "gas-statcan"
+   },
+   "d_34": {
+    "v3": "2,085.96",
+    "o4": "2,116.43",
+    "ruling": "gas-statcan"
+   },
    "d_38": {
     "v3": "31.36",
-    "o4": "31.01",
-    "ruling": "seasonal-lighting"
+    "o4": "30.34",
+    "ruling": "gas-statcan"
    },
    "d_41": {
     "v3": "2,134.84",
-    "o4": "2,137.90",
-    "ruling": "seasonal-lighting"
+    "o4": "2,087.74",
+    "ruling": "gas-statcan"
    },
    "e_10": {
     "v3": "236.7",
     "o4": "234.9",
     "ruling": "seasonal-lighting"
    },
+   "e_51": {
+    "v3": "11,771.22",
+    "o4": "11,424.97",
+    "ruling": "gas-statcan"
+   },
    "e_6": {
     "v3": "42.0",
-    "o4": "41.9",
-    "ruling": "occupant-sensible"
+    "o4": "41.2",
+    "ruling": "gas-statcan"
    },
    "e_8": {
     "v3": "31.0",
-    "o4": "30.9",
-    "ruling": "occupant-sensible"
+    "o4": "30.2",
+    "ruling": "gas-statcan"
    },
    "e_80": {
     "v3": "154,562.06",
@@ -3239,10 +3255,35 @@
     "o4": "12.03",
     "ruling": "seasonal-lighting"
    },
+   "f_28": {
+    "v3": "118,645.09",
+    "o4": "122,240.73",
+    "ruling": "gas-statcan"
+   },
+   "f_32": {
+    "v3": "246,142.87",
+    "o4": "249,738.51",
+    "ruling": "gas-statcan"
+   },
+   "f_34": {
+    "v3": "5.56",
+    "o4": "5.67",
+    "ruling": "gas-statcan"
+   },
+   "f_35": {
+    "v3": "103.16",
+    "o4": "104.67",
+    "ruling": "gas-statcan"
+   },
+   "f_36": {
+    "v3": "103.16",
+    "o4": "104.67",
+    "ruling": "gas-statcan"
+   },
    "g_38": {
     "v3": "13.14",
-    "o4": "13.00",
-    "ruling": "seasonal-lighting"
+    "o4": "12.72",
+    "ruling": "gas-statcan"
    },
    "g_81": {
     "v3": "65.28%",
@@ -3311,8 +3352,8 @@
    },
    "h_144": {
     "v3": "103%",
-    "o4": "100%",
-    "ruling": "seasonal-lighting"
+    "o4": "99%",
+    "ruling": "gas-statcan"
    },
    "h_21": {
     "v3": "Static",
@@ -3329,6 +3370,11 @@
     "o4": "189,352.93",
     "ruling": "seasonal-lighting"
    },
+   "h_28": {
+    "v3": "11,771.22",
+    "o4": "11,424.97",
+    "ruling": "gas-statcan"
+   },
    "h_33": {
     "v3": "678.34",
     "o4": "659.75",
@@ -3341,18 +3387,18 @@
    },
    "h_6": {
     "v3": "21.1",
-    "o4": "21.0",
-    "ruling": "occupant-sensible"
+    "o4": "20.7",
+    "ruling": "gas-statcan"
    },
    "h_8": {
     "v3": "13.1",
-    "o4": "13.0",
-    "ruling": "occupant-sensible"
+    "o4": "12.7",
+    "ruling": "gas-statcan"
    },
    "i_38": {
     "v3": "657.07",
-    "o4": "649.82",
-    "ruling": "seasonal-lighting"
+    "o4": "635.88",
+    "ruling": "gas-statcan"
    },
    "i_66": {
     "v3": "21,044.52",
@@ -3439,6 +3485,11 @@
     "o4": "5.29%",
     "ruling": "seasonal-lighting"
    },
+   "k_10": {
+    "v3": "103.2",
+    "o4": "104.7",
+    "ruling": "gas-statcan"
+   },
    "k_101": {
     "v3": "1,154.63",
     "o4": "1,000.17",
@@ -3459,10 +3510,20 @@
     "o4": "8,396.90",
     "ruling": "seasonal-lighting"
    },
+   "k_28": {
+    "v3": "22,612.51",
+    "o4": "21,947.38",
+    "ruling": "gas-statcan"
+   },
    "k_32": {
     "v3": "31,355.49",
-    "o4": "31,009.41",
-    "ruling": "seasonal-lighting"
+    "o4": "30,344.28",
+    "ruling": "gas-statcan"
+   },
+   "k_49": {
+    "v3": "22,613",
+    "o4": "21,947",
+    "ruling": "gas-statcan"
    },
    "k_64": {
     "v3": "39,017.46",
@@ -3544,10 +3605,15 @@
     "o4": "148,372.67",
     "ruling": "seasonal-lighting"
    },
+   "l_143": {
+    "v3": "103.2",
+    "o4": "104.7",
+    "ruling": "gas-statcan"
+   },
    "l_144": {
     "v3": "98%",
-    "o4": "100%",
-    "ruling": "seasonal-lighting"
+    "o4": "101%",
+    "ruling": "gas-statcan"
    },
    "l_64": {
     "v3": "55.34%",
@@ -3584,6 +3650,11 @@
     "o4": "-49.64%",
     "ruling": "seasonal-lighting"
    },
+   "m_10": {
+    "v3": "44%",
+    "o4": "45%",
+    "ruling": "gas-statcan"
+   },
    "m_117": {
     "v3": "54%",
     "o4": "50%",
@@ -3603,6 +3674,11 @@
     "v3": "1.92",
     "o4": "1.95",
     "ruling": "seasonal-lighting"
+   },
+   "m_8": {
+    "v3": "41%",
+    "o4": "42%",
+    "ruling": "gas-statcan"
    }
   },
   "07-murb-necb-low-rise.csv": {
@@ -3681,30 +3757,45 @@
     "o4": "52%",
     "ruling": "occupant-sensible"
    },
+   "d_33": {
+    "v3": "1,010.68",
+    "o4": "1,016.97",
+    "ruling": "gas-statcan"
+   },
+   "d_34": {
+    "v3": "3,350.33",
+    "o4": "3,367.47",
+    "ruling": "gas-statcan"
+   },
    "d_38": {
     "v3": "30.47",
-    "o4": "29.83",
-    "ruling": "seasonal-lighting"
+    "o4": "29.52",
+    "ruling": "gas-statcan"
    },
    "d_41": {
     "v3": "2,444.06",
-    "o4": "2,458.09",
-    "ruling": "seasonal-lighting"
+    "o4": "2,401.47",
+    "ruling": "gas-statcan"
    },
    "e_10": {
     "v3": "219.5",
     "o4": "217.8",
     "ruling": "seasonal-lighting"
    },
+   "e_51": {
+    "v3": "5,478.91",
+    "o4": "5,317.75",
+    "ruling": "gas-statcan"
+   },
    "e_6": {
     "v3": "35.3",
-    "o4": "35.2",
-    "ruling": "occupant-sensible"
+    "o4": "34.7",
+    "ruling": "gas-statcan"
    },
    "e_8": {
     "v3": "24.3",
-    "o4": "24.2",
-    "ruling": "occupant-sensible"
+    "o4": "23.7",
+    "ruling": "gas-statcan"
    },
    "e_80": {
     "v3": "223,486.33",
@@ -3721,10 +3812,35 @@
     "o4": "18.89",
     "ruling": "seasonal-lighting"
    },
+   "f_28": {
+    "v3": "57,669.95",
+    "o4": "59,417.68",
+    "ruling": "gas-statcan"
+   },
+   "f_32": {
+    "v3": "341,734.10",
+    "o4": "343,481.83",
+    "ruling": "gas-statcan"
+   },
+   "f_34": {
+    "v3": "9.91",
+    "o4": "9.97",
+    "ruling": "gas-statcan"
+   },
+   "f_35": {
+    "v3": "104.60",
+    "o4": "105.14",
+    "ruling": "gas-statcan"
+   },
+   "f_36": {
+    "v3": "104.60",
+    "o4": "105.14",
+    "ruling": "gas-statcan"
+   },
    "g_38": {
     "v3": "9.33",
-    "o4": "9.13",
-    "ruling": "seasonal-lighting"
+    "o4": "9.03",
+    "ruling": "gas-statcan"
    },
    "g_81": {
     "v3": "85.06%",
@@ -3793,8 +3909,8 @@
    },
    "h_144": {
     "v3": "104%",
-    "o4": "101%",
-    "ruling": "occupant-sensible"
+    "o4": "100%",
+    "ruling": "gas-statcan"
    },
    "h_21": {
     "v3": "Static",
@@ -3811,6 +3927,11 @@
     "o4": "349,050.85",
     "ruling": "seasonal-lighting"
    },
+   "h_28": {
+    "v3": "5,478.91",
+    "o4": "5,317.75",
+    "ruling": "gas-statcan"
+   },
    "h_33": {
     "v3": "1,056.38",
     "o4": "1,021.81",
@@ -3823,18 +3944,18 @@
    },
    "h_6": {
     "v3": "16.3",
-    "o4": "16.1",
-    "ruling": "occupant-sensible"
+    "o4": "16.0",
+    "ruling": "gas-statcan"
    },
    "h_8": {
     "v3": "9.3",
-    "o4": "9.1",
-    "ruling": "occupant-sensible"
+    "o4": "9.0",
+    "ruling": "gas-statcan"
    },
    "i_38": {
     "v3": "466.30",
-    "o4": "456.46",
-    "ruling": "seasonal-lighting"
+    "o4": "451.72",
+    "ruling": "gas-statcan"
    },
    "i_66": {
     "v3": "19,209.96",
@@ -3921,6 +4042,11 @@
     "o4": "1.72%",
     "ruling": "seasonal-lighting"
    },
+   "k_10": {
+    "v3": "104.6",
+    "o4": "105.1",
+    "ruling": "gas-statcan"
+   },
    "k_101": {
     "v3": "2,554.48",
     "o4": "2,291.39",
@@ -3941,10 +4067,20 @@
     "o4": "19,300.02",
     "ruling": "seasonal-lighting"
    },
+   "k_28": {
+    "v3": "10,524.99",
+    "o4": "10,215.40",
+    "ruling": "gas-statcan"
+   },
    "k_32": {
     "v3": "30,468.28",
-    "o4": "29,825.01",
-    "ruling": "seasonal-lighting"
+    "o4": "29,515.42",
+    "ruling": "gas-statcan"
+   },
+   "k_49": {
+    "v3": "10,525",
+    "o4": "10,215",
+    "ruling": "gas-statcan"
    },
    "k_64": {
     "v3": "36,700.09",
@@ -4026,10 +4162,15 @@
     "o4": "202,342.19",
     "ruling": "seasonal-lighting"
    },
+   "l_143": {
+    "v3": "104.6",
+    "o4": "105.1",
+    "ruling": "gas-statcan"
+   },
    "l_144": {
     "v3": "96%",
-    "o4": "99%",
-    "ruling": "occupant-sensible"
+    "o4": "100%",
+    "ruling": "gas-statcan"
    },
    "l_64": {
     "v3": "42.54%",
@@ -4163,30 +4304,45 @@
     "o4": "0.54",
     "ruling": "occupant-sensible"
    },
+   "d_33": {
+    "v3": "1,764.64",
+    "o4": "1,790.29",
+    "ruling": "gas-statcan"
+   },
+   "d_34": {
+    "v3": "2,855.58",
+    "o4": "2,890.50",
+    "ruling": "gas-statcan"
+   },
    "d_38": {
     "v3": "63.68",
-    "o4": "62.48",
-    "ruling": "seasonal-lighting"
+    "o4": "61.20",
+    "ruling": "gas-statcan"
    },
    "d_41": {
     "v3": "3,662.79",
-    "o4": "3,700.24",
-    "ruling": "seasonal-lighting"
+    "o4": "3,620.39",
+    "ruling": "gas-statcan"
    },
    "e_10": {
     "v3": "229.8",
     "o4": "228.5",
     "ruling": "seasonal-lighting"
    },
+   "e_51": {
+    "v3": "22,776.11",
+    "o4": "22,106.17",
+    "ruling": "gas-statcan"
+   },
    "e_6": {
     "v3": "39.4",
-    "o4": "39.3",
-    "ruling": "occupant-sensible"
+    "o4": "38.7",
+    "ruling": "gas-statcan"
    },
    "e_8": {
     "v3": "28.4",
-    "o4": "28.3",
-    "ruling": "occupant-sensible"
+    "o4": "27.7",
+    "ruling": "gas-statcan"
    },
    "e_80": {
     "v3": "281,789.49",
@@ -4203,10 +4359,35 @@
     "o4": "31.04",
     "ruling": "seasonal-lighting"
    },
+   "f_28": {
+    "v3": "235,083.27",
+    "o4": "242,207.66",
+    "ruling": "gas-statcan"
+   },
+   "f_32": {
+    "v3": "582,538.63",
+    "o4": "589,663.02",
+    "ruling": "gas-statcan"
+   },
+   "f_34": {
+    "v3": "8.65",
+    "o4": "8.78",
+    "ruling": "gas-statcan"
+   },
+   "f_35": {
+    "v3": "120.71",
+    "o4": "122.18",
+    "ruling": "gas-statcan"
+   },
+   "f_36": {
+    "v3": "120.71",
+    "o4": "122.18",
+    "ruling": "gas-statcan"
+   },
    "g_38": {
     "v3": "13.20",
-    "o4": "12.95",
-    "ruling": "seasonal-lighting"
+    "o4": "12.68",
+    "ruling": "gas-statcan"
    },
    "g_81": {
     "v3": "80.69%",
@@ -4275,13 +4456,18 @@
    },
    "h_144": {
     "v3": "108%",
-    "o4": "104%",
-    "ruling": "occupant-sensible"
+    "o4": "102%",
+    "ruling": "gas-statcan"
    },
    "h_27": {
     "v3": "483,099.52",
     "o4": "459,614.26",
     "ruling": "seasonal-lighting"
+   },
+   "h_28": {
+    "v3": "22,776.11",
+    "o4": "22,106.17",
+    "ruling": "gas-statcan"
    },
    "h_33": {
     "v3": "1,923.71",
@@ -4295,18 +4481,18 @@
    },
    "h_6": {
     "v3": "21.2",
-    "o4": "20.9",
-    "ruling": "seasonal-lighting"
+    "o4": "20.7",
+    "ruling": "gas-statcan"
    },
    "h_8": {
     "v3": "13.2",
-    "o4": "12.9",
-    "ruling": "seasonal-lighting"
+    "o4": "12.7",
+    "ruling": "gas-statcan"
    },
    "i_38": {
     "v3": "659.77",
-    "o4": "647.36",
-    "ruling": "seasonal-lighting"
+    "o4": "634.02",
+    "ruling": "gas-statcan"
    },
    "i_66": {
     "v3": "21,282.66",
@@ -4393,6 +4579,11 @@
     "o4": "4.79%",
     "ruling": "seasonal-lighting"
    },
+   "k_10": {
+    "v3": "120.7",
+    "o4": "122.2",
+    "ruling": "gas-statcan"
+   },
    "k_101": {
     "v3": "4,585.06",
     "o4": "4,116.16",
@@ -4408,10 +4599,20 @@
     "o4": "18,729.96",
     "ruling": "seasonal-lighting"
    },
+   "k_28": {
+    "v3": "43,752.91",
+    "o4": "42,465.95",
+    "ruling": "gas-statcan"
+   },
    "k_32": {
     "v3": "63,680.62",
-    "o4": "62,482.87",
-    "ruling": "seasonal-lighting"
+    "o4": "61,195.91",
+    "ruling": "gas-statcan"
+   },
+   "k_49": {
+    "v3": "43,753",
+    "o4": "42,466",
+    "ruling": "gas-statcan"
    },
    "k_64": {
     "v3": "58,080.08",
@@ -4493,10 +4694,15 @@
     "o4": "300,699.50",
     "ruling": "seasonal-lighting"
    },
+   "l_143": {
+    "v3": "120.7",
+    "o4": "122.2",
+    "ruling": "gas-statcan"
+   },
    "l_144": {
     "v3": "93%",
-    "o4": "97%",
-    "ruling": "seasonal-lighting"
+    "o4": "98%",
+    "ruling": "gas-statcan"
    },
    "l_64": {
     "v3": "50.72%",
@@ -4557,6 +4763,11 @@
     "v3": "47%",
     "o4": "46%",
     "ruling": "occupant-sensible"
+   },
+   "m_8": {
+    "v3": "45%",
+    "o4": "46%",
+    "ruling": "gas-statcan"
    }
   },
   "09-assembly-necb-recreation.csv": {
@@ -5986,45 +6197,85 @@
     "o4": "40%",
     "ruling": "occupant-sensible"
    },
+   "d_33": {
+    "v3": "20,443.07",
+    "o4": "20,844.38",
+    "ruling": "gas-statcan"
+   },
+   "d_34": {
+    "v3": "2,366.10",
+    "o4": "2,412.54",
+    "ruling": "gas-statcan"
+   },
    "d_38": {
     "v3": "856.02",
-    "o4": "842.69",
-    "ruling": "gas-single-source"
+    "o4": "821.23",
+    "ruling": "gas-statcan"
    },
    "d_41": {
     "v3": "33,477.66",
-    "o4": "33,579.07",
-    "ruling": "gas-single-source"
+    "o4": "32,604.50",
+    "ruling": "gas-statcan"
    },
    "e_10": {
     "v3": "850.7",
     "o4": "835.7",
     "ruling": "occupant-sensible"
    },
+   "e_51": {
+    "v3": "30,025.83",
+    "o4": "29,142.64",
+    "ruling": "gas-statcan"
+   },
    "e_6": {
     "v3": "149.6",
-    "o4": "148.6",
-    "ruling": "occupant-sensible"
+    "o4": "144.9",
+    "ruling": "gas-statcan"
    },
    "e_8": {
     "v3": "136.6",
-    "o4": "135.6",
-    "ruling": "occupant-sensible"
+    "o4": "131.9",
+    "ruling": "gas-statcan"
    },
    "f_114": {
     "v3": "671,817.42",
-    "o4": "671,745.33",
-    "ruling": "gas-single-source"
+    "o4": "651,986.36",
+    "ruling": "gas-statcan"
    },
    "f_117": {
     "v3": "48.19",
     "o4": "30.47",
     "ruling": "occupant-sensible"
    },
+   "f_28": {
+    "v3": "3,678,329.43",
+    "o4": "3,789,804.15",
+    "ruling": "gas-statcan"
+   },
+   "f_32": {
+    "v3": "5,678,628.43",
+    "o4": "5,790,103.15",
+    "ruling": "gas-statcan"
+   },
+   "f_34": {
+    "v3": "8.52",
+    "o4": "8.69",
+    "ruling": "gas-statcan"
+   },
+   "f_35": {
+    "v3": "508.52",
+    "o4": "518.50",
+    "ruling": "gas-statcan"
+   },
+   "f_36": {
+    "v3": "508.52",
+    "o4": "518.50",
+    "ruling": "gas-statcan"
+   },
    "g_38": {
     "v3": "76.66",
-    "o4": "75.46",
-    "ruling": "gas-single-source"
+    "o4": "73.54",
+    "ruling": "gas-statcan"
    },
    "h_10": {
     "v3": "521.5",
@@ -6033,8 +6284,8 @@
    },
    "h_115": {
     "v3": "349,722.76",
-    "o4": "349,685.23",
-    "ruling": "gas-single-source"
+    "o4": "339,399.46",
+    "ruling": "gas-statcan"
    },
    "h_129": {
     "v3": "128.81",
@@ -6078,8 +6329,8 @@
    },
    "h_144": {
     "v3": "103%",
-    "o4": "99%",
-    "ruling": "occupant-sensible"
+    "o4": "97%",
+    "ruling": "gas-statcan"
    },
    "h_27": {
     "v3": "1,888,424.17",
@@ -6088,8 +6339,8 @@
    },
    "h_28": {
     "v3": "379,748.59",
-    "o4": "379,711.06",
-    "ruling": "gas-single-source"
+    "o4": "368,542.10",
+    "ruling": "gas-statcan"
    },
    "h_33": {
     "v3": "20,962.96",
@@ -6103,18 +6354,18 @@
    },
    "h_6": {
     "v3": "89.7",
-    "o4": "88.5",
-    "ruling": "occupant-sensible"
+    "o4": "86.5",
+    "ruling": "gas-statcan"
    },
    "h_8": {
     "v3": "76.7",
-    "o4": "75.5",
-    "ruling": "occupant-sensible"
+    "o4": "73.5",
+    "ruling": "gas-statcan"
    },
    "i_38": {
     "v3": "3,832.82",
-    "o4": "3,773.12",
-    "ruling": "gas-single-source"
+    "o4": "3,677.06",
+    "ruling": "gas-statcan"
    },
    "j_101": {
     "v3": "1.54",
@@ -6128,13 +6379,13 @@
    },
    "j_28": {
     "v3": "3,934,617.61",
-    "o4": "3,934,228.76",
-    "ruling": "gas-single-source"
+    "o4": "3,934,228.78",
+    "ruling": "gas-statcan"
    },
    "j_32": {
     "v3": "5,823,041.78",
-    "o4": "5,624,740.71",
-    "ruling": "gas-single-source"
+    "o4": "5,624,740.73",
+    "ruling": "gas-statcan"
    },
    "j_34": {
     "v3": "8.73",
@@ -6150,6 +6401,11 @@
     "v3": "521.45",
     "o4": "503.69",
     "ruling": "gas-single-source"
+   },
+   "k_10": {
+    "v3": "508.5",
+    "o4": "518.5",
+    "ruling": "gas-statcan"
    },
    "k_101": {
     "v3": "25,686.22",
@@ -6178,13 +6434,18 @@
    },
    "k_28": {
     "v3": "729,497.03",
-    "o4": "729,424.94",
-    "ruling": "gas-single-source"
+    "o4": "707,969.37",
+    "ruling": "gas-statcan"
    },
    "k_32": {
     "v3": "856,021.45",
-    "o4": "842,689.24",
-    "ruling": "gas-single-source"
+    "o4": "821,233.67",
+    "ruling": "gas-statcan"
+   },
+   "k_49": {
+    "v3": "57,680",
+    "o4": "55,983",
+    "ruling": "gas-statcan"
    },
    "k_64": {
     "v3": "709,403.06",
@@ -6271,10 +6532,15 @@
     "o4": "1,004,757.12",
     "ruling": "occupant-sensible"
    },
+   "l_143": {
+    "v3": "508.5",
+    "o4": "518.5",
+    "ruling": "gas-statcan"
+   },
    "l_144": {
     "v3": "98%",
-    "o4": "101%",
-    "ruling": "occupant-sensible"
+    "o4": "103%",
+    "ruling": "gas-statcan"
    },
    "l_64": {
     "v3": "83.73%",
@@ -6333,8 +6599,8 @@
    },
    "m_10": {
     "v3": "60%",
-    "o4": "61%",
-    "ruling": "occupant-sensible"
+    "o4": "62%",
+    "ruling": "gas-statcan"
    },
    "m_117": {
     "v3": "100%",
@@ -6350,6 +6616,11 @@
     "v3": "1,436,914.55",
     "o4": "908,488.92",
     "ruling": "occupant-sensible"
+   },
+   "m_8": {
+    "v3": "54%",
+    "o4": "55%",
+    "ruling": "gas-statcan"
    }
   },
   "12-residence-phi-low-energy-f280.csv": {
