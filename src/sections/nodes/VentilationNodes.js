@@ -46,7 +46,8 @@
         "volume.conditioned",
         "occupancy.occupants",
         "occupancy.occupiedHours",
-        "occupancy.totalHours"
+        "occupancy.totalHours",
+        "mechanical.ventilation.unoccupiedSetback"
       ],
       label: "Volumetric Ventilation Rate (L/s)",
       compute: (inputs) => {
@@ -57,7 +58,14 @@
         const occupants = parseNum(inputs["occupancy.occupants"], 20);
         const occupiedHours = parseNum(inputs["occupancy.occupiedHours"], 4380);
         const totalHours = parseNum(inputs["occupancy.totalHours"], 8760);
-        const scheduleFactor = totalHours > 0 ? occupiedHours / totalHours : 0.5;
+        // S13 k_120, the Unoccupied Setback (Andy 2026-12-16: "The setback is meant to reduce ventilation rate when
+        // unoccupied ... by the percentage set by the user"): under the by-Schedule methods the occupied hours
+        // (S09 g_63 x 365) take the full rate, the rest the rate less k_120 %. 100 % = no ventilation unoccupied,
+        // as these methods computed before it was read. The Constant methods run every hour at the full rate.
+        const setback = parseNum(inputs["mechanical.ventilation.unoccupiedSetback"], 90) / 100;
+        const unoccupiedHours = Math.max(0, totalHours - occupiedHours);
+        const scheduleFactor =
+          totalHours > 0 ? (occupiedHours + (1 - setback) * unoccupiedHours) / totalHours : 0.5;
 
         if (method === "Volume Constant") {
           return (ach * volume) / 3.6;

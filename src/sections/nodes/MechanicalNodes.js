@@ -251,7 +251,7 @@
     {
       id: "mechanical.ventilation.unoccupiedSetback",
       legacyId: "k_120",
-      defaultValue: 0,
+      defaultValue: 90,
       classification: "C",
       section: "S13",
       label: "Unoccupied Setback",

@@ -739,7 +739,7 @@ window.TEUI.SectionModules.sect13 = (function () {
           section: "mechanicalLoads",
           tooltip: true,
           classes: ["col-small"],
-          label: "Unnoccupied Ventilation Setback (%)",
+          label: "Unoccupied Ventilation Setback (%)",
         },
         l: { content: "Unoccupied Setback", classes: ["label"] },
         m: {},
@@ -1524,6 +1524,7 @@ window.TEUI.SectionModules.sect13 = (function () {
 
     // Special handling for ventilation method changes
     if (fieldId === "g_118") {
+      updateSetbackUI();
       const currentACH = getModeValue("l_118");
 
       if (newValue === "Volume Constant") {
@@ -1682,6 +1683,23 @@ window.TEUI.SectionModules.sect13 = (function () {
   }
 
   /**
+   * V.1.7 Unoccupied Setback (k_120) is read by the by-Schedule ventilation methods only (VentilationNodes d_120,
+   * Andy 2026-12-16); under the Constant methods every hour takes the full rate, so it is greyed, its reason on the
+   * cell (on the cell, not the slider: a disabled control shows no hover in Firefox).
+   */
+  function updateSetbackUI() {
+    const method = getModeValue("g_118") || window.TEUI.StateManager?.getValue("g_118") || "";
+    const bySchedule = /by Schedule$/.test(method);
+    window.TEUI.DOMBridge?.ghostField("k_120", !bySchedule);
+    const cell = document.querySelector('td[data-field-id="k_120"]');
+    if (cell) {
+      cell.title = bySchedule
+        ? ""
+        : `Read by the by-Schedule ventilation methods only: "${method}" ventilates every hour at the full rate`;
+    }
+  }
+
+  /**
    * The inputs V.1.4's requirement reads, greyed where they have no effect -
    * the house rule (Andy 2026-11-18): S09 Bedrooms / Units only under the
    * Part 9 rule, S02's 62.1 space type only when 62.1 sets the requirement.
@@ -1817,6 +1835,7 @@ window.TEUI.SectionModules.sect13 = (function () {
   function onModeSwitch(mode) {
     updateConditionalUI();
     updateVentilationFieldsUI();
+    updateSetbackUI();
   }
 
   //==========================================================================
@@ -1841,6 +1860,7 @@ window.TEUI.SectionModules.sect13 = (function () {
     postStamp: () => {
       updateCoolingUI();
       updateVentilationFieldsUI();
+      updateSetbackUI();
     },
 
     // Ghosting functions
