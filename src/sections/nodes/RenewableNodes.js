@@ -56,7 +56,8 @@
       },
     });
 
-    // i_45 = k_45 * 10.3321 (green gas energy conversion)
+    // i_45 = k_45 x S04's gas energy content (Fuels.js): the green gas's energy, shown; its carbon offset is S04's
+    // gas rows' (g_28, k_28), its energy offsets nothing (Andy 2026-12-16: "green gas carbon only")
     graph.registerNode({
       id: "renewable.greenGasEnergy",
       legacyId: "i_45",
@@ -66,7 +67,7 @@
       label: "Green Gas Energy (kWh/yr)",
       compute: (inputs) => {
         const gas = parseFloat(inputs["renewable.greenGas"]) || 0;
-        return gas * 10.3321;
+        return gas * window.TEUI.Fuels.GAS_KWH_PER_M3;
       },
     });
 

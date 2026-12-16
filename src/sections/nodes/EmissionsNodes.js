@@ -229,7 +229,7 @@
       label: "Actual Gas (kWh/yr)",
       compute: (inputs) => {
         const d28 = parseNum(inputs["energy.raw.gas"]);
-        return d28 * 0.0373 * 277.7778;
+        return d28 * window.TEUI.Fuels.GAS_KWH_PER_M3; // Fuels.js
       },
     });
 
@@ -302,12 +302,15 @@
       legacyId: "g_28",
       section: "S04",
       classification: "C",
-      dependencies: ["energy.raw.gas", "emissions.factor.gas"],
+      dependencies: ["energy.raw.gas", "emissions.factor.gas", "renewable.greenGas"],
       label: "Actual Gas Emissions (kg CO2e/yr)",
       compute: (inputs) => {
         const d28 = parseNum(inputs["energy.raw.gas"]);
         const l28 = parseNum(inputs["emissions.factor.gas"], 1921);
-        return (d28 * l28) / 1000;
+        // S06's green gas (k_45, m³) offsets the carbon of the gas burned, never its energy (Andy 2026-12-16: "green
+        // gas carbon only"), and no more than the gas burned: S06 says any excess (Section06 noteGreenGas)
+        const green = Math.min(parseNum(inputs["renewable.greenGas"], 0), d28);
+        return ((d28 - green) * l28) / 1000;
       },
     });
 
@@ -415,7 +418,7 @@
         }
 
         // Convert m³ to kWh: h_28 * 0.0373 * 277.7778
-        return h_28 * 0.0373 * 277.7778;
+        return h_28 * window.TEUI.Fuels.GAS_KWH_PER_M3; // Fuels.js
       },
     });
 
@@ -530,7 +533,8 @@
         "waterHeating.systemType",
         "waterHeating.gasVolume",
         "mechanical.heating.gasConsumption",
-        "emissions.factor.gas"
+        "emissions.factor.gas",
+        "renewable.greenGas"
       ],
       label: "Target Gas Emissions (kg CO2e/yr)",
       compute: (inputs) => {
@@ -551,7 +555,9 @@
           h_28 = spaceGasVolume;
         }
 
-        return (h_28 * l28) / 1000;
+        // S06's green gas offsets the carbon of the gas burned, no more than the gas burned (as g_28)
+        const green = Math.min(parseNum(inputs["renewable.greenGas"], 0), h_28);
+        return ((h_28 - green) * l28) / 1000;
       },
     });
 
