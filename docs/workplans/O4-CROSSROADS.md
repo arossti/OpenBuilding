@@ -10,11 +10,11 @@
 ### Status for the 2026-12-16 cold start
 
 - **Where the split stands:** Phases 0–3 done (the engines ruled; the Engine menu, §5; Phase 2's run, no grey,
-  §6.2; Phase 3, Static, #289–#299). **Phase 4, Monthly, is under way** (§6.4). Phase 5 (Hourly's own) is not started.
+  §6.2; Phase 3, Static, #289–#299; Phase 4, Monthly, #300–#307, §6.4). **Phase 5, Hourly's own, is started** (§6.5): venting (#265) merged; its reads run found nothing Hourly-specific to rule; V9 still waits on Kieran.
 - **OB `main`** = `6a5184f` (#289–#299 merged 2026-12-16). Merged 2026-12-15 on Andy's word: #268 (the Engine menu), #271–#273 (Phase 2's faults),
   #274–#280 (case 14, the Huntsville MURB; S01 `e_6` and BR18 4.8; Reference edits reach the Target at once), #282,
   #284, #156 (BEAM remnants), #266 (the side-by-side check reads andy-rnd served locally: Q6 answered), #285 (the two
-  ASHRAE 140 test climates on main), #286 and #287 (docs). Open: only #265 (venting, Phase 5).
+  ASHRAE 140 test climates on main), #286 and #287 (docs). 2026-12-16: #289–#308 merged, #265 (venting) rebased and merged.
 - **Checks on `main`:** `parity.cjs` ALL MATCH; `csv-round-trip.cjs` ALL PASS (delete the `*-roundtrip.csv` it leaves
   in `src/template/case-studies/` before `parity.cjs`); the F280 run, 45 cases, 0 cells differ.
 - **The engines side by side** (O4-140 §0, "the case-study cohort"; andy-rnd #32 Addenda 20–21): every case study on
@@ -274,8 +274,8 @@ So the F280 latent load that O4 counts as energy was not physically spent. Its s
 | 1     | The Engine menu, fixing S10's method and F280 Mode, with no engine change (§5)                                                                    | built, `O4-engine`             |
 | 2     | Grey each engine's unread inputs, from the reachability script run per engine, kept as a witness                                                  | run 2026-12-15: no grey (§6.2) |
 | 3     | Static: rewire the duds (§4.2), capacitance first (§4.3, Q4). The side-by-side check against #134 (Q6) and reading the Actual column (§4.1)       | done 2026-12-16 (#289–#299)    |
-| 4     | Monthly: what it reads of S03, S10 and S13, ruled input by input                                                                                  | NEXT (§6.4)                    |
-| 5     | Hourly's own: cooling and latent hour by hour (V9 when Kieran answers), and the thermostat, venting (#265) and mass with no other engine's inputs |                                |
+| 4     | Monthly: what it reads of S03, S10 and S13, ruled input by input                                                                                  | done 2026-12-16 (#300–#307)    |
+| 5     | Hourly's own: cooling and latent hour by hour (V9 when Kieran answers), and the thermostat, venting (#265) and mass with no other engine's inputs | started 2026-12-16 (§6.5)      |
 
 ### 6.1 Phase 2: how to find what each engine reads
 
@@ -587,6 +587,22 @@ grey and typed into it; S10's typing keeps 2 places, so 2.4084 put back stored 2
 off (TED 93,180.97 → 93,181.02), which no user can reach. The witness now leaves a field set by another field
 unedited (class `opaque-area-from-lh`, or "From its host") and edits its source: case 14's S10 rows, Static and
 Monthly, ALL PASS.
+
+### 6.5 Phase 5: Hourly (2026-12-16)
+
+Andy 2026-12-16: _"start Phase 5"_. V9 (the hourly cooling) still waits on Kieran: andy-rnd #32 has no answer since
+Andy's hold of 2026-12-13. **Venting** (#265, S10 G.3.1 `d_80b`) was rebased on main (five conflicts, both sides kept;
+its witness now picks Hourly from the Engine menu) and merged on Andy's word: venting-input, parity, engine-menu,
+thermostat, csv-round-trip, hourly-balance and stated-mass ALL PASS, F280's 45 cases identical. **Mass**: Hourly takes
+S05's (`cmOf`: the typology, or `d_42` stated), as Monthly does; S03's capacitance reaches only the monthly cooling.
+
+The run: `engine-reads.cjs --only` S03 rows 19–24, S10 rows 73–80, S13 rows 113–124 (282 inputs), cases 01, 03, 11 and
+14 under Monthly and Hourly: ALL PASS. Hourly reads what Monthly reads, plus `l_23` (the thermostat, greyed under
+Monthly) and, on case 01, `m_19` (S10's summer shading %, where a row's summer and winter % differ). Read by no run:
+`d_21` (greyed), `h_20` (Static's only; no Static run) and `i_21`, the witness's step from 50 to 75 %: the credit stops
+at 50 % (`groundCoolingOf`, V3's _"0-50% max."_) while the slider ran to 100. Ruled (Andy 2026-12-16, _"yes to the i_21
+slider cap"_): the slider stops at 50; every case file holds 50, so no value moves (parity ALL MATCH; the witness
+reads `i_21` under Monthly and Hourly on case 01).
 
 ## 7. Open questions
 
