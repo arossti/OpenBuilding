@@ -1,6 +1,6 @@
 {
-  "built_at": "2026-12-16T18:10:43",
-  "abcd_commit": "a03419a01+dirty",
+  "built_at": "2026-12-16T18:58:36",
+  "abcd_commit": "0dbcf9254",
   "source": "ABCD.EARTH artex-osx/docs/mockups (publish_builders.py)",
   "pages": [
     "material-builder.html",
