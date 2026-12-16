@@ -18,6 +18,9 @@
 //   - a number its value x 1.5 (a slider within its range: at its max, its min); a 0 is set to 1, then 1000 (a
 //     slider to its max); a text is not edited;
 //   - not edited: the switches the engine fixes (S10 d_80, S21 F280 Mode), the province (it resets the city list);
+//     an input another field sets, locked for that and read by design, which no user can edit (2026-12-16, case 14):
+//     S10's area from S11's W x H x quantity and S11's from L x H (class opaque-area-from-lh), an opening's
+//     orientation from its host wall or roof ("From its host"). Their sources are edited in their place;
 //   - an input on an opening or assembly row with no area (S10 73/78, S11 85-87/94/95 by their d_; S11 88 and 93
 //     by S10's 73 and 78, whose areas they take) that moves nothing is tried again with its row given 10 m².
 // After each edit, when the values stop moving, it reads OUTPUTS: S01's twelve cells, the Target's energy total
@@ -30,7 +33,8 @@
 // ENGINE-DEPENDENT: a CANDIDATE to grey under the engines that leave it unread (Phase 2), never a grey by itself.
 // Two buildings cannot show that an engine never reads an input: read its code path first (2026-12-15: S11's
 // below-grade type moved no energy figure under Static, yet S11's hosting, S19, S21's F280 summary and BASESIMP's
-// split read it; S03's Future moves Monthly's cooling where its HDD crosses a climate zone). Reported:
+// split read it; S03's Future moved Monthly's infiltration where its HDD crossed an N-factor zone group, until
+// 2026-12-16, O4-CROSSROADS §6.4). Reported:
 //   CANDIDATE       unread under this engine, read under another on the same case, not greyed (--strict fails)
 //   GREYED, READ    greyed, yet it moves something (fails: a wrong grey)
 //   MOVES THE REFERENCE   a Target input moved a Reference output (fails: Reference and Target are independent)
@@ -160,6 +164,11 @@ const inputsOf = (p) =>
       const value = SM.getValue(id);
       const cell = el.closest("td") || el;
       const greyedBy = (c) => !!c.disabled || c.closest(".disabled-input, .op-greyed, [aria-disabled='true']") !== null;
+      // set by another field, so locked, and read by design (the header): not an input a user edits
+      if (cell.classList.contains("opaque-area-from-lh") || (el.tagName === "SELECT" && el.disabled && /^From its host/.test(el.title))) {
+        out[id] = { kind: "set elsewhere", value, greyed: false, why: el.title || cell.title || "" };
+        return;
+      }
       if (el.tagName === "SELECT") {
         out[id] = {
           kind: "select",
@@ -281,6 +290,7 @@ const refusedOf = (base, after) => OUTPUTS.filter((k) => unavailable(after[k]) &
 
 // the values to try, in order
 function editsFor(s) {
+  if (s.kind === "set elsewhere") return [];
   if (s.kind === "select") return s.options.filter((o) => o !== String(s.value)).slice(0, 8);
   if (s.kind === "checkbox") return [s.value === "true" ? "false" : "true"];
   const n = num(s.value);

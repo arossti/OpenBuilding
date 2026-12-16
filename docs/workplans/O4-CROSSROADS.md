@@ -34,8 +34,8 @@
 3. **The Actual column** (§4.4, #299): S01's Actual column reads no engine; S15's `l_141` priced the bills and now
    prices the model (Andy 2026-12-16); the witness fails a bill that moves the Target.
 4. **Phase 4, Monthly** (§6.4): capacitance ruled (Monthly reads it as Static does); Static greys `i_21` and keeps
-   it; `h_20` and `m_19` ruled and built (§6.4). Next: case 14's S10 window areas (a fault under any engine), then the rest of
-   S03, S10 and S13, one at a time. Then Phase 5 (Hourly's own: V9 cooling when Kieran answers, the thermostat,
+   it; `h_20` and `m_19` ruled and built (§6.4). Case 14's S10 window areas were the witness's (§6.4). Next: S12's N-factor
+   zones (Andy's question, 2026-12-16), then the rest of S03, S10 and S13, one at a time. Then Phase 5 (Hourly's own: V9 cooling when Kieran answers, the thermostat,
    venting #265, mass).
 
 **Also open:** Q5 (Attawapiskat's CDD 0 instead of 666). Case 14's questions (escalation rate; the glass's g-value,
@@ -523,9 +523,13 @@ Ruled (Andy 2026-12-16, _"yes to h_20 and m_19"_):
 - The witness still lists both as candidates under Monthly (and `h_20` under Hourly) on runs whose Reference is
   Static, as filed: there the Reference reads them, so they stay ungreyed.
 
-**Case 14's S10 window areas** (`d_73`–`d_78o`): greyed (S11's W × H sets them), yet a typed area is taken, moves the
-model, and putting the old value back does not restore it, under Static and Monthly alike. A fault, not Monthly's;
-traced after the Monthly rulings.
+**Case 14's S10 window areas** (`d_73`–`d_78o`) and orientations (`e_73`…): traced, the witness's, not the model's.
+Each is set by another field and locked for it, and the engine reads it by design: the area is S11's W × H × quantity
+(stored to 4 places, 2.4084 m², shown 2.41), the orientation its host wall's or roof's. The witness took the lock for a
+grey and typed into it; S10's typing keeps 2 places, so 2.4084 put back stored 2.41 and the outputs came back a hair
+off (TED 93,180.97 → 93,181.02), which no user can reach. The witness now leaves a field set by another field
+unedited (class `opaque-area-from-lh`, or "From its host") and edits its source: case 14's S10 rows, Static and
+Monthly, ALL PASS.
 
 ## 7. Open questions
 
