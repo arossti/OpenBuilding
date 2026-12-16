@@ -5,7 +5,8 @@
   "seasonal-lighting": "S09's lighting (h_66) takes its own season (S09-SCHEDULES §4.3, Andy 2026-12-11: lighting by schedule, winter above summer by latitude; S1: annual totals stay). Its heating-season share i_66 is the share of NECB 2020 Schedule G's lit hours that fall in darkness on the days outside S03's cooling season (m_19 days centred on mid June-September), at the location's latitude; i_71 takes it in place of (365 - m_19) / 365 for the lighting alone. The ISO 52016-1 monthly and hourly balances take S09's gains by month (the lighting by the same season). The year's lighting energy, h_66 and h_70, is unchanged. Dwelling units only (C-Residential, F280 Mode Off: NECB Schedule G); other occupancies keep the split by days until their schedule is mapped (S09-SCHEDULES tranche 2)",
   "e6-reference-own-embodied": "S01 e_6 (Reference lifetime carbon) reads the Reference's own modelled embodied carbon (ref_i_41), as h_6 reads the Target's i_41; it read ref_i_39, the Reference's typology cap, whatever ref_i_41 said. A Reference held to BR18 (Denmark) shows the BR18 limit, 4.8 kgCO2e/m²/yr, and m_6 under BR18 divides by 4.8, not the Excel's 12 (Andy 2026-12-15).",
   "capacitance-ground": "S03 Capacitance (h_21, i_21) sets the share of the ground rows' summer credit the monthly cooling takes (CoolingISO52016.groundCoolingOf, O4-CROSSROADS §4.3, Q4): Static takes none, Capacitance i_21/50 of it, 50 % or more the whole (V3's 'equilibrium reached'); a ground warmer than the setpoint stays a gain, heating untouched. The five case files calibrated with the whole credit under Static (05 Target, 06, 07, 12, 12 F280 both models) are set to Capacitance 50, so their calculated values stay (Andy 2026-12-16: 'yes, rebase it and set the five to Capacitance 50'); h_21 reads Capacitance and S03's Ground Facing CDD h_22 its unfloored value, -1,680, as V3's own Capacitance gave",
-  "unoccupied-setback": "S13 k_120 Unoccupied Setback is read (Andy 2026-12-16: 'The setback is meant to reduce ventilation rate when unoccupied ... by the percentage set by the user'; 'Setback is the typical term'): under the two by-Schedule ventilation methods (g_118) the occupied hours (S09 g_63 x 365) take the full rate and the unoccupied hours the rate less k_120 %, so d_120 = rate x (occupied + (1 - k_120/100) x unoccupied) / 8760; before, nothing read it and the unoccupied hours had no ventilation (a 100 % setback). The Constant methods are unchanged, and k_120 is greyed under them. Case 01 (90 %) and case 09's Target (80 %) move with their typed values; case 11's typed 10 % is set to 100 %, so its calculated values stay (bills 508.5, TEUI 503.7)"
+  "unoccupied-setback": "S13 k_120 Unoccupied Setback is read (Andy 2026-12-16: 'The setback is meant to reduce ventilation rate when unoccupied ... by the percentage set by the user'; 'Setback is the typical term'): under the two by-Schedule ventilation methods (g_118) the occupied hours (S09 g_63 x 365) take the full rate and the unoccupied hours the rate less k_120 %, so d_120 = rate x (occupied + (1 - k_120/100) x unoccupied) / 8760; before, nothing read it and the unoccupied hours had no ventilation (a 100 % setback). The Constant methods are unchanged, and k_120 is greyed under them. Case 01 (90 %) and case 09's Target (80 %) move with their typed values; case 11's typed 10 % is set to 100 %, so its calculated values stay (bills 508.5, TEUI 503.7)",
+  "gas-single-source": "One natural gas energy content, S04's Actual row's (Andy 2026-12-16: 'The Actual row value should be a single source of truth'): 0.0373 GJ/m3 x 277.7778 = 10.3611 kWh/m3 (src/core/Fuels.js; the Canada Energy Regulator's conversion table, 1000 Btu/cf). S13's gas consumption h_115 took 10.36 and S06's green gas and the fuel tables 10.3321 (Bullfrog Energy's); h_115 and what reads it (h_28, the gas carbon and energy totals) move by 0.01 % on case 11, the gas-heated case. Green gas (k_45) offsets the gas rows' carbon only (g_28, k_28), no more than the gas burned; no case study carries green gas"
  },
  "cases": {
   "01-assembly-obc-sb10.csv": {
@@ -5987,13 +5988,13 @@
    },
    "d_38": {
     "v3": "856.02",
-    "o4": "842.76",
-    "ruling": "occupant-sensible"
+    "o4": "842.69",
+    "ruling": "gas-single-source"
    },
    "d_41": {
     "v3": "33,477.66",
-    "o4": "33,582.04",
-    "ruling": "occupant-sensible"
+    "o4": "33,579.07",
+    "ruling": "gas-single-source"
    },
    "e_10": {
     "v3": "850.7",
@@ -6010,6 +6011,11 @@
     "o4": "135.6",
     "ruling": "occupant-sensible"
    },
+   "f_114": {
+    "v3": "671,817.42",
+    "o4": "671,745.33",
+    "ruling": "gas-single-source"
+   },
    "f_117": {
     "v3": "48.19",
     "o4": "30.47",
@@ -6017,13 +6023,18 @@
    },
    "g_38": {
     "v3": "76.66",
-    "o4": "75.47",
-    "ruling": "occupant-sensible"
+    "o4": "75.46",
+    "ruling": "gas-single-source"
    },
    "h_10": {
     "v3": "521.5",
     "o4": "503.7",
     "ruling": "occupant-sensible"
+   },
+   "h_115": {
+    "v3": "349,722.76",
+    "o4": "349,685.23",
+    "ruling": "gas-single-source"
    },
    "h_129": {
     "v3": "128.81",
@@ -6075,15 +6086,20 @@
     "o4": "1,690,511.95",
     "ruling": "occupant-sensible"
    },
+   "h_28": {
+    "v3": "379,748.59",
+    "o4": "379,711.06",
+    "ruling": "gas-single-source"
+   },
    "h_33": {
     "v3": "20,962.96",
-    "o4": "20,250.47",
-    "ruling": "occupant-sensible"
+    "o4": "20,249.07",
+    "ruling": "gas-single-source"
    },
    "h_34": {
     "v3": "2,426.27",
-    "o4": "2,343.80",
-    "ruling": "occupant-sensible"
+    "o4": "2,343.64",
+    "ruling": "gas-single-source"
    },
    "h_6": {
     "v3": "89.7",
@@ -6097,8 +6113,8 @@
    },
    "i_38": {
     "v3": "3,832.82",
-    "o4": "3,773.45",
-    "ruling": "occupant-sensible"
+    "o4": "3,773.12",
+    "ruling": "gas-single-source"
    },
    "j_101": {
     "v3": "1.54",
@@ -6110,10 +6126,15 @@
     "o4": "1,690,511.95",
     "ruling": "occupant-sensible"
    },
+   "j_28": {
+    "v3": "3,934,617.61",
+    "o4": "3,934,228.76",
+    "ruling": "gas-single-source"
+   },
    "j_32": {
     "v3": "5,823,041.78",
-    "o4": "5,625,129.56",
-    "ruling": "occupant-sensible"
+    "o4": "5,624,740.71",
+    "ruling": "gas-single-source"
    },
    "j_34": {
     "v3": "8.73",
@@ -6122,13 +6143,13 @@
    },
    "j_35": {
     "v3": "521.45",
-    "o4": "503.73",
-    "ruling": "occupant-sensible"
+    "o4": "503.69",
+    "ruling": "gas-single-source"
    },
    "j_36": {
     "v3": "521.45",
-    "o4": "503.73",
-    "ruling": "occupant-sensible"
+    "o4": "503.69",
+    "ruling": "gas-single-source"
    },
    "k_101": {
     "v3": "25,686.22",
@@ -6155,10 +6176,15 @@
     "o4": "113,264.30",
     "ruling": "occupant-sensible"
    },
+   "k_28": {
+    "v3": "729,497.03",
+    "o4": "729,424.94",
+    "ruling": "gas-single-source"
+   },
    "k_32": {
     "v3": "856,021.45",
-    "o4": "842,761.34",
-    "ruling": "occupant-sensible"
+    "o4": "842,689.24",
+    "ruling": "gas-single-source"
    },
    "k_64": {
     "v3": "709,403.06",

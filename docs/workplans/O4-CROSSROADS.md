@@ -30,7 +30,7 @@
    records `h_21` and `h_22` under the ruling `capacitance-ground`.
 2. **Static's inputs that move nothing** (§6.2's "Read by no run", 43 inputs, sorted 2026-12-16 into §6.3): 8 are
    read by nothing; each gets its code path read, then Andy rules rewire, grey or remove, one at a time. Done:
-   `k_120` (#290). Next: `k_45`, `d_59` / `i_59`, `l_22`, `cf_85` / `cf_87`, `e_12`.
+   `k_120` (#290), `k_45` (#292). Next: `d_59` / `i_59`, `l_22`, `cf_85` / `cf_87`, `e_12`.
 3. **The Actual column** (§4.1, §4.4): what S01 reads of S04 under each engine.
 4. Then Phase 4 (Monthly: S03, S10 and S13 inputs, ruled one at a time) and Phase 5 (Hourly's own: V9 cooling when
    Kieran answers, the thermostat, venting #265, mass).
@@ -338,12 +338,12 @@ A first sort, from each input's name and a search of its code; each is read in f
 
 | Group                                                    | Inputs                                                                                        | Count | Action                    |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----- | ------------------------- |
-| Done                                                     | `h_21`, `i_21` (Q4, #289); `k_120` (#290)                                                     | 3     | –                         |
+| Done                                                     | `h_21`, `i_21` (Q4, #289); `k_120` (#290), `k_45` (#292)                                      | 4     | –                         |
 | Already greyed where they do not apply                   | `d_21`, `d_26`, `g_109`                                                                       | 3     | –                         |
 | Idle in cases 01 and 03 only: a fuel or system they lack | `l_13`, `l_14`, `l_16`, `l_28`–`l_31`, `j_115`, `j_116`, `e_50`, `g_112c`, `l_63`, `m_63`     | 13    | –                         |
 | Read by outputs the run did not watch                    | `l_33` (nuclear waste), `d_142` (S15), `d_96` (embodied carbon)                               | 3     | –                         |
 | Records, not calculation inputs                          | `i_17`; five F280 record fields; S08's `d_56`–`d_58`; S19's `d_150`, `d_151`, `d_158`–`d_160` | 14    | –                         |
-| Read by nothing                                          | `k_45`, `d_59`, `i_59`, `l_22`, `cf_85`, `cf_87`, `e_12`                                      | 7     | Andy rules, one at a time |
+| Read by nothing                                          | `d_59`, `i_59`, `l_22`, `cf_85`, `cf_87`, `e_12`                                              | 6     | Andy rules, one at a time |
 
 **`k_120` Unoccupied Setback** (Andy 2026-12-16, #290). Read by nothing in O4 or V3: the by-Schedule ventilation
 methods ventilated the occupied hours only, a 100 % setback whatever was typed. Andy: _"The setback is meant to
@@ -360,7 +360,32 @@ through `d_120` until Phases 4 and 5 take it by the hour; greyed under the Const
 | 11, community centre    | Volume by Schedule   | 10 % → 100 % | 503.7       | 503.7 | 508.5 |
 
 Case 11's 10 % was typed while the field was inert; read as a setback it ventilates at 90 % all night (TEUI 909.8),
-so it is set to 100 %, the ventilation it was calibrated with.
+so it is set to 100 %, the ventilation it was calibrated with. Case 01 (the Alexandria event centre) keeps 90 %, its
+real setback: its bills fit at 97 % (TEUI 93.1), but Andy, 2026-12-16: _"let's do steps of 10, as 94.8 is the 'good
+enough' w/o overfitting. 90% is the project's real setback but the actual scheduled hours are not on a clock, it's a
+wedding centre so they are all over the place."_
+
+**`k_45` Green Natural Gas** (Andy 2026-12-16, #292: _"green gas carbon only"_). `i_45` (its energy) was read by
+nothing in O4 or V3. Now S06's green gas offsets the carbon of S04's gas rows, Actual `g_28` and Target `k_28`, no
+more than the gas burned (an excess is said in red on the cell), and never their energy: TEUI does not move. (WWS
+electricity, `i_44`, is subtracted from the electricity row's energy, as the workbook does.) No case study carries
+green gas.
+
+**Natural gas energy content, one value** (Andy: _"The Actual row value should be a single source of truth"_):
+`src/core/Fuels.js`, 0.0373 GJ/m³ × 277.7778 = 10.3611 kWh/m³, S04's Actual row's, read by every node. Before,
+S13's `h_115` took 10.36 and S06's green gas and the fuel tables 10.3321 (Bullfrog Energy's figure, Andy). Case 11's
+heating gas moves 0.01 %. The official Canadian values, asked by Andy (_"Can we provide an NRC or Building Code or
+other official Canadian reference value"_):
+
+| Source                                                                                  | As printed                                  | kWh/m³ |
+| --------------------------------------------------------------------------------------- | ------------------------------------------- | ------ |
+| Canada Energy Regulator, Energy conversion tables                                       | 1.0 m³ = 0.0373 GJ ("Based on 1000 Btu/cf") | 10.361 |
+| NRCan Energy Fact Book 2023–2024, Annex 1 ("Typical values")                            | 1,000 m³ of natural gas = 38.3 GJ           | 10.639 |
+| ENERGY STAR Portfolio Manager, Thermal Energy Conversions (Aug 2015), Canadian property | cubic meters × 36.425 = kBtu                | 10.675 |
+
+Portfolio Manager's Canadian figure cites Statistics Canada's Report on Energy Supply and Demand (Text Table 1.1,
+2009). The 0.0373 GJ/m³ is a 1000 Btu/cf convention, about 3 % under the two Canadian statistics. The emission
+factor `l_28` (g/m³) is per volume, so the choice moves energy, not the bills' carbon.
 
 **Case 02 against its bills, Hourly** (2026-12-15, Andy's monthly bills: Thermal Review 005, 2019). Only Nov 2018 –
 Feb 2019 have the finished envelope; there are no later bills. The model (the hourly year's heating need, efficiency 1,
