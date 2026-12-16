@@ -30,7 +30,7 @@
    records `h_21` and `h_22` under the ruling `capacitance-ground`.
 2. **Static's inputs that move nothing** (§6.2's "Read by no run", 43 inputs, sorted 2026-12-16 into §6.3): 8 are
    read by nothing; each gets its code path read, then Andy rules rewire, grey or remove, one at a time. Done:
-   `k_120` (#290), `k_45` (#292). Next: `d_59` / `i_59`, `l_22`, `cf_85` / `cf_87`, `e_12`.
+   `k_120` (#290), `k_45` (#292), `d_59` / `i_59` (#294). Next: `l_22`, `cf_85` / `cf_87`, `e_12`.
 3. **The Actual column** (§4.1, §4.4): what S01 reads of S04 under each engine.
 4. Then Phase 4 (Monthly: S03, S10 and S13 inputs, ruled one at a time) and Phase 5 (Hourly's own: V9 cooling when
    Kieran answers, the thermostat, venting #265, mass).
@@ -338,12 +338,12 @@ A first sort, from each input's name and a search of its code; each is read in f
 
 | Group                                                    | Inputs                                                                                        | Count | Action                    |
 | -------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ----- | ------------------------- |
-| Done                                                     | `h_21`, `i_21` (Q4, #289); `k_120` (#290), `k_45` (#292)                                      | 4     | –                         |
+| Done                                                     | `h_21`, `i_21` (Q4, #289); `k_120` (#290), `k_45` (#292), `d_59` / `i_59` (#294)              | 6     | –                         |
 | Already greyed where they do not apply                   | `d_21`, `d_26`, `g_109`                                                                       | 3     | –                         |
 | Idle in cases 01 and 03 only: a fuel or system they lack | `l_13`, `l_14`, `l_16`, `l_28`–`l_31`, `j_115`, `j_116`, `e_50`, `g_112c`, `l_63`, `m_63`     | 13    | –                         |
 | Read by outputs the run did not watch                    | `l_33` (nuclear waste), `d_142` (S15), `d_96` (embodied carbon)                               | 3     | –                         |
 | Records, not calculation inputs                          | `i_17`; five F280 record fields; S08's `d_56`–`d_58`; S19's `d_150`, `d_151`, `d_158`–`d_160` | 14    | –                         |
-| Read by nothing                                          | `d_59`, `i_59`, `l_22`, `cf_85`, `cf_87`, `e_12`                                              | 6     | Andy rules, one at a time |
+| Read by nothing                                          | `l_22`, `cf_85`, `cf_87`, `e_12`                                                              | 4     | Andy rules, one at a time |
 
 **`k_120` Unoccupied Setback** (Andy 2026-12-16, #290). Read by nothing in O4 or V3: the by-Schedule ventilation
 methods ventilated the occupied hours only, a 100 % setback whatever was typed. Andy: _"The setback is meant to
@@ -402,6 +402,13 @@ by as much; the bills' m³ are 3.0 % more energy, so the Actual TEUI rises where
 
 Case 06 now models under its bills (103.6 against 104.7; it sat over, 103.2); case 11's shortfall widens (503.7
 against 518.5, was 508.5); 07 and 08 stay over. Not refitted.
+
+**`d_59` / `i_59` S08's RH targets** (2026-12-16, #294). `i_59` (cooling season) is the cooling's indoor state
+only under A.5.2's "Target RH" basis (`g_59`): there the latent load and free cooling's drier test take it (case 01:
+cooling 64,617 → 86,872 kWh at 45 %). Under "F280 50%", every case study's basis, they take CSA F280's Hi, 9.3 g/kg
+(24 °C / 50 %), and `i_59` moves only S08's ✓. So it is greyed under F280, per model, its reason on the cell: a
+display rule, no value moves. `d_59` (heating season) is a target S08 checks against 30–60 %, as the CO2, radon and
+TVOC targets are: nothing in O4 humidifies, so it stays live and unread by the engines.
 
 **Case 02 against its bills, Hourly** (2026-12-15, Andy's monthly bills: Thermal Review 005, 2019). Only Nov 2018 –
 Feb 2019 have the finished envelope; there are no later bills. The model (the hourly year's heating need, efficiency 1,
