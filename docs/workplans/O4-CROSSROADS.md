@@ -28,9 +28,9 @@
    takes none of the ground rows' summer credit, Capacitance i_21 / 50 of it. The five Static case files (05's
    Target, 06, 07, 12 and 12 F280) are set to Capacitance 50, so none of their calculated values moves; parity
    records `h_21` and `h_22` under the ruling `capacitance-ground`.
-2. **Static's inputs that move nothing** (§6.2's "Read by no run", 43 inputs, sorted 2026-12-16 into §6.3): 8 are
-   read by nothing; each gets its code path read, then Andy rules rewire, grey or remove, one at a time. Done:
-   `k_120` (#290), `k_45` (#292), `d_59` / `i_59` (#294), `l_22` (#295), `cf_85` / `cf_87` (#296); the air density switch `m_22` (#297). Next: `e_12`.
+2. **Static's inputs that move nothing** (§6.2's "Read by no run", 43 inputs, sorted 2026-12-16 into §6.3): 8 were
+   read by nothing; each had its code path read, and Andy ruled each change, one at a time. Done:
+   `k_120` (#290), `k_45` (#292), `d_59` / `i_59` (#294), `l_22` (#295), `cf_85` / `cf_87` (#296); the air density switch `m_22` (#297); `e_12`, a check (#298). None is left read by nothing.
 3. **The Actual column** (§4.1, §4.4): what S01 reads of S04 under each engine.
 4. Then Phase 4 (Monthly: S03, S10 and S13 inputs, ruled one at a time) and Phase 5 (Hourly's own: V9 cooling when
    Kieran answers, the thermostat, venting #265, mass).
@@ -336,14 +336,14 @@ S08's IAQ targets `d_56`–`d_58`; S19's drawing `d_150`, `d_151`, `d_158`–`d_
 
 A first sort, from each input's name and a search of its code; each is read in full when its turn comes.
 
-| Group                                                    | Inputs                                                                                                                    | Count | Action                    |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----- | ------------------------- |
-| Done                                                     | `h_21`, `i_21` (Q4, #289); `k_120` (#290), `k_45` (#292), `d_59` / `i_59` (#294), `l_22` (#295), `cf_85` / `cf_87` (#296) | 9     | –                         |
-| Already greyed where they do not apply                   | `d_21`, `d_26`, `g_109`                                                                                                   | 3     | –                         |
-| Idle in cases 01 and 03 only: a fuel or system they lack | `l_13`, `l_14`, `l_16`, `l_28`–`l_31`, `j_115`, `j_116`, `e_50`, `g_112c`, `l_63`, `m_63`                                 | 13    | –                         |
-| Read by outputs the run did not watch                    | `l_33` (nuclear waste), `d_142` (S15), `d_96` (embodied carbon)                                                           | 3     | –                         |
-| Records, not calculation inputs                          | `i_17`; five F280 record fields; S08's `d_56`–`d_58`; S19's `d_150`, `d_151`, `d_158`–`d_160`                             | 14    | –                         |
-| Read by nothing                                          | `e_12`                                                                                                                    | 1     | Andy rules, one at a time |
+| Group                                                    | Inputs                                                                                                                    | Count | Action |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ----- | ------ |
+| Done                                                     | `h_21`, `i_21` (Q4, #289); `k_120` (#290), `k_45` (#292), `d_59` / `i_59` (#294), `l_22` (#295), `cf_85` / `cf_87` (#296) | 9     | –      |
+| Already greyed where they do not apply                   | `d_21`, `d_26`, `g_109`                                                                                                   | 3     | –      |
+| Idle in cases 01 and 03 only: a fuel or system they lack | `l_13`, `l_14`, `l_16`, `l_28`–`l_31`, `j_115`, `j_116`, `e_50`, `g_112c`, `l_63`, `m_63`                                 | 13    | –      |
+| Read by outputs the run did not watch                    | `l_33` (nuclear waste), `d_142` (S15), `d_96` (embodied carbon), `e_12` (S13's 62.1 check, #298)                          | 4     | –      |
+| Records, not calculation inputs                          | `i_17`; five F280 record fields; S08's `d_56`–`d_58`; S19's `d_150`, `d_151`, `d_158`–`d_160`                             | 14    | –      |
+| Read by nothing                                          | none                                                                                                                      | 0     | –      |
 
 **`k_120` Unoccupied Setback** (Andy 2026-12-16, #290). Read by nothing in O4 or V3: the by-Schedule ventilation
 methods ventilated the occupied hours only, a 100 % setback whatever was typed. Andy: _"The setback is meant to
@@ -438,6 +438,15 @@ witness: `engine-reads.cjs` skips a select its section hides itself. Rerun on ca
 facings edited (row 86 and the slot rows 87a–i, walls), all read; `cf_85` / `cf_87` no longer listed. No page change.
 A pitched roof's facing (its solar by azimuth and tilt, ISO 52010-1 takes both) is not modelled: S11's roof is
 horizontal.
+
+**`e_12` the ASHRAE 62.1 space type** (2026-12-16, #298). Not a dud: it picks 62.1 Table 6.2.2.1's row for the
+required outdoor air Vbz (`ventilation.requiredOutdoorAir`), which S13's `m_119` (delivered over required) and its ✓
+`n_119` read. No engine reads the requirement: every engine ventilates at what S13's method delivers (`d_120`), so the
+witness, watching energy, saw nothing move. Case 01, every one of the 35 Assembly space types: `m_119` 202 % (pool and
+deck) to 933 % (auditorium seating), all ✓; `d_120` 3,293 kWh and `h_10` 94.8 throughout. It is already greyed where
+62.1 does not set the requirement: a residence under a Part 9 standard, of 3 storeys or fewer and 600 m² or less a
+storey, with 5 bedrooms or fewer a unit, takes OBC Table 9.32.3.3's fan minimum (`VentilationRates.fieldsInEffect`,
+the predicate the check reads). No page change.
 
 **Case 02 against its bills, Hourly** (2026-12-15, Andy's monthly bills: Thermal Review 005, 2019). Only Nov 2018 –
 Feb 2019 have the finished envelope; there are no later bills. The model (the hourly year's heating need, efficiency 1,
