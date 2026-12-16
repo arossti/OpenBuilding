@@ -305,7 +305,8 @@
     l_22: {
       cell: "L22",
       title: "Elevation ASL in metres",
-      message: "Fetches ASL value from CANADA Climate Worksheet",
+      message:
+        "The city's elevation above sea level, from the climate table. Shown for reference: the calculations take air at sea level (1.21 kJ/m³K), whatever the elevation.",
     },
     l_23: {
       cell: "L23",

@@ -391,11 +391,13 @@ window.TEUI.SectionModules.sect03 = (function () {
         l: {
           fieldId: "l_22",
           semanticPath: "climate.elevation",
-          type: "editable",
+          // The city's elevation from the climate table, shown, never typed (O4-CROSSROADS §6.3, 2026-12-16): no
+          // engine reads it (the air's ρc is 1.21 at sea level everywhere) and no file carries it, so a typed value
+          // moved nothing and was lost on save
+          type: "calculated",
           label: "Elevation (ASL): metres",
           value: "80",
           section: "climateCalculations",
-          classes: ["user-input", "editable"],
           dependencies: ["d_19", "h_19"], // Populated from city climate data lookup
         },
         m: { content: "m", classes: ["unit-label"] },
