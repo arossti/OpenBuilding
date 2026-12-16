@@ -535,6 +535,13 @@ Monthly, ALL PASS.
 
 ### Still open
 
+- ❓ **N-factor zones** (asked 2026-12-16). V3 maps S03's climate zone (by HDD) onto LBL's wind zones: NBC ≤ 4 → 1,
+  5–6 → 2, ≥ 7 → 3, with no source. LBL's map (Sherman 1986 Fig. 1; the TEUI workbook's NRL50-n-Factors slide,
+  shaded) puts the southern prairies in zone 1, the BC coast in 3 and the rest of southern Canada in 2: the mapping
+  is wrong at both ends (coastal BC about 39 % too much infiltration, the prairies about 28 % too little, normal
+  shielding, 1 storey). Proposed: an LBL zone by location, cited to Sherman; zone 1 Exposed 4–6 storeys continued at
+  8.4, 7.0, 5.6 in place of 13.0. No case study moves (all NBC 5–6 → 2). Later: AIM-2, Canada's federal method
+  (HOT2000), under every engine.
 - ❓ **Q5.** Should Attawapiskat's CDD read 0 instead of 666? Recommend yes, and in the climate data, for every station
   with no cooling season.
 
@@ -571,6 +578,23 @@ Monthly, ALL PASS.
     them reads as today.
   - Later, not part of it: the bills set beside the Monthly and Hourly engines' months, and heating separated from
     a fuel that also carries other loads.
+  - Not started.
+- **Infiltration above 3 storeys: stack and the neutral pressure plane from ABCD's geometry** (Andy 2026-12-16:
+  _"do we need geometry (ABCD will offer it) to determine bouyancy/neutral pressure plane?"_; ruled to record).
+  - Why: S12's N-factor (`g_110`) is LBL's (M. H. Sherman, "Estimation of Infiltration from Leakage and Climate
+    Indicators", Energy and Buildings 10 (1986) 81–86, LBL-21463): a zone's base ratio × a height factor (1.0, 0.9,
+    0.8, 0.7 for 1, 1.5, 2, 3 storeys) × a shielding factor (1.2, 1.0, 0.9), for single-family houses taken as one
+    zone. The 4–6 storey columns are the TEUI workbook's extrapolation (its changelog: _"Did Linear Regression on
+    n-Factor for Air-Leakage over 6 stories (Fail!)"_); carried on, N reaches 0 near 10 storeys. AIM-2 (HOT2000,
+    F280) is single-zone too.
+  - Today: cases 05 (5 storeys), 13 (6) and 14 (4) read the extrapolation (`g_110` 8.5, 7.6, 11.2 against Sherman's
+    3-storey 11.7, 13.0, 13.0). The values stay until this is built: capping at 3 storeys would cut their
+    infiltration by up to about 40 % and take them off their bills. S12's tooltip says so.
+  - What it needs: the height, floor-to-floor, the storeys' plans, the shafts (stairs, elevators, chutes) and the
+    separations between floors and suites, from ABCD's description; and the leakage between those separations
+    against the envelope's, which geometry cannot give (stated, or suite-by-suite blower-door tests). Then the stack
+    pressure across the envelope by the thermal draft coefficient and the neutral pressure plane (ASHRAE
+    Fundamentals Ch. 16), with the wind at height; a multizone network (NIST CONTAM) for the full case.
   - Not started.
 
 ### Answered
