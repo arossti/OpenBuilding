@@ -560,12 +560,17 @@
       classification: "C",
       dependencies: [
         "climate.zone",
+        "climate.zone.present",
+        "building.engine",
         "airTightness.shielding",
         "volume.numStoreys"
       ],
       label: "N-Factor",
       compute: (inputs) => {
-        const climateZone = parseNum(inputs["climate.zone"], 6);
+        // Static: S03's zone, Future's HDD when h_20 says so. Monthly and Hourly: the present HDD's zone, matching
+        // the present year they run on (climate.zone.present; Andy 2026-12-16)
+        const engine = inputs["building.engine"] || "Static";
+        const climateZone = parseNum(inputs[engine === "Static" ? "climate.zone" : "climate.zone.present"], 6);
         const shielding = inputs["airTightness.shielding"] || "Normal";
         const stories = parseNum(inputs["volume.numStoreys"], 1.5);
 

@@ -136,13 +136,13 @@
       cell: "M19",
       title: "Cooling Days are Increasing",
       message:
-        "120 is Typical in Canada, but with warming climate, this can add 20-40 days. This will affect both cooling setpoints and occupant schedules. ",
+        "120 is Typical in Canada, but with warming climate, this can add 20-40 days. This will affect both cooling setpoints and occupant schedules. _x000a__x000a_Read by the Static engine (its heating and cooling seasons) and the Hourly engine (S10's summer shading %). Greyed when both models run the Monthly engine, whose balances go month by month",
     },
     h_20: {
       cell: "H20",
       title: "Weather Data Range",
       message:
-        "Present: Historical to Current Values Used (2025)_x000a_Future: 2021-2050 Projected Values Used_x000a_Applies to Heating Degree Days (HDD) and the Climate Zone they set. Cooling is calculated from the climate station's typical year (CWEC 2020; NASA POWER where no station matches) under either setting: no future summer is modelled.",
+        "Present: Historical to Current Values Used (2025)_x000a_Future: 2021-2050 Projected Values Used_x000a_Applies to Heating Degree Days (HDD) and the Climate Zone they set. Cooling is calculated from the climate station's typical year (CWEC 2020; NASA POWER where no station matches) under either setting: no future summer is modelled._x000a__x000a_Read by the Static engine only. The Monthly and Hourly engines run on the station's present year, and their N-factor takes the present HDD's zone: greyed when neither model runs Static, until future years come from ECCC's hourly sets.",
     },
     l_20: {
       cell: "L20",

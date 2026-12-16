@@ -70,6 +70,18 @@
    * @param {string} city - City name
    * @returns {object|null} Climate data for the city
    */
+  // S03's climate zone from an HDD. Excel: =IF(D20<3000, 4, IF(D20<4000, 5, IF(D20<5000, 6, IF(D20<6000, 7.1, IF(D20<7000, 7.2, 8)))))
+  function zoneOf(hdd) {
+    if (isUnavailable(hdd)) return "Unavailable";
+    const hddNum = parseNum(hdd);
+    if (hddNum < 3000) return "4.0";
+    if (hddNum < 4000) return "5.0";
+    if (hddNum < 5000) return "6.0";
+    if (hddNum < 6000) return "7.1";
+    if (hddNum < 7000) return "7.2";
+    return "8.0";
+  }
+
   function getClimateData(province, city) {
     const climateData = window.TEUI?.ClimateData;
     if (!climateData || !province || !city) return null;
@@ -557,18 +569,22 @@
       classification: "G",
       section: "S03",
       label: "Climate Zone",
+      compute: (inputs) => zoneOf(inputs["climate.heating.degreedays"])
+    },
+    // The zone of the present HDD whatever S03's h_20 says: the zone the N-factor (S12 g_110) takes under the
+    // Monthly and Hourly engines, whose weather is the station's present CWEC year. h_20's Future would otherwise
+    // reach them by this one path, a step in the infiltration with no change in the weather (O4-CROSSROADS §6.4;
+    // Andy 2026-12-16, "yes to h_20"), until a future year comes from ECCC's hourly sets.
+    {
+      id: "climate.zone.present",
+      dependencies: ["climate.location.province", "climate.location.city"],
+      classification: "G",
+      section: "S03",
+      label: "Climate Zone (present HDD)",
       compute: (inputs) => {
-        const hdd = inputs["climate.heating.degreedays"];
-        if (isUnavailable(hdd)) return "Unavailable";
-
-        const hddNum = parseNum(hdd);
-        // Excel Formula: =IF(D20<3000, 4, IF(D20<4000, 5, IF(D20<5000, 6, IF(D20<6000, 7.1, IF(D20<7000, 7.2, 8)))))
-        if (hddNum < 3000) return "4.0";
-        if (hddNum < 4000) return "5.0";
-        if (hddNum < 5000) return "6.0";
-        if (hddNum < 6000) return "7.1";
-        if (hddNum < 7000) return "7.2";
-        return "8.0";
+        const data = getClimateData(inputs["climate.location.province"], inputs["climate.location.city"]);
+        if (!data || data.HDD18 === null || data.HDD18 === 666) return "Unavailable";
+        return zoneOf(data.HDD18);
       }
     },
 
