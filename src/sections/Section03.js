@@ -337,7 +337,7 @@ window.TEUI.SectionModules.sect03 = (function () {
           section: "climateCalculations",
           tooltip: true, // Capacitance Factor
           defaultValue: "50",
-          conditionalDeps: ["h_21"], // Set to 0 when h_21="Static"
+          conditionalDeps: ["h_21"], // Greyed, and kept, when h_21="Static" (updateCapacitanceUI)
         },
         // NEW: Summer RH% field (l_21) - Cooling Refactor Phase 5.1.1
         // Replaces: j_21 "CDD Reference Lookup" and k "CDD - Energy Star"
@@ -1401,11 +1401,7 @@ window.TEUI.SectionModules.sect03 = (function () {
         const selectedCapacitance = this.value;
         console.log("S03: Capacitance setting changed:", selectedCapacitance);
         setModeValue("h_21", selectedCapacitance, "user");
-
-        // If "Static" is chosen, force the percentage to 0
-        if (selectedCapacitance === "Static") {
-          setModeValue("i_21", "0", "system");
-        }
+        updateCapacitanceUI();
       });
     }
 
@@ -1426,6 +1422,7 @@ window.TEUI.SectionModules.sect03 = (function () {
     });
     updateGroundUI();
     updateThermostatUI();
+    updateCapacitanceUI();
 
     // Weather data buttons
     ["showWeatherDataBtn", "weatherDataBtn"].forEach(id => {
@@ -1714,6 +1711,13 @@ window.TEUI.SectionModules.sect03 = (function () {
     if (select) select.title = "";
   }
 
+  // G.4.2's percentage is read only under Capacitance: Static gives the ground rows no summer credit whatever it says
+  // (CoolingISO52016 groundCoolingOf; ClimateNodes h_22). So Static greys it and keeps it, where V3 wrote 0 and a
+  // return to Capacitance came back at 0 % (the Phase 4 reads witness, 2026-12-16; Andy: "yes").
+  function updateCapacitanceUI() {
+    window.TEUI.DOMBridge?.ghostField("i_21", getModeValue("h_21") === "Static");
+  }
+
   //==========================================================================
   // PART 5: PUBLIC API - Enhanced with DualState
   //==========================================================================
@@ -1730,6 +1734,7 @@ window.TEUI.SectionModules.sect03 = (function () {
     postStamp: () => {
       updateGroundUI();
       updateThermostatUI();
+      updateCapacitanceUI();
     },
 
     // Utility functions
