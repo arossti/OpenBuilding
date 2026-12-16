@@ -142,7 +142,7 @@
       cell: "H20",
       title: "Weather Data Range",
       message:
-        "Present: Historical to Current Values Used (2025)_x000a_Future: 2021-2050 Projected Values Used_x000a_Applies to Heating Degree Days (HDD) and the Climate Zone they set. Cooling is calculated from the climate station's typical year (CWEC 2020; NASA POWER where no station matches) under either setting: no future summer is modelled._x000a__x000a_Read by the Static engine only. The Monthly and Hourly engines run on the station's present year, and their N-factor takes the present HDD's zone: greyed when neither model runs Static, until future years come from ECCC's hourly sets.",
+        "Present: Historical to Current Values Used (2025)_x000a_Future: 2021-2050 Projected Values Used_x000a_Applies to Heating Degree Days (HDD) and the Climate Zone they set. Cooling is calculated from the climate station's typical year (CWEC 2020; NASA POWER where no station matches) under either setting: no future summer is modelled._x000a__x000a_Read by the Static engine only (its heating degree days). The Monthly and Hourly engines run on the station's present year, and the N-factor (S12) comes from that year under every engine: greyed when neither model runs Static, until future years come from ECCC's hourly sets.",
     },
     l_20: {
       cell: "L20",
@@ -812,7 +812,12 @@
     g_110: {
       cell: "G110",
       title: "n-Factor Description",
-      message: "Naturalizes air leakage from pressure test results_x000a__x000a_LBL's N-factor (M. H. Sherman, Energy and Buildings 10, 1986): a climate zone's base ratio, corrected for storeys (1 to 3) and shielding. Beyond 3 storeys the values are the TEUI workbook's extrapolation, not Sherman's: a taller building's infiltration turns on its stack effect, from its height, shafts and separations",
+      message: "Naturalizes air leakage from pressure test results_x000a__x000a_LBL's N-factor (M. H. Sherman, Energy and Buildings 10, 1986): the climate station's own ratio N₀ (B.18.5.2), corrected for storeys (1 to 3) and shielding. Beyond 3 storeys the values continue Sherman's step, as the TEUI workbook's did, not Sherman's own: a taller building's infiltration turns on its stack effect, from its height, shafts and separations",
+    },
+    i_110: {
+      cell: "I110",
+      title: "N₀, the station's leakage-infiltration ratio",
+      message: "Set by the location, not by the user: Sherman's Eq. 11 (N₀ = 14 / the year's mean specific infiltration of the LBL model) on the hourly temperature and wind of the nearest airport station (open-site wind, as Sherman's own data was; a NASA POWER location its own year). Not a thermal or climate zone. Windy, cold sites (the prairies, the Arctic) are lowest, so infiltrate most; calm, mild ones highest",
     },
     j_110: {
       cell: "J110",

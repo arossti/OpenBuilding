@@ -518,8 +518,41 @@ Ruled (Andy 2026-12-16, _"yes to h_20 and m_19"_):
   `VolumeMetricsNodes` `g_110` by `building.engine`); Static keeps S03's zone, Future's when `h_20` says so. S03
   greys `h_20` when neither model runs Static. 100 Mile House, both models Monthly, Future: `g_110` stays 19.40,
   TED 56,594. On Present the two zones are the same lookup, so no file on Present moves (parity ALL MATCH; case
-  09, the one case file on Future, runs Static).
+  09, the one case file on Future, runs Static). Superseded the same day: the N-factor no longer reads S03's zone
+  under any engine (below, **S12's N-factor from the station**), and `climate.zone.present` is gone; `h_20` stays
+  greyed when neither model runs Static (Static's HDD reads it).
 - **`m_19`**: greyed when both models run Monthly; no calculation change.
+
+**S12's N-factor from the station** (`g_110`, Andy 2026-12-16: _"yes to the LBL zone by location, and the user should
+not set this zone, it should be hardcoded because more than a few users confused n-Factor zones with thermal zones
+... we have hourly data with wind ... can we 'roll our own' table if the formula and climate zone is known? Rather
+that relying on a flaky map?"_; then _"perfect, keep going"_).
+
+- Source: M. H. Sherman, "Estimation of Infiltration from Leakage and Climate Indicators", Energy and Buildings 10
+  (1986) 81–86, LBL-21463. Eq. 11: N₀ = 14 / s̄, s̄ the year's mean specific infiltration of the LBL model (Eq. 4),
+  √(f_s² ΔT + f_w² v²), with his typical house (Eq. 5: f_s 0.12, f_w 0.13), ΔT from 20 °C. Eq. 12: N = N₀ × Table 1's
+  height (1.0, 0.9, 0.8, 0.7 for 1, 1.5, 2, 3 storeys) × Table 2's shielding (1.2, 1.0, 0.9). His Fig. 1 map's
+  bands (13–16, 17–19, 20–22, 23–26) have midpoints 15.5 / 18.5 / 21.5 / 24.5, the workbook table's Normal 1-storey
+  column: the table is Eq. 12 on the map.
+- Built: `tools/climate/build_station_files.py` computes N₀ once per station from its hourly year and writes it into
+  `ClimateStations.js` (`lblN0`, `lblN0From`), the two ASHRAE 140 sites by `tmy_sites.py`. `g_110` = N₀ × height ×
+  shielding; S12's `i_110` (was V3's "Ae₁₀ Zone" 1 / 2 / 3, taken for a thermal zone) shows N₀. No zone, nothing for
+  the user to set; the present year under every engine, so `h_20` no longer reaches it.
+- The wind must be an open site's, as Sherman's airport weather was. A sheltered station's calm reads as a calm
+  climate: HAMILTON RBG CS (mean wind 2.1 m/s) gives N₀ 27.9, HAMILTON A, 13 km off (4.5 m/s), 18.7. So a CWEC
+  location takes N₀ from the nearest airport station (a CWEC name ending "A"; 116 of 564), a NASA POWER location
+  its own (a gridded model's 10 m wind). Over the 679 locations N₀ runs 13.4–26.8, median 19.4 (the stations' own:
+  11.3–33.9); Sherman: _"for most of North America lies between the values of 17 and 23"_. Regina 16.5, Iqaluit
+  15.2, Vancouver 21.4, Montréal 19.0: the prairies and the Arctic lowest, the coast highest, as his map has it.
+  Huntsville takes TORONTO BUTTONVILLE A, 124 km: the MUSKOKA station is at an airport, but its CWEC name has no "A".
+- The case studies, Static, `main` → this change (TED; TEUI): 01 −0.5 %, 94.8 → 94.7; 02 −0.8 %, 103.2 → 102.8;
+  03 −0.4 %; 04 −0.1 %; 05 +0.7 %; 06 −2.3 %; 07 −3.9 %, 105.5 → 105.0; 08 −5.5 %, 125.0 → 124.6; 09 −0.1 %;
+  10 −0.5 %; 11 −0.3 %, 503.7 → 502.8; 12 −2.3 %; 13 0.0 %; 14 −6.4 %, 147.0 → 146.6. Parity records it under
+  `lbl-n0-station`.
+- Above 3 storeys: Sherman's three heights follow H^−0.318 closely (0.88, 0.80, 0.70 against his 0.9, 0.8, 0.7). The
+  workbook's straight line (0.6, 0.5, 0.4 at 4, 5, 6) lies between that curve (0.64, 0.60, 0.57) and a single zone
+  driven by stack alone (H^−0.5: 0.50, 0.45, 0.41), so it errs toward more infiltration; past 6 it would cross the
+  stack bound and reach 0 at 10. Kept to 6 (a taller building reads as 6) until the stub in §7.
 - The witness still lists both as candidates under Monthly (and `h_20` under Hourly) on runs whose Reference is
   Static, as filed: there the Reference reads them, so they stay ungreyed.
 
@@ -535,13 +568,6 @@ Monthly, ALL PASS.
 
 ### Still open
 
-- ❓ **N-factor zones** (asked 2026-12-16). V3 maps S03's climate zone (by HDD) onto LBL's wind zones: NBC ≤ 4 → 1,
-  5–6 → 2, ≥ 7 → 3, with no source. LBL's map (Sherman 1986 Fig. 1; the TEUI workbook's NRL50-n-Factors slide,
-  shaded) puts the southern prairies in zone 1, the BC coast in 3 and the rest of southern Canada in 2: the mapping
-  is wrong at both ends (coastal BC about 39 % too much infiltration, the prairies about 28 % too little, normal
-  shielding, 1 storey). Proposed: an LBL zone by location, cited to Sherman; zone 1 Exposed 4–6 storeys continued at
-  8.4, 7.0, 5.6 in place of 13.0. No case study moves (all NBC 5–6 → 2). Later: AIM-2, Canada's federal method
-  (HOT2000), under every engine.
 - ❓ **Q5.** Should Attawapiskat's CDD read 0 instead of 666? Recommend yes, and in the climate data, for every station
   with no cooling season.
 
@@ -587,8 +613,8 @@ Monthly, ALL PASS.
     zone. The 4–6 storey columns are the TEUI workbook's extrapolation (its changelog: _"Did Linear Regression on
     n-Factor for Air-Leakage over 6 stories (Fail!)"_); carried on, N reaches 0 near 10 storeys. AIM-2 (HOT2000,
     F280) is single-zone too.
-  - Today: cases 05 (5 storeys), 13 (6) and 14 (4) read the extrapolation (`g_110` 8.5, 7.6, 11.2 against Sherman's
-    3-storey 11.7, 13.0, 13.0). The values stay until this is built: capping at 3 storeys would cut their
+  - Today: cases 05 (5 storeys), 13 (6) and 14 (4) read the extrapolation (`g_110` 8.43, 7.59, 13.27 since the
+    N-factor comes from the station, §6.4; Sherman's 3-storey factor would give 11.8, 13.3, 15.5). The values stay until this is built: capping at 3 storeys would cut their
     infiltration by up to about 40 % and take them off their bills. S12's tooltip says so.
   - What it needs: the height, floor-to-floor, the storeys' plans, the shafts (stairs, elevators, chutes) and the
     separations between floors and suites, from ABCD's description; and the leakage between those separations
@@ -598,6 +624,9 @@ Monthly, ALL PASS.
   - Not started.
 
 ### Answered
+
+- 2026-12-16: S12's N-factor from the station (Sherman 1986 Eq. 11 on the nearest airport's hourly year), no zone and
+  nothing for the user to set (_"yes to the LBL zone by location ... can we 'roll our own' table"_; §6.4).
 
 - 2026-12-16: `h_20` unread under Monthly and Hourly (the N-factor takes the present HDD's zone), greyed when
   neither model runs Static; `m_19` greyed when both run Monthly (_"yes to h_20 and m_19"_; §6.4).

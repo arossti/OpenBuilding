@@ -91,6 +91,14 @@
     return entry && typeof entry.lat === "number" ? entry.lat : null;
   }
 
+  // The station's leakage-infiltration ratio N0 (Sherman 1986, Eq. 11; tools/climate/build_station_files.py lbl_n0),
+  // which S12's N-factor reads, or null
+  function lblN0For(province, city) {
+    const byProv = (window.TEUI.ClimateStations || {})[province];
+    const entry = byProv && byProv[city];
+    return entry && typeof entry.lblN0 === "number" ? entry.lblN0 : null;
+  }
+
   function decode(buffer) {
     const view = new DataView(buffer);
     const t = new Float32Array(HOURS);
@@ -306,6 +314,7 @@
     humidityRatioFromWetBulb,
     stationFor,
     latitudeFor,
+    lblN0For,
     load,
     get,
     failure,

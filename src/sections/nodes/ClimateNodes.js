@@ -571,20 +571,24 @@
       label: "Climate Zone",
       compute: (inputs) => zoneOf(inputs["climate.heating.degreedays"])
     },
-    // The zone of the present HDD whatever S03's h_20 says: the zone the N-factor (S12 g_110) takes under the
-    // Monthly and Hourly engines, whose weather is the station's present CWEC year. h_20's Future would otherwise
-    // reach them by this one path, a step in the infiltration with no change in the weather (O4-CROSSROADS §6.4;
-    // Andy 2026-12-16, "yes to h_20"), until a future year comes from ECCC's hourly sets.
+    // The station's leakage-infiltration ratio N0 (M. H. Sherman, Energy and Buildings 10, 1986, Eq. 11), from its
+    // own hourly year's temperature and wind (tools/climate/build_station_files.py lbl_n0): S12's N-factor (g_110)
+    // is N0 x Sherman's height and shielding corrections. In place of LBL's map and of V3's climate-zone bands, which
+    // had it backwards at both ends (Andy 2026-12-16: "can we 'roll our own' table ... Rather that relying on a
+    // flaky map?"); set by the location, never by the user. The present year under every engine, so S03's h_20
+    // does not reach it.
     {
-      id: "climate.zone.present",
+      id: "climate.location.lblN0",
       dependencies: ["climate.location.province", "climate.location.city"],
       classification: "G",
       section: "S03",
-      label: "Climate Zone (present HDD)",
+      label: "Leakage-Infiltration Ratio N0 (station)",
       compute: (inputs) => {
-        const data = getClimateData(inputs["climate.location.province"], inputs["climate.location.city"]);
-        if (!data || data.HDD18 === null || data.HDD18 === 666) return "Unavailable";
-        return zoneOf(data.HDD18);
+        const CS = window.TEUI?.ClimateStation;
+        const province = String(inputs["climate.location.province"] || "").trim().toUpperCase();
+        const city = String(inputs["climate.location.city"] || "").trim();
+        const n0 = CS && CS.lblN0For ? CS.lblN0For(province, city) : null;
+        return typeof n0 === "number" ? n0 : "Unavailable";
       }
     },
 

@@ -44,6 +44,7 @@ Inputs (Mark's #123 review: the files could not be rebuilt from a clean checkout
                                on first use (network)
 """
 import json
+import math
 import os
 import re
 import statistics
@@ -90,6 +91,45 @@ def typical_year(years):
     return out, picked
 
 
+# Sherman's leakage-infiltration ratio N0 (M. H. Sherman, "Estimation of Infiltration from Leakage and Climate
+# Indicators", Energy and Buildings 10 (1986) 81-86, LBL-21463): Eq. 11, N0 = 14 / s_a, s_a the year's mean specific
+# infiltration of the LBL model (Eq. 4), s = sqrt(fs^2 dT + fw^2 v^2), with the paper's typical single-family house
+# (Eq. 5: fs = 0.12 m/s K^1/2, fw = 0.13) and leakage exponent 2/3; dT = |20 C - the hour's dry bulb|, v the hour's
+# wind (EPW / POWER, 10 m). S12's N-factor is N0 x Sherman's height and shielding corrections (VolumeMetricsNodes),
+# computed from the station's own year in place of the paper's map (Andy 2026-12-16: "can we 'roll our own' table
+# if the formula and climate zone is known? Rather that relying on a flaky map?"). The paper: "for most of North
+# America" 17 to 23; s_a 0.45-1.1 m/s, average 0.75.
+# The wind must be an open site's, as the paper's airport weather was: a sheltered station's calm reads as a calm
+# climate (HAMILTON RBG CS, mean wind 2.1 m/s: N0 27.9; HAMILTON A, 13 km off, 4.5 m/s: 18.7). So a CWEC location
+# takes N0 from the nearest airport station ("... A"; lblN0From, km); a NASA POWER location its own (POWER's 10 m
+# wind is a gridded model's, not a sheltered anemometer's).
+LBL_FS, LBL_FW, LBL_T_IN = 0.12, 0.13, 20.0
+AIRPORT = re.compile(r"\bA$")
+
+
+def km_between(a, b):
+    r = math.pi / 180
+    c = (math.sin(a["lat"] * r) * math.sin(b["lat"] * r)
+         + math.cos(a["lat"] * r) * math.cos(b["lat"] * r) * math.cos((a["lon"] - b["lon"]) * r))
+    return 6371 * math.acos(min(1.0, c))
+
+
+def lbl_n0(rows):
+    s = [(LBL_FS ** 2 * abs(LBL_T_IN - r["t"]) + LBL_FW ** 2 * r["wind"] ** 2) ** 0.5 for r in rows]
+    return round(14 / (sum(s) / len(s)), 2)
+
+
+def js_literal(v, depth=0):
+    """A JS object literal in the repo's style (src/ is outside Prettier): 2-space indent, keys unquoted where
+    they are identifiers, trailing commas."""
+    if not isinstance(v, dict):
+        return json.dumps(v, ensure_ascii=False)
+    pad = "  " * (depth + 1)
+    key = lambda k: k if re.fullmatch(r"[^\W\d][\w$]*", k) else json.dumps(k, ensure_ascii=False)
+    body = "".join(f"{pad}{key(k)}: {js_literal(x, depth + 1)},\n" for k, x in v.items())
+    return "{\n" + body + "  " * depth + "}"
+
+
 def write_station(sid, meta, months, rows):
     name = slug(sid)
     with open(os.path.join(OUT, name + ".json"), "w") as f:
@@ -112,9 +152,16 @@ def main():
                  "CWEC 2020 set there, or set OBJECTIVE_CLIMATE_DATA to the folder that holds cwec2020/epw")
 
     files = {}
+    n0 = {}  # station -> (N0, the airport it is from, km)
+    airports = {a: x for a, x in cwec.items() if AIRPORT.search(x["name"].strip())}
+    airport_n0 = {}
     for sid in sorted({r["station"] for r in match if r["station"]}):
         s = cwec[sid]
         _, rows = cm.read_epw(epw[s["file"]])
+        a = min(airports, key=lambda x: km_between(s, airports[x]))
+        if a not in airport_n0:
+            airport_n0[a] = lbl_n0(cm.read_epw(epw[airports[a]["file"]])[1])
+        n0[sid] = (airport_n0[a], airports[a]["name"].strip(), round(km_between(s, airports[a])))
         meta = {"id": sid, "source": "CWEC 2020", "name": s["name"], "prov": s["prov"],
                 "lat": s["lat"], "lon": s["lon"], "tz": s["tz"], "elev": s["elev"], "year": s["year"]}
         files[sid] = write_station(sid, meta, s["months"], rows)
@@ -122,6 +169,7 @@ def main():
         dz = s["elev"] - s["grid_elev"]
         years = [pm.rows_of(pm.fetch_year(s["lat"], s["lon"], y, os.path.join(CLIMATE, "power")), dz) for y in pm.YEARS]
         rows, picked = typical_year(years)
+        n0[sid] = (lbl_n0(rows), None, None)
         meta = {"id": sid, "source": "NASA POWER 2001-2020, lapse-corrected", "name": s["name"], "prov": s["prov"],
                 "lat": s["lat"], "lon": s["lon"], "tz": s["tz"], "elev": s["elev"], "year": s["year"],
                 "lapse_dT": s["lapse_dT"], "typical_year_months": picked}
@@ -135,8 +183,13 @@ def main():
             entry = {"station": files[r["station"]], "by": "NBC Note A-9.36.6.5.(1)", "km": r["km"],
                      "dHDD": r["d_hdd18_pct"], "dJan1": r["d_jan_1"]}
         else:
-            entry = {"station": files[f'power:{r["province"]}:{r["name"]}'], "by": "NASA POWER", "why": r["why"]}
+            psid = f'power:{r["province"]}:{r["name"]}'
+            entry = {"station": files[psid], "by": "NASA POWER", "why": r["why"]}
         entry["lat"] = round(geo[(r["province"], r["name"])]["lat"], 4)
+        lbl, src, dist = n0[r["station"] or f'power:{r["province"]}:{r["name"]}']
+        entry["lblN0"] = lbl
+        if src:
+            entry["lblN0From"] = f"{src}, {dist} km"
         loc.setdefault(r["province"], {})[r["name"]] = entry
 
     js = (
@@ -144,9 +197,11 @@ def main():
         " * Each NBC Table C-2 location -> the climate station whose monthly table\n"
         " * (climate/stations/<station>.json) and hourly year (<station>.bin) the\n"
         " * cooling reads: CWEC 2020 by NBC Note A-9.36.6.5.(1), NASA POWER where no\n"
-        " * station passes the Note.\n */\n"
+        " * station passes the Note. lblN0: the station's leakage-infiltration ratio\n"
+        " * (Sherman 1986, Eq. 11), which S12's N-factor reads, from the nearest airport\n"
+        " * station's year (lblN0From) or, for NASA POWER, the location's own.\n */\n"
         "window.TEUI = window.TEUI || {};\n"
-        f"window.TEUI.ClimateStations = {json.dumps(loc, ensure_ascii=False, indent=1)};\n"
+        f"window.TEUI.ClimateStations = {js_literal(loc)};\n"
     )
     with open(os.path.join(REPO, "src/core/ClimateStations.js"), "w") as f:
         f.write(js)

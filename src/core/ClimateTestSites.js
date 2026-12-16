@@ -40,12 +40,14 @@
     "Colorado Springs, CO": {
       "station": "a140-colorado-springs",
       "by": "ASHRAE 140-2023 Section 12.2.1.1 (the test's own weather)",
-      "lat": 38.8
+      "lat": 38.8,
+      "lblN0": 18.4
     },
     "Las Vegas, NV": {
       "station": "a140-las-vegas",
       "by": "ASHRAE 140-2023 Section 12.2.1.1 (the test's own weather)",
-      "lat": 36.1
+      "lat": 36.1,
+      "lblN0": 20.19
     }
   };
   const F280 = {

@@ -3,7 +3,9 @@
  * Each NBC Table C-2 location -> the climate station whose monthly table
  * (climate/stations/<station>.json) and hourly year (<station>.bin) the
  * cooling reads: CWEC 2020 by NBC Note A-9.36.6.5.(1), NASA POWER where no
- * station passes the Note.
+ * station passes the Note. lblN0: the station's leakage-infiltration ratio
+ * (Sherman 1986, Eq. 11), which S12's N-factor reads, from the nearest airport
+ * station's year (lblN0From) or, for NASA POWER, the location's own.
  */
 window.TEUI = window.TEUI || {};
 window.TEUI.ClimateStations = {
@@ -15,6 +17,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.1,
       dJan1: -1.1,
       lat: 51.6428,
+      lblN0: 23.34,
+      lblN0From: "KAMLOOPS A, 87 km",
     },
     Abbotsford: {
       station: "1100031",
@@ -23,6 +27,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.0522,
+      lblN0: 25.26,
+      lblN0From: "ABBOTSFORD A, 0 km",
     },
     Agassiz: {
       station: "1100119",
@@ -31,12 +37,15 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.2331,
+      lblN0: 23.35,
+      lblN0From: "HOPE A, 24 km",
     },
     Alberni: {
       station: "power-bc-alberni",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 49.25,
+      lblN0: 31.14,
     },
     Ashcroft: {
       station: "1163781",
@@ -45,6 +54,8 @@ window.TEUI.ClimateStations = {
       dHDD: -6.8,
       dJan1: 2.0,
       lat: 50.7214,
+      lblN0: 23.34,
+      lblN0From: "KAMLOOPS A, 0 km",
     },
     Bamfield: {
       station: "1022795",
@@ -53,12 +64,15 @@ window.TEUI.ClimateStations = {
       dHDD: 7.8,
       dJan1: -0.1,
       lat: 48.8286,
+      lblN0: 22.43,
+      lblN0From: "PORT HARDY A, 101 km",
     },
     "Beatton River": {
       station: "power-bc-beatton-river",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 57.0333,
+      lblN0: 24.21,
     },
     "Bella Bella": {
       station: "1026271",
@@ -67,18 +81,22 @@ window.TEUI.ClimateStations = {
       dHDD: 8.2,
       dJan1: 0.0,
       lat: 52.1619,
+      lblN0: 22.43,
+      lblN0From: "PORT HARDY A, 0 km",
     },
     "Bella Coola": {
       station: "power-bc-bella-coola",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 52.3833,
+      lblN0: 30.22,
     },
     "Burns Lake": {
       station: "power-bc-burns-lake",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 54.2303,
+      lblN0: 25.51,
     },
     "Cache Creek": {
       station: "1163781",
@@ -87,12 +105,15 @@ window.TEUI.ClimateStations = {
       dHDD: -6.8,
       dJan1: 2.0,
       lat: 50.8119,
+      lblN0: 23.34,
+      lblN0From: "KAMLOOPS A, 0 km",
     },
     "Campbell River": {
       station: "power-bc-campbell-river",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 50.0231,
+      lblN0: 30.93,
     },
     Carmi: {
       station: "1152105",
@@ -101,6 +122,8 @@ window.TEUI.ClimateStations = {
       dHDD: -7.4,
       dJan1: -2.0,
       lat: 49.5,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 0 km",
     },
     Castlegar: {
       station: "1145m29",
@@ -109,6 +132,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.2,
       dJan1: 0.0,
       lat: 49.3244,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 111 km",
     },
     Chetwynd: {
       station: "1183001",
@@ -117,6 +142,8 @@ window.TEUI.ClimateStations = {
       dHDD: 4.5,
       dJan1: 1.0,
       lat: 55.6958,
+      lblN0: 19.09,
+      lblN0From: "FORT ST JOHN A, 0 km",
     },
     Chilliwack: {
       station: "1100119",
@@ -125,6 +152,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.1,
       dJan1: 0.0,
       lat: 49.1578,
+      lblN0: 23.35,
+      lblN0From: "HOPE A, 24 km",
     },
     Comox: {
       station: "1021830",
@@ -133,6 +162,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.6728,
+      lblN0: 22.17,
+      lblN0From: "COMOX A, 0 km",
     },
     Courtenay: {
       station: "1021830",
@@ -141,6 +172,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.6894,
+      lblN0: 22.17,
+      lblN0From: "COMOX A, 0 km",
     },
     Cranbrook: {
       station: "1152105",
@@ -149,6 +182,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.5081,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 0 km",
     },
     "Crescent Valley": {
       station: "1145m29",
@@ -157,6 +192,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.1,
       dJan1: 0.0,
       lat: 49.45,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 111 km",
     },
     Crofton: {
       station: "1018621",
@@ -165,6 +202,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.0,
       dJan1: 0.0,
       lat: 48.8667,
+      lblN0: 25.55,
+      lblN0From: "VICTORIA INTL A, 0 km",
     },
     "Dawson Creek": {
       station: "1182289",
@@ -173,6 +212,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 55.7606,
+      lblN0: 19.95,
+      lblN0From: "DAWSON CREEK A, 0 km",
     },
     "Dease Lake": {
       station: "119blm0",
@@ -181,12 +222,15 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 58.4333,
+      lblN0: 22.62,
+      lblN0From: "WATSON LAKE A, 200 km",
     },
     "Dog Creek": {
       station: "power-bc-dog-creek",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 51.5833,
+      lblN0: 29.14,
     },
     Duncan: {
       station: "1018621",
@@ -195,6 +239,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.4,
       dJan1: 2.0,
       lat: 48.7786,
+      lblN0: 25.55,
+      lblN0From: "VICTORIA INTL A, 0 km",
     },
     Elko: {
       station: "3035198",
@@ -203,6 +249,8 @@ window.TEUI.ClimateStations = {
       dHDD: 3.0,
       dJan1: -1.0,
       lat: 49.3,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 129 km",
     },
     Fernie: {
       station: "1152105",
@@ -211,6 +259,8 @@ window.TEUI.ClimateStations = {
       dHDD: -7.4,
       dJan1: 2.0,
       lat: 49.5042,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 0 km",
     },
     "Fort Nelson": {
       station: "1192946",
@@ -219,6 +269,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 58.8056,
+      lblN0: 22.93,
+      lblN0From: "FORT NELSON A, 0 km",
     },
     "Fort St. John": {
       station: "1183001",
@@ -227,6 +279,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 56.2525,
+      lblN0: 19.09,
+      lblN0From: "FORT ST JOHN A, 0 km",
     },
     Glacier: {
       station: "3026knq",
@@ -235,6 +289,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.2,
       dJan1: 0.2,
       lat: 51.2664,
+      lblN0: 23.47,
+      lblN0From: "SUNDRE A, 0 km",
     },
     Golden: {
       station: "1152105",
@@ -243,12 +299,15 @@ window.TEUI.ClimateStations = {
       dHDD: -7.4,
       dJan1: 2.0,
       lat: 51.2978,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 0 km",
     },
     "Gold River": {
       station: "power-bc-gold-river",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 49.7814,
+      lblN0: 30.36,
     },
     "Grand Forks": {
       station: "1145m29",
@@ -257,6 +316,8 @@ window.TEUI.ClimateStations = {
       dHDD: -8.4,
       dJan1: 2.0,
       lat: 49.0311,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 111 km",
     },
     Hope: {
       station: "1113542",
@@ -265,6 +326,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.38,
+      lblN0: 23.35,
+      lblN0From: "HOPE A, 0 km",
     },
     "Jordan River": {
       station: "1017254",
@@ -273,6 +336,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.4167,
+      lblN0: 25.55,
+      lblN0From: "VICTORIA INTL A, 47 km",
     },
     Kamloops: {
       station: "1163781",
@@ -281,6 +346,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.6758,
+      lblN0: 23.34,
+      lblN0From: "KAMLOOPS A, 0 km",
     },
     Kaslo: {
       station: "1145m29",
@@ -289,6 +356,8 @@ window.TEUI.ClimateStations = {
       dHDD: -8.6,
       dJan1: 0.0,
       lat: 49.9106,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 111 km",
     },
     Kelowna: {
       station: "1123939",
@@ -297,6 +366,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.8881,
+      lblN0: 22.57,
+      lblN0From: "PENTICTON A, 58 km",
     },
     Kimberley: {
       station: "1152105",
@@ -305,18 +376,22 @@ window.TEUI.ClimateStations = {
       dHDD: -5.4,
       dJan1: -1.0,
       lat: 49.685,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 0 km",
     },
     "Kitimat Plant": {
       station: "power-bc-kitimat-plant",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 54.0533,
+      lblN0: 28.07,
     },
     "Kitimat Townsite": {
       station: "power-bc-kitimat-townsite",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 54.0533,
+      lblN0: 27.52,
     },
     Ladysmith: {
       station: "1022689",
@@ -325,6 +400,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 1.0,
       lat: 48.9933,
+      lblN0: 21.36,
+      lblN0From: "VANCOUVER INTL A, 46 km",
     },
     Langford: {
       station: "1012710",
@@ -333,6 +410,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.4497,
+      lblN0: 25.55,
+      lblN0From: "VICTORIA INTL A, 24 km",
     },
     Lillooet: {
       station: "1114619",
@@ -341,6 +420,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.6939,
+      lblN0: 23.34,
+      lblN0From: "KAMLOOPS A, 104 km",
     },
     Lytton: {
       station: "1114746",
@@ -349,6 +430,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.2311,
+      lblN0: 23.35,
+      lblN0From: "HOPE A, 95 km",
     },
     Mackenzie: {
       station: "1184791",
@@ -357,6 +440,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 55.3244,
+      lblN0: 19.09,
+      lblN0From: "FORT ST JOHN A, 182 km",
     },
     Masset: {
       station: "1054503",
@@ -365,6 +450,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.5,
       dJan1: 0.9,
       lat: 54.0111,
+      lblN0: 20.16,
+      lblN0From: "TERRACE A, 291 km",
     },
     McBride: {
       station: "1096629",
@@ -373,6 +460,8 @@ window.TEUI.ClimateStations = {
       dHDD: -6.6,
       dJan1: -1.0,
       lat: 53.3042,
+      lblN0: 22.67,
+      lblN0From: "WILLIAMS LAKE A, 99 km",
     },
     "McLeod Lake": {
       station: "1184791",
@@ -381,12 +470,15 @@ window.TEUI.ClimateStations = {
       dHDD: 1.8,
       dJan1: -1.0,
       lat: 54.9831,
+      lblN0: 19.09,
+      lblN0From: "FORT ST JOHN A, 182 km",
     },
     Merritt: {
       station: "power-bc-merritt",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 50.1125,
+      lblN0: 28.4,
     },
     "Mission City": {
       station: "1100031",
@@ -395,6 +487,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.4,
       dJan1: 1.0,
       lat: 49.1592,
+      lblN0: 25.26,
+      lblN0From: "ABBOTSFORD A, 0 km",
     },
     Montrose: {
       station: "1148705",
@@ -403,6 +497,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 1.0,
       lat: 49.0789,
+      lblN0: 22.57,
+      lblN0From: "PENTICTON A, 140 km",
     },
     Nakusp: {
       station: "1145297",
@@ -411,6 +507,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.2392,
+      lblN0: 26.76,
+      lblN0From: "REVELSTOKE A, 82 km",
     },
     Nanaimo: {
       station: "1022689",
@@ -419,6 +517,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.1639,
+      lblN0: 21.36,
+      lblN0From: "VANCOUVER INTL A, 46 km",
     },
     Nelson: {
       station: "1145m29",
@@ -427,12 +527,15 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.4933,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 111 km",
     },
     "Ocean Falls": {
       station: "power-bc-ocean-falls",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 52.35,
+      lblN0: 29.25,
     },
     Osoyoos: {
       station: "1125852",
@@ -441,6 +544,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.0325,
+      lblN0: 22.57,
+      lblN0From: "PENTICTON A, 49 km",
     },
     Parksville: {
       station: "1020590",
@@ -449,6 +554,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.3181,
+      lblN0: 22.17,
+      lblN0From: "COMOX A, 67 km",
     },
     Penticton: {
       station: "1126146",
@@ -457,18 +564,22 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.5008,
+      lblN0: 22.57,
+      lblN0From: "PENTICTON A, 0 km",
     },
     "Port Alberni": {
       station: "power-bc-port-alberni",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 49.2344,
+      lblN0: 29.16,
     },
     "Port Alice": {
       station: "power-bc-port-alice",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 50.4267,
+      lblN0: 27.78,
     },
     "Port Hardy": {
       station: "1026271",
@@ -477,6 +588,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.7244,
+      lblN0: 22.43,
+      lblN0From: "PORT HARDY A, 0 km",
     },
     "Port McNeill": {
       station: "1026271",
@@ -485,6 +598,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.9,
       dJan1: 0.0,
       lat: 50.5894,
+      lblN0: 22.43,
+      lblN0From: "PORT HARDY A, 0 km",
     },
     "Port Renfrew": {
       station: "1017254",
@@ -493,12 +608,15 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 2.0,
       lat: 48.55,
+      lblN0: 25.55,
+      lblN0From: "VICTORIA INTL A, 47 km",
     },
     "Powell River": {
       station: "power-bc-powell-river",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 49.8356,
+      lblN0: 31.19,
     },
     "Prince George": {
       station: "1096439",
@@ -507,6 +625,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.9131,
+      lblN0: 22.67,
+      lblN0From: "WILLIAMS LAKE A, 195 km",
     },
     "Prince Rupert": {
       station: "1066482",
@@ -515,6 +635,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 54.3128,
+      lblN0: 20.16,
+      lblN0From: "TERRACE A, 122 km",
     },
     Princeton: {
       station: "112fn0m",
@@ -523,6 +645,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.4603,
+      lblN0: 22.57,
+      lblN0From: "PENTICTON A, 66 km",
     },
     "Qualicum Beach": {
       station: "1020590",
@@ -531,6 +655,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 1.0,
       lat: 49.3481,
+      lblN0: 22.17,
+      lblN0From: "COMOX A, 67 km",
     },
     "Queen Charlotte City": {
       station: "1057052",
@@ -539,6 +665,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.0,
       dJan1: 2.0,
       lat: 53.2547,
+      lblN0: 20.16,
+      lblN0From: "TERRACE A, 251 km",
     },
     Quesnel: {
       station: "1096629",
@@ -547,6 +675,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.9797,
+      lblN0: 22.67,
+      lblN0From: "WILLIAMS LAKE A, 99 km",
     },
     Revelstoke: {
       station: "1176745",
@@ -555,6 +685,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.9989,
+      lblN0: 26.76,
+      lblN0From: "REVELSTOKE A, 0 km",
     },
     "Salmon Arm": {
       station: "116frmn",
@@ -563,6 +695,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.7014,
+      lblN0: 23.34,
+      lblN0From: "KAMLOOPS A, 82 km",
     },
     Sandspit: {
       station: "1057052",
@@ -571,6 +705,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.25,
+      lblN0: 20.16,
+      lblN0From: "TERRACE A, 251 km",
     },
     Sechelt: {
       station: "1022689",
@@ -579,6 +715,8 @@ window.TEUI.ClimateStations = {
       dHDD: 9.0,
       dJan1: 0.0,
       lat: 49.4714,
+      lblN0: 21.36,
+      lblN0From: "VANCOUVER INTL A, 46 km",
     },
     Sidney: {
       station: "1018621",
@@ -587,6 +725,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.6506,
+      lblN0: 25.55,
+      lblN0From: "VICTORIA INTL A, 0 km",
     },
     Smithers: {
       station: "1077499",
@@ -595,6 +735,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 54.7792,
+      lblN0: 20.16,
+      lblN0From: "TERRACE A, 99 km",
     },
     "Smith River": {
       station: "2101201",
@@ -603,6 +745,8 @@ window.TEUI.ClimateStations = {
       dHDD: 5.2,
       dJan1: -1.0,
       lat: 59.8833,
+      lblN0: 22.62,
+      lblN0From: "WATSON LAKE A, 0 km",
     },
     Sooke: {
       station: "1017254",
@@ -611,6 +755,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.3828,
+      lblN0: 25.55,
+      lblN0From: "VICTORIA INTL A, 47 km",
     },
     Squamish: {
       station: "10476f0",
@@ -619,6 +765,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.6981,
+      lblN0: 21.36,
+      lblN0From: "VANCOUVER INTL A, 66 km",
     },
     Stewart: {
       station: "1068134",
@@ -627,6 +775,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.6,
       dJan1: -1.0,
       lat: 55.9383,
+      lblN0: 20.16,
+      lblN0From: "TERRACE A, 0 km",
     },
     Tahsis: {
       station: "1022795",
@@ -635,6 +785,8 @@ window.TEUI.ClimateStations = {
       dHDD: 5.4,
       dJan1: 1.9,
       lat: 49.9164,
+      lblN0: 22.43,
+      lblN0From: "PORT HARDY A, 101 km",
     },
     Taylor: {
       station: "1183001",
@@ -643,6 +795,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.5,
       dJan1: 0.0,
       lat: 56.1592,
+      lblN0: 19.09,
+      lblN0From: "FORT ST JOHN A, 0 km",
     },
     Terrace: {
       station: "1068134",
@@ -651,6 +805,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 54.5164,
+      lblN0: 20.16,
+      lblN0From: "TERRACE A, 0 km",
     },
     Tofino: {
       station: "1022795",
@@ -659,6 +815,8 @@ window.TEUI.ClimateStations = {
       dHDD: 5.4,
       dJan1: -0.1,
       lat: 49.1531,
+      lblN0: 22.43,
+      lblN0From: "PORT HARDY A, 101 km",
     },
     Trail: {
       station: "1148705",
@@ -667,6 +825,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.0944,
+      lblN0: 22.57,
+      lblN0From: "PENTICTON A, 140 km",
     },
     Ucluelet: {
       station: "1022795",
@@ -675,12 +835,15 @@ window.TEUI.ClimateStations = {
       dHDD: 6.4,
       dJan1: -0.1,
       lat: 48.9428,
+      lblN0: 22.43,
+      lblN0From: "PORT HARDY A, 101 km",
     },
     "Burnaby (Simon Fraser Univ.)": {
       station: "power-bc-burnaby-simon-fraser-univ",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 49.2428,
+      lblN0: 27.27,
     },
     Cloverdale: {
       station: "1106178",
@@ -689,6 +852,8 @@ window.TEUI.ClimateStations = {
       dHDD: 5.2,
       dJan1: -1.0,
       lat: 49.1083,
+      lblN0: 25.26,
+      lblN0From: "ABBOTSFORD A, 31 km",
     },
     Haney: {
       station: "1106178",
@@ -697,6 +862,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.2167,
+      lblN0: 25.26,
+      lblN0From: "ABBOTSFORD A, 31 km",
     },
     Ladner: {
       station: "1108395",
@@ -705,6 +872,8 @@ window.TEUI.ClimateStations = {
       dHDD: 7.7,
       dJan1: -1.0,
       lat: 49.0917,
+      lblN0: 21.36,
+      lblN0From: "VANCOUVER INTL A, 0 km",
     },
     Langley: {
       station: "1106178",
@@ -713,6 +882,8 @@ window.TEUI.ClimateStations = {
       dHDD: 5.2,
       dJan1: -1.0,
       lat: 49.1025,
+      lblN0: 25.26,
+      lblN0From: "ABBOTSFORD A, 31 km",
     },
     "New Westminster": {
       station: "1106178",
@@ -721,6 +892,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.4,
       dJan1: -1.0,
       lat: 49.2067,
+      lblN0: 25.26,
+      lblN0From: "ABBOTSFORD A, 31 km",
     },
     "North Vancouver": {
       station: "1108824",
@@ -729,6 +902,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.4,
       dJan1: 0.0,
       lat: 49.3206,
+      lblN0: 21.36,
+      lblN0From: "VANCOUVER INTL A, 18 km",
     },
     Richmond: {
       station: "1108395",
@@ -737,6 +912,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.1633,
+      lblN0: 21.36,
+      lblN0From: "VANCOUVER INTL A, 0 km",
     },
     "Surrey (88 Ave & 156 St.)": {
       station: "1106178",
@@ -745,6 +922,8 @@ window.TEUI.ClimateStations = {
       dHDD: 3.3,
       dJan1: -1.0,
       lat: 49.1117,
+      lblN0: 25.26,
+      lblN0From: "ABBOTSFORD A, 31 km",
     },
     "Vancouver (City Hall)": {
       station: "1108395",
@@ -753,6 +932,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.9,
       dJan1: 0.0,
       lat: 49.2611,
+      lblN0: 21.36,
+      lblN0From: "VANCOUVER INTL A, 0 km",
     },
     "Vancouver (Granville St. & 41st Ave)": {
       station: "1108395",
@@ -761,6 +942,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.3,
       dJan1: -1.0,
       lat: 49.2611,
+      lblN0: 21.36,
+      lblN0From: "VANCOUVER INTL A, 0 km",
     },
     "West Vancouver": {
       station: "1108824",
@@ -769,6 +952,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.3311,
+      lblN0: 21.36,
+      lblN0From: "VANCOUVER INTL A, 18 km",
     },
     Vernon: {
       station: "1128582",
@@ -777,12 +962,15 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.2656,
+      lblN0: 22.57,
+      lblN0From: "PENTICTON A, 89 km",
     },
     "Victoria Region": {
       station: "power-bc-victoria-region",
       by: "NASA POWER",
       why: "C-2 has no HDD18 or January 1 %",
       lat: 48.4283,
+      lblN0: 25.9,
     },
     Victoria: {
       station: "1018611",
@@ -791,6 +979,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.4283,
+      lblN0: 25.55,
+      lblN0From: "VICTORIA INTL A, 28 km",
     },
     "Victoria (Gonzales Hts)": {
       station: "1018611",
@@ -799,6 +989,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.9,
       dJan1: 0.0,
       lat: 48.4283,
+      lblN0: 25.55,
+      lblN0From: "VICTORIA INTL A, 28 km",
     },
     "Victoria (Mt Tolmie)": {
       station: "1018611",
@@ -807,6 +999,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.9,
       dJan1: 2.0,
       lat: 48.4283,
+      lblN0: 25.55,
+      lblN0From: "VICTORIA INTL A, 28 km",
     },
     Whistler: {
       station: "1100875",
@@ -815,6 +1009,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.1167,
+      lblN0: 21.36,
+      lblN0From: "VANCOUVER INTL A, 106 km",
     },
     "White Rock": {
       station: "1108910",
@@ -823,6 +1019,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.0236,
+      lblN0: 25.26,
+      lblN0From: "ABBOTSFORD A, 31 km",
     },
     "Williams Lake": {
       station: "1098941",
@@ -831,12 +1029,15 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.1292,
+      lblN0: 22.67,
+      lblN0From: "WILLIAMS LAKE A, 0 km",
     },
     Youbou: {
       station: "power-bc-youbou",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 48.8667,
+      lblN0: 30.26,
     },
   },
   AB: {
@@ -847,6 +1048,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.7,
       dJan1: 0.0,
       lat: 54.7167,
+      lblN0: 21.42,
+      lblN0From: "COLD LAKE A, 122 km",
     },
     Banff: {
       station: "3050519",
@@ -855,6 +1058,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 51.1778,
+      lblN0: 23.47,
+      lblN0From: "SUNDRE A, 89 km",
     },
     Barrhead: {
       station: "3060535",
@@ -863,6 +1068,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 54.1217,
+      lblN0: 22.46,
+      lblN0From: "WHITECOURT A, 88 km",
     },
     Beaverlodge: {
       station: "3070600",
@@ -871,6 +1078,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 55.2092,
+      lblN0: 19.05,
+      lblN0From: "GRANDE PRAIRIE A, 33 km",
     },
     Brooks: {
       station: "3030qlp",
@@ -879,6 +1088,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.5672,
+      lblN0: 19.22,
+      lblN0From: "CALGARY INTL A, 164 km",
     },
     Calgary: {
       station: "3031092",
@@ -887,6 +1098,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 51.0458,
+      lblN0: 19.22,
+      lblN0From: "CALGARY INTL A, 0 km",
     },
     Campsie: {
       station: "3060535",
@@ -895,6 +1108,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.2,
       dJan1: 0.0,
       lat: 54.1278,
+      lblN0: 22.46,
+      lblN0From: "WHITECOURT A, 88 km",
     },
     Camrose: {
       station: "3011240",
@@ -903,6 +1118,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.0247,
+      lblN0: 19.98,
+      lblN0From: "EDMONTON INTL A, 60 km",
     },
     Canmore: {
       station: "3050519",
@@ -911,6 +1128,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.9,
       dJan1: 0.0,
       lat: 51.0831,
+      lblN0: 23.47,
+      lblN0From: "SUNDRE A, 89 km",
     },
     Cardston: {
       station: "3031322",
@@ -919,6 +1138,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.2,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 186 km",
     },
     Claresholm: {
       station: "3031640",
@@ -927,6 +1148,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.0197,
+      lblN0: 19.22,
+      lblN0From: "CALGARY INTL A, 126 km",
     },
     "Cold Lake": {
       station: "3081680",
@@ -935,6 +1158,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 54.45,
+      lblN0: 21.42,
+      lblN0From: "COLD LAKE A, 0 km",
     },
     Coleman: {
       station: "3051r4r",
@@ -943,6 +1168,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.6353,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 94 km",
     },
     Coronation: {
       station: "3011887",
@@ -951,6 +1178,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.0947,
+      lblN0: 17.85,
+      lblN0From: "LLOYDMINSTER A, 166 km",
     },
     Cowley: {
       station: "3035198",
@@ -959,6 +1188,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.5,
       dJan1: 0.0,
       lat: 49.5711,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 129 km",
     },
     Drumheller: {
       station: "30221lg",
@@ -967,6 +1198,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 51.4644,
+      lblN0: 19.22,
+      lblN0From: "CALGARY INTL A, 101 km",
     },
     Edmonton: {
       station: "3012202",
@@ -975,6 +1208,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.5344,
+      lblN0: 19.98,
+      lblN0From: "EDMONTON INTL A, 29 km",
     },
     Edson: {
       station: "3062246",
@@ -983,6 +1218,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.5836,
+      lblN0: 22.46,
+      lblN0From: "WHITECOURT A, 76 km",
     },
     "Embarras Portage": {
       station: "2202201",
@@ -991,6 +1228,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.8,
       dJan1: 0.0,
       lat: 58.4478,
+      lblN0: 21.35,
+      lblN0From: "FORT SMITH A, 0 km",
     },
     Fairview: {
       station: "3072525",
@@ -999,6 +1238,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 56.0672,
+      lblN0: 20.46,
+      lblN0From: "PEACE RIVER A, 64 km",
     },
     "Fort MacLeod": {
       station: "3031640",
@@ -1007,6 +1248,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.7,
       dJan1: 0.0,
       lat: 49.7231,
+      lblN0: 19.22,
+      lblN0From: "CALGARY INTL A, 126 km",
     },
     "Fort McMurray": {
       station: "3062697",
@@ -1015,6 +1258,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 56.6964,
+      lblN0: 21.34,
+      lblN0From: "FORT MCMURRAY A, 0 km",
     },
     "Fort Saskatchewan": {
       station: "3014921",
@@ -1023,6 +1268,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.7111,
+      lblN0: 19.98,
+      lblN0From: "EDMONTON INTL A, 41 km",
     },
     "Fort Vermilion": {
       station: "3072723",
@@ -1031,6 +1278,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 58.39,
+      lblN0: 20.46,
+      lblN0From: "PEACE RIVER A, 254 km",
     },
     "Grande Prairie": {
       station: "3072921",
@@ -1039,6 +1288,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 55.1708,
+      lblN0: 19.05,
+      lblN0From: "GRANDE PRAIRIE A, 0 km",
     },
     Habay: {
       station: "3072723",
@@ -1047,6 +1298,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.7,
       dJan1: 0.0,
       lat: 58.8094,
+      lblN0: 20.46,
+      lblN0From: "PEACE RIVER A, 254 km",
     },
     Hardisty: {
       station: "3011887",
@@ -1055,6 +1308,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 2.0,
       lat: 52.675,
+      lblN0: 17.85,
+      lblN0From: "LLOYDMINSTER A, 166 km",
     },
     "High River": {
       station: "3036099",
@@ -1063,6 +1318,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.9,
       dJan1: -0.1,
       lat: 50.5797,
+      lblN0: 19.22,
+      lblN0From: "CALGARY INTL A, 104 km",
     },
     Hinton: {
       station: "3062246",
@@ -1071,6 +1328,8 @@ window.TEUI.ClimateStations = {
       dHDD: 4.5,
       dJan1: 1.0,
       lat: 53.4111,
+      lblN0: 22.46,
+      lblN0From: "WHITECOURT A, 76 km",
     },
     Jasper: {
       station: "3053536",
@@ -1079,6 +1338,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.8778,
+      lblN0: 22.46,
+      lblN0From: "WHITECOURT A, 200 km",
     },
     "Keg River": {
       station: "3074190",
@@ -1087,6 +1348,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.4,
       dJan1: 1.0,
       lat: 57.7881,
+      lblN0: 20.46,
+      lblN0From: "PEACE RIVER A, 82 km",
     },
     "Lac La Biche": {
       station: "3063686",
@@ -1095,6 +1358,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 54.7703,
+      lblN0: 21.42,
+      lblN0From: "COLD LAKE A, 122 km",
     },
     Lacombe: {
       station: "3023722",
@@ -1103,6 +1368,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.4644,
+      lblN0: 20.91,
+      lblN0From: "RED DEER REGIONAL A, 31 km",
     },
     Lethbridge: {
       station: "3033890",
@@ -1111,6 +1378,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.6936,
+      lblN0: 19.22,
+      lblN0From: "CALGARY INTL A, 180 km",
     },
     Manning: {
       station: "3074190",
@@ -1119,6 +1388,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 56.9222,
+      lblN0: 20.46,
+      lblN0From: "PEACE RIVER A, 82 km",
     },
     "Medicine Hat": {
       station: "3034485",
@@ -1127,6 +1398,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.0408,
+      lblN0: 18.29,
+      lblN0From: "KINDERSLEY A, 198 km",
     },
     "Peace River": {
       station: "3075041",
@@ -1135,6 +1408,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 56.2358,
+      lblN0: 20.46,
+      lblN0From: "PEACE RIVER A, 0 km",
     },
     "Pincher Creek": {
       station: "3035198",
@@ -1143,6 +1418,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.4853,
+      lblN0: 23.67,
+      lblN0From: "CRANBROOK A, 129 km",
     },
     Ranfurly: {
       station: "3016gf0",
@@ -1151,6 +1428,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.4,
       dJan1: 0.0,
       lat: 53.4072,
+      lblN0: 19.98,
+      lblN0From: "EDMONTON INTL A, 101 km",
     },
     "Red Deer": {
       station: "3025481",
@@ -1159,6 +1438,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.2686,
+      lblN0: 20.91,
+      lblN0From: "RED DEER REGIONAL A, 0 km",
     },
     "Rocky Mountain House": {
       station: "3015523",
@@ -1167,6 +1448,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.3747,
+      lblN0: 23.47,
+      lblN0From: "SUNDRE A, 73 km",
     },
     "Slave Lake": {
       station: "3065995",
@@ -1175,6 +1458,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 55.2822,
+      lblN0: 22.46,
+      lblN0From: "WHITECOURT A, 143 km",
     },
     Stettler: {
       station: "3016124",
@@ -1183,6 +1468,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.3239,
+      lblN0: 20.91,
+      lblN0From: "RED DEER REGIONAL A, 90 km",
     },
     "Stony Plain": {
       station: "301a001",
@@ -1191,6 +1478,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.5264,
+      lblN0: 19.98,
+      lblN0From: "EDMONTON INTL A, 44 km",
     },
     Suffield: {
       station: "3034485",
@@ -1199,6 +1488,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.8,
       dJan1: 0.0,
       lat: 50.2183,
+      lblN0: 18.29,
+      lblN0From: "KINDERSLEY A, 198 km",
     },
     Taber: {
       station: "3032550",
@@ -1207,6 +1498,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.7848,
+      lblN0: 19.22,
+      lblN0From: "CALGARY INTL A, 203 km",
     },
     "Turner Valley": {
       station: "3031875",
@@ -1215,6 +1508,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.2,
       dJan1: 0.0,
       lat: 50.6753,
+      lblN0: 19.22,
+      lblN0From: "CALGARY INTL A, 14 km",
     },
     Valleyview: {
       station: "3076680",
@@ -1223,6 +1518,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 55.0659,
+      lblN0: 19.05,
+      lblN0From: "GRANDE PRAIRIE A, 107 km",
     },
     Vegreville: {
       station: "3016gf0",
@@ -1231,6 +1528,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.4956,
+      lblN0: 19.98,
+      lblN0From: "EDMONTON INTL A, 101 km",
     },
     Vermilion: {
       station: "3016802",
@@ -1239,6 +1538,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.3547,
+      lblN0: 17.85,
+      lblN0From: "LLOYDMINSTER A, 54 km",
     },
     Wagner: {
       station: "3065995",
@@ -1247,6 +1548,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 55.3542,
+      lblN0: 22.46,
+      lblN0From: "WHITECOURT A, 143 km",
     },
     Wainwright: {
       station: "3016802",
@@ -1255,6 +1558,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.7,
       dJan1: -2.0,
       lat: 52.8342,
+      lblN0: 17.85,
+      lblN0From: "LLOYDMINSTER A, 54 km",
     },
     Wetaskiwin: {
       station: "3011240",
@@ -1263,6 +1568,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.9692,
+      lblN0: 19.98,
+      lblN0From: "EDMONTON INTL A, 60 km",
     },
     Whitecourt: {
       station: "3057376",
@@ -1271,6 +1578,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 54.1411,
+      lblN0: 22.46,
+      lblN0From: "WHITECOURT A, 0 km",
     },
     Wimborne: {
       station: "3026479",
@@ -1279,6 +1588,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.3,
       dJan1: 0.7,
       lat: 51.8661,
+      lblN0: 20.91,
+      lblN0From: "RED DEER REGIONAL A, 65 km",
     },
   },
   SK: {
@@ -1289,6 +1600,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.6291,
+      lblN0: 16.48,
+      lblN0From: "REGINA INTL A, 120 km",
     },
     Battrum: {
       station: "4028060",
@@ -1297,6 +1610,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.4,
       dJan1: 0.0,
       lat: 50.55,
+      lblN0: 18.29,
+      lblN0From: "KINDERSLEY A, 172 km",
     },
     Biggar: {
       station: "4046884",
@@ -1305,6 +1620,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.7,
       dJan1: 0.0,
       lat: 52.0635,
+      lblN0: 18.29,
+      lblN0From: "KINDERSLEY A, 87 km",
     },
     Broadview: {
       station: "4010879",
@@ -1313,6 +1630,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.375,
+      lblN0: 17.52,
+      lblN0From: "ESTEVAN A, 132 km",
     },
     Dafoe: {
       station: "4016566",
@@ -1321,6 +1640,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.4,
       dJan1: 1.0,
       lat: 51.7535,
+      lblN0: 16.48,
+      lblN0From: "REGINA INTL A, 0 km",
     },
     Dundurn: {
       station: "4057152",
@@ -1329,6 +1650,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.8,
       dJan1: 0.0,
       lat: 51.8092,
+      lblN0: 18.28,
+      lblN0From: "SASKATOON INTL A, 0 km",
     },
     Estevan: {
       station: "4012401",
@@ -1337,6 +1660,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.1393,
+      lblN0: 17.52,
+      lblN0From: "ESTEVAN A, 0 km",
     },
     "Hudson Bay": {
       station: "4083324",
@@ -1345,6 +1670,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.8428,
+      lblN0: 18.69,
+      lblN0From: "THE PAS A, 152 km",
     },
     Humboldt: {
       station: "4055079",
@@ -1353,6 +1680,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.8,
       dJan1: 0.0,
       lat: 52.2019,
+      lblN0: 20.18,
+      lblN0From: "PRINCE ALBERT A, 84 km",
     },
     "Island Falls": {
       station: "4063605",
@@ -1361,6 +1690,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 55.5334,
+      lblN0: 19.54,
+      lblN0From: "LA RONGE A, 189 km",
     },
     Kamsack: {
       station: "4019075",
@@ -1369,6 +1700,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.7,
       dJan1: 0.0,
       lat: 51.5612,
+      lblN0: 16.48,
+      lblN0From: "REGINA INTL A, 181 km",
     },
     Kindersley: {
       station: "4043901",
@@ -1377,6 +1710,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 51.4677,
+      lblN0: 18.29,
+      lblN0From: "KINDERSLEY A, 0 km",
     },
     Lloydminster: {
       station: "3013959",
@@ -1385,6 +1720,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.278,
+      lblN0: 17.85,
+      lblN0From: "LLOYDMINSTER A, 0 km",
     },
     "Maple Creek": {
       station: "4024919",
@@ -1393,6 +1730,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.9021,
+      lblN0: 18.29,
+      lblN0From: "KINDERSLEY A, 181 km",
     },
     "Meadow Lake": {
       station: "406n0nm",
@@ -1401,6 +1740,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 54.1241,
+      lblN0: 21.42,
+      lblN0From: "COLD LAKE A, 116 km",
     },
     Melfort: {
       station: "4055079",
@@ -1409,6 +1750,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.8563,
+      lblN0: 20.18,
+      lblN0From: "PRINCE ALBERT A, 84 km",
     },
     Melville: {
       station: "4010879",
@@ -1417,6 +1760,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.0,
       dJan1: 1.0,
       lat: 50.9304,
+      lblN0: 17.52,
+      lblN0From: "ESTEVAN A, 132 km",
     },
     "Moose Jaw": {
       station: "4015322",
@@ -1425,6 +1770,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.3934,
+      lblN0: 16.48,
+      lblN0From: "REGINA INTL A, 63 km",
     },
     Nipawin: {
       station: "407n51g",
@@ -1433,6 +1780,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.3572,
+      lblN0: 20.18,
+      lblN0From: "PRINCE ALBERT A, 112 km",
     },
     "North Battleford": {
       station: "4045695",
@@ -1441,6 +1790,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.7574,
+      lblN0: 18.28,
+      lblN0From: "SASKATOON INTL A, 124 km",
     },
     "Prince Albert": {
       station: "4056241",
@@ -1449,6 +1800,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.1995,
+      lblN0: 20.18,
+      lblN0From: "PRINCE ALBERT A, 0 km",
     },
     "Qu'Appelle": {
       station: "4013480",
@@ -1457,6 +1810,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.1,
       dJan1: 1.3,
       lat: 50.5425,
+      lblN0: 16.48,
+      lblN0From: "REGINA INTL A, 73 km",
     },
     Regina: {
       station: "4016566",
@@ -1465,6 +1820,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.4548,
+      lblN0: 16.48,
+      lblN0From: "REGINA INTL A, 0 km",
     },
     Rosetown: {
       station: "4046884",
@@ -1473,6 +1830,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 51.5548,
+      lblN0: 18.29,
+      lblN0From: "KINDERSLEY A, 87 km",
     },
     Saskatoon: {
       station: "4057152",
@@ -1481,6 +1840,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.1397,
+      lblN0: 18.28,
+      lblN0From: "SASKATOON INTL A, 0 km",
     },
     Scott: {
       station: "4047240",
@@ -1489,6 +1850,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.3656,
+      lblN0: 18.29,
+      lblN0From: "KINDERSLEY A, 96 km",
     },
     Strasbourg: {
       station: "4014156",
@@ -1497,6 +1860,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.0,
       dJan1: 1.5,
       lat: 51.0703,
+      lblN0: 16.48,
+      lblN0From: "REGINA INTL A, 117 km",
     },
     "Swift Current": {
       station: "4028060",
@@ -1505,6 +1870,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.2882,
+      lblN0: 18.29,
+      lblN0From: "KINDERSLEY A, 172 km",
     },
     "Uranium City": {
       station: "406qld0",
@@ -1513,6 +1880,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 59.5694,
+      lblN0: 21.35,
+      lblN0From: "FORT SMITH A, 201 km",
     },
     Weyburn: {
       station: "401hp5r",
@@ -1521,6 +1890,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.661,
+      lblN0: 17.52,
+      lblN0From: "ESTEVAN A, 81 km",
     },
     Yorkton: {
       station: "4019075",
@@ -1529,6 +1900,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 51.2138,
+      lblN0: 16.48,
+      lblN0From: "REGINA INTL A, 181 km",
     },
   },
   MB: {
@@ -1539,6 +1912,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.9,
       dJan1: -1.0,
       lat: 50.0622,
+      lblN0: 16.73,
+      lblN0From: "WINNIPEG INTL A, 89 km",
     },
     Boissevain: {
       station: "501a7ar",
@@ -1547,6 +1922,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.9,
       dJan1: 0.6,
       lat: 49.2306,
+      lblN0: 17.97,
+      lblN0From: "BRANDON A, 103 km",
     },
     Brandon: {
       station: "5010481",
@@ -1555,6 +1932,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.8469,
+      lblN0: 17.97,
+      lblN0From: "BRANDON A, 0 km",
     },
     Churchill: {
       station: "5060605",
@@ -1563,6 +1942,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 58.7808,
+      lblN0: 14.41,
+      lblN0From: "CHURCHILL A, 0 km",
     },
     Dauphin: {
       station: "5040689",
@@ -1571,6 +1952,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 51.1494,
+      lblN0: 17.97,
+      lblN0From: "BRANDON A, 133 km",
     },
     "Flin Flon": {
       station: "407n51g",
@@ -1579,6 +1962,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.2,
       dJan1: 1.0,
       lat: 54.7667,
+      lblN0: 20.18,
+      lblN0From: "PRINCE ALBERT A, 112 km",
     },
     Gimli: {
       station: "5031041",
@@ -1587,6 +1972,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.6336,
+      lblN0: 16.73,
+      lblN0From: "WINNIPEG INTL A, 82 km",
     },
     "Island Lake": {
       station: "5061375",
@@ -1595,6 +1982,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.8636,
+      lblN0: 20.02,
+      lblN0From: "ISLAND LAKE A, 0 km",
     },
     "Lac du Bonnet": {
       station: "503b1er",
@@ -1603,6 +1992,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.2536,
+      lblN0: 16.73,
+      lblN0From: "WINNIPEG INTL A, 89 km",
     },
     "Lynn Lake": {
       station: "5061645",
@@ -1611,6 +2002,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 56.825,
+      lblN0: 19.56,
+      lblN0From: "THOMPSON A, 231 km",
     },
     Morden: {
       station: "5021849",
@@ -1619,6 +2012,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.1919,
+      lblN0: 16.73,
+      lblN0From: "WINNIPEG INTL A, 100 km",
     },
     Neepawa: {
       station: "5010481",
@@ -1627,6 +2022,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: -1.0,
       lat: 50.2289,
+      lblN0: 17.97,
+      lblN0From: "BRANDON A, 0 km",
     },
     "Pine Falls": {
       station: "503b1er",
@@ -1635,6 +2032,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.9,
       dJan1: 0.0,
       lat: 50.5664,
+      lblN0: 16.73,
+      lblN0From: "WINNIPEG INTL A, 89 km",
     },
     "Portage la Prairie": {
       station: "5012324",
@@ -1643,6 +2042,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.9728,
+      lblN0: 16.73,
+      lblN0From: "WINNIPEG INTL A, 74 km",
     },
     Rivers: {
       station: "5010481",
@@ -1651,6 +2052,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.4,
       dJan1: 1.0,
       lat: 50.0308,
+      lblN0: 17.97,
+      lblN0From: "BRANDON A, 0 km",
     },
     Sandilands: {
       station: "5022759",
@@ -1659,6 +2062,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.3,
       dJan1: 1.0,
       lat: 49.3244,
+      lblN0: 19.68,
+      lblN0From: "KENORA A, 124 km",
     },
     Selkirk: {
       station: "5023262",
@@ -1667,12 +2072,15 @@ window.TEUI.ClimateStations = {
       dHDD: -0.5,
       dJan1: 0.0,
       lat: 50.1436,
+      lblN0: 16.73,
+      lblN0From: "WINNIPEG INTL A, 8 km",
     },
     "Split Lake": {
       station: "power-mb-split-lake",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 56.2453,
+      lblN0: 21.41,
     },
     Steinbach: {
       station: "5023262",
@@ -1681,6 +2089,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.5,
       dJan1: 0.0,
       lat: 49.5258,
+      lblN0: 16.73,
+      lblN0From: "WINNIPEG INTL A, 8 km",
     },
     "Swan River": {
       station: "504k80k",
@@ -1689,6 +2099,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.1058,
+      lblN0: 18.69,
+      lblN0From: "THE PAS A, 207 km",
     },
     "The Pas": {
       station: "4083324",
@@ -1697,6 +2109,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.1,
       dJan1: 0.0,
       lat: 53.825,
+      lblN0: 18.69,
+      lblN0From: "THE PAS A, 152 km",
     },
     Thompson: {
       station: "5062921",
@@ -1705,6 +2119,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 55.7433,
+      lblN0: 19.56,
+      lblN0From: "THOMPSON A, 0 km",
     },
     Virden: {
       station: "501a7ar",
@@ -1713,6 +2129,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.0,
       dJan1: 1.6,
       lat: 49.8508,
+      lblN0: 17.97,
+      lblN0From: "BRANDON A, 103 km",
     },
     Winnipeg: {
       station: "5023262",
@@ -1721,6 +2139,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.8844,
+      lblN0: 16.73,
+      lblN0From: "WINNIPEG INTL A, 8 km",
     },
   },
   ON: {
@@ -1731,6 +2151,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.6,
       dJan1: -1.0,
       lat: 43.1514,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     Ajax: {
       station: "6158355",
@@ -1739,6 +2161,8 @@ window.TEUI.ClimateStations = {
       dHDD: -7.9,
       dJan1: 2.0,
       lat: 43.8582,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 19 km",
     },
     Alexandria: {
       station: "702fqlf",
@@ -1747,6 +2171,8 @@ window.TEUI.ClimateStations = {
       dHDD: -7.0,
       dJan1: -1.8,
       lat: 45.3094,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 58 km",
     },
     Alliston: {
       station: "611e001",
@@ -1755,6 +2181,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.4,
       dJan1: 0.0,
       lat: 44.1536,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 53 km",
     },
     Almonte: {
       station: "6106001",
@@ -1763,6 +2191,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.9,
       dJan1: 1.0,
       lat: 45.2249,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     Armstrong: {
       station: "6040325",
@@ -1771,6 +2201,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.3049,
+      lblN0: 20.44,
+      lblN0From: "GERALDTON A, 152 km",
     },
     Arnprior: {
       station: "6106001",
@@ -1779,6 +2211,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.1,
       dJan1: 2.0,
       lat: 45.4347,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     Atikokan: {
       station: "6020lpq",
@@ -1787,12 +2221,15 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.7583,
+      lblN0: 20.88,
+      lblN0From: "SIOUX LOOKOUT A, 151 km",
     },
     Attawapiskat: {
       station: "power-on-attawapiskat",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 52.9225,
+      lblN0: 20.1,
     },
     Aurora: {
       station: "6158410",
@@ -1801,6 +2238,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.0,
       dJan1: 0.0,
       lat: 43.9976,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 0 km",
     },
     Bancroft: {
       station: "616i001",
@@ -1809,6 +2248,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.055,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 109 km",
     },
     Barrie: {
       station: "6117700",
@@ -1817,6 +2258,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.8,
       dJan1: 0.0,
       lat: 44.3712,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 70 km",
     },
     Barriefield: {
       station: "6151684",
@@ -1825,6 +2268,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.3,
       dJan1: 1.0,
       lat: 44.2418,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 55 km",
     },
     Beaverton: {
       station: "6114295",
@@ -1833,6 +2278,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.4308,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 78 km",
     },
     Belleville: {
       station: "6151684",
@@ -1841,6 +2288,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.8,
       dJan1: 1.0,
       lat: 44.2567,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 55 km",
     },
     Belmont: {
       station: "6144473",
@@ -1849,6 +2298,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.6,
       dJan1: -1.0,
       lat: 42.8857,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     "Borden (CFB)": {
       station: "611b002",
@@ -1857,6 +2308,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.2802,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 63 km",
     },
     Bracebridge: {
       station: "6115529",
@@ -1865,6 +2318,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.0264,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 124 km",
     },
     Bradford: {
       station: "611e001",
@@ -1873,6 +2328,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.5,
       dJan1: 0.0,
       lat: 44.1152,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 53 km",
     },
     Brampton: {
       station: "6158410",
@@ -1881,6 +2338,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.4,
       dJan1: -2.0,
       lat: 43.6883,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 0 km",
     },
     Brantford: {
       station: "6131983",
@@ -1889,6 +2348,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.5,
       dJan1: 1.0,
       lat: 43.1569,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 52 km",
     },
     Brighton: {
       station: "6158875",
@@ -1897,6 +2358,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.8,
       dJan1: -1.0,
       lat: 44.1222,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 0 km",
     },
     Brockville: {
       station: "6106001",
@@ -1905,6 +2368,8 @@ window.TEUI.ClimateStations = {
       dHDD: 9.4,
       dJan1: -2.0,
       lat: 44.5973,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     "Burk's Falls": {
       station: "6085680",
@@ -1913,6 +2378,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.6,
       dJan1: -2.0,
       lat: 45.6292,
+      lblN0: 19.88,
+      lblN0From: "NORTH BAY A, 0 km",
     },
     Burlington: {
       station: "6151061",
@@ -1921,6 +2388,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 43.3701,
+      lblN0: 18.73,
+      lblN0From: "HAMILTON A, 18 km",
     },
     Cambridge: {
       station: "6142286",
@@ -1929,6 +2398,8 @@ window.TEUI.ClimateStations = {
       dHDD: 4.9,
       dJan1: -2.0,
       lat: 43.3972,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     Campbellford: {
       station: "6158875",
@@ -1937,6 +2408,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.0,
       dJan1: 2.0,
       lat: 44.3087,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 0 km",
     },
     Cannington: {
       station: "6114295",
@@ -1945,6 +2418,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.2,
       dJan1: 0.0,
       lat: 44.3494,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 78 km",
     },
     "Carleton Place": {
       station: "6106001",
@@ -1953,6 +2428,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.5,
       dJan1: 0.0,
       lat: 45.1381,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     Cavan: {
       station: "6166415",
@@ -1961,6 +2438,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.2,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 67 km",
     },
     Centralia: {
       station: "6144473",
@@ -1969,6 +2448,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.6,
       dJan1: -1.0,
       lat: 43.2841,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     Chapleau: {
       station: "6059413",
@@ -1977,6 +2458,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.0,
       dJan1: 2.0,
       lat: 47.8439,
+      lblN0: 22.42,
+      lblN0From: "WAWA A, 0 km",
     },
     Chatham: {
       station: "6139527",
@@ -1985,6 +2468,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.0,
       dJan1: 0.0,
       lat: 42.3999,
+      lblN0: 19.42,
+      lblN0From: "WINDSOR A, 0 km",
     },
     Chesley: {
       station: "6119499",
@@ -1993,6 +2478,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.5,
       dJan1: 0.0,
       lat: 44.2976,
+      lblN0: 21.26,
+      lblN0From: "WIARTON A, 0 km",
     },
     Clinton: {
       station: "6122847",
@@ -2001,6 +2488,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.6,
       dJan1: 1.0,
       lat: 43.6167,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 94 km",
     },
     Coboconk: {
       station: "6114295",
@@ -2009,6 +2498,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.4,
       dJan1: 1.0,
       lat: 44.6582,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 78 km",
     },
     Cobourg: {
       station: "6151684",
@@ -2017,6 +2508,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 43.9631,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 55 km",
     },
     Cochrane: {
       station: "6073976",
@@ -2025,6 +2518,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.8,
       dJan1: 0.0,
       lat: 49.1747,
+      lblN0: 19.85,
+      lblN0From: "KAPUSKASING A, 0 km",
     },
     Colborne: {
       station: "6151684",
@@ -2033,6 +2528,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.0058,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 55 km",
     },
     Collingwood: {
       station: "6111792",
@@ -2041,6 +2538,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.5014,
+      lblN0: 21.26,
+      lblN0From: "WIARTON A, 75 km",
     },
     Cornwall: {
       station: "6104027",
@@ -2049,6 +2548,8 @@ window.TEUI.ClimateStations = {
       dHDD: 6.8,
       dJan1: -2.0,
       lat: 45.0264,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 36 km",
     },
     Corunna: {
       station: "6139527",
@@ -2057,6 +2558,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.6,
       dJan1: 0.0,
       lat: 42.8856,
+      lblN0: 19.42,
+      lblN0From: "WINDSOR A, 0 km",
     },
     "Deep River": {
       station: "616i001",
@@ -2065,6 +2568,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.3,
       dJan1: 1.0,
       lat: 46.0503,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 109 km",
     },
     Deseronto: {
       station: "6158875",
@@ -2073,6 +2578,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.0,
       dJan1: 0.0,
       lat: 44.1966,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 0 km",
     },
     Dorchester: {
       station: "6144473",
@@ -2081,6 +2588,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 42.9865,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     Dorion: {
       station: "6041110",
@@ -2089,6 +2598,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.2,
       dJan1: 1.2,
       lat: 48.7945,
+      lblN0: 20.75,
+      lblN0From: "THUNDER BAY A, 113 km",
     },
     Dresden: {
       station: "6139527",
@@ -2097,6 +2608,8 @@ window.TEUI.ClimateStations = {
       dHDD: -9.3,
       dJan1: 0.0,
       lat: 42.5903,
+      lblN0: 19.42,
+      lblN0From: "WINDSOR A, 0 km",
     },
     Dryden: {
       station: "6032125",
@@ -2105,6 +2618,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.7833,
+      lblN0: 20.88,
+      lblN0From: "SIOUX LOOKOUT A, 67 km",
     },
     Dundalk: {
       station: "6145504",
@@ -2113,6 +2628,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.1704,
+      lblN0: 21.26,
+      lblN0From: "WIARTON A, 89 km",
     },
     Dunnville: {
       station: "6153193",
@@ -2121,6 +2638,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.5,
       dJan1: -2.0,
       lat: 42.9861,
+      lblN0: 18.73,
+      lblN0From: "HAMILTON A, 0 km",
     },
     Durham: {
       station: "6145504",
@@ -2129,6 +2648,8 @@ window.TEUI.ClimateStations = {
       dHDD: 8.3,
       dJan1: -2.0,
       lat: 44.1779,
+      lblN0: 21.26,
+      lblN0From: "WIARTON A, 89 km",
     },
     Dutton: {
       station: "6144473",
@@ -2137,6 +2658,8 @@ window.TEUI.ClimateStations = {
       dHDD: 5.4,
       dJan1: -2.0,
       lat: 42.6647,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     Earlton: {
       station: "6072223",
@@ -2145,6 +2668,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 47.7101,
+      lblN0: 19.45,
+      lblN0From: "EARLTON A, 0 km",
     },
     Edison: {
       station: "6032125",
@@ -2153,6 +2678,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.9,
       dJan1: 0.0,
       lat: 49.812,
+      lblN0: 20.88,
+      lblN0From: "SIOUX LOOKOUT A, 67 km",
     },
     "Elliot Lake": {
       station: "6092920",
@@ -2161,6 +2688,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.1,
       dJan1: 2.0,
       lat: 46.3811,
+      lblN0: 19.86,
+      lblN0From: "SUDBURY A, 160 km",
     },
     Elmvale: {
       station: "6117700",
@@ -2169,6 +2698,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.4,
       dJan1: 0.0,
       lat: 44.5839,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 70 km",
     },
     Embro: {
       station: "6144473",
@@ -2177,6 +2708,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.3,
       dJan1: 1.0,
       lat: 43.1551,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     Englehart: {
       station: "6072223",
@@ -2185,6 +2718,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.2,
       dJan1: 0.0,
       lat: 47.8232,
+      lblN0: 19.45,
+      lblN0From: "EARLTON A, 0 km",
     },
     Espanola: {
       station: "6092920",
@@ -2193,6 +2728,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.5,
       dJan1: 1.0,
       lat: 46.242,
+      lblN0: 19.86,
+      lblN0From: "SUDBURY A, 160 km",
     },
     Exeter: {
       station: "6144473",
@@ -2201,6 +2738,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: -1.0,
       lat: 43.3549,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     "Fenelon Falls": {
       station: "6114295",
@@ -2209,6 +2748,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.2,
       dJan1: 1.0,
       lat: 44.5371,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 78 km",
     },
     Fergus: {
       station: "6142286",
@@ -2217,6 +2758,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 43.703,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     Forest: {
       station: "6144473",
@@ -2225,6 +2768,8 @@ window.TEUI.ClimateStations = {
       dHDD: 4.3,
       dJan1: -2.0,
       lat: 43.1048,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     "Fort Erie": {
       station: "6136699",
@@ -2233,6 +2778,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.0,
       dJan1: -1.0,
       lat: 42.9226,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 58 km",
     },
     "Fort Erie (Ridgeway)": {
       station: "6136699",
@@ -2241,6 +2788,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.7,
       dJan1: -1.0,
       lat: 42.8844,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 58 km",
     },
     "Fort Frances": {
       station: "6020lpq",
@@ -2249,6 +2798,8 @@ window.TEUI.ClimateStations = {
       dHDD: 5.7,
       dJan1: 0.0,
       lat: 48.6125,
+      lblN0: 20.88,
+      lblN0From: "SIOUX LOOKOUT A, 151 km",
     },
     Gananoque: {
       station: "6158875",
@@ -2257,6 +2808,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.5,
       dJan1: 0.0,
       lat: 44.3321,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 0 km",
     },
     Geraldton: {
       station: "6042717",
@@ -2265,6 +2818,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.7197,
+      lblN0: 20.44,
+      lblN0From: "GERALDTON A, 0 km",
     },
     Glencoe: {
       station: "6144473",
@@ -2273,6 +2828,8 @@ window.TEUI.ClimateStations = {
       dHDD: 6.0,
       dJan1: -2.0,
       lat: 42.7516,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     Goderich: {
       station: "6122847",
@@ -2281,6 +2838,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 43.7381,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 94 km",
     },
     "Gore Bay": {
       station: "6092920",
@@ -2289,6 +2848,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.9161,
+      lblN0: 19.86,
+      lblN0From: "SUDBURY A, 160 km",
     },
     Graham: {
       station: "6020lpq",
@@ -2297,6 +2858,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.2,
       dJan1: 2.0,
       lat: 49.2478,
+      lblN0: 20.88,
+      lblN0From: "SIOUX LOOKOUT A, 151 km",
     },
     "Gravenhurst (Muskoka Airport)": {
       station: "6115529",
@@ -2305,6 +2868,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.8,
       dJan1: 0.0,
       lat: 44.8686,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 124 km",
     },
     Grimsby: {
       station: "6139148",
@@ -2313,6 +2878,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.6,
       dJan1: 0.0,
       lat: 43.1858,
+      lblN0: 18.73,
+      lblN0From: "HAMILTON A, 43 km",
     },
     Guelph: {
       station: "6142286",
@@ -2321,6 +2888,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.7,
       dJan1: -1.0,
       lat: 43.5357,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     Guthrie: {
       station: "6117700",
@@ -2329,6 +2898,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.4725,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 70 km",
     },
     Haileybury: {
       station: "6072223",
@@ -2337,6 +2908,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.3,
       dJan1: -1.0,
       lat: 47.4434,
+      lblN0: 19.45,
+      lblN0From: "EARLTON A, 0 km",
     },
     "Haldimand (Caledonia)": {
       station: "6153193",
@@ -2345,6 +2918,8 @@ window.TEUI.ClimateStations = {
       dHDD: -7.7,
       dJan1: 1.0,
       lat: 43.0711,
+      lblN0: 18.73,
+      lblN0From: "HAMILTON A, 0 km",
     },
     "Haldimand (Hagersville)": {
       station: "6153193",
@@ -2353,6 +2928,8 @@ window.TEUI.ClimateStations = {
       dHDD: -8.0,
       dJan1: 0.0,
       lat: 42.9619,
+      lblN0: 18.73,
+      lblN0From: "HAMILTON A, 0 km",
     },
     Haliburton: {
       station: "616i001",
@@ -2361,6 +2938,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.1,
       dJan1: -2.0,
       lat: 45.0486,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 109 km",
     },
     "Halton Hills (Georgetown)": {
       station: "6142286",
@@ -2369,6 +2948,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.4,
       dJan1: -1.0,
       lat: 43.6469,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     Hamilton: {
       station: "6153301",
@@ -2377,6 +2958,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 43.2428,
+      lblN0: 18.73,
+      lblN0From: "HAMILTON A, 13 km",
     },
     Hanover: {
       station: "6119499",
@@ -2385,6 +2968,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.1544,
+      lblN0: 21.26,
+      lblN0From: "WIARTON A, 0 km",
     },
     Hastings: {
       station: "6166415",
@@ -2393,6 +2978,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.8,
       dJan1: 1.0,
       lat: 44.3108,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 67 km",
     },
     Hawkesbury: {
       station: "7034900",
@@ -2401,6 +2988,8 @@ window.TEUI.ClimateStations = {
       dHDD: 4.6,
       dJan1: -1.0,
       lat: 45.6083,
+      lblN0: 23.46,
+      lblN0From: "MONTREAL MIRABEL INTL A, 0 km",
     },
     Hearst: {
       station: "6073976",
@@ -2409,6 +2998,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.1,
       dJan1: 1.0,
       lat: 49.6869,
+      lblN0: 19.85,
+      lblN0From: "KAPUSKASING A, 0 km",
     },
     "Honey Harbour": {
       station: "6117700",
@@ -2417,6 +3008,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.8681,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 70 km",
     },
     Hornepayne: {
       station: "6075543",
@@ -2425,6 +3018,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.0,
       dJan1: -0.8,
       lat: 49.2181,
+      lblN0: 19.85,
+      lblN0From: "KAPUSKASING A, 128 km",
     },
     Huntsville: {
       station: "6115529",
@@ -2433,6 +3028,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.0,
       dJan1: 1.0,
       lat: 45.311,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 124 km",
     },
     Ingersoll: {
       station: "6144473",
@@ -2441,6 +3038,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.5,
       dJan1: 0.0,
       lat: 43.0406,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     "Iroquois Falls": {
       station: "6074211",
@@ -2449,6 +3048,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.6,
       dJan1: 0.0,
       lat: 48.7664,
+      lblN0: 19.45,
+      lblN0From: "EARLTON A, 51 km",
     },
     Jellicoe: {
       station: "6042717",
@@ -2457,6 +3058,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.8,
       dJan1: 0.0,
       lat: 49.6855,
+      lblN0: 20.44,
+      lblN0From: "GERALDTON A, 0 km",
     },
     Kapuskasing: {
       station: "6073976",
@@ -2465,6 +3068,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.4153,
+      lblN0: 19.85,
+      lblN0From: "KAPUSKASING A, 0 km",
     },
     Kemptville: {
       station: "6104027",
@@ -2473,6 +3078,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.0169,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 36 km",
     },
     Kenora: {
       station: "6034076",
@@ -2481,6 +3088,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.8161,
+      lblN0: 19.68,
+      lblN0From: "KENORA A, 0 km",
     },
     Killaloe: {
       station: "616i001",
@@ -2489,6 +3098,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.4,
       dJan1: 0.0,
       lat: 45.5653,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 109 km",
     },
     Kincardine: {
       station: "6144473",
@@ -2497,6 +3108,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.3,
       dJan1: -1.0,
       lat: 44.1695,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     Kingston: {
       station: "6158875",
@@ -2505,6 +3118,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.8,
       dJan1: 0.0,
       lat: 44.3067,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 0 km",
     },
     Kinmount: {
       station: "6114295",
@@ -2513,6 +3128,8 @@ window.TEUI.ClimateStations = {
       dHDD: -6.5,
       dJan1: 2.0,
       lat: 44.7809,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 78 km",
     },
     "Kirkland Lake": {
       station: "6074211",
@@ -2521,6 +3138,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.15,
+      lblN0: 19.45,
+      lblN0From: "EARLTON A, 51 km",
     },
     Kitchener: {
       station: "6142286",
@@ -2529,6 +3148,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.4,
       dJan1: -1.0,
       lat: 43.4186,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     "Kitchenuhmaykoosib / Big Trout Lake": {
       station: "6010735",
@@ -2537,6 +3158,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.8239,
+      lblN0: 19.58,
+      lblN0From: "BIG TROUT LAKE A, 0 km",
     },
     Lakefield: {
       station: "6166415",
@@ -2545,6 +3168,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.6,
       dJan1: 1.0,
       lat: 44.4299,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 67 km",
     },
     "Lansdowne House": {
       station: "6014353",
@@ -2553,6 +3178,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.2211,
+      lblN0: 19.58,
+      lblN0From: "BIG TROUT LAKE A, 223 km",
     },
     Leamington: {
       station: "6139527",
@@ -2561,6 +3188,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: -1.0,
       lat: 42.0954,
+      lblN0: 19.42,
+      lblN0From: "WINDSOR A, 0 km",
     },
     Lindsay: {
       station: "6166415",
@@ -2569,6 +3198,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.9,
       dJan1: 1.0,
       lat: 44.3553,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 67 km",
     },
     "Lion's Head": {
       station: "6119499",
@@ -2577,6 +3208,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.9864,
+      lblN0: 21.26,
+      lblN0From: "WIARTON A, 0 km",
     },
     Listowel: {
       station: "6142286",
@@ -2585,6 +3218,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: -1.0,
       lat: 43.7343,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     London: {
       station: "6144473",
@@ -2593,6 +3228,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 42.9675,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     Lucan: {
       station: "6144473",
@@ -2601,6 +3238,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: -1.0,
       lat: 43.1878,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     Maitland: {
       station: "6106001",
@@ -2609,6 +3248,8 @@ window.TEUI.ClimateStations = {
       dHDD: 8.8,
       dJan1: -2.0,
       lat: 44.6375,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     Markdale: {
       station: "6145504",
@@ -2617,6 +3258,8 @@ window.TEUI.ClimateStations = {
       dHDD: 4.4,
       dJan1: -2.0,
       lat: 44.3183,
+      lblN0: 21.26,
+      lblN0From: "WIARTON A, 89 km",
     },
     Markham: {
       station: "6158410",
@@ -2625,6 +3268,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 43.8765,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 0 km",
     },
     Martin: {
       station: "6020lpq",
@@ -2633,6 +3278,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.5,
       dJan1: 2.0,
       lat: 49.2597,
+      lblN0: 20.88,
+      lblN0From: "SIOUX LOOKOUT A, 151 km",
     },
     Matheson: {
       station: "6074211",
@@ -2641,6 +3288,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.3,
       dJan1: 0.0,
       lat: 48.5368,
+      lblN0: 19.45,
+      lblN0From: "EARLTON A, 51 km",
     },
     Mattawa: {
       station: "7080468",
@@ -2649,6 +3298,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.6,
       dJan1: -1.0,
       lat: 46.3129,
+      lblN0: 19.88,
+      lblN0From: "NORTH BAY A, 46 km",
     },
     Midland: {
       station: "6117700",
@@ -2657,6 +3308,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.4,
       dJan1: 0.0,
       lat: 44.7503,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 70 km",
     },
     Milton: {
       station: "6151061",
@@ -2665,6 +3318,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.6,
       dJan1: 1.0,
       lat: 43.5056,
+      lblN0: 18.73,
+      lblN0From: "HAMILTON A, 18 km",
     },
     Milverton: {
       station: "6142286",
@@ -2673,6 +3328,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.4,
       dJan1: -1.0,
       lat: 43.565,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     Minden: {
       station: "6115529",
@@ -2681,6 +3338,8 @@ window.TEUI.ClimateStations = {
       dHDD: 3.4,
       dJan1: 1.0,
       lat: 44.9258,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 124 km",
     },
     Mississauga: {
       station: "6158731",
@@ -2689,6 +3348,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.1,
       dJan1: -2.0,
       lat: 43.5857,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 0 km",
     },
     "Mississauga (Lester B. Pearson Int'l Airport)": {
       station: "6158731",
@@ -2697,6 +3358,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.3,
       dJan1: 0.0,
       lat: 43.5857,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 0 km",
     },
     "Mississauga (Port Credit)": {
       station: "6158731",
@@ -2705,6 +3368,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.5,
       dJan1: -2.0,
       lat: 43.5519,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 0 km",
     },
     Mitchell: {
       station: "6122847",
@@ -2713,6 +3378,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.4,
       dJan1: 2.0,
       lat: 43.4681,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 94 km",
     },
     Moosonee: {
       station: "6075420",
@@ -2721,6 +3388,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 51.3342,
+      lblN0: 19.85,
+      lblN0From: "KAPUSKASING A, 247 km",
     },
     Morrisburg: {
       station: "6104027",
@@ -2729,6 +3398,8 @@ window.TEUI.ClimateStations = {
       dHDD: 3.9,
       dJan1: -2.0,
       lat: 44.8981,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 36 km",
     },
     "Mount Forest": {
       station: "6145504",
@@ -2737,6 +3408,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 43.9817,
+      lblN0: 21.26,
+      lblN0From: "WIARTON A, 89 km",
     },
     Nakina: {
       station: "6042717",
@@ -2745,6 +3418,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.8,
       dJan1: -1.0,
       lat: 50.179,
+      lblN0: 20.44,
+      lblN0From: "GERALDTON A, 0 km",
     },
     "Nanticoke (Jarvis)": {
       station: "6153193",
@@ -2753,6 +3428,8 @@ window.TEUI.ClimateStations = {
       dHDD: -6.5,
       dJan1: -1.0,
       lat: 42.8861,
+      lblN0: 18.73,
+      lblN0From: "HAMILTON A, 0 km",
     },
     "Nanticoke (Port Dover)": {
       station: "6131983",
@@ -2761,6 +3438,8 @@ window.TEUI.ClimateStations = {
       dHDD: 6.7,
       dJan1: -2.0,
       lat: 42.7897,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 52 km",
     },
     Napanee: {
       station: "6158875",
@@ -2769,6 +3448,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.7,
       dJan1: 0.0,
       lat: 44.2475,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 0 km",
     },
     Newcastle: {
       station: "6151684",
@@ -2777,6 +3458,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.3,
       dJan1: -1.0,
       lat: 43.9167,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 55 km",
     },
     "Newcastle (Bowmanville)": {
       station: "6158410",
@@ -2785,6 +3468,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: -1.0,
       lat: 43.9114,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 0 km",
     },
     "New Liskeard": {
       station: "6072223",
@@ -2793,6 +3478,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.9,
       dJan1: -1.0,
       lat: 47.5072,
+      lblN0: 19.45,
+      lblN0From: "EARLTON A, 0 km",
     },
     Newmarket: {
       station: "6158410",
@@ -2801,6 +3488,8 @@ window.TEUI.ClimateStations = {
       dHDD: -6.1,
       dJan1: 1.0,
       lat: 44.0579,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 0 km",
     },
     "Niagara Falls": {
       station: "6136699",
@@ -2809,6 +3498,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.7,
       dJan1: 0.0,
       lat: 43.0601,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 58 km",
     },
     "North Bay": {
       station: "6085680",
@@ -2817,6 +3508,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.3144,
+      lblN0: 19.88,
+      lblN0From: "NORTH BAY A, 0 km",
     },
     Norwood: {
       station: "6166415",
@@ -2825,6 +3518,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.9,
       dJan1: 1.0,
       lat: 44.3833,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 67 km",
     },
     Oakville: {
       station: "6151061",
@@ -2833,6 +3528,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.5,
       dJan1: 1.0,
       lat: 43.4565,
+      lblN0: 18.73,
+      lblN0From: "HAMILTON A, 18 km",
     },
     Orangeville: {
       station: "6142286",
@@ -2841,6 +3538,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.4,
       dJan1: 1.0,
       lat: 43.9153,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     Orillia: {
       station: "6117700",
@@ -2849,6 +3548,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.9,
       dJan1: 1.0,
       lat: 44.6043,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 70 km",
     },
     Oshawa: {
       station: "6158355",
@@ -2857,6 +3558,8 @@ window.TEUI.ClimateStations = {
       dHDD: -8.8,
       dJan1: 1.0,
       lat: 43.9006,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 19 km",
     },
     "Ottawa (Barrhaven)": {
       station: "6106001",
@@ -2865,6 +3568,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.3,
       dJan1: 0.0,
       lat: 45.279,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     "Ottawa (City Hall)": {
       station: "6106001",
@@ -2873,6 +3578,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.3334,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     "Ottawa (Kanata)": {
       station: "6106001",
@@ -2881,6 +3588,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.8,
       dJan1: 0.0,
       lat: 45.3291,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     "Ottawa (M-C Int'l Airport)": {
       station: "6106001",
@@ -2889,6 +3598,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.3,
       dJan1: 0.0,
       lat: 45.3334,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     "Ottawa (Orléans)": {
       station: "6106001",
@@ -2897,6 +3608,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.3,
       dJan1: 1.0,
       lat: 45.4728,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     "Owen Sound": {
       station: "6119499",
@@ -2905,6 +3618,8 @@ window.TEUI.ClimateStations = {
       dHDD: 6.7,
       dJan1: 0.0,
       lat: 44.5698,
+      lblN0: 21.26,
+      lblN0From: "WIARTON A, 0 km",
     },
     "Pagwa River": {
       station: "6042717",
@@ -2913,6 +3628,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.8,
       dJan1: -2.0,
       lat: 50.0136,
+      lblN0: 20.44,
+      lblN0From: "GERALDTON A, 0 km",
     },
     Paris: {
       station: "6142286",
@@ -2921,6 +3638,8 @@ window.TEUI.ClimateStations = {
       dHDD: 7.5,
       dJan1: -2.0,
       lat: 43.1933,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     Parkhill: {
       station: "6144473",
@@ -2929,6 +3648,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.6,
       dJan1: -2.0,
       lat: 43.1664,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     "Parry Sound": {
       station: "6116257",
@@ -2937,6 +3658,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.3539,
+      lblN0: 21.26,
+      lblN0From: "WIARTON A, 107 km",
     },
     "Pelham (Fonthill)": {
       station: "6139148",
@@ -2945,6 +3668,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.1,
       dJan1: -1.0,
       lat: 43.0439,
+      lblN0: 18.73,
+      lblN0From: "HAMILTON A, 43 km",
     },
     Pembroke: {
       station: "616i001",
@@ -2953,6 +3678,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.8,
       dJan1: 0.0,
       lat: 45.8206,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 109 km",
     },
     Penetanguishene: {
       station: "6117700",
@@ -2961,6 +3688,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.4,
       dJan1: 0.0,
       lat: 44.7839,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 70 km",
     },
     Perth: {
       station: "6104027",
@@ -2969,6 +3698,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.8994,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 36 km",
     },
     Petawawa: {
       station: "616i001",
@@ -2977,6 +3708,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.8,
       dJan1: 0.0,
       lat: 45.8839,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 109 km",
     },
     Peterborough: {
       station: "6166415",
@@ -2985,6 +3718,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.3011,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 67 km",
     },
     Petrolia: {
       station: "6144473",
@@ -2993,6 +3728,8 @@ window.TEUI.ClimateStations = {
       dHDD: 7.1,
       dJan1: -2.0,
       lat: 42.8861,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     "Pickering (Dunbarton)": {
       station: "6158355",
@@ -3001,6 +3738,8 @@ window.TEUI.ClimateStations = {
       dHDD: -7.4,
       dJan1: 1.0,
       lat: 43.8285,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 19 km",
     },
     Picton: {
       station: "6151684",
@@ -3009,6 +3748,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.0061,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 55 km",
     },
     Plattsville: {
       station: "6142286",
@@ -3017,6 +3758,8 @@ window.TEUI.ClimateStations = {
       dHDD: 3.6,
       dJan1: -1.0,
       lat: 43.3044,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     "Point Alexander": {
       station: "616i001",
@@ -3025,6 +3768,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.4,
       dJan1: 1.0,
       lat: 46.1325,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 109 km",
     },
     "Port Burwell": {
       station: "6131983",
@@ -3033,6 +3778,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.1,
       dJan1: -2.0,
       lat: 42.6477,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 52 km",
     },
     "Port Colborne": {
       station: "6139148",
@@ -3041,6 +3788,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.7,
       dJan1: -1.0,
       lat: 42.9156,
+      lblN0: 18.73,
+      lblN0From: "HAMILTON A, 43 km",
     },
     "Port Elgin": {
       station: "6119499",
@@ -3049,6 +3798,8 @@ window.TEUI.ClimateStations = {
       dHDD: 4.9,
       dJan1: -2.0,
       lat: 44.4371,
+      lblN0: 21.26,
+      lblN0From: "WIARTON A, 0 km",
     },
     "Port Hope": {
       station: "6151684",
@@ -3057,6 +3808,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.3,
       dJan1: 0.0,
       lat: 44.0283,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 55 km",
     },
     "Port Perry": {
       station: "6158410",
@@ -3065,6 +3818,8 @@ window.TEUI.ClimateStations = {
       dHDD: -6.1,
       dJan1: 1.0,
       lat: 44.1031,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 0 km",
     },
     "Port Stanley": {
       station: "6131983",
@@ -3073,6 +3828,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.3,
       dJan1: -2.0,
       lat: 42.6664,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 52 km",
     },
     Prescott: {
       station: "6106001",
@@ -3081,6 +3838,8 @@ window.TEUI.ClimateStations = {
       dHDD: 7.8,
       dJan1: -2.0,
       lat: 44.712,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     Princeton: {
       station: "6142286",
@@ -3089,6 +3848,8 @@ window.TEUI.ClimateStations = {
       dHDD: 7.5,
       dJan1: -2.0,
       lat: 43.1703,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     Raith: {
       station: "6020lpq",
@@ -3097,6 +3858,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.5,
       dJan1: 2.0,
       lat: 48.8219,
+      lblN0: 20.88,
+      lblN0From: "SIOUX LOOKOUT A, 151 km",
     },
     "Rayside-Balfour (Chelmsford)": {
       station: "6085680",
@@ -3105,12 +3868,15 @@ window.TEUI.ClimateStations = {
       dHDD: -1.0,
       dJan1: 0.0,
       lat: 46.5786,
+      lblN0: 19.88,
+      lblN0From: "NORTH BAY A, 0 km",
     },
     "Red Lake": {
       station: "power-on-red-lake",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 51.0994,
+      lblN0: 22.66,
     },
     Renfrew: {
       station: "616i001",
@@ -3119,6 +3885,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.3,
       dJan1: -1.0,
       lat: 45.4732,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 109 km",
     },
     "Richmond Hill": {
       station: "6158410",
@@ -3127,6 +3895,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 43.8747,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 0 km",
     },
     Rockland: {
       station: "6106001",
@@ -3135,6 +3905,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.5,
       dJan1: 1.0,
       lat: 45.5458,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     Sarnia: {
       station: "6139527",
@@ -3143,6 +3915,8 @@ window.TEUI.ClimateStations = {
       dHDD: -9.3,
       dJan1: 0.0,
       lat: 42.9814,
+      lblN0: 19.42,
+      lblN0From: "WINDSOR A, 0 km",
     },
     "Sault Ste. Marie": {
       station: "6057591",
@@ -3151,6 +3925,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.5589,
+      lblN0: 21.25,
+      lblN0From: "SAULT STE MARIE A, 0 km",
     },
     Schreiber: {
       station: "6059413",
@@ -3159,6 +3935,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.0,
       dJan1: 0.0,
       lat: 48.8093,
+      lblN0: 22.42,
+      lblN0From: "WAWA A, 0 km",
     },
     Seaforth: {
       station: "6122847",
@@ -3167,6 +3945,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.4,
       dJan1: 1.0,
       lat: 43.5545,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 94 km",
     },
     Shelburne: {
       station: "611b002",
@@ -3175,6 +3955,8 @@ window.TEUI.ClimateStations = {
       dHDD: -8.5,
       dJan1: -1.0,
       lat: 44.0764,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 63 km",
     },
     Simcoe: {
       station: "6131983",
@@ -3183,6 +3965,8 @@ window.TEUI.ClimateStations = {
       dHDD: 3.8,
       dJan1: 0.0,
       lat: 42.8419,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 52 km",
     },
     "Sioux Lookout": {
       station: "6037776",
@@ -3191,6 +3975,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.0906,
+      lblN0: 20.88,
+      lblN0From: "SIOUX LOOKOUT A, 0 km",
     },
     "Smiths Falls": {
       station: "6104027",
@@ -3199,6 +3985,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.9011,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 36 km",
     },
     Smithville: {
       station: "6139148",
@@ -3207,6 +3995,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.0,
       dJan1: 0.0,
       lat: 43.0973,
+      lblN0: 18.73,
+      lblN0From: "HAMILTON A, 43 km",
     },
     "Smooth Rock Falls": {
       station: "6073976",
@@ -3215,6 +4005,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.2782,
+      lblN0: 19.85,
+      lblN0From: "KAPUSKASING A, 0 km",
     },
     Southampton: {
       station: "6119499",
@@ -3223,6 +4015,8 @@ window.TEUI.ClimateStations = {
       dHDD: 4.9,
       dJan1: -2.0,
       lat: 44.4908,
+      lblN0: 21.26,
+      lblN0From: "WIARTON A, 0 km",
     },
     "South River": {
       station: "6085680",
@@ -3231,6 +4025,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.2,
       dJan1: -1.0,
       lat: 45.8458,
+      lblN0: 19.88,
+      lblN0From: "NORTH BAY A, 0 km",
     },
     "St. Catharines": {
       station: "6136699",
@@ -3239,6 +4035,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 43.1654,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 58 km",
     },
     "St. Marys": {
       station: "6142286",
@@ -3247,6 +4045,8 @@ window.TEUI.ClimateStations = {
       dHDD: 7.5,
       dJan1: -2.0,
       lat: 43.2594,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     "St. Thomas": {
       station: "6144473",
@@ -3255,6 +4055,8 @@ window.TEUI.ClimateStations = {
       dHDD: 3.2,
       dJan1: -2.0,
       lat: 42.7808,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     Stirling: {
       station: "6158875",
@@ -3263,6 +4065,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.6,
       dJan1: 1.0,
       lat: 44.2967,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 0 km",
     },
     Stratford: {
       station: "6142286",
@@ -3271,6 +4075,8 @@ window.TEUI.ClimateStations = {
       dHDD: 6.2,
       dJan1: -2.0,
       lat: 43.3725,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     Strathroy: {
       station: "6144473",
@@ -3279,6 +4085,8 @@ window.TEUI.ClimateStations = {
       dHDD: 3.2,
       dJan1: -1.0,
       lat: 42.9644,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     "Sturgeon Falls": {
       station: "6085680",
@@ -3287,6 +4095,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.0,
       dJan1: 0.0,
       lat: 46.3664,
+      lblN0: 19.88,
+      lblN0From: "NORTH BAY A, 0 km",
     },
     Sudbury: {
       station: "6085680",
@@ -3295,6 +4105,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.6,
       dJan1: 0.0,
       lat: 46.5011,
+      lblN0: 19.88,
+      lblN0From: "NORTH BAY A, 0 km",
     },
     Sundridge: {
       station: "6085680",
@@ -3303,6 +4115,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.4,
       dJan1: -1.0,
       lat: 45.7799,
+      lblN0: 19.88,
+      lblN0From: "NORTH BAY A, 0 km",
     },
     Tavistock: {
       station: "6142286",
@@ -3311,6 +4125,8 @@ window.TEUI.ClimateStations = {
       dHDD: 4.9,
       dJan1: -1.0,
       lat: 43.3217,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     Temagami: {
       station: "7080468",
@@ -3319,6 +4135,8 @@ window.TEUI.ClimateStations = {
       dHDD: -7.4,
       dJan1: 1.0,
       lat: 47.064,
+      lblN0: 19.88,
+      lblN0From: "NORTH BAY A, 46 km",
     },
     Thamesford: {
       station: "6144473",
@@ -3327,6 +4145,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.3,
       dJan1: 1.0,
       lat: 43.0575,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     Thedford: {
       station: "6144473",
@@ -3335,6 +4155,8 @@ window.TEUI.ClimateStations = {
       dHDD: 5.1,
       dJan1: -2.0,
       lat: 43.1681,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     "Thunder Bay": {
       station: "6048262",
@@ -3343,6 +4165,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.4014,
+      lblN0: 20.75,
+      lblN0From: "THUNDER BAY A, 0 km",
     },
     Tillsonburg: {
       station: "6131983",
@@ -3351,6 +4175,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 42.8679,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 52 km",
     },
     Timmins: {
       station: "6078286",
@@ -3359,6 +4185,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.4715,
+      lblN0: 20.33,
+      lblN0From: "TIMMINS A, 0 km",
     },
     "Timmins (Porcupine)": {
       station: "6074211",
@@ -3367,6 +4195,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.4961,
+      lblN0: 19.45,
+      lblN0From: "EARLTON A, 51 km",
     },
     Etobicoke: {
       station: "6158731",
@@ -3375,6 +4205,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 43.6928,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 0 km",
     },
     "North York": {
       station: "6158355",
@@ -3383,6 +4215,8 @@ window.TEUI.ClimateStations = {
       dHDD: -6.4,
       dJan1: 2.0,
       lat: 43.7621,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 19 km",
     },
     Scarborough: {
       station: "6158355",
@@ -3391,6 +4225,8 @@ window.TEUI.ClimateStations = {
       dHDD: -7.4,
       dJan1: 2.0,
       lat: 43.7558,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 19 km",
     },
     "Toronto (City Hall)": {
       station: "6158355",
@@ -3399,6 +4235,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 43.7417,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 19 km",
     },
     Trenton: {
       station: "6158875",
@@ -3407,6 +4245,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.11,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 0 km",
     },
     "Trout Creek": {
       station: "6085680",
@@ -3415,6 +4255,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.0,
       dJan1: -1.0,
       lat: 45.9858,
+      lblN0: 19.88,
+      lblN0From: "NORTH BAY A, 0 km",
     },
     Uxbridge: {
       station: "6158410",
@@ -3423,6 +4265,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.7,
       dJan1: 1.0,
       lat: 44.1086,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 0 km",
     },
     "Vaughan (Woodbridge)": {
       station: "6158410",
@@ -3431,6 +4275,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.4,
       dJan1: -1.0,
       lat: 43.7821,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 0 km",
     },
     Vittoria: {
       station: "6131983",
@@ -3439,6 +4285,8 @@ window.TEUI.ClimateStations = {
       dHDD: 4.3,
       dJan1: -2.0,
       lat: 42.7622,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 52 km",
     },
     Walkerton: {
       station: "6122847",
@@ -3447,6 +4295,8 @@ window.TEUI.ClimateStations = {
       dHDD: -7.0,
       dJan1: 2.0,
       lat: 44.1257,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 94 km",
     },
     Wallaceburg: {
       station: "6139527",
@@ -3455,6 +4305,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.6,
       dJan1: 0.0,
       lat: 42.5946,
+      lblN0: 19.42,
+      lblN0From: "WINDSOR A, 0 km",
     },
     Waterloo: {
       station: "6142286",
@@ -3463,6 +4315,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.4,
       dJan1: -1.0,
       lat: 43.4797,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 64 km",
     },
     Watford: {
       station: "6144473",
@@ -3471,6 +4325,8 @@ window.TEUI.ClimateStations = {
       dHDD: 4.3,
       dJan1: -1.0,
       lat: 42.9503,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     Wawa: {
       station: "6059413",
@@ -3479,6 +4335,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 47.9936,
+      lblN0: 22.42,
+      lblN0From: "WAWA A, 0 km",
     },
     Welland: {
       station: "6139148",
@@ -3487,6 +4345,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.5,
       dJan1: -1.0,
       lat: 42.9971,
+      lblN0: 18.73,
+      lblN0From: "HAMILTON A, 43 km",
     },
     "West Lorne": {
       station: "6144473",
@@ -3495,6 +4355,8 @@ window.TEUI.ClimateStations = {
       dHDD: 5.4,
       dJan1: -2.0,
       lat: 42.6031,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
     Whitby: {
       station: "6158355",
@@ -3503,6 +4365,8 @@ window.TEUI.ClimateStations = {
       dHDD: -7.9,
       dJan1: 2.0,
       lat: 43.9325,
+      lblN0: 18.89,
+      lblN0From: "TORONTO INTL A, 19 km",
     },
     "Whitby (Brooklin)": {
       station: "6158410",
@@ -3511,6 +4375,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.2,
       dJan1: -1.0,
       lat: 43.9583,
+      lblN0: 22.11,
+      lblN0From: "TORONTO BUTTONVILLE A, 0 km",
     },
     "White River": {
       station: "6075543",
@@ -3519,6 +4385,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.0,
       dJan1: 1.2,
       lat: 48.5912,
+      lblN0: 19.85,
+      lblN0From: "KAPUSKASING A, 128 km",
     },
     Wiarton: {
       station: "6119499",
@@ -3527,6 +4395,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.7407,
+      lblN0: 21.26,
+      lblN0From: "WIARTON A, 0 km",
     },
     Windsor: {
       station: "6139527",
@@ -3535,6 +4405,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 42.3023,
+      lblN0: 19.42,
+      lblN0From: "WINDSOR A, 0 km",
     },
     Wingham: {
       station: "6122847",
@@ -3543,6 +4415,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.2,
       dJan1: 2.0,
       lat: 43.8883,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 94 km",
     },
     Woodstock: {
       station: "6131983",
@@ -3551,6 +4425,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.8,
       dJan1: 2.0,
       lat: 43.1372,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 52 km",
     },
     Wyoming: {
       station: "6144473",
@@ -3559,6 +4435,8 @@ window.TEUI.ClimateStations = {
       dHDD: 5.4,
       dJan1: -2.0,
       lat: 42.9538,
+      lblN0: 21.56,
+      lblN0From: "LONDON A, 0 km",
     },
   },
   QC: {
@@ -3569,6 +4447,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.4,
       dJan1: -1.0,
       lat: 45.6479,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 125 km",
     },
     Alma: {
       station: "7063370",
@@ -3577,6 +4457,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.7,
       dJan1: 1.0,
       lat: 48.5497,
+      lblN0: 17.95,
+      lblN0From: "BAGOTVILLE A, 15 km",
     },
     Amos: {
       station: "7098603",
@@ -3585,6 +4467,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.3,
       dJan1: 0.0,
       lat: 48.5648,
+      lblN0: 20.4,
+      lblN0From: "ROUYN-NORANDA A, 80 km",
     },
     Aylmer: {
       station: "6106001",
@@ -3593,6 +4477,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.8,
       dJan1: 1.0,
       lat: 45.4279,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     "Baie-Comeau": {
       station: "704s001",
@@ -3601,6 +4487,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 49.2209,
+      lblN0: 18.38,
+      lblN0From: "BAIE-COMEAU A, 15 km",
     },
     "Baie-Saint-Paul": {
       station: "7056616",
@@ -3609,6 +4497,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.9,
       dJan1: 2.0,
       lat: 47.4406,
+      lblN0: 17.95,
+      lblN0From: "BAGOTVILLE A, 122 km",
     },
     Beauport: {
       station: "7010565",
@@ -3617,6 +4507,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.8138,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 14 km",
     },
     Bedford: {
       station: "7022579",
@@ -3625,6 +4517,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.1209,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 85 km",
     },
     Beloeil: {
       station: "7027329",
@@ -3633,6 +4527,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.2,
       dJan1: 0.0,
       lat: 45.5671,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 26 km",
     },
     Brome: {
       station: "7022579",
@@ -3641,6 +4537,8 @@ window.TEUI.ClimateStations = {
       dHDD: -6.6,
       dJan1: 1.0,
       lat: 45.2,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 85 km",
     },
     Brossard: {
       station: "7027329",
@@ -3649,6 +4547,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.6,
       dJan1: 0.0,
       lat: 45.4553,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 26 km",
     },
     Buckingham: {
       station: "6106001",
@@ -3657,6 +4557,8 @@ window.TEUI.ClimateStations = {
       dHDD: -9.0,
       dJan1: 1.0,
       lat: 45.4279,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     "Campbell's Bay": {
       station: "616i001",
@@ -3665,6 +4567,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.3,
       dJan1: -1.0,
       lat: 45.7331,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 109 km",
     },
     Chambly: {
       station: "7027329",
@@ -3673,6 +4577,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.9,
       dJan1: 0.0,
       lat: 45.4491,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 26 km",
     },
     Coaticook: {
       station: "702cfgg",
@@ -3681,6 +4587,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.4,
       dJan1: -1.0,
       lat: 45.1345,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 125 km",
     },
     Contrecoeur: {
       station: "7014160",
@@ -3689,6 +4597,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.1,
       dJan1: 1.0,
       lat: 45.8573,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 45 km",
     },
     Cowansville: {
       station: "7022579",
@@ -3697,6 +4607,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.6,
       dJan1: 1.0,
       lat: 45.2047,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 85 km",
     },
     "Deux-Montagnes": {
       station: "702fhl8",
@@ -3705,6 +4617,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.5,
       dJan1: 1.0,
       lat: 45.5418,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 15 km",
     },
     Dolbeau: {
       station: "7061288",
@@ -3713,6 +4627,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.1,
       dJan1: -0.4,
       lat: 48.8765,
+      lblN0: 19.53,
+      lblN0From: "ROBERVAL A, 116 km",
     },
     Drummondville: {
       station: "7025442",
@@ -3721,6 +4637,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.5,
       dJan1: 0.3,
       lat: 45.8806,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 117 km",
     },
     Farnham: {
       station: "702led4",
@@ -3729,6 +4647,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.1,
       dJan1: 0.0,
       lat: 45.2837,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 36 km",
     },
     "Fort-Coulonge": {
       station: "616i001",
@@ -3737,6 +4657,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.2,
       dJan1: -1.0,
       lat: 45.8413,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 109 km",
     },
     Gagnon: {
       station: "8504177",
@@ -3745,6 +4667,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.4,
       dJan1: -2.0,
       lat: 51.8917,
+      lblN0: 17.83,
+      lblN0From: "WABUSH A, 0 km",
     },
     Gaspé: {
       station: "7052601",
@@ -3753,6 +4677,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.8246,
+      lblN0: 21.52,
+      lblN0From: "GASPE A, 0 km",
     },
     Gatineau: {
       station: "6106001",
@@ -3761,6 +4687,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.5,
       dJan1: 1.0,
       lat: 45.4279,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     Gracefield: {
       station: "7034482",
@@ -3769,6 +4697,8 @@ window.TEUI.ClimateStations = {
       dHDD: 3.9,
       dJan1: -1.0,
       lat: 46.0818,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 109 km",
     },
     Granby: {
       station: "7022579",
@@ -3777,6 +4707,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.8,
       dJan1: 1.0,
       lat: 45.3986,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 85 km",
     },
     "Harrington Harbour": {
       station: "7041382",
@@ -3785,6 +4717,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.5,
+      lblN0: 16.45,
+      lblN0From: "NATASHQUAN A, 157 km",
     },
     "Havre-Saint-Pierre": {
       station: "7043019",
@@ -3793,6 +4727,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.245,
+      lblN0: 16.45,
+      lblN0From: "NATASHQUAN A, 128 km",
     },
     Hemmingford: {
       station: "702led4",
@@ -3801,6 +4737,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.6,
       dJan1: 0.0,
       lat: 45.05,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 36 km",
     },
     Hull: {
       station: "6106001",
@@ -3809,6 +4747,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.4,
       dJan1: 1.0,
       lat: 45.4279,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     Iberville: {
       station: "702led4",
@@ -3817,6 +4757,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.3057,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 36 km",
     },
     Inukjuak: {
       station: "710s005",
@@ -3825,6 +4767,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 58.4506,
+      lblN0: 13.93,
+      lblN0From: "INUKJUAK A, 0 km",
     },
     Joliette: {
       station: "7014160",
@@ -3833,6 +4777,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.7,
       dJan1: 2.0,
       lat: 46.0235,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 45 km",
     },
     Kuujjuaq: {
       station: "7113535",
@@ -3841,6 +4787,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 58.1075,
+      lblN0: 17.44,
+      lblN0From: "KUUJJUAQ A, 0 km",
     },
     Kuujjuarapik: {
       station: "7103537",
@@ -3849,6 +4797,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 55.2833,
+      lblN0: 15.73,
+      lblN0From: "KUUJJUARAPIK A, 0 km",
     },
     Lachute: {
       station: "7034900",
@@ -3857,6 +4807,8 @@ window.TEUI.ClimateStations = {
       dHDD: 3.9,
       dJan1: 0.0,
       lat: 45.6558,
+      lblN0: 23.46,
+      lblN0From: "MONTREAL MIRABEL INTL A, 0 km",
     },
     "Lac-Mégantic": {
       station: "701q004",
@@ -3865,6 +4817,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.5,
       dJan1: 1.0,
       lat: 45.5742,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 7 km",
     },
     "La Malbaie": {
       station: "7054096",
@@ -3873,6 +4827,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.4,
       dJan1: 2.0,
       lat: 47.6524,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 120 km",
     },
     "La Pocatière": {
       station: "7054096",
@@ -3881,6 +4837,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 47.37,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 120 km",
     },
     "La Tuque": {
       station: "707dbd4",
@@ -3889,6 +4847,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 47.4408,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 126 km",
     },
     Lennoxville: {
       station: "7024280",
@@ -3897,6 +4857,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.404,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 150 km",
     },
     Léry: {
       station: "702fhl8",
@@ -3905,6 +4867,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.9,
       dJan1: 0.0,
       lat: 45.3448,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 15 km",
     },
     Loretteville: {
       station: "7010565",
@@ -3913,6 +4877,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.9,
       dJan1: 0.0,
       lat: 46.8138,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 14 km",
     },
     Louiseville: {
       station: "701lp0n",
@@ -3921,6 +4887,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.2558,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 101 km",
     },
     Magog: {
       station: "702cfgg",
@@ -3929,6 +4897,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.265,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 125 km",
     },
     Malartic: {
       station: "7098603",
@@ -3937,6 +4907,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.3,
       dJan1: 0.0,
       lat: 48.1363,
+      lblN0: 20.4,
+      lblN0From: "ROUYN-NORANDA A, 80 km",
     },
     Maniwaki: {
       station: "7034482",
@@ -3945,6 +4917,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.3745,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 109 km",
     },
     Masson: {
       station: "6106001",
@@ -3953,6 +4927,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.7,
       dJan1: 1.0,
       lat: 45.5444,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     Matane: {
       station: "7055121",
@@ -3961,6 +4937,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.5,
       dJan1: 0.0,
       lat: 48.8432,
+      lblN0: 17.88,
+      lblN0From: "MONT JOLI A, 0 km",
     },
     "Mont-Joli": {
       station: "7055121",
@@ -3969,6 +4947,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.5854,
+      lblN0: 17.88,
+      lblN0From: "MONT JOLI A, 0 km",
     },
     "Mont-Laurier": {
       station: "7034482",
@@ -3977,6 +4957,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.8,
       dJan1: 0.0,
       lat: 46.5481,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 109 km",
     },
     Montmagny: {
       station: "7010565",
@@ -3985,6 +4967,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.2,
       dJan1: -1.0,
       lat: 46.9811,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 14 km",
     },
     Beaconsfield: {
       station: "702fhl8",
@@ -3993,6 +4977,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.5,
       dJan1: 0.0,
       lat: 45.4242,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 15 km",
     },
     Dorval: {
       station: "7025251",
@@ -4001,6 +4987,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.4393,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 0 km",
     },
     Laval: {
       station: "7025251",
@@ -4009,6 +4997,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.2,
       dJan1: 0.0,
       lat: 45.5515,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 0 km",
     },
     "Montréal (City Hall)": {
       station: "7024745",
@@ -4017,6 +5007,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.5088,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 13 km",
     },
     "Montréal-Est": {
       station: "7025252",
@@ -4025,6 +5017,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.6313,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 23 km",
     },
     "Montréal-Nord": {
       station: "7024745",
@@ -4033,6 +5027,8 @@ window.TEUI.ClimateStations = {
       dHDD: -6.0,
       dJan1: 0.0,
       lat: 45.5088,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 13 km",
     },
     Outremont: {
       station: "7024745",
@@ -4041,6 +5037,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.3,
       dJan1: 0.0,
       lat: 45.5088,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 13 km",
     },
     Pierrefonds: {
       station: "7024745",
@@ -4049,6 +5047,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.2,
       dJan1: 0.0,
       lat: 45.5088,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 13 km",
     },
     "Sainte-Anne-de-Bellevue": {
       station: "702fhl8",
@@ -4057,6 +5057,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.4039,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 15 km",
     },
     "Saint-Lambert": {
       station: "7024745",
@@ -4065,6 +5067,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.5,
       dJan1: 0.0,
       lat: 45.5016,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 13 km",
     },
     "Saint-Laurent": {
       station: "7024745",
@@ -4073,6 +5077,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.6,
       dJan1: 0.0,
       lat: 45.5088,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 13 km",
     },
     Verdun: {
       station: "7024745",
@@ -4081,6 +5087,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.5088,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 13 km",
     },
     "Nicolet (Gentilly)": {
       station: "7025442",
@@ -4089,12 +5097,15 @@ window.TEUI.ClimateStations = {
       dHDD: -7.4,
       dJan1: 0.3,
       lat: 46.4,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 117 km",
     },
     Nitchequon: {
       station: "power-qc-nitchequon",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 53.197,
+      lblN0: 14.75,
     },
     Noranda: {
       station: "7086716",
@@ -4103,6 +5114,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.2372,
+      lblN0: 20.4,
+      lblN0From: "ROUYN-NORANDA A, 15 km",
     },
     Percé: {
       station: "7051050",
@@ -4111,6 +5124,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.5239,
+      lblN0: 21.52,
+      lblN0From: "GASPE A, 42 km",
     },
     Pincourt: {
       station: "702fhl8",
@@ -4119,6 +5134,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.4,
       dJan1: 0.0,
       lat: 45.3571,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 15 km",
     },
     Plessisville: {
       station: "7016293",
@@ -4127,6 +5144,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.6,
       dJan1: 0.0,
       lat: 46.2187,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 0 km",
     },
     "Port-Cartier": {
       station: "704q003",
@@ -4135,6 +5154,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.3,
       dJan1: -1.0,
       lat: 50.0188,
+      lblN0: 18.88,
+      lblN0From: "SEPT-ILES A, 13 km",
     },
     Puvirnituq: {
       station: "710s005",
@@ -4143,6 +5164,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.5,
       dJan1: 0.0,
       lat: 60.0355,
+      lblN0: 13.93,
+      lblN0From: "INUKJUAK A, 0 km",
     },
     "Ancienne-Lorette": {
       station: "7016293",
@@ -4151,6 +5174,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.7987,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 0 km",
     },
     Lévis: {
       station: "701q004",
@@ -4159,6 +5184,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.7582,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 7 km",
     },
     "Sainte-Foy": {
       station: "7010565",
@@ -4167,6 +5194,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: -1.0,
       lat: 46.8138,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 14 km",
     },
     Sillery: {
       station: "7010565",
@@ -4175,6 +5204,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.6,
       dJan1: -1.0,
       lat: 46.8138,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 14 km",
     },
     Richmond: {
       station: "702cfgg",
@@ -4183,6 +5214,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.6,
       dJan1: -1.0,
       lat: 45.6655,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 125 km",
     },
     Rimouski: {
       station: "7056068",
@@ -4191,6 +5224,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.4491,
+      lblN0: 17.88,
+      lblN0From: "MONT JOLI A, 22 km",
     },
     "Rivière-du-Loup": {
       station: "7056616",
@@ -4199,6 +5234,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 47.8358,
+      lblN0: 17.95,
+      lblN0From: "BAGOTVILLE A, 122 km",
     },
     Roberval: {
       station: "7066686",
@@ -4207,6 +5244,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.5178,
+      lblN0: 19.53,
+      lblN0From: "ROBERVAL A, 0 km",
     },
     "Rock Island": {
       station: "702cfgg",
@@ -4215,6 +5254,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.5,
       dJan1: -1.0,
       lat: 45.0107,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 125 km",
     },
     Rosemère: {
       station: "7025252",
@@ -4223,6 +5264,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.8,
       dJan1: 0.0,
       lat: 45.639,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 23 km",
     },
     Rouyn: {
       station: "7086716",
@@ -4231,6 +5274,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.2372,
+      lblN0: 20.4,
+      lblN0From: "ROUYN-NORANDA A, 15 km",
     },
     Saguenay: {
       station: "7063370",
@@ -4239,6 +5284,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.4282,
+      lblN0: 17.95,
+      lblN0From: "BAGOTVILLE A, 15 km",
     },
     "Saguenay (Bagotville)": {
       station: "706q001",
@@ -4247,6 +5294,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.3428,
+      lblN0: 17.95,
+      lblN0From: "BAGOTVILLE A, 7 km",
     },
     "Saguenay (Jonquière)": {
       station: "7063370",
@@ -4255,6 +5304,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.9,
       dJan1: 0.0,
       lat: 48.4282,
+      lblN0: 17.95,
+      lblN0From: "BAGOTVILLE A, 15 km",
     },
     "Saguenay (Kénogami)": {
       station: "7063370",
@@ -4263,6 +5314,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.9,
       dJan1: 0.0,
       lat: 48.4333,
+      lblN0: 17.95,
+      lblN0From: "BAGOTVILLE A, 15 km",
     },
     "Sainte-Agathe-des-Monts": {
       station: "703gdkb",
@@ -4271,6 +5324,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.6,
       dJan1: -1.0,
       lat: 46.0476,
+      lblN0: 23.46,
+      lblN0From: "MONTREAL MIRABEL INTL A, 61 km",
     },
     "Saint-Eustache": {
       station: "702fhl8",
@@ -4279,6 +5334,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.9,
       dJan1: 1.0,
       lat: 45.5576,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 15 km",
     },
     "Saint-Félicien": {
       station: "7066686",
@@ -4287,6 +5344,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.7,
       dJan1: 1.0,
       lat: 48.6527,
+      lblN0: 19.53,
+      lblN0From: "ROBERVAL A, 0 km",
     },
     "Saint-Georges-de-Cacouna": {
       station: "7056616",
@@ -4295,6 +5354,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.4,
       dJan1: 0.0,
       lat: 47.9164,
+      lblN0: 17.95,
+      lblN0From: "BAGOTVILLE A, 122 km",
     },
     "Saint-Hubert": {
       station: "7027329",
@@ -4303,6 +5364,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.5139,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 26 km",
     },
     "Saint-Hubert-de-Rivière-du-Loup": {
       station: "7056616",
@@ -4311,6 +5374,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.5,
       dJan1: 1.0,
       lat: 47.8167,
+      lblN0: 17.95,
+      lblN0From: "BAGOTVILLE A, 122 km",
     },
     "Saint-Hyacinthe": {
       station: "702327x",
@@ -4319,6 +5384,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 1.0,
       lat: 45.6259,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 39 km",
     },
     "Saint-Jean-sur-Richelieu": {
       station: "702led4",
@@ -4327,6 +5394,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.3057,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 36 km",
     },
     "Saint-Jérôme": {
       station: "7034900",
@@ -4335,6 +5404,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.7753,
+      lblN0: 23.46,
+      lblN0From: "MONTREAL MIRABEL INTL A, 0 km",
     },
     "Saint-Jovite": {
       station: "703gdkb",
@@ -4343,6 +5414,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.1181,
+      lblN0: 23.46,
+      lblN0From: "MONTREAL MIRABEL INTL A, 61 km",
     },
     "Saint-Lazare / Hudson": {
       station: "702fhl8",
@@ -4351,6 +5424,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.3,
       dJan1: 0.0,
       lat: 45.3994,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 15 km",
     },
     "Saint-Nicolas": {
       station: "7011983",
@@ -4359,6 +5434,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.1,
       dJan1: -0.2,
       lat: 46.7582,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 47 km",
     },
     "Salaberry-de-Valleyfield": {
       station: "702fhl8",
@@ -4367,6 +5444,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.4,
       dJan1: -1.0,
       lat: 45.2554,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 15 km",
     },
     Schefferville: {
       station: "7117823",
@@ -4375,6 +5454,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 54.8005,
+      lblN0: 16.78,
+      lblN0From: "SCHEFFERVILLE A, 0 km",
     },
     Senneterre: {
       station: "7098603",
@@ -4383,6 +5464,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.3904,
+      lblN0: 20.4,
+      lblN0From: "ROUYN-NORANDA A, 80 km",
     },
     "Sept-Îles": {
       station: "704q003",
@@ -4391,6 +5474,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 50.2097,
+      lblN0: 18.88,
+      lblN0From: "SEPT-ILES A, 13 km",
     },
     Shawinigan: {
       station: "7018001",
@@ -4399,6 +5484,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.5411,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 106 km",
     },
     Shawville: {
       station: "616i001",
@@ -4407,6 +5494,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.9,
       dJan1: -1.0,
       lat: 45.6035,
+      lblN0: 21.57,
+      lblN0From: "TRENTON A, 109 km",
     },
     Sherbrooke: {
       station: "7024280",
@@ -4415,6 +5504,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.404,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 150 km",
     },
     Sorel: {
       station: "701lp0n",
@@ -4423,6 +5514,8 @@ window.TEUI.ClimateStations = {
       dHDD: 7.7,
       dJan1: -1.0,
       lat: 46.0436,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 101 km",
     },
     Sutton: {
       station: "7022579",
@@ -4431,6 +5524,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.9,
       dJan1: 1.0,
       lat: 45.106,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 85 km",
     },
     Tadoussac: {
       station: "7046059",
@@ -4439,6 +5534,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.15,
+      lblN0: 17.95,
+      lblN0From: "BAGOTVILLE A, 97 km",
     },
     Témiscaming: {
       station: "7080468",
@@ -4447,6 +5544,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.7221,
+      lblN0: 19.88,
+      lblN0From: "NORTH BAY A, 46 km",
     },
     Terrebonne: {
       station: "7025252",
@@ -4455,6 +5554,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.7,
       dJan1: 1.0,
       lat: 45.6915,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 23 km",
     },
     "Thetford Mines": {
       station: "701q004",
@@ -4463,6 +5564,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.4,
       dJan1: 0.0,
       lat: 46.0889,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 7 km",
     },
     Thurso: {
       station: "6106001",
@@ -4471,6 +5574,8 @@ window.TEUI.ClimateStations = {
       dHDD: -7.9,
       dJan1: 1.0,
       lat: 45.5994,
+      lblN0: 20.46,
+      lblN0From: "OTTAWA INTL A, 0 km",
     },
     "Trois-Rivières": {
       station: "7025442",
@@ -4479,6 +5584,8 @@ window.TEUI.ClimateStations = {
       dHDD: -7.4,
       dJan1: 0.3,
       lat: 46.3431,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 117 km",
     },
     "Val-des-Sources": {
       station: "7024280",
@@ -4487,6 +5594,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.1,
       dJan1: -2.0,
       lat: 45.7774,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 150 km",
     },
     "Val-d'Or": {
       station: "7098603",
@@ -4495,6 +5604,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.102,
+      lblN0: 20.4,
+      lblN0From: "ROUYN-NORANDA A, 80 km",
     },
     Varennes: {
       station: "702327x",
@@ -4503,6 +5614,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.6825,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 39 km",
     },
     Verchères: {
       station: "702327x",
@@ -4511,6 +5624,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.1,
       dJan1: 0.0,
       lat: 45.7758,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 39 km",
     },
     Victoriaville: {
       station: "7025442",
@@ -4519,6 +5634,8 @@ window.TEUI.ClimateStations = {
       dHDD: -7.4,
       dJan1: 0.3,
       lat: 46.0552,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 117 km",
     },
     "Ville-Marie": {
       station: "6072223",
@@ -4527,6 +5644,8 @@ window.TEUI.ClimateStations = {
       dHDD: 3.2,
       dJan1: -2.0,
       lat: 47.329,
+      lblN0: 19.45,
+      lblN0From: "EARLTON A, 0 km",
     },
     Wakefield: {
       station: "7034900",
@@ -4535,6 +5654,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 2.0,
       lat: 45.6419,
+      lblN0: 23.46,
+      lblN0From: "MONTREAL MIRABEL INTL A, 0 km",
     },
     Waterloo: {
       station: "702cfgg",
@@ -4543,6 +5664,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.7,
       dJan1: -1.0,
       lat: 45.3449,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 125 km",
     },
     Windsor: {
       station: "702cfgg",
@@ -4551,6 +5674,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.6,
       dJan1: -1.0,
       lat: 45.569,
+      lblN0: 18.98,
+      lblN0From: "MONTREAL INTL A, 125 km",
     },
   },
   NB: {
@@ -4561,6 +5686,8 @@ window.TEUI.ClimateStations = {
       dHDD: 4.0,
       dJan1: -2.0,
       lat: 45.6517,
+      lblN0: 17.41,
+      lblN0From: "MONCTON INTL A, 0 km",
     },
     Bathurst: {
       station: "8100505",
@@ -4569,6 +5696,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 47.6261,
+      lblN0: 21.12,
+      lblN0From: "BATHURST A, 0 km",
     },
     Boiestown: {
       station: "8101505",
@@ -4577,6 +5706,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.1,
       dJan1: 2.0,
       lat: 46.4569,
+      lblN0: 17.92,
+      lblN0From: "SAINT JOHN A, 79 km",
     },
     Campbellton: {
       station: "7050145",
@@ -4585,6 +5716,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.7,
       dJan1: -0.1,
       lat: 47.9993,
+      lblN0: 17.88,
+      lblN0From: "MONT JOLI A, 59 km",
     },
     Edmundston: {
       station: "8101303",
@@ -4593,6 +5726,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 47.3772,
+      lblN0: 17.88,
+      lblN0From: "MONT JOLI A, 133 km",
     },
     Fredericton: {
       station: "8101505",
@@ -4601,6 +5736,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.4,
       dJan1: 1.0,
       lat: 45.9453,
+      lblN0: 17.92,
+      lblN0From: "SAINT JOHN A, 79 km",
     },
     Gagetown: {
       station: "8101505",
@@ -4609,6 +5746,8 @@ window.TEUI.ClimateStations = {
       dHDD: 4.3,
       dJan1: 0.0,
       lat: 45.77,
+      lblN0: 17.92,
+      lblN0From: "SAINT JOHN A, 79 km",
     },
     "Grand Falls": {
       station: "810i001",
@@ -4617,6 +5756,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 47.0525,
+      lblN0: 17.88,
+      lblN0From: "MONT JOLI A, 164 km",
     },
     Miramichi: {
       station: "8100989",
@@ -4625,6 +5766,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 47.0042,
+      lblN0: 21.12,
+      lblN0From: "BATHURST A, 72 km",
     },
     Moncton: {
       station: "8103201",
@@ -4633,6 +5776,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.0995,
+      lblN0: 17.41,
+      lblN0From: "MONCTON INTL A, 0 km",
     },
     Oromocto: {
       station: "8101505",
@@ -4641,6 +5786,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.8476,
+      lblN0: 17.92,
+      lblN0From: "SAINT JOHN A, 79 km",
     },
     Sackville: {
       station: "8203702",
@@ -4649,6 +5796,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.0,
       dJan1: 0.0,
       lat: 45.9186,
+      lblN0: 17.41,
+      lblN0From: "MONCTON INTL A, 52 km",
     },
     "Saint Andrews": {
       station: "8104935",
@@ -4657,6 +5806,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.4,
       dJan1: -2.0,
       lat: 45.0799,
+      lblN0: 17.92,
+      lblN0From: "SAINT JOHN A, 107 km",
     },
     "Saint John": {
       station: "8104901",
@@ -4665,6 +5816,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.2592,
+      lblN0: 17.92,
+      lblN0From: "SAINT JOHN A, 0 km",
     },
     Shippagan: {
       station: "8100467",
@@ -4673,6 +5826,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 47.7356,
+      lblN0: 21.12,
+      lblN0From: "BATHURST A, 71 km",
     },
     "St. George": {
       station: "8104901",
@@ -4681,6 +5836,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.4,
       dJan1: -1.0,
       lat: 45.132,
+      lblN0: 17.92,
+      lblN0From: "SAINT JOHN A, 0 km",
     },
     "St. Stephen": {
       station: "8104935",
@@ -4689,6 +5846,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.1803,
+      lblN0: 17.92,
+      lblN0From: "SAINT JOHN A, 107 km",
     },
     Woodstock: {
       station: "7028754",
@@ -4697,6 +5856,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.6,
       dJan1: 2.0,
       lat: 46.1522,
+      lblN0: 18.68,
+      lblN0From: "QUEBEC INTL A, 80 km",
     },
   },
   NS: {
@@ -4707,6 +5868,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.8334,
+      lblN0: 17.41,
+      lblN0From: "MONCTON INTL A, 52 km",
     },
     Antigonish: {
       station: "8200774",
@@ -4715,6 +5878,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.4,
       dJan1: -1.0,
       lat: 45.6228,
+      lblN0: 17.98,
+      lblN0From: "CHARLOTTETOWN A, 67 km",
     },
     Bridgewater: {
       station: "8203210",
@@ -4723,6 +5888,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.3775,
+      lblN0: 20.79,
+      lblN0From: "GREENWOOD A, 85 km",
     },
     Canso: {
       station: "8202318",
@@ -4731,6 +5898,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.3374,
+      lblN0: 17.59,
+      lblN0From: "SYDNEY A, 115 km",
     },
     Debert: {
       station: "8201390",
@@ -4739,6 +5908,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.4377,
+      lblN0: 17.77,
+      lblN0From: "HALIFAX INTL A, 61 km",
     },
     Digby: {
       station: "8104201",
@@ -4747,12 +5918,15 @@ window.TEUI.ClimateStations = {
       dHDD: 4.1,
       dJan1: 1.7,
       lat: 44.6208,
+      lblN0: 17.92,
+      lblN0From: "SAINT JOHN A, 52 km",
     },
     "Halifax Region": {
       station: "power-ns-halifax-region",
       by: "NASA POWER",
       why: "C-2 has no HDD18 or January 1 %",
       lat: 44.6474,
+      lblN0: 19.7,
     },
     Dartmouth: {
       station: "8202240",
@@ -4761,6 +5935,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.67,
+      lblN0: 17.77,
+      lblN0From: "HALIFAX INTL A, 25 km",
     },
     Halifax: {
       station: "8202240",
@@ -4769,6 +5945,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.5,
       dJan1: 0.0,
       lat: 44.6474,
+      lblN0: 17.77,
+      lblN0From: "HALIFAX INTL A, 25 km",
     },
     Kentville: {
       station: "8202810",
@@ -4777,6 +5955,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.0777,
+      lblN0: 20.79,
+      lblN0From: "GREENWOOD A, 36 km",
     },
     Liverpool: {
       station: "8206240",
@@ -4785,6 +5965,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.0391,
+      lblN0: 20.79,
+      lblN0From: "GREENWOOD A, 112 km",
     },
     Lockeport: {
       station: "8203210",
@@ -4793,6 +5975,8 @@ window.TEUI.ClimateStations = {
       dHDD: 3.5,
       dJan1: -1.0,
       lat: 43.6987,
+      lblN0: 20.79,
+      lblN0From: "GREENWOOD A, 85 km",
     },
     Louisbourg: {
       station: "8205701",
@@ -4801,6 +5985,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: -2.0,
       lat: 45.9199,
+      lblN0: 17.59,
+      lblN0From: "SYDNEY A, 0 km",
     },
     Lunenburg: {
       station: "8203210",
@@ -4809,6 +5995,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 44.3779,
+      lblN0: 20.79,
+      lblN0From: "GREENWOOD A, 85 km",
     },
     "New Glasgow": {
       station: "8200774",
@@ -4817,6 +6005,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.2,
       dJan1: 0.0,
       lat: 45.5893,
+      lblN0: 17.98,
+      lblN0From: "CHARLOTTETOWN A, 67 km",
     },
     "North Sydney": {
       station: "8205701",
@@ -4825,6 +6015,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.7,
       dJan1: 0.0,
       lat: 46.2078,
+      lblN0: 17.59,
+      lblN0From: "SYDNEY A, 0 km",
     },
     Pictou: {
       station: "8200774",
@@ -4833,6 +6025,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 45.676,
+      lblN0: 17.98,
+      lblN0From: "CHARLOTTETOWN A, 67 km",
     },
     "Port Hawkesbury": {
       station: "8200774",
@@ -4841,6 +6035,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.2,
       dJan1: -2.0,
       lat: 45.6165,
+      lblN0: 17.98,
+      lblN0From: "CHARLOTTETOWN A, 67 km",
     },
     Springhill: {
       station: "8203702",
@@ -4849,6 +6045,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.9,
       dJan1: -1.0,
       lat: 45.6507,
+      lblN0: 17.41,
+      lblN0From: "MONCTON INTL A, 52 km",
     },
     Stewiacke: {
       station: "8201390",
@@ -4857,6 +6055,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.3,
       dJan1: -2.0,
       lat: 45.1385,
+      lblN0: 17.77,
+      lblN0From: "HALIFAX INTL A, 61 km",
     },
     Sydney: {
       station: "8205701",
@@ -4865,6 +6065,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.1379,
+      lblN0: 17.59,
+      lblN0From: "SYDNEY A, 0 km",
     },
     Tatamagouche: {
       station: "8201390",
@@ -4873,6 +6075,8 @@ window.TEUI.ClimateStations = {
       dHDD: 2.7,
       dJan1: -1.0,
       lat: 45.7121,
+      lblN0: 17.77,
+      lblN0From: "HALIFAX INTL A, 61 km",
     },
     Truro: {
       station: "8201390",
@@ -4881,6 +6085,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: -2.0,
       lat: 45.365,
+      lblN0: 17.77,
+      lblN0From: "HALIFAX INTL A, 61 km",
     },
     Wolfville: {
       station: "8202810",
@@ -4889,6 +6095,8 @@ window.TEUI.ClimateStations = {
       dHDD: -0.2,
       dJan1: 1.0,
       lat: 45.0917,
+      lblN0: 20.79,
+      lblN0From: "GREENWOOD A, 36 km",
     },
     Yarmouth: {
       station: "8206495",
@@ -4897,6 +6105,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 43.8387,
+      lblN0: 17.82,
+      lblN0From: "YARMOUTH A, 0 km",
     },
   },
   PE: {
@@ -4907,6 +6117,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.2403,
+      lblN0: 17.98,
+      lblN0From: "CHARLOTTETOWN A, 0 km",
     },
     Souris: {
       station: "8300301",
@@ -4915,6 +6127,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.0,
       dJan1: -1.0,
       lat: 46.3545,
+      lblN0: 17.98,
+      lblN0From: "CHARLOTTETOWN A, 0 km",
     },
     Summerside: {
       station: "8300596",
@@ -4923,6 +6137,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.3958,
+      lblN0: 17.98,
+      lblN0From: "CHARLOTTETOWN A, 58 km",
     },
     Tignish: {
       station: "8300516",
@@ -4931,6 +6147,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.9505,
+      lblN0: 17.98,
+      lblN0From: "CHARLOTTETOWN A, 109 km",
     },
   },
   NL: {
@@ -4941,6 +6159,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 47.2981,
+      lblN0: 14.45,
+      lblN0From: "ST. JOHNS INTL A, 100 km",
     },
     Bonavista: {
       station: "8400601",
@@ -4949,12 +6169,15 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.6318,
+      lblN0: 16.08,
+      lblN0From: "GANDER INTL A, 111 km",
     },
     Buchans: {
       station: "power-nl-buchans",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 48.8238,
+      lblN0: 22.97,
     },
     "Cape Harrison": {
       station: "8501900",
@@ -4963,6 +6186,8 @@ window.TEUI.ClimateStations = {
       dHDD: -3.3,
       dJan1: -1.0,
       lat: 54.9268,
+      lblN0: 17.68,
+      lblN0From: "GOOSE A, 0 km",
     },
     "Cape Race": {
       station: "8401000",
@@ -4971,6 +6196,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 46.6597,
+      lblN0: 14.45,
+      lblN0From: "ST. JOHNS INTL A, 110 km",
     },
     "Channel-Port aux Basques": {
       station: "8402975",
@@ -4979,6 +6206,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 47.5956,
+      lblN0: 16.74,
+      lblN0From: "STEPHENVILLE A, 116 km",
     },
     "Corner Brook": {
       station: "8401298",
@@ -4987,6 +6216,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.9411,
+      lblN0: 19.72,
+      lblN0From: "DEER LAKE A, 50 km",
     },
     Gander: {
       station: "8401703",
@@ -4995,6 +6226,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.9572,
+      lblN0: 16.08,
+      lblN0From: "GANDER INTL A, 0 km",
     },
     "Grand Bank": {
       station: "8403619",
@@ -5003,12 +6236,15 @@ window.TEUI.ClimateStations = {
       dHDD: -3.7,
       dJan1: 0.9,
       lat: 47.0889,
+      lblN0: 14.45,
+      lblN0From: "ST. JOHNS INTL A, 213 km",
     },
     "Grand Falls": {
       station: "power-nl-grand-falls",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 48.9331,
+      lblN0: 24.29,
     },
     "Happy Valley-Goose Bay": {
       station: "8501900",
@@ -5017,6 +6253,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 53.3417,
+      lblN0: 17.68,
+      lblN0From: "GOOSE A, 0 km",
     },
     "Labrador City": {
       station: "8504177",
@@ -5025,6 +6263,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.9606,
+      lblN0: 17.83,
+      lblN0From: "WABUSH A, 0 km",
     },
     "St. Anthony": {
       station: "8502592",
@@ -5033,6 +6273,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.1,
       dJan1: 1.7,
       lat: 51.3749,
+      lblN0: 16.9,
+      lblN0From: "MARYS HARBOUR A, 0 km",
     },
     Stephenville: {
       station: "8403801",
@@ -5041,6 +6283,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 48.5476,
+      lblN0: 16.74,
+      lblN0From: "STEPHENVILLE A, 0 km",
     },
     "St. John's": {
       station: "8403505",
@@ -5049,6 +6293,8 @@ window.TEUI.ClimateStations = {
       dHDD: -1.0,
       dJan1: -1.0,
       lat: 47.4822,
+      lblN0: 14.45,
+      lblN0From: "ST. JOHNS INTL A, 0 km",
     },
     "Twin Falls": {
       station: "8501131",
@@ -5057,6 +6303,8 @@ window.TEUI.ClimateStations = {
       dHDD: -5.2,
       dJan1: -1.6,
       lat: 53.5,
+      lblN0: 17.83,
+      lblN0From: "WABUSH A, 199 km",
     },
     Wabana: {
       station: "8403505",
@@ -5065,6 +6313,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 47.6395,
+      lblN0: 14.45,
+      lblN0From: "ST. JOHNS INTL A, 0 km",
     },
     Wabush: {
       station: "8504177",
@@ -5073,6 +6323,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 52.872,
+      lblN0: 17.83,
+      lblN0From: "WABUSH A, 0 km",
     },
   },
   YT: {
@@ -5083,6 +6335,8 @@ window.TEUI.ClimateStations = {
       dHDD: 5.5,
       dJan1: 0.3,
       lat: 61.5978,
+      lblN0: 17.85,
+      lblN0From: "BURWASH A, 0 km",
     },
     Dawson: {
       station: "2100lrp",
@@ -5091,6 +6345,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 64.06,
+      lblN0: 22.66,
+      lblN0From: "MAYO A, 167 km",
     },
     "Destruction Bay": {
       station: "2100181",
@@ -5099,6 +6355,8 @@ window.TEUI.ClimateStations = {
       dHDD: 1.5,
       dJan1: -0.7,
       lat: 61.252,
+      lblN0: 17.85,
+      lblN0From: "BURWASH A, 0 km",
     },
     Faro: {
       station: "2100518",
@@ -5107,6 +6365,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 62.2264,
+      lblN0: 18.79,
+      lblN0From: "WHITEHORSE A, 189 km",
     },
     "Haines Junction": {
       station: "2100630",
@@ -5115,6 +6375,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 60.7536,
+      lblN0: 17.85,
+      lblN0From: "BURWASH A, 103 km",
     },
     Snag: {
       station: "2100lrp",
@@ -5123,6 +6385,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.2,
       dJan1: 2.0,
       lat: 62.4006,
+      lblN0: 22.66,
+      lblN0From: "MAYO A, 167 km",
     },
     Teslin: {
       station: "2101102",
@@ -5131,6 +6395,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 60.1672,
+      lblN0: 18.79,
+      lblN0From: "WHITEHORSE A, 142 km",
     },
     "Watson Lake": {
       station: "2101201",
@@ -5139,6 +6405,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 60.0624,
+      lblN0: 22.62,
+      lblN0From: "WATSON LAKE A, 0 km",
     },
     Whitehorse: {
       station: "2101303",
@@ -5147,6 +6415,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 60.7242,
+      lblN0: 18.79,
+      lblN0From: "WHITEHORSE A, 0 km",
     },
   },
   NT: {
@@ -5157,6 +6427,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: -1.0,
       lat: 68.2193,
+      lblN0: 19.04,
+      lblN0From: "INUVIK A, 0 km",
     },
     "Behchokǫ̀ / Rae-Edzo": {
       station: "2204101",
@@ -5165,12 +6437,15 @@ window.TEUI.ClimateStations = {
       dHDD: -1.6,
       dJan1: 0.0,
       lat: 62.8273,
+      lblN0: 18.62,
+      lblN0From: "YELLOWKNIFE A, 0 km",
     },
     "Echo Bay / Port Radium": {
       station: "power-nt-echo-bay-port-radium",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 66.0864,
+      lblN0: 15.34,
     },
     "Fort Good Hope": {
       station: "2201450",
@@ -5179,6 +6454,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 66.257,
+      lblN0: 19.44,
+      lblN0From: "NORMAN WELLS A, 136 km",
     },
     "Fort McPherson": {
       station: "2202571",
@@ -5187,6 +6464,8 @@ window.TEUI.ClimateStations = {
       dHDD: 4.9,
       dJan1: 1.0,
       lat: 67.4354,
+      lblN0: 19.04,
+      lblN0From: "INUVIK A, 0 km",
     },
     "Fort Providence": {
       station: "2201799",
@@ -5195,6 +6474,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 61.3552,
+      lblN0: 18.93,
+      lblN0From: "HAY RIVER A, 111 km",
     },
     "Fort Resolution": {
       station: "2202401",
@@ -5203,6 +6484,8 @@ window.TEUI.ClimateStations = {
       dHDD: -2.6,
       dJan1: 1.0,
       lat: 61.171,
+      lblN0: 18.93,
+      lblN0From: "HAY RIVER A, 0 km",
     },
     "Fort Simpson": {
       station: "2202103",
@@ -5211,6 +6494,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 61.8609,
+      lblN0: 22.18,
+      lblN0From: "FORT SIMPSON A, 0 km",
     },
     "Fort Smith": {
       station: "2202201",
@@ -5219,6 +6504,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 60.0053,
+      lblN0: 21.35,
+      lblN0From: "FORT SMITH A, 0 km",
     },
     "Hay River": {
       station: "2202401",
@@ -5227,6 +6514,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 60.8097,
+      lblN0: 18.93,
+      lblN0From: "HAY RIVER A, 0 km",
     },
     Inuvik: {
       station: "2202571",
@@ -5235,6 +6524,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 68.3609,
+      lblN0: 19.04,
+      lblN0From: "INUVIK A, 0 km",
     },
     "Mould Bay": {
       station: "250m001",
@@ -5243,6 +6534,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 76.234,
+      lblN0: 13.42,
+      lblN0From: "RESOLUTE BAY A, 695 km",
     },
     "Norman Wells": {
       station: "2202801",
@@ -5251,12 +6544,15 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 65.2811,
+      lblN0: 19.44,
+      lblN0From: "NORMAN WELLS A, 0 km",
     },
     Tungsten: {
       station: "power-nt-tungsten",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 61.9499,
+      lblN0: 20.37,
     },
     "Ulukhaktok / Holman": {
       station: "2502505",
@@ -5265,6 +6561,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 70.7366,
+      lblN0: 15.39,
+      lblN0From: "KUGLUKTUK A, 343 km",
     },
     Wrigley: {
       station: "2202103",
@@ -5273,6 +6571,8 @@ window.TEUI.ClimateStations = {
       dHDD: -4.8,
       dJan1: 0.0,
       lat: 63.2268,
+      lblN0: 22.18,
+      lblN0From: "FORT SIMPSON A, 0 km",
     },
     Yellowknife: {
       station: "2204101",
@@ -5281,6 +6581,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 62.4536,
+      lblN0: 18.62,
+      lblN0From: "YELLOWKNIFE A, 0 km",
     },
   },
   NU: {
@@ -5291,6 +6593,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 82.5,
+      lblN0: 15.41,
+      lblN0From: "EUREKA A, 480 km",
     },
     "Arctic Bay": {
       station: "2400404",
@@ -5299,6 +6603,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 73.0333,
+      lblN0: 17.82,
+      lblN0From: "POND INLET A, 233 km",
     },
     Arviat: {
       station: "2301153",
@@ -5307,6 +6613,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 61.1083,
+      lblN0: 13.37,
+      lblN0From: "RANKIN INLET A, 216 km",
     },
     "Baker Lake": {
       station: "2300503",
@@ -5315,6 +6623,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 64.3194,
+      lblN0: 14.05,
+      lblN0From: "BAKER LAKE A, 0 km",
     },
     Eureka: {
       station: "2401203",
@@ -5323,6 +6633,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 79.9833,
+      lblN0: 15.41,
+      lblN0From: "EUREKA A, 0 km",
     },
     "Igluligaarjuk / Chesterfield Inlet": {
       station: "2303405",
@@ -5331,6 +6643,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: -1.0,
       lat: 63.3389,
+      lblN0: 13.37,
+      lblN0From: "RANKIN INLET A, 0 km",
     },
     Iqaluit: {
       station: "2402596",
@@ -5339,6 +6653,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 63.75,
+      lblN0: 15.21,
+      lblN0From: "IQALUIT A, 0 km",
     },
     "Iqaluktuuttiaq / Cambridge Bay": {
       station: "2400601",
@@ -5347,6 +6663,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 69.1139,
+      lblN0: 13.98,
+      lblN0From: "CAMBRIDGE BAY A, 0 km",
     },
     Isachsen: {
       station: "2402604",
@@ -5355,6 +6673,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 78.7833,
+      lblN0: 15.41,
+      lblN0From: "EUREKA A, 385 km",
     },
     "Kangiqiniq / Rankin Inlet": {
       station: "2303405",
@@ -5363,6 +6683,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 62.8167,
+      lblN0: 13.37,
+      lblN0From: "RANKIN INLET A, 0 km",
     },
     "Kanngiqtugaapik / Clyde River": {
       station: "2400802",
@@ -5371,6 +6693,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 70.4681,
+      lblN0: 17.82,
+      lblN0From: "POND INLET A, 412 km",
     },
     "Kugluktuk / Coppermine": {
       station: "2300903",
@@ -5379,12 +6703,15 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 67.8267,
+      lblN0: 15.39,
+      lblN0From: "KUGLUKTUK A, 0 km",
     },
     "Nottingham Island": {
       station: "power-nu-nottingham-island",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 63.1167,
+      lblN0: 13.86,
     },
     Resolute: {
       station: "2403498",
@@ -5393,12 +6720,15 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 74.6958,
+      lblN0: 13.42,
+      lblN0From: "RESOLUTE BAY A, 0 km",
     },
     "Resolution Island": {
       station: "power-nu-resolution-island",
       by: "NASA POWER",
       why: "no station within 250 km passes the Note's rule",
       lat: 61.3,
+      lblN0: 12.82,
     },
     "Salliq / Coral Harbour": {
       station: "2301002",
@@ -5407,6 +6737,8 @@ window.TEUI.ClimateStations = {
       dHDD: 0.0,
       dJan1: 0.0,
       lat: 64.1333,
+      lblN0: 14.2,
+      lblN0From: "CORAL HARBOUR A, 0 km",
     },
   },
 };
