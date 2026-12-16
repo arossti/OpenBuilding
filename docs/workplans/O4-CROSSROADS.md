@@ -7,36 +7,37 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-15 (night)
+### Status for the 2026-12-16 cold start
 
-- **OB `main`** = `e225859`. Merged 2026-12-15 on Andy's word: #268 the Engine menu (Phase 1, §5), #271 and #272
-  (`engine-reads.cjs`), then:
-  - **#273** `d_51`: S07 wrote the Reference's DHW efficiency (`ref_d_52`) on a Target edit; now the model on screen
-    only. `d_113` not coming back is ruled (§6.2).
-  - **#274–#279** case 14, **Huntsville MURB** (Load Sample: "Wall Optimization"): an O4-only case study, no bills.
-    Target = the optimized wall (RSI 5.75), Reference = the design wall (RSI 4.88), not a code minimum; the same
-    windows (Uw 0.725, frame area), systems and interior in both, so only the walls differ. Areas by Take Off, Eh!
-    on true north (#276: `inside-faces.mjs` no longer counts an edge two zones of one storey share). S05 `i_41`
-    carries each model's embodied carbon from ABCD's material tally (27.58 / 28.94 kgCO2e/m², not whole-building).
-    TED Target vs Reference: Static −7.1 %, Monthly −9.4 %, Hourly −11.0 %.
-  - **#280** S01 `e_6` (Reference lifetime carbon) reads the Reference's own `i_41`, not its typology cap (`ref_i_39`);
-    BR18's limit is 4.8 kgCO2e/m²/yr, not the Excel's 12; and a Reference edit now recomputes what the Target reads
-    from its `reference.*` copy at once (`ComputationIntegration.recomputeForInput`), where `e_6` and S05's ratios
-    waited for the next Target edit or toggle. Parity ruling `e6-reference-own-embodied` (cases 02 and 12, F280).
-- **Checks on `main`** (2026-12-15 night): `parity.cjs` ALL MATCH; `csv-round-trip.cjs` ALL PASS on every case; the
-  F280 run, 45 cases, 0 cells differ from the morning's. `csv-round-trip.cjs` leaves a `*-roundtrip.csv` in
-  `src/template/case-studies/`: delete it before `parity.cjs`.
-- **Phase 2's run is done** (§6.2): no new grey; its three faults are closed (#271, #273, and `d_113` by a ruling).
-- **Open, held unmerged** (Andy 2026-12-14: _"We really need to STOP layering on new functions"_):
-  - #265 `O4-venting-input`: S10 G.3.1 Venting On | Off (`d_80b`). Rebase on `main`; its witness
-    (`venting-input.cjs`) must choose the Hourly engine (set `engine` with `d_80`, as `thermostat.cjs` now does).
-  - #266 `O4-v3-side-by-side`: the side-by-side check (§7 Q6: point it at #134).
-- **Local only, not pushed:** branch `O4-capacitance-ground`, commit `ed84ca7`, the capacitance prototype (§4.3, Q4);
-  it belongs to Static.
-- **Case 14, asked and unanswered:** the escalation or discount rate for its energy-cost projection (reported flat at
-  $0.13/kWh); the glass's g-value (SHGC stays 0.45); the template values it still carries (ERV 70 %, ACH50 3,
-  lighting 1.5 W/m², AIM-2). Exact orientation is a feature stub (§7), not built.
-- **NEXT:** not chosen. Phase 3's duds (§6.2), or case 14's questions above.
+- **Where the split stands:** Phases 0–2 done (the engines ruled; the Engine menu, §5; Phase 2's run, no grey,
+  §6.2). **Next is Phase 3, Static** (§6). Phases 4 (Monthly) and 5 (Hourly's own) are not started.
+- **OB `main`** = `bfbe795`. Merged 2026-12-15 on Andy's word: #268 (the Engine menu), #271–#273 (Phase 2's faults),
+  #274–#280 (case 14, the Huntsville MURB; S01 `e_6` and BR18 4.8; Reference edits reach the Target at once), #282,
+  #284, #156 (BEAM remnants), #266 (the side-by-side check reads andy-rnd served locally: Q6 answered), #285 (the two
+  ASHRAE 140 test climates on main), #286 and #287 (docs). Open: only #265 (venting, Phase 5).
+- **Checks on `main`:** `parity.cjs` ALL MATCH; `csv-round-trip.cjs` ALL PASS (delete the `*-roundtrip.csv` it leaves
+  in `src/template/case-studies/` before `parity.cjs`); the F280 run, 45 cases, 0 cells differ.
+- **The engines side by side** (O4-140 §0, "the case-study cohort"; andy-rnd #32 Addenda 20–21): every case study on
+  Static, Monthly and Hourly. Hourly's TEDI is below Static's on 11 of 14; against the bills' heating, the ISO
+  engines give about a third (case 02) to a half (case 01) of the heating the two houses' bills show; the gas-heated
+  case 11 goes the other way. This is the evidence Phase 3 calibrates Static against.
+
+### ▶ START HERE: Phase 3, Static
+
+1. **Q4, capacitance first (§4.3, ❓ §7).** The prototype is local only: branch `O4-capacitance-ground`, commit
+   `ed84ca7` (`CoolingISO52016.groundCoolingOf`: Static takes none of the ground rows' summer credit, Capacitance
+   i_21 / 50 of it). It moves the five Static case files (05, 06, 07, 12 and 12 F280) away from their bills, because
+   they were calibrated with the whole credit in; Q4 asks to set them to Capacitance 50 so their numbers stay.
+   Rebase `ed84ca7` on `main`; with Andy's ruling, finish it as its own PR (parity fixture change, saying why).
+2. **Static's inputs that move nothing** (§6.2's "Read by no run", 43 inputs): read each one's code path, then Andy
+   rules rewire, grey or remove, one at a time. A sensitivity run gives candidates, never a grey by itself.
+3. **The Actual column** (§4.1, §4.4): what S01 reads of S04 under each engine.
+4. Then Phase 4 (Monthly: S03, S10 and S13 inputs, ruled one at a time) and Phase 5 (Hourly's own: V9 cooling when
+   Kieran answers, the thermostat, venting #265, mass).
+
+**Also open:** Q5 (Attawapiskat's CDD 0 instead of 666). Case 14's questions (escalation rate; the glass's g-value,
+SHGC 0.45 until then; its template values: ERV 70 %, ACH50 3, lighting 1.5 W/m², AIM-2). Feature stubs, not built:
+exact orientation and S04's bills by period (§7). Issue #283: the V3 dev page to #134's head (Mark asked).
 
 ### What O4-CROSSROADS is
 
@@ -72,7 +73,7 @@ Static (§7, Answered).
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 2 (§6.1): grey each engine's unread inputs, found by a per-engine sensitivity run, not by the graph's edges.
+Phase 3 (§6, §4.3): Static, capacitance first (Q4, the prototype `ed84ca7`), then its unread inputs one ruling at a time.
 
 ---
 
@@ -250,7 +251,7 @@ So the F280 latent load that O4 counts as energy was not physically spent. Its s
 | 0     | Andy rules the engines                                                                                                                            | done 2026-12-15                |
 | 1     | The Engine menu, fixing S10's method and F280 Mode, with no engine change (§5)                                                                    | built, `O4-engine`             |
 | 2     | Grey each engine's unread inputs, from the reachability script run per engine, kept as a witness                                                  | run 2026-12-15: no grey (§6.2) |
-| 3     | Static: rewire the duds (§4.2), capacitance first (§4.3, Q4). The side-by-side check against #134 (Q6) and reading the Actual column (§4.1)       |                                |
+| 3     | Static: rewire the duds (§4.2), capacitance first (§4.3, Q4). The side-by-side check against #134 (Q6) and reading the Actual column (§4.1)       | NEXT (Q6 done: #266)           |
 | 4     | Monthly: what it reads of S03, S10 and S13, ruled input by input                                                                                  |                                |
 | 5     | Hourly's own: cooling and latent hour by hour (V9 when Kieran answers), and the thermostat, venting (#265) and mass with no other engine's inputs |                                |
 
