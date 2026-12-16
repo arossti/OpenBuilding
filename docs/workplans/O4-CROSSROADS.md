@@ -112,15 +112,15 @@ from O4 (§4.3).
 
 ## 3. The switches, under each engine
 
-| Switch                          | Static                                                | Monthly              | Hourly                                                                                                     |
-| ------------------------------- | ----------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------------------- |
-| S10 `d_80` heating method       | NRC 0 / 40 / 50 / 60 %, PH Method (the user's choice) | "ISO 52016-1", fixed | "ISO 52016-1 Hourly", fixed                                                                                |
-| Cooling                         | the monthly ISO 52016-1 balance, as #134              | the monthly balance  | still monthly: V9 is held (Andy 2026-12-13, _"leave monthly cooling as is until Kieran answers"_); Phase 5 |
-| S21 `f280_mode`                 | Off or On, per model (BASESIMP, AIM-2, F280's gains)  | Off, fixed           | Off, fixed                                                                                                 |
-| S13 `i_122` latent              | free today (F280 is #134's default)                   | free today           | its own (to rule with Phase 5)                                                                             |
-| S03 `l_23` thermostat           | greyed                                                | greyed               | read                                                                                                       |
-| S10 `d_80b` venting (#265)      | greyed                                                | greyed               | read                                                                                                       |
-| S03 `h_21` / `i_21` capacitance | rewired (§4.3, Q4, #289)                              | read, as Static      | read, as Static, until Phase 5: its cooling is the monthly balance                                         |
+| Switch                          | Static                                                      | Monthly                | Hourly                                                                                                     |
+| ------------------------------- | ----------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
+| S10 `d_80` heating method       | NRC 0 / 40 / 50 / 60 %, PH Method (the user's choice)       | "ISO 52016-1", fixed   | "ISO 52016-1 Hourly", fixed                                                                                |
+| Cooling                         | the monthly ISO 52016-1 balance, as #134                    | the monthly balance    | still monthly: V9 is held (Andy 2026-12-13, _"leave monthly cooling as is until Kieran answers"_); Phase 5 |
+| S21 `f280_mode`                 | Off or On, per model (BASESIMP, AIM-2, F280's gains)        | Off, fixed             | Off, fixed                                                                                                 |
+| S13 `i_122` latent              | read: the monthly cooling's latent, and S21's design latent | read, as Static (§6.4) | read, as Static, until Phase 5 (its latent hour by hour)                                                   |
+| S03 `l_23` thermostat           | greyed                                                      | greyed                 | read                                                                                                       |
+| S10 `d_80b` venting (#265)      | greyed                                                      | greyed                 | read                                                                                                       |
+| S03 `h_21` / `i_21` capacitance | rewired (§4.3, Q4, #289)                                    | read, as Static        | read, as Static, until Phase 5: its cooling is the monthly balance                                         |
 
 Phase 1 (built) fixes `d_80` and `f280_mode`; the thermostat greys by `d_80`, as it did. Phase 2 greys the rest, each
 engine's unread inputs by the engine's own predicate (the reachability script in §4.2, run once per engine).
@@ -555,6 +555,21 @@ that relying on a flaky map?"_; then _"perfect, keep going"_).
   stack bound and reach 0 at 10. Kept to 6 (a taller building reads as 6) until the stub in §7.
 - The witness still lists both as candidates under Monthly (and `h_20` under Hourly) on runs whose Reference is
   Static, as filed: there the Reference reads them, so they stay ungreyed.
+
+**`i_122` Latent Load Method** (Andy 2026-12-16, _"go ahead with i_122 under Monthly"_): read under every engine
+alike, because the three share the monthly cooling, and S21's design latent reads it whatever the engine. Case 01,
+cooling need `d_129` and TEUI by method:
+
+| Engine  | F280             | OBJECTIVE | ASHRAE 140  |
+| ------- | ---------------- | --------- | ----------- |
+| Static  | 64,587 kWh, 94.7 | the same  | 6,823, 79.5 |
+| Monthly | 64,274, 83.1     | the same  | 6,728, 67.9 |
+| Hourly  | 64,274, 83.3     | the same  | 6,728, 68.1 |
+
+The design latent (63,271 W; latent load factor 233 %) is the same under every engine, and 0 under ASHRAE 140. F280
+and OBJECTIVE differ only where an ERV's LRE is credited at design (case 01's equals F280's). No change: Monthly
+reads it as Static does. Case 13 (ASHRAE 140 in both models, 2026-12-06) has no cooling (`d_117` 0 under every
+method), and its design latent is Unavailable: AIM-2's table stops at 3 storeys (the §7 stub).
 
 **Case 14's S10 window areas** (`d_73`–`d_78o`) and orientations (`e_73`…): traced, the witness's, not the model's.
 Each is set by another field and locked for it, and the engine reads it by design: the area is S11's W × H × quantity
