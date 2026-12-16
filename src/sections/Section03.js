@@ -332,7 +332,7 @@ window.TEUI.SectionModules.sect03 = (function () {
           label: "Capacitance Factor %",
           value: "50",
           min: 0,
-          max: 100,
+          max: 50, // the credit stops at 50 % (CoolingISO52016.groundCoolingOf; V3's "0-50% max."), Andy 2026-12-16
           step: 5,
           section: "climateCalculations",
           tooltip: true, // Capacitance Factor
