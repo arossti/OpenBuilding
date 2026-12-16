@@ -1,6 +1,6 @@
 {
-  "built_at": "2026-12-13T18:16:16",
-  "abcd_commit": "de602f190",
+  "built_at": "2026-12-16T18:10:43",
+  "abcd_commit": "a03419a01+dirty",
   "source": "ABCD.EARTH artex-osx/docs/mockups (publish_builders.py)",
   "pages": [
     "material-builder.html",
@@ -9,11 +9,11 @@
     "assembly-builder.html"
   ],
   "seed": {
-    "materials.json": "2c2347ee55b8048a",
-    "prices.json": "ca13ff13230ce413",
+    "materials.json": "af31779c66721ca1",
+    "prices.json": "56be60d647eaf640",
     "assemblies.json": "3bb2870ea7d718b4",
     "junctions.json": "4d455451aaf45924",
-    "fill_tiles.json": "7ee08656769a1eb3",
+    "fill_tiles.json": "3442604a410f30d3",
     "openings.json": "b60cc104a6f59c9a"
   }
 }
