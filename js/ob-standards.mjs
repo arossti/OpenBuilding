@@ -30,7 +30,7 @@ export const STANDARDS = [
     name: "HFT",
     met: true,
     app: "assemblies",
-    why: "Huygens–Fuller–Thomson field solve (ABCD-HUYGENS-FULLER-THOMSON §6): the assembly's own heat field on the isotropic vector matrix, members where the drawing places them, the same inputs as NBC and ISO. Always between ISO 6946's two limits — above NBC wherever anything sits in series with a framed layer. This web app cannot run the solver: it carries ABCD's own HFT value for each seed assembly. Use the ABCD app for full HFT live solves."
+    why: "Huygens–Fuller–Thomson: ABCD's own 3-D conduction solver, steady and transient, on the isotropic vector matrix (ABCD-HUYGENS-FULLER-THOMSON). It solves the assembly's own heat field, members where the drawing places them, and reports U, Ψ, the point bridge χ (which a 2-D solver cannot see) and f_Rsi, with energy conserved exactly. It meets ISO 10211 Annex C cases 1–4, the standard's two- and three-dimensional high-precision classification. Always between ISO 6946's two limits. This web app carries ABCD's HFT value for each seed assembly; the ABCD app runs full HFT solves live."
   },
   {
     group: "Opening Builder",
