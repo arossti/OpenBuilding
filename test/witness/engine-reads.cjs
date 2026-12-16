@@ -142,6 +142,10 @@ const inputsOf = (p) =>
     document.querySelectorAll("[data-field-id]").forEach((el) => {
       const id = el.getAttribute("data-field-id");
       if (!id || id.startsWith("ref_") || out[id]) return;
+      // a control its section hides itself (display: none on the control, not on its section: S11's facing on a
+      // roof or floor row, read for walls only) is not shown, so not an input of this run (O4-CROSSROADS §6.3,
+      // cf_85 / cf_87, 2026-12-16)
+      if (el.tagName === "SELECT" && getComputedStyle(el).display === "none") return;
       const value = SM.getValue(id);
       const cell = el.closest("td") || el;
       const greyedBy = (c) => !!c.disabled || c.closest(".disabled-input, .op-greyed, [aria-disabled='true']") !== null;
