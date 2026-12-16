@@ -3,7 +3,8 @@
   "heating-winter-shading": "The monthly ISO 52016-1 heating balance takes S10's WINTER shading (g_73-g_78), not the summer's (h_73-h_78) (O4-140 tranche D, #177). Under the NRC default it serves the cooling's share of each month (f_C = Q_C,nd / (Q_C,nd + Q_H,nd)), so the cooling's latent (d_129) and what follows move where a case's winter and summer shading differ",
   "occupant-sensible": "The ISO 52016-1 monthly balances (the cooling always, the heating under S10's 'ISO 52016-1') take the occupants' SENSIBLE gains only, from S09's new internal.occupants.sensibleAnnual (Excel SCHEDULES D32/D34/D39/D43, Btu/h x 0.29307107: Normal 63.01 of 117.23 W). Their latent was counted as heat and again as F280 Annex B's latent load (O4-140 Q19, Q20, Andy 2026-12-11). The NRC heating gains (i_71) are unchanged",
   "seasonal-lighting": "S09's lighting (h_66) takes its own season (S09-SCHEDULES §4.3, Andy 2026-12-11: lighting by schedule, winter above summer by latitude; S1: annual totals stay). Its heating-season share i_66 is the share of NECB 2020 Schedule G's lit hours that fall in darkness on the days outside S03's cooling season (m_19 days centred on mid June-September), at the location's latitude; i_71 takes it in place of (365 - m_19) / 365 for the lighting alone. The ISO 52016-1 monthly and hourly balances take S09's gains by month (the lighting by the same season). The year's lighting energy, h_66 and h_70, is unchanged. Dwelling units only (C-Residential, F280 Mode Off: NECB Schedule G); other occupancies keep the split by days until their schedule is mapped (S09-SCHEDULES tranche 2)",
-  "e6-reference-own-embodied": "S01 e_6 (Reference lifetime carbon) reads the Reference's own modelled embodied carbon (ref_i_41), as h_6 reads the Target's i_41; it read ref_i_39, the Reference's typology cap, whatever ref_i_41 said. A Reference held to BR18 (Denmark) shows the BR18 limit, 4.8 kgCO2e/m²/yr, and m_6 under BR18 divides by 4.8, not the Excel's 12 (Andy 2026-12-15)."
+  "e6-reference-own-embodied": "S01 e_6 (Reference lifetime carbon) reads the Reference's own modelled embodied carbon (ref_i_41), as h_6 reads the Target's i_41; it read ref_i_39, the Reference's typology cap, whatever ref_i_41 said. A Reference held to BR18 (Denmark) shows the BR18 limit, 4.8 kgCO2e/m²/yr, and m_6 under BR18 divides by 4.8, not the Excel's 12 (Andy 2026-12-15).",
+  "capacitance-ground": "S03 Capacitance (h_21, i_21) sets the share of the ground rows' summer credit the monthly cooling takes (CoolingISO52016.groundCoolingOf, O4-CROSSROADS §4.3, Q4): Static takes none, Capacitance i_21/50 of it, 50 % or more the whole (V3's 'equilibrium reached'); a ground warmer than the setpoint stays a gain, heating untouched. The five case files calibrated with the whole credit under Static (05 Target, 06, 07, 12, 12 F280 both models) are set to Capacitance 50, so their calculated values stay (Andy 2026-12-16: 'yes, rebase it and set the five to Capacitance 50'); h_21 reads Capacitance and S03's Ground Facing CDD h_22 its unfloored value, -1,680, as V3's own Capacitance gave"
  },
  "cases": {
   "01-assembly-obc-sb10.csv": {
@@ -2704,6 +2705,16 @@
     "o4": "102%",
     "ruling": "occupant-sensible"
    },
+   "h_21": {
+    "v3": "Static",
+    "o4": "Capacitance",
+    "ruling": "capacitance-ground"
+   },
+   "h_22": {
+    "v3": "0",
+    "o4": "-1,680",
+    "ruling": "capacitance-ground"
+   },
    "h_27": {
     "v3": "585,827.26",
     "o4": "575,167.60",
@@ -3186,6 +3197,16 @@
     "o4": "100%",
     "ruling": "seasonal-lighting"
    },
+   "h_21": {
+    "v3": "Static",
+    "o4": "Capacitance",
+    "ruling": "capacitance-ground"
+   },
+   "h_22": {
+    "v3": "0",
+    "o4": "-1,680",
+    "ruling": "capacitance-ground"
+   },
    "h_27": {
     "v3": "194,518.20",
     "o4": "189,352.93",
@@ -3657,6 +3678,16 @@
     "v3": "104%",
     "o4": "101%",
     "ruling": "occupant-sensible"
+   },
+   "h_21": {
+    "v3": "Static",
+    "o4": "Capacitance",
+    "ruling": "capacitance-ground"
+   },
+   "h_22": {
+    "v3": "0",
+    "o4": "-1,680",
+    "ruling": "capacitance-ground"
    },
    "h_27": {
     "v3": "358,651.95",
@@ -6260,6 +6291,16 @@
     "o4": "107%",
     "ruling": "seasonal-lighting"
    },
+   "h_21": {
+    "v3": "Static",
+    "o4": "Capacitance",
+    "ruling": "capacitance-ground"
+   },
+   "h_22": {
+    "v3": "0",
+    "o4": "-1,680",
+    "ruling": "capacitance-ground"
+   },
    "h_27": {
     "v3": "11,358.74",
     "o4": "11,175.35",
@@ -6751,6 +6792,16 @@
     "v3": "110%",
     "o4": "107%",
     "ruling": "seasonal-lighting"
+   },
+   "h_21": {
+    "v3": "Static",
+    "o4": "Capacitance",
+    "ruling": "capacitance-ground"
+   },
+   "h_22": {
+    "v3": "0",
+    "o4": "-1,680",
+    "ruling": "capacitance-ground"
    },
    "h_27": {
     "v3": "11,358.74",

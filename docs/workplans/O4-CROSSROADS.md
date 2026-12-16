@@ -24,11 +24,10 @@
 
 ### ▶ START HERE: Phase 3, Static
 
-1. **Q4, capacitance first (§4.3, ❓ §7).** The prototype is local only: branch `O4-capacitance-ground`, commit
-   `ed84ca7` (`CoolingISO52016.groundCoolingOf`: Static takes none of the ground rows' summer credit, Capacitance
-   i_21 / 50 of it). It moves the five Static case files (05, 06, 07, 12 and 12 F280) away from their bills, because
-   they were calibrated with the whole credit in; Q4 asks to set them to Capacitance 50 so their numbers stay.
-   Rebase `ed84ca7` on `main`; with Andy's ruling, finish it as its own PR (parity fixture change, saying why).
+1. **Q4, capacitance: ruled and built** (Andy 2026-12-16, #289, §4.3). `CoolingISO52016.groundCoolingOf`: Static
+   takes none of the ground rows' summer credit, Capacitance i_21 / 50 of it. The five Static case files (05's
+   Target, 06, 07, 12 and 12 F280) are set to Capacitance 50, so none of their calculated values moves; parity
+   records `h_21` and `h_22` under the ruling `capacitance-ground`.
 2. **Static's inputs that move nothing** (§6.2's "Read by no run", 43 inputs): read each one's code path, then Andy
    rules rewire, grey or remove, one at a time. A sensitivity run gives candidates, never a grey by itself.
 3. **The Actual column** (§4.1, §4.4): what S01 reads of S04 under each engine.
@@ -73,7 +72,7 @@ Static (§7, Answered).
 
 ### Where to pick up next (cold-start one-liner)
 
-Phase 3 (§6, §4.3): Static, capacitance first (Q4, the prototype `ed84ca7`), then its unread inputs one ruling at a time.
+Phase 3 (§6, §4.3): Static. Capacitance (Q4) is done (#289); next, its unread inputs, one ruling at a time.
 
 ---
 
@@ -117,7 +116,7 @@ from O4 (§4.3).
 | S13 `i_122` latent              | free today (F280 is #134's default)                   | free today           | its own (to rule with Phase 5)                                                                             |
 | S03 `l_23` thermostat           | greyed                                                | greyed               | read                                                                                                       |
 | S10 `d_80b` venting (#265)      | greyed                                                | greyed               | read                                                                                                       |
-| S03 `h_21` / `i_21` capacitance | rewired (§4.3, Q4)                                    | to rule              | greyed: the hourly year carries its own mass                                                               |
+| S03 `h_21` / `i_21` capacitance | rewired (§4.3, Q4, #289)                              | to rule              | greyed: the hourly year carries its own mass                                                               |
 
 Phase 1 (built) fixes `d_80` and `f280_mode`; the thermostat greys by `d_80`, as it did. Phase 2 greys the rest, each
 engine's unread inputs by the engine's own predicate (the reachability script in §4.2, run once per engine).
@@ -192,7 +191,7 @@ Andy, 2026-12-14: _"Other input fields that are simply duds and that work in O3 
 - **The credit is still there.** For case 01 in July it is 3,697 kWh of 16,220 kWh of total losses, used at a utilisation of 0.49, which is more than V3's whole-year −3,335 kWh. Only the knob is dead.
 - Andy, 2026-12-14: _"we still don't have any other way of easily and quickly moderating cooling loads for ground coupled elements, so I still want to lean on Capacitance to help with that."_
 
-**The prototype** (`ed84ca7`, local):
+**The rule** (Andy 2026-12-16, #289; the prototype was `ed84ca7`):
 
 - `CoolingISO52016.groundCoolingOf` sets Static to take none of the ground rows' summer credit.
 - Capacitance takes i_21 / 50 of it; 50 % or more takes the whole credit, which is equilibrium.
@@ -209,7 +208,7 @@ Measured:
 | 07 (Static)                       | 104.6        | 105.5          | 114.4 (Capacitance 25 %: 109.5)        |
 | 12, both files (Static)           | 57.8         | 62.1           | 65.3                                   |
 
-The Static cases were calibrated with the whole ground credit in, because their Static did nothing after #134. Rewiring alone moves them away from their bills (§7 Q4).
+The Static cases were calibrated with the whole ground credit in, because their Static did nothing after #134. Rewiring alone moves them away from their bills (§7 Q4). Ruled 2026-12-16 (_"yes, rebase it and set the five to Capacitance 50"_): the five files' `h_21` reads Capacitance (05's Reference already did), `i_21` stays 50, and every calculated value in both models is as on `main`. Only S03's Ground Facing CDD `h_22` shows the change: −1,680 in place of 0, unfloored as V3's own Capacitance gave it. The 140 kit's cases are all Capacitance 50, so they do not move.
 
 ### 4.4 S04, Actual
 
@@ -251,7 +250,7 @@ So the F280 latent load that O4 counts as energy was not physically spent. Its s
 | 0     | Andy rules the engines                                                                                                                            | done 2026-12-15                |
 | 1     | The Engine menu, fixing S10's method and F280 Mode, with no engine change (§5)                                                                    | built, `O4-engine`             |
 | 2     | Grey each engine's unread inputs, from the reachability script run per engine, kept as a witness                                                  | run 2026-12-15: no grey (§6.2) |
-| 3     | Static: rewire the duds (§4.2), capacitance first (§4.3, Q4). The side-by-side check against #134 (Q6) and reading the Actual column (§4.1)       | NEXT (Q6 done: #266)           |
+| 3     | Static: rewire the duds (§4.2), capacitance first (§4.3, Q4). The side-by-side check against #134 (Q6) and reading the Actual column (§4.1)       | NEXT (Q6 #266, Q4 #289 done)   |
 | 4     | Monthly: what it reads of S03, S10 and S13, ruled input by input                                                                                  |                                |
 | 5     | Hourly's own: cooling and latent hour by hour (V9 when Kieran answers), and the thermostat, venting (#265) and mass with no other engine's inputs |                                |
 
@@ -272,7 +271,7 @@ S01 value moves. An input that moves nothing under an engine is greyed under it,
 with the reason on the cell (as `l_23` is: `Section03.js` `updateThermostatUI`).
 
 - Expect, from §4.2 and §3: Static leaves `l_23` and `d_80b` unread. Monthly and Hourly leave F280 Mode's inputs and
-  the NRC / PH utilisation unread, and S03's capacitance (§4.3) until Q4 is ruled.
+  the NRC / PH utilisation unread. S03's capacitance (§4.3) is read since Q4 (#289).
 - The 140 kit's cases (`../ASHRAE140-private`, private, never committed) need the test climates:
   `src/core/ClimateTestSites.js`, `climate/stations/a140-*` and its `<script>` line in `objectivepro.html`, on main
   since 2026-12-15 (O4-140 Q13, superseded).
@@ -344,8 +343,6 @@ estimate, July–December mirrored, construction months included. Case 01 stays 
 
 ### Still open
 
-- ❓ **Q4.** Should capacitance be rewired as the prototype does (§4.3), and the five Static case files set to
-  Capacitance 50 so their numbers stay? Recommend yes.
 - ❓ **Q5.** Should Attawapiskat's CDD read 0 instead of 666? Recommend yes, and in the climate data, for every station
   with no cooling season.
 
@@ -377,6 +374,9 @@ estimate, July–December mirrored, construction months included. Case 01 stays 
   - Not started.
 
 ### Answered
+
+- 2026-12-16 (was Q4): capacitance rewired as the prototype did, and the five Static case files set to
+  Capacitance 50 (_"yes, rebase it and set the five to Capacitance 50"_; §4.3, #289).
 
 - 2026-12-15 (was Q6): the side-by-side check defaults to #134's build, andy-rnd served locally (#266, merged).
 
