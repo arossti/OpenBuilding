@@ -95,8 +95,11 @@
           link.href = "#";
           link.className = "list-group-item list-group-item-action d-flex justify-content-between align-items-center";
           if (project.reviewOf) link.classList.add("ps-5", "py-1", "small");
+          // Each row leads with its case number, as the case files and the notes name them (Andy 2026-12-16: "we
+          // should number the Case Studies in the File/Load Sample menu"); a review row carries its house's
+          const caseNo = project.reviewOf ? `${project.reviewOf} F280` : project.id;
           link.innerHTML =
-            `<span>${project.reviewOf ? "&#8627; " : ""}${project.name}</span>` +
+            `<span><span class="op-case-no">${caseNo}</span>${project.reviewOf ? "&#8627; " : ""}${project.name}</span>` +
             `<small class="text-muted">${project.location}</small>`;
           link.addEventListener("click", e => {
             e.preventDefault();
