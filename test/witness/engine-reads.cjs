@@ -34,6 +34,8 @@
 //   CANDIDATE       unread under this engine, read under another on the same case, not greyed (--strict fails)
 //   GREYED, READ    greyed, yet it moves something (fails: a wrong grey)
 //   MOVES THE REFERENCE   a Target input moved a Reference output (fails: Reference and Target are independent)
+//   MOVES THE TARGET      an S04 bill moved a Target output (fails: the bills are S01's Actual column; propane
+//                         and wood by a ruling)
 //   NOT BACK        putting it back did not return the outputs (fails; the run reopens the case and goes on)
 //   READ BY NO RUN  a dud for Phase 3, or idle in these cases (a fuel they do not burn): read, not graded
 // Writes <out>/engine-reads.json and .md.
@@ -86,6 +88,15 @@ const F280 = [
 const REFERENCE = ["ref_j_32", "ref_k_32", "ref_d_127", "ref_d_129", "ref_d_117"];
 const OUTPUTS = [...S01, ...TARGET, ...F280, ...REFERENCE];
 const isRef = (k) => REFERENCE.includes(k) || (S01.includes(k) && k.startsWith("e_"));
+// S04's bills (Andy 2026-12-14: "04 is primarily ACTUAL where we put utility bills … It should only affect S01's
+// ACTUAL column"). A bill that moves a Target output (S01's h_, the Target's energy, emissions, costs, F280) is a
+// fault, but for propane and wood, which the workbook puts in the Target as well (h_29 = D29, h_31 = D31; Andy
+// 2026-12-14: "intentional").
+const BILLS = new Set(["d_27", "d_28", "d_29", "d_30", "d_31"]);
+const BILLS_IN_TARGET = { d_29: "propane in the Target (2026-12-14)", d_31: "wood in the Target (2026-12-14)" };
+// g_32 is S04's Actual emissions subtotal (the bills'), watched with the Target's k_32.
+const isTarget = (k) =>
+  (TARGET.includes(k) && k !== "g_32") || F280.includes(k) || (S01.includes(k) && k.startsWith("h_"));
 const SKIP = new Set(["d_80", "f280_mode", "engine", "d_19"]);
 // Not back by a ruling: an edit that changes another input on purpose, and the check that it did
 const RULED_NOT_BACK = {
@@ -447,6 +458,21 @@ async function runChunk(b, run, ids, inputs, log) {
     );
   const greyedRead = faults((r) => r.greyed && isRead(r));
   const movesReference = faults((r) => r.moved.some(isRef));
+  const billMoves = (id, r) => BILLS.has(id) && r.moved.some(isTarget);
+  const movesTarget = Object.fromEntries(
+    plans.map((pl, i) => [
+      pl.run.name,
+      Object.keys(results[i])
+        .filter((id) => billMoves(id, results[i][id]) && !BILLS_IN_TARGET[id])
+        .map((id) => `${id} → ${results[i][id].moved.filter(isTarget).join(" ")}`)
+    ])
+  );
+  const movesTargetRuled = Object.fromEntries(
+    plans.map((pl, i) => [
+      pl.run.name,
+      Object.keys(results[i]).filter((id) => billMoves(id, results[i][id]) && BILLS_IN_TARGET[id])
+    ])
+  );
   const notBack = faults((r) => r.notBack && !r.ruled);
   const notBackRuled = faults((r) => r.notBack && r.ruled);
   const pageErrors = faults((r) => r.pageErrors);
@@ -467,6 +493,8 @@ async function runChunk(b, run, ids, inputs, log) {
         byCase,
         greyedRead,
         movesReference,
+        movesTarget,
+        movesTargetRuled,
         notBack,
         notBackRuled,
         pageErrors,
@@ -519,6 +547,10 @@ async function runChunk(b, run, ids, inputs, log) {
     ``,
     `**Moves the Reference:** ${list(movesReference)}`,
     ``,
+    `**A bill moves the Target:** ${list(movesTarget)}`,
+    ``,
+    `**A bill moves the Target, by a ruling:** ${list(movesTargetRuled)}`,
+    ``,
     `**Not back:** ${list(notBack)}`,
     ``,
     `**Not back, by a ruling:** ${list(notBackRuled)}`,
@@ -541,12 +573,14 @@ async function runChunk(b, run, ids, inputs, log) {
   for (const [what, o] of [
     ["greyed, read", greyedRead],
     ["moves the Reference", movesReference],
+    ["a bill moves the Target", movesTarget],
     ["not back", notBack]
   ]) {
     fails += count(o);
     console.log(`${count(o) ? "FAIL" : "PASS"}  ${what}: ${list(o)}`);
   }
   if (count(notBackRuled)) console.log(`RULED not back: ${list(notBackRuled)}`);
+  if (count(movesTargetRuled)) console.log(`RULED a bill moves the Target: ${list(movesTargetRuled)}`);
   for (const file of cases) {
     for (const [m, ids] of Object.entries(byCase[file].toGrey)) {
       if (STRICT) fails += ids.length;
