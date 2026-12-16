@@ -812,7 +812,7 @@
     g_110: {
       cell: "G110",
       title: "n-Factor Description",
-      message: "Naturalizes air leakage from pressure test results",
+      message: "Naturalizes air leakage from pressure test results_x000a__x000a_LBL's N-factor (M. H. Sherman, Energy and Buildings 10, 1986): a climate zone's base ratio, corrected for storeys (1 to 3) and shielding. Beyond 3 storeys the values are the TEUI workbook's extrapolation, not Sherman's: a taller building's infiltration turns on its stack effect, from its height, shafts and separations",
     },
     j_110: {
       cell: "J110",
