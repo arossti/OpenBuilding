@@ -44,9 +44,8 @@ two 140 sites, processed files only, never ASHRAE's weather files or the standar
 Unavailable sentinel). (4) Not started: the cooling and heating set points in `CoolingNodes` still default quietly
 (`parseNum(…, 22)`, `parseNum(…, 24)`): refuse by name instead.
 
-**Held local, never committed** (laptop): `src/core/ClimateTestSites.js`, `climate/stations/a140-*`, and the two lines
-in `objectivepro.html` that load the first (after the WindowShading / WindowAngle script lines). Never `git commit -a`
-or `git add -A src`; stash `objectivepro.html` around a branch switch.
+**On main since 2026-12-15** (item 3 above, O4-140 Q13 superseded): `src/core/ClimateTestSites.js`,
+`climate/stations/a140-*`, and the `objectivepro.html` line that loads the first. Their future degree days are `null`.
 
 **Gates** for any change to `src/`: `parity.cjs` ALL MATCH; the node witnesses (`hourly-balance`, `frame-term`,
 `window-shading`, `window-angle` on #259, `stated-mass`, `garage-facing`, `solar-iso52010`, and `iso52016-hourly.cjs`
@@ -258,7 +257,7 @@ cases; 3c = PHPP and the table.
   - The CWEC EPWs and the NASA POWER cache: `~/Documents/OpenBuilding/climate-data/`.
   - The private 140 kit: `~/Documents/OpenBuilding/ASHRAE140-private/` (its README has the run recipe).
   - The local server for the witnesses: `python3 schema/scripts/nocache-serve.py 8831`.
-- **Held local, never committed (O4-140 Q13):** `climate/stations/a140-*` (now with `.sol`),
+- **Held local, never committed (O4-140 Q13; on main since 2026-12-15):** `climate/stations/a140-*` (now with `.sol`),
   `src/core/ClimateTestSites.js`, and the `objectivepro.html` line that loads it. Never `git add -A`; stage by path.
 - **NEXT:** Phase 2, `HourlyBalance.js` in node: first read the workbook's hourly sheets (`Method_calculation`,
   `Input_t`, `Output_t`) and `AdaptW`, and write down the node structure before coding.
