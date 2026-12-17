@@ -283,7 +283,18 @@
    * the extra conductance, H_ve_bypass - H_ve, takes heat from the air node, at most what the whole of it would at
    * the temperature the air then has, and no more than brings the room to the set point (a unit that modulates). At
    * the cap the hour's temperatures are those of the same hour solved on H_ve_bypass. Before venting and cooling.
-   * Returns per hour through onHour(i, { theta, air, mrt, op, heat, vent, cool, bypass }) (W, all >= 0).
+   * opts.boost (O5-V9, S13's summer boost): the hour carries H_ve_boost, the conductance of the boost's extra flow
+   * (no recovery) where the hour qualifies, else 0 (HourlyBalance.build: outdoor air cooler than the set point and
+   * drier than indoors). With the room above the cooling set point and the outdoor air below it, the extra flow
+   * takes heat from the air node as the bypass does, after it: the bypass at its whole flow, the boost what is still
+   * wanted, the two together capped at what both flows take at the air temperature they leave behind (the hour
+   * solved on H_ve_bypass + H_ve_boost) and at what brings the room to the set point.
+   * opts.recovery === false (O5-V9, the cooling year's run with no recovery): with the room above the cooling set
+   * point and the outdoor air NOT below it, the heat recovery is off too: the hour is solved on H_ve_bypass, exactly,
+   * uncapped (no unit modulates; outdoor air warmer than the room air brings heat in). With opts.bypass, the
+   * recovery is then off in every hour the room is above the set point.
+   * Returns per hour through onHour(i, { theta, air, mrt, op, heat, vent, cool, bypass, boost, unrecovered }) (W;
+   * all >= 0 but unrecovered, the heat the unrecovered flow brought in, negative where it took some out).
    */
   function runIdeal(m, hours, opts = {}, onHour) {
     const z = m.zone;
@@ -322,22 +333,47 @@
       let vent = 0;
       let cool = 0;
       let bypass = 0;
+      let boost = 0;
+      let unrecovered = 0;
       const s0 = sensed(theta, t0);
       if (opts.heating !== false && s0 < h.theta_H_set) {
         heat = (h.theta_H_set - s0) / f.sH;
         for (let j = 0; j < m.n; j++) theta[j] += heat * f.xH[j];
       } else {
         let op = s0;
-        if (opts.bypass && op > h.theta_C_set + 1e-9 && h.theta_e < h.theta_C_set) {
-          const dH = h.H_ve_bypass - h.H_ve;
-          if (!(dH >= 0)) throw new Error("HourlyISO52016: bypass needs each hour's H_ve_bypass, at least its H_ve");
+        const above = op > h.theta_C_set + 1e-9;
+        const extra = (name) => {
+          const d = name === "bypass" ? h.H_ve_bypass - h.H_ve : h.H_ve_boost;
+          if (!(d >= 0)) {
+            throw new Error(
+              name === "bypass"
+                ? "HourlyISO52016: bypass needs each hour's H_ve_bypass, at least its H_ve"
+                : "HourlyISO52016: boost needs each hour's H_ve_boost, 0 or more"
+            );
+          }
+          return d;
+        };
+        if (above && (opts.bypass || opts.boost) && h.theta_e < h.theta_C_set) {
+          const dB = opts.bypass ? extra("bypass") : 0;
+          const dF = opts.boost ? extra("boost") : 0;
+          const dH = dB + dF;
           // the whole extra flow's heat, at the air temperature it leaves behind: q = dH (air - q xV[0] - theta_e)
           const most = (dH * (theta[0] - h.theta_e)) / (1 + dH * f.xV[0]);
           if (most > 0) {
-            bypass = Math.min(most, (op - h.theta_C_set) / f.sV);
-            for (let j = 0; j < m.n; j++) theta[j] -= bypass * f.xV[j];
+            const q = Math.min(most, (op - h.theta_C_set) / f.sV);
+            // the bypass first, its whole flow at the air temperature the hour ends with; the boost the rest
+            bypass = dF > 0 ? Math.min(q, dB * (theta[0] - q * f.xV[0] - h.theta_e)) : q;
+            boost = q - bypass;
+            for (let j = 0; j < m.n; j++) theta[j] -= q * f.xV[j];
             op = sensed(theta, temps(m, theta));
           }
+        } else if (above && opts.recovery === false && !(h.theta_e < h.theta_C_set)) {
+          // no recovery in a hot hour: the whole ventilation flow, exactly (the hour as solved on H_ve_bypass)
+          const dB = extra("bypass");
+          const q = (dB * (theta[0] - h.theta_e)) / (1 + dB * f.xV[0]);
+          unrecovered = -q;
+          for (let j = 0; j < m.n; j++) theta[j] -= q * f.xV[j];
+          op = sensed(theta, temps(m, theta));
         }
         if (opts.venting && op > h.theta_V && h.theta_e < h.theta_V) {
           vent = (op - h.theta_V) / f.sV;
@@ -350,7 +386,7 @@
         }
       }
       old = theta;
-      if (onHour) onHour(i, { theta, ...temps(m, theta), heat, vent, cool, bypass });
+      if (onHour) onHour(i, { theta, ...temps(m, theta), heat, vent, cool, bypass, boost, unrecovered });
     });
   }
 
