@@ -10,19 +10,21 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-17 (session 2: the ruling, and T1 built)
+### Status as of 2026-12-17 (T2 built)
 
 - **Branch / PR**: `O5-SANKEY-engines`, from `main` `e8cdb4c` (V9, #322, merged and live); draft PR #323.
-- **Ruled** (§2): the engine's figures live in the ROWS, and the Sankey only reads them. The scale-in-the-Sankey
-  option of session 1 is withdrawn.
+- **Ruled** (§2): the engine's figures live in the ROWS, and the Sankey only reads them. §4.2's list of cells and
+  readers was put to Andy, confirmed in the code, and ruled: _"Yes to all four, pls build T2"_.
 - **T1 done** (§5): `src/core/SankeyLinks.js` is the table; `Section16.js` and `Section16C.js` draw what it
-  returns, read through the graph by graph id. No value moved: `test/witness/sankey-links.cjs` holds every node and
-  link of the 14 cases (three engines, both models; heating, cooling, emissions) to the record made on `main`.
-- **Next = T2**, a calculation change, so it starts with Andy: §4.2's list of the cells that move and of everything
-  that reads them, **now confirmed in the code** (2026-12-17, the session after T1), put to him before a line is written (_"Calculation
-  changes need his understanding first"_). With it: S04's PER factor `l_35`; S18's costs and S10's PHPP line, which
-  the graph alone had not shown; and the engine's gain that has no row (the sun on the opaque envelope less the
-  sky), for which §4.2 proposes one new S10 row.
+  returns, read through the graph by graph id.
+- **T2 done** (§5, "T2, as built"): under Monthly and Hourly S09–S13's heating rows are the engine's own
+  (`window.TEUI.HeatingRows`, the node `heating.rows`); S10 has a new row G.6 (`i_82b`), the sun on the opaque
+  envelope less the sky; the heating Sankey draws the hot water system's losses (Static's missing link) and G.6.
+  `test/witness/heating-rows.cjs` holds the rows to the engine and the diagram closed.
+- **T3**: the records are in (this plan's results, schema.md §0 and, in §10, the Builders' solar keys the desktop
+  found missing from its `ob-builder-apply` lines; CLAUDE.md). **Next**: "❓ Merge #323" to Andy; on the merge, a
+  note to the desktop that the table and the rows are in.
+- **Not this arc** (Andy 2026-12-17, §2): no method for PHPP's PER; `l_35` stays as it is.
 
 ### What it is, and is not
 
@@ -63,6 +65,17 @@ Also his, the same day, for whoever touches the drawing: _"previous agents (12+m
 vs object values in D3 and the graph was a mess everytime they used the wrong value"_. d3-sankey turns a link's node
 indices into node objects while it lays a diagram out, so data that has been drawn must never be built on again
 (`SankeyLinks.build` makes every node and link new on each call; `render` draws a copy).
+
+**The cell list, the new row, the PHPP line, and PER (Andy 2026-12-17, to §4.2's four questions):** _"Yes to all
+four, pls build T2, but really PHPP's PER is something we need not concern ourselves with too much. The Sankey need
+not read it. We had a field for it as a user convenience only, but I don't want to create a whole method for it,
+since we (OB) don't really feel it is very scientific, it does not reflect the ACTUAL emissions factors we properly
+integrate for Ontario from ISESO and TAF data which is more accurate and current. SO let's not tie ourselves in knots
+to represent it in our Sankey which should concern itself with values we already read and new ones as a function of
+the new engines (ie. Opaque gains, which we never added to our static model because we already knew they were kindof
+trivial in a heating-dominated climate, which you see also now)."_ So: T2 on §4.2's cells; one new S10 row for the
+opaque sun less the sky, the engines' alone (Static never held it, on purpose); S10's PHPP line follows the rows;
+and no PER arc: `l_35` keeps its wiring, and moves with `i_104` under Monthly and Hourly on a PH model.
 
 Standing: Target and Reference independent; no quiet fallbacks (an engine that cannot run reads Unavailable, never
 Static's figures in its place); a change that moves a calculated value is named by section, row and id first.
@@ -206,8 +219,9 @@ S01, the emissions, the costs).
   factor: for a heat pump, the electricity it draws for heating, which is O5's `d_114`, never the envelope's loss.
   Its electricity factors are also per climate station (household, hot water, heating, cooling, dehumidification),
   where the node holds one set for the country (1.5, 1.2, 1.15). T2 as designed leaves the wiring, so `l_35`
-  moves with `i_104` under Monthly and Hourly on a PH model (case 03, Monthly: 1.57 today). Feeding it `d_114`,
-  and the factors by station, move Static too: their own arc, after this one.
+  moves with `i_104` under Monthly and Hourly on a PH model (case 03, Monthly: 1.57 today). Feeding it `d_114`, and the
+  factors by station, would move Static too, and are not to be built: PER is a convenience field (Andy's
+  ruling, §2).
 - `EnergyNodes.js` says of `m_128`: "S14's loss rows (TEL) stay the degree-day figures; TED is no longer TEL less
   i_80 under this method" (O4-140 tranche D, 2026-12-11). The ruling of §2 replaces that; T2 rewrites the comment.
 
@@ -236,7 +250,7 @@ inside its losses. Netting it into the opaque loss rows instead does not balance
 | --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---- |
 | T0  | This workplan and the measurement                                                                                                                                          | —                                                                                                                                                                                                                                                              | ✅   |
 | T1  | **The link table** (W2): `SankeyLinks.js`; both Sankeys built from it, by graph id; the emissions view's links in it too. No value moves.                                  | New `sankey-links.cjs`: on the 14 cases, three engines, both models, heating, cooling and emissions views, every node and link equals `main`'s, name for name and value for value.                                                                             | ✅   |
-| T2  | **The heating rows follow the engine** (§2, §4): Monthly's rows the engine's own, Hourly's the Monthly rows scaled to the hourly year; `i_82`; Static's missing gain link. | First §4.2 to Andy. Then: the heating Sankey closes on all 84 runs; Static's cells unmoved; `parity.cjs` ALL MATCH; the cells that differ from `main` are §4's and §4.2's, no other; the bill ratios before and after; `sankey-links` re-recorded, saying why. |      |
+| T2  | **The heating rows follow the engine** (§2, §4): Monthly's rows the engine's own, Hourly's the Monthly rows scaled to the hourly year; `i_82`; Static's missing gain link. | First §4.2 to Andy. Then: the heating Sankey closes on all 84 runs; Static's cells unmoved; `parity.cjs` ALL MATCH; the cells that differ from `main` are §4's and §4.2's, no other; the bill ratios before and after; `sankey-links` re-recorded, saying why. | ✅   |
 | T3  | **Records**: this plan's results, schema.md, a note to the desktop that the table is in.                                                                                   | Then "❓ Merge" to Andy.                                                                                                                                                                                                                                       |      |
 
 ### T1, as built (2026-12-17)
@@ -261,6 +275,65 @@ inside its losses. Netting it into the opaque loss rows instead does not balance
   Scope 2 link dwarfs the energy links (case 02: 876 kg drawn as 876,080 against a TED of about 16,500): `main`
   does the same; not T1's to change, raised with Andy.
 
+### T2, as built (2026-12-17)
+
+- **The engine gives its year row by row.** `CoolingISO52016.heatingMonths` keeps each month's Q_H,ht and Q_H,gn
+  term by term (each element's own conduction, the thermal bridges' % on all of it, the ventilation after and
+  before recovery, the leakage; the internal gains, the sun through each glazing row, the sun on each opaque face,
+  the sky), and `heatingRows` sums them over the months counted. `heatingYear` counts the months with a need, the
+  months its `losses` and `gains` count, so the rows sum to them. The internal gains are split by S09's kinds
+  (`internalKindsMonths`, CoolingNodes.js: the occupants' sensible share, the lighting by its season), and the
+  split is checked against the internal gains before it is returned.
+- **Monthly**: the rows are those figures. **Hourly**: the hourly year gives totals, not rows, so the monthly
+  balance of the same building gives the split, **over the months the hourly year needs heat** (its own season:
+  5 months on case 03, where Monthly counts 12), and each group is scaled to the hourly total: the losses to the
+  hourly losses, the internal gains to the hourly internal gains, the sun through the glass to the hourly sun
+  (`hourlyRows`). V9's ruling 3 for cooling, with the months the hourly year's own: a refinement made while
+  building, since a building whose monthly year needs no heat and whose hourly year does would otherwise have had
+  no rows to scale and been refused. Where a group's split is 0 and the hourly total is not, the rows read
+  Unavailable, the cause named in the console. **Static**: every row keeps its formula.
+- **One node carries them to the rows**: `heating.rows` (null under Static; the rows; or `{ unavailable }`), read
+  through `window.TEUI.HeatingRows`. It accepts an Unavailable year and never returns the text itself: the engine
+  makes a node Unavailable when any input is, and a Static row must not go Unavailable because a year it does not
+  read cannot run.
+- **The cells** (each node takes the engine's figure first, else its Static formula): S11 `i_85`–`i_95` and the
+  rows after them, `i_97`; S12 `h_101`, `i_101`, `h_102`, `i_102`, `i_103`; S13 `d_121` (`h_121` and `m_121`
+  follow by the same efficiency the engine takes); S09 `i_64`–`i_69`, `i_71`; S10 `i_73`–`i_78` and after. Their
+  sums (`i_98`, `i_104`, `i_107`, `i_70`, `i_79`, `e_80`, TEL `d_131`, TELI `h_131`, `m_131`), S10's PHPP line and
+  `i_82` follow through the graph, unchanged.
+- **S10's new row G.6** (`i_82b`, `radiantGains.opaque.heatingGain`): the sun on the opaque envelope less the
+  sky, the Monthly engine's; in `e_80`; 0 and greyed under Static (never in the degree-day method, on purpose) and
+  under Hourly (inside the hourly losses). Its tooltip says so.
+- **The Sankey table**: Static's missing link was the hot water system's losses to the room (S09 `i_69`, in `i_71`
+  and so in `e_80`, never drawn): `DHWLossGains`, exact on every case. G.6 is drawn as a gain where above zero and
+  as a loss where below (`OpaqueSunGains`, `BuildingToOpaqueSky`); their nodes are `optional`, in the diagram only
+  where a drawn link names them.
+- `EnergyNodes.js`'s comment that TEL stays the degree-day figure under ISO is rewritten; `l_35` is untouched.
+
+**T2's checks** (14 case studies × Target and Reference × Static, Monthly, Hourly = 84 runs; WebKit):
+
+- **`node test/witness/heating-rows.cjs`** (new): `ALL PASS: 84 runs`. On each: the loss rows (`i_98` + `i_97` +
+  `i_103` + `m_121`) are the engine's losses; `e_80` is the engine's gains and S09 + S10 + G.6 are `e_80`; `i_82`
+  is the gains less the usable, never below zero; S12's two rows are S11's; `i_104` is TEL; S09's kinds are
+  `i_71`; `d_121` less `h_121` is `m_121`; **the heating Sankey's in equals its out, a gap of 0.0 % on every run**
+  (§3 measured −1 % to +105 %); no cell reads a non-number. No hourly year carried its utilisation.
+- **Every cell against `main`** (`e8cdb4c`, every graph node's value, each run): under **Static no cell differs**.
+  Under Monthly and Hourly 170 ids differ, the same 170: S09's gains and their %, S10's rows, their %, `e_80`,
+  `i_82` and the PHPP line, S11's rows, their % and sums, S12's five cells and their %, S13's `d_121`, `h_121`,
+  `m_121`, TEL, TELI and its ratio to TEDI, and `l_35` with the three cells it gives, on the PH models only (cases
+  03 and 12; case 03 Target, Monthly: 1.57 → 1.64, §4.2). `spaceHeating.primaryFuelConsumption` moves with `i_104`
+  too; nothing reads it. **No TED, TEDI, TEUI, cooling or emissions cell moves**, so each case's model ÷ bills is
+  what it was.
+- Figures, Target (kWh): case 02 Monthly TEL 19,473 → 23,471, gains 11,437 → 29,094, G.6 736; Hourly TEL 20,622,
+  gains 18,036. Case 03 Monthly TEL 8,122 → 9,446, gains 7,470 → 31,753, G.6 26. Case 05 Monthly TEL 247,188 →
+  337,542, G.6 6,458. Case 13 Hourly TEL 402,078 → 522,139.
+- `node test/witness/parity.cjs`: `ALL MATCH` (V3's answers are Static's). `csv-round-trip`, `engine-menu`,
+  `version`, `cooling-readers`: `ALL PASS`; `display-format`: no change by a round trip, no errors.
+- **`sankey-links` re-recorded**, as the plan said it would be: under every engine the heating view gains one node
+  and one link (the hot water system's losses); under Monthly and Hourly its links carry the engine's rows, and
+  Monthly's G.6 is drawn. Before recording, the old record was run against the new code: no cooling view and no
+  emissions link differed, and under Static the heating view differed by that node and link alone.
+
 ## 6. Later, not this arc
 
 - **The cooling Sankey's removal ribbons never draw** (asked by Andy 2026-12-17). Its table has, from the workbook's
@@ -279,3 +352,4 @@ inside its losses. Netting it into the opaque loss rows instead does not balance
 | 2026-12-17 | T0: the measurement, the design, question                                                               |
 | 2026-12-17 | The ruling (the rows follow the engine); T1 built: the link table and its witness; §4.2                 |
 | 2026-12-17 | §4.2 confirmed in the code: S18's costs, the PHPP line, S12's and S13's own cells; the gain with no row |
+| 2026-12-17 | Andy's four answers (§2); T2 built: the rows follow the engine, G.6, the hot water link; its checks     |

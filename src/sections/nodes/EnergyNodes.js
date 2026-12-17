@@ -169,7 +169,10 @@
     // Under S10's "ISO 52016-1" (d_80; O4-140 tranche D, a selectable method; the NRC default stays, being
     // calibrated to real utility bills, Q18 2026-12-11): the monthly ISO 52016-1 heating need, summed
     // (heating.iso52016, CoolingNodes.js). Each month's need is already >= 0, so the balance and TED agree.
-    // S14's loss rows (TEL) stay the degree-day figures; TED is no longer TEL less i_80 under this method.
+    // S09-S13's heating rows, and so S14's TEL, are the engine's own under these methods (O5-SANKEY T2, Andy
+    // 2026-12-17: "heating rows follow the engine"; window.TEUI.HeatingRows, CoolingNodes.js): they sum to the
+    // balance's losses and gains, and TED is those losses less the usable gains, as under Static. This node still
+    // takes the balance's own TED, never the rows' difference.
     {
       id: "energy.ted.balance",
       legacyId: "m_128",

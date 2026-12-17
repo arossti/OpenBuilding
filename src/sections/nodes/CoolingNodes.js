@@ -86,6 +86,76 @@
     unavailable: (inputs) =>
       inputs["radiantGains.utilizationMethod"] === HOURLY_METHOD && inputs["cooling.hourly"] === "Unavailable"
   };
+  // The heating rows the page reads (O5-SANKEY T2, Andy 2026-12-17: "heating rows follow the engine"). Under the
+  // Monthly engine the monthly balance's own losses and gains row by row (CoolingISO52016.heatingRows); under the
+  // Hourly engine those rows scaled to the hourly year (hourlyRows, below); under Static nothing, and each row
+  // keeps its degree-day formula. They reach the rows through ONE node, "heating.rows" (below), which is never
+  // the text "Unavailable": the engine makes a node Unavailable when any of its inputs is, and a Static row must
+  // not go Unavailable because a year it does not read cannot run. A node that reads through it lists DEPS.
+  //   of(inputs)          undefined (Static) | "Unavailable" (the year cannot run, or is still loading) | the rows
+  //   read(inputs, pick)  the same, with pick(rows) as a number (a row the engine does not hold is 0)
+  window.TEUI.HeatingRows = {
+    DEPS: ["heating.rows"],
+    of(inputs) {
+      const rows = inputs["heating.rows"];
+      if (rows == null) return undefined;
+      return rows.unavailable ? "Unavailable" : rows;
+    },
+    read(inputs, pick) {
+      const rows = this.of(inputs);
+      if (rows === undefined || rows === "Unavailable") return rows;
+      const v = pick(rows);
+      return typeof v === "number" && Number.isFinite(v) ? v : 0;
+    }
+  };
+  // The Hourly engine's rows (ruling 3 of O5-V9, taken to heating): the hourly year gives totals, not rows, so the
+  // monthly balance of the same building gives the split, over the months the HOURLY year needs heat (its own
+  // heating season, often shorter than the monthly balance's), and each group is scaled to the hourly total: the
+  // losses to the hourly losses; the internal gains to the hourly internal gains and the sun through the glass to
+  // the hourly sun. The sun on the opaque faces and the sky are inside the hourly losses (its walls carry them),
+  // so that row is 0. Where the monthly split of a group is 0 and the hourly total is not, there is no row to
+  // scale: { unavailable: why }, and the rows read Unavailable.
+  function hourlyRows(b, monthly, hourly) {
+    const ISO = window.TEUI?.CoolingISO52016;
+    if (!ISO || !monthly || !Array.isArray(monthly.months)) {
+      return { unavailable: "the monthly heating balance, which splits the hourly losses and gains among the rows, did not run" };
+    }
+    const m = ISO.heatingRows(b, monthly.months, (x, i) => hourly.months[i].heat > 0);
+    let internal = 0;
+    let solar = 0;
+    hourly.months.forEach((mo) => {
+      if (!(mo.heat > 0)) return;
+      internal += mo.gainsInternal;
+      solar += mo.gainsSolar;
+    });
+    const sum = (o) => Object.values(o).reduce((s, v) => s + v, 0);
+    const ratios = {};
+    for (const [name, to, from] of [
+      ["losses", hourly.losses, sum(m.loss) + m.tb + m.leak + m.vent],
+      ["internal gains", internal, m.internal],
+      ["sun through the glass", solar, sum(m.gain)]
+    ]) {
+      if (from > 0) ratios[name] = to / from;
+      else if (Math.abs(to) > 1e-6) {
+        return { unavailable: `the hourly year's ${name} are ${to.toFixed(1)} kWh, and the monthly balance's over the same months, which split them among the rows, are ${from}` };
+      } else ratios[name] = 0;
+    }
+    const scale = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v * f]));
+    const L = ratios.losses;
+    return {
+      loss: scale(m.loss, L),
+      tb: m.tb * L,
+      air: m.air * L,
+      ground: m.ground * L,
+      leak: m.leak * L,
+      vent: m.vent * L,
+      ventGross: m.ventGross * L,
+      gain: scale(m.gain, ratios["sun through the glass"]),
+      internal: m.internal * ratios["internal gains"],
+      ...(m.internalKinds ? { internalKinds: scale(m.internalKinds, ratios["internal gains"]) } : {}),
+      opaque: 0
+    };
+  }
   // A window row's own shade, for the hourly balance and the monthly ISO path (WindowShading.js, Andy 2026-12-13): with an overhang
   // or fins stated (S10's D), its glass (one unit's W x H, S11) and them; else none. A missing W or H is
   // passed as given, so the hourly balance refuses the row by name rather than guess.
@@ -175,6 +245,21 @@
     return MONTH_DAYS.map((n, m) => (rest * n) / 365 + (h66 > 0 ? h66 * season.monthly[m] : 0));
   }
 
+  // The same months kind by kind (O5-SANKEY T2): S09's rows, for the heating year's rows (CoolingISO52016.heatingRows).
+  // The occupants' is their sensible share, as internalMonths takes it. They sum to internalMonths month by month.
+  function internalKindsMonths(inputs) {
+    const season = inputs["internal.lighting.season"];
+    const h66 = parseNum(inputs["internal.lighting.annual"]);
+    const byDays = (annual) => MONTH_DAYS.map((n) => (annual * n) / 365);
+    return {
+      occupants: byDays(parseNum(inputs["internal.occupants.sensibleAnnual"])),
+      plugLoads: byDays(parseNum(inputs["internal.plugLoads.annual"])),
+      lighting: MONTH_DAYS.map((n, m) => (h66 > 0 ? h66 * season.monthly[m] : 0)),
+      equipment: byDays(parseNum(inputs["internal.equipment.annual"])),
+      dhwLosses: byDays(parseNum(inputs["waterHeating.systemLosses"]))
+    };
+  }
+
   // S09's gains by kind with the schedule they follow, for the hourly balance (HourlyBalance.js), or null where
   // the occupancy has none: plug and equipment (h_70 - h_66) on the receptacle profile, the lighting (h_66) by
   // its fraction x darkness, the occupants' sensible share on theirs, the DHW losses flat
@@ -252,6 +337,9 @@
     "envelope.airFacing.area",
     "airTightness.nFactor",
     "energy.plugLoads.subtotal",
+    // S09's plug loads and equipment apart (h_70 = h_65 + h_66 + h_67), for the heating rows by kind
+    "internal.plugLoads.annual",
+    "internal.equipment.annual",
     "internal.lighting.annual",
     "internal.lighting.season",
     "internal.occupants.sensibleAnnual",
@@ -642,6 +730,8 @@
             parseNum(inputs["waterHeating.systemLosses"]),
           // by month: every gain by days, the lighting (h_66) by its own season (S09-SCHEDULES §4.3)
           internalMonthsKWh: months,
+          // the same by kind, for the heating year's rows (S09 i_64 ... i_69; O5-SANKEY T2)
+          internalKindsMonths: internalKindsMonths(inputs),
           // by hour, where S09 has a schedule (S09-SCHEDULES tranche 2): read by the hourly balance only
           ...(hourlyGains ? { internalHourly: hourlyGains } : {}),
           occupants: parseNum(inputs["occupancy.occupants"], 4),
@@ -824,12 +914,41 @@
             filmsYield: r.filmsYield,
             months: r.months
           };
+          // its rows (hourlyRows): not enumerable, as the monthly year's
+          const rows = hourlyRows(b, year.heating && !year.heating.unavailable ? year.heating : null, result);
+          if (rows.unavailable) console.warn(`[CoolingNodes] ISO 52016-1 hourly heating, its rows: ${rows.unavailable}`);
+          Object.defineProperty(result, "rows", { enumerable: false, value: rows });
           if (HOURLY_RUNS.size >= HOURLY_RUNS_MAX) HOURLY_RUNS.delete(HOURLY_RUNS.keys().next().value);
           HOURLY_RUNS.set(key, result);
           return result;
         } catch (e) {
           return unavailable(e && e.message ? e.message : String(e));
         }
+      }
+    },
+
+    // ========================================================================
+    // The heating rows of the engine in effect (O5-SANKEY T2; window.TEUI.HeatingRows above reads it): null under
+    // Static (the degree-day rows apply); under Monthly the monthly year's rows (CoolingISO52016.heatingRows),
+    // under Hourly the hourly year's (hourlyRows); { unavailable: true } where that year cannot run or is still
+    // loading, its cause named by the year's own node. It accepts an Unavailable year and never returns the
+    // text itself, so a Static row is never stopped by a year it does not read.
+    // ========================================================================
+    {
+      id: "heating.rows",
+      dependencies: ["radiantGains.utilizationMethod", "heating.iso52016", "heating.hourly"],
+      acceptsUnavailable: true,
+      classification: "C",
+      section: "S10",
+      label: "Heating Rows of the Engine in Effect",
+      compute: (inputs) => {
+        const key = { "ISO 52016-1": "heating.iso52016", [HOURLY_METHOD]: "heating.hourly" }[
+          inputs["radiantGains.utilizationMethod"]
+        ];
+        if (!key) return null;
+        const h = inputs[key];
+        if (!h || h === "Unavailable" || !h.rows || h.rows.unavailable) return { unavailable: true };
+        return h.rows;
       }
     },
 

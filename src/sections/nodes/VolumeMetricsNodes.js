@@ -289,9 +289,17 @@
       legacyId: "h_101",
       section: "S12",
       classification: "C",
-      dependencies: ["envelope.airFacing.uValue", "climate.heating.degreedays"],
+      dependencies: ["envelope.airFacing.uValue", "climate.heating.degreedays", "envelope.airFacing.area", ...window.TEUI.HeatingRows.DEPS],
       label: "Heat Loss Rate (Ae) (kWh/m²/yr)",
       compute: (inputs) => {
+        // Monthly and Hourly engines: the engine's loss through the air-facing rows with their thermal bridges
+        // (HeatingRows; O5-SANKEY T2), over their area, so i_101 = h_101 x d_101 is the engine's
+        const engine = window.TEUI.HeatingRows.read(inputs, (r) => r.air);
+        if (engine !== undefined) {
+          if (engine === "Unavailable") return engine;
+          const area = parseNum(inputs["envelope.airFacing.area"]);
+          return area > 0 ? engine / area : 0;
+        }
         const hdd = inputs["climate.heating.degreedays"];
         if (isUnavailable(hdd)) return "Unavailable";
         // h_101 = (g_101 × HDD × 24) / 1000
@@ -311,10 +319,19 @@
         "climate.groundFacing.hdd",
         "ground.methodInEffect",
         "ground.basesimp",
-        "envelope.groundFacing.area"
+        "envelope.groundFacing.area",
+        ...window.TEUI.HeatingRows.DEPS
       ],
       label: "Heat Loss Rate (Ag) (kWh/m²/yr)",
       compute: (inputs) => {
+        // Monthly and Hourly engines: the engine's loss through the ground-facing rows with their thermal
+        // bridges (HeatingRows; O5-SANKEY T2), over their area
+        const engine = window.TEUI.HeatingRows.read(inputs, (r) => r.ground);
+        if (engine !== undefined) {
+          if (engine === "Unavailable") return engine;
+          const area = parseNum(inputs["envelope.groundFacing.area"]);
+          return area > 0 ? engine / area : 0;
+        }
         // F280 Mode On (BASESIMP): the foundation's heating-season loss per m2 of ground-facing area, so
         // i_102 = h_102 x d_102 is BASESIMP's (ground.basesimp.annual, S11 rows 94-95 the same split)
         if (inputs["ground.methodInEffect"] === "BASESIMP") {
@@ -342,9 +359,12 @@
       legacyId: "i_101",
       section: "S12",
       classification: "C",
-      dependencies: ["envelope.airFacing.heatLossRate", "envelope.airFacing.area"],
+      dependencies: ["envelope.airFacing.heatLossRate", "envelope.airFacing.area", ...window.TEUI.HeatingRows.DEPS],
       label: "Total Heat Loss (Ae) (kWh/yr)",
       compute: (inputs) => {
+        // Monthly and Hourly engines: the air-facing rows with their thermal bridges (HeatingRows)
+        const engine = window.TEUI.HeatingRows.read(inputs, (r) => r.air);
+        if (engine !== undefined) return engine;
         // i_101 = h_101 × d_101
         const rate = parseNum(inputs["envelope.airFacing.heatLossRate"]);
         const area = parseNum(inputs["envelope.airFacing.area"]);
@@ -358,9 +378,12 @@
       legacyId: "i_102",
       section: "S12",
       classification: "C",
-      dependencies: ["envelope.groundFacing.heatLossRate", "envelope.groundFacing.area", "ground.methodInEffect"],
+      dependencies: ["envelope.groundFacing.heatLossRate", "envelope.groundFacing.area", "ground.methodInEffect", ...window.TEUI.HeatingRows.DEPS],
       label: "Total Heat Loss (Ag) (kWh/yr)",
       compute: (inputs) => {
+        // Monthly and Hourly engines: the ground-facing rows with their thermal bridges (HeatingRows)
+        const engine = window.TEUI.HeatingRows.read(inputs, (r) => r.ground);
+        if (engine !== undefined) return engine;
         // BASESIMP missing an input: Unavailable, never 0 kWh (the OBJECTIVE path keeps its old reading)
         if (inputs["ground.methodInEffect"] === "BASESIMP" && inputs["envelope.groundFacing.heatLossRate"] === "Unavailable") {
           return "Unavailable";
@@ -666,10 +689,14 @@
         "airTightness.infiltrationMethodInEffect",
         "airTightness.aim2",
         "volume.conditioned",
-        "climate.airDensity.ratio"
+        "climate.airDensity.ratio",
+        ...window.TEUI.HeatingRows.DEPS
       ],
       label: "Air Leakage Heat Loss (kWh/yr)",
       compute: (inputs) => {
+        // Monthly and Hourly engines: the engine's own leakage loss (HeatingRows; O5-SANKEY T2)
+        const engine = window.TEUI.HeatingRows.read(inputs, (r) => r.leak);
+        if (engine !== undefined) return engine;
         const hdd = inputs["climate.heating.degreedays"];
         if (isUnavailable(hdd)) return "Unavailable";
         // ρc of air at sea level × S03's Air Density (m_22): 1 at sea level; refused when the site's cannot be read

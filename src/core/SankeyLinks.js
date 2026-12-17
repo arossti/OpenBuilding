@@ -14,7 +14,8 @@
  *   heating, cooling   a diagram:
  *     least      the least value a link is drawn at (heating 0.0001 kWh, so every link keeps its place;
  *                cooling 0)
- *     nodes      in the diagram's order: { key, name, color }. A node of a ROW has no name of its own:
+ *     nodes      in the diagram's order: { key, name, color }. optional: in the diagram only where a link
+ *                that is drawn names it. A node of a ROW has no name of its own:
  *                `named` gives the row ({ opening: its S10 number, by: "s10" | "s11" } or { opaque: its S11
  *                number, suffix }) and the name is the row's as S10 / S11 show it ("G.8.1 Window · N",
  *                "B.5 Wall above grade · Avg"). shownWhen: hidden unless one of the conditions holds.
@@ -82,6 +83,9 @@
         { key: "scope2", name: "E2 Scope 2 Emissions", color: "#808080" },
         { key: "loss:93", named: { opening: "78", by: "s11" }, color: "#F9DF4B" },
         { key: "gain:78", named: { opening: "78", by: "s10" }, color: "#F9DF4B" },
+        { key: "dhwLosses", name: "W.1.3 DHW System Losses", color: "#BE343D" },
+        { key: "opaqueSun", name: "G.6 Opaque Envelope, Sun less Sky", color: "#F9DF4B", optional: true },
+        { key: "opaqueSky", name: "G.6 Opaque Envelope, Sky less Sun", color: "#A5D3ED", optional: true },
       ],
       links: [
         // gains (S09 i_64, i_70; S07 j_52; S10 i_74 ... i_78)
@@ -130,6 +134,13 @@
         { id: "BuildingToUnusableGains", from: "building", to: "unusableGains", read: "radiantGains.unusableGains" },
         { id: "BuildingToGasExhaust", from: "building", to: "gasExhaust" }, // no value: it holds the node's place
         { id: "BuildingToTEL", from: "building", to: "tel", read: "energy.tel.heatloss" },
+        // the hot water system's losses to the room (S09 i_69): in S09's internal gains (i_71) and so in S10's
+        // total (e_80), and not drawn before O5-SANKEY T2, which left the diagram open by it under Static
+        { id: "DHWLossGains", from: "dhwLosses", to: "building", read: "internal.dhwLosses.heatingGain" },
+        // the sun on the opaque envelope less the sky (S10 i_82b; the Monthly engine's alone, 0 under the others):
+        // a gain where over 0, a loss where the sky takes more
+        { id: "OpaqueSunGains", from: "opaqueSun", to: "building", read: "radiantGains.opaque.heatingGain", only: "positive" },
+        { id: "BuildingToOpaqueSky", from: "building", to: "opaqueSky", read: "radiantGains.opaque.heatingGain", only: "negative" },
         // a fuel's exhaust (S13 l_115; S07 j_54)
         {
           id: "TEDToGasExhaust",
@@ -479,10 +490,14 @@
       (into || lists[l.list || ""]).push(link);
     };
 
-    D.nodes.forEach((n) => addNode(n));
-    D.links.forEach((l) => {
-      const value = valueOf(l);
-      if (value !== null) addLink(l, null, value);
+    // an optional node is in the diagram only where a link that is drawn names it
+    const values = D.links.map((l) => valueOf(l));
+    const named = new Set(D.links.flatMap((l, i) => (values[i] === null ? [] : [l.from, l.to])));
+    D.nodes.forEach((n) => {
+      if (!n.optional || named.has(n.key)) addNode(n);
+    });
+    D.links.forEach((l, i) => {
+      if (values[i] !== null) addLink(l, null, values[i]);
     });
     (D.rows || []).forEach((rule) => {
       (rule.over === "openings" ? O.ALL : O.OPAQUE).forEach((o) => {

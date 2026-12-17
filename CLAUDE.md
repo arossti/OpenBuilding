@@ -311,6 +311,11 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   so a diagram that does not balance is the rows' to fix, never the drawing's. `build` makes every node and link
   new on each call (d3-sankey turns a drawn link's indices into node objects). ABCD's port reads the same table.
   `node test/witness/sankey-links.cjs` holds every node and link to its record; a link moved on purpose re-records it.
+  Under the Monthly and Hourly engines S09–S13's heating rows are the engine's own (`window.TEUI.HeatingRows`,
+  `CoolingNodes.js`; Andy 2026-12-17: _"heating rows follow the engine"_): Monthly's from the monthly balance term by
+  term (`CoolingISO52016.heatingRows`), Hourly's the same split over the hourly year's heating months, scaled to its
+  totals; Static's stay the degree days'. `node test/witness/heating-rows.cjs` holds the rows to the engine's losses
+  and gains and the heating Sankey closed, on every case, engine and model.
 - `src/core/F280Summary.js` + `js/f280-summary.mjs` — the F280 calculation summary sheet (CSA F280-12 Annex D,
   Table E.1): S21's button builds it for the model on screen and `f280-summary.html` draws it; the browser prints it.
 - S01 Key Values is the masthead's dashboard, always on screen and not a section card: V3's own `#keyValues`,

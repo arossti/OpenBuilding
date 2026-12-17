@@ -106,9 +106,18 @@
       legacyId: "d_121",
       section: "S13",
       classification: "C",
-      dependencies: ["ventilation.volumetricRate", "climate.heating.degreedays", "climate.airDensity.ratio"],
+      dependencies: [
+        "ventilation.volumetricRate",
+        "climate.heating.degreedays",
+        "climate.airDensity.ratio",
+        ...window.TEUI.HeatingRows.DEPS
+      ],
       label: "Ventilation Heating Load (kWh/yr)",
       compute: (inputs) => {
+        // Monthly and Hourly engines: the engine's ventilation loss before recovery (HeatingRows; O5-SANKEY T2).
+        // h_121 and m_121 follow from it by the same efficiency the engine takes, so m_121 is the engine's net.
+        const engine = window.TEUI.HeatingRows.read(inputs, (r) => r.ventGross);
+        if (engine !== undefined) return engine;
         const hdd = inputs["climate.heating.degreedays"];
         if (isUnavailable(hdd)) return "Unavailable";
         // S03's Air Density (m_22): 1 at sea level; refused when the site's cannot be read

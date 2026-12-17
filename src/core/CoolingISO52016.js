@@ -401,8 +401,9 @@
     return DAYS.map((d, m) => {
       const t = d * 24;
       const dAir = b.heatingSetpoint - months.t_mean[m];
+      const dGround = b.heatingSetpoint - tYear;
       const qht =
-        (((hAir + hAirflow) * dAir + hGround * (b.heatingSetpoint - tYear)) *
+        (((hAir + hAirflow) * dAir + hGround * dGround) *
           t) /
         1000;
       const { gain, sky } = monthGains(b, months, m, t, "heating");
@@ -413,7 +414,40 @@
         cmA,
         sumH: hAir + hGround + hAirflow,
       });
-      return { qht, qgn, usable: qht - bal.need, ...bal };
+      const mo = { qht, qgn, usable: qht - bal.need, ...bal };
+      // The month's Q_H,ht and Q_H,gn term by term (heatingYear's rows; O5-SANKEY T2), kWh: each element's own
+      // conduction, the thermal bridges' % on all of it, the ventilation after recovery (and before it), the
+      // leakage; the gains as monthGains gives them, and the sky. Not enumerable: a copy of the month carries
+      // the figures it always did.
+      const kWh = (h, dT) => (h * dT * t) / 1000;
+      const loss = {};
+      let air = 0;
+      let ground = 0;
+      for (const e of b.air) {
+        const q = kWh(e.A * e.U, dAir);
+        loss[e.key] = (loss[e.key] || 0) + q;
+        air += q;
+      }
+      for (const e of b.ground) {
+        const q = kWh(e.A * e.U, dGround);
+        loss[e.key] = (loss[e.key] || 0) + q;
+        ground += q;
+      }
+      Object.defineProperty(mo, "parts", {
+        enumerable: false,
+        value: {
+          loss,
+          tb: (air + ground) * (tb - 1),
+          air: air * tb,
+          ground: ground * tb,
+          vent: kWh(rhoC(b) * ventLs * (1 - b.hrvPercent / 100), dAir),
+          ventGross: kWh(rhoC(b) * ventLs, dAir),
+          leak: kWh(rhoC(b) * leakLs, dAir),
+          gain,
+          sky,
+        },
+      });
+      return mo;
     });
   }
 
@@ -440,7 +474,7 @@
     const ted = sum(mo, "need");
     const losses = sum(on, "qht");
     const gains = sum(on, "qgn");
-    return {
+    const year = {
       ted,
       tedEnvelope: sum(heatingMonths(b, months, { ventilation: false }), "need"),
       losses,
@@ -449,6 +483,54 @@
       utilisation: gains > 0 ? (losses - ted) / gains : 0,
       months: mo,
     };
+    // not enumerable, as the months' parts: a copy or an export of the year carries what it always did
+    Object.defineProperty(year, "rows", { enumerable: false, value: heatingRows(b, mo, (x) => x.need > 0) });
+    return year;
+  }
+
+  /**
+   * The heating year's losses and gains ROW BY ROW (O5-SANKEY T2, Andy 2026-12-17: "heating rows follow the
+   * engine"): each term of Q_H,ht and Q_H,gn (heatingMonths' parts) summed over the months counted(month, index)
+   * says. heatingYear counts the months with a need, the months its `losses` and `gains` count, so its rows sum
+   * to them: what S09-S13's heating rows read under the Monthly engine. The Hourly engine counts the months ITS
+   * year needs heat, and scales the result to its own totals (CoolingNodes.js hourlyRows). kWh:
+   *   loss      {element key: its own conduction}                      S11 i_85 ... i_95
+   *   tb        the thermal bridges' % on all conduction               S11 i_97
+   *   air, ground   the air- and the ground-facing elements with their thermal bridges   S12 i_101, i_102
+   *   leak      the leakage                                            S12 i_103
+   *   vent, ventGross   the ventilation after and before recovery      S13 m_121, d_121
+   *   gain      {glazing key: the sun through it}                      S10 i_73 ... i_78
+   *   internal  the internal gains, and internalKinds {kind: its share} where b.internalKindsMonths
+   *             ({kind: kWh x 12}, summing to the internal gains by month) gives them   S09 i_64 ... i_71
+   *   opaque    the sun on the opaque faces less the envelope's radiation to the sky    S10 i_82b
+   * loss + tb + leak + vent = the counted months' Q_H,ht; gain + internal + opaque = their Q_H,gn.
+   */
+  function heatingRows(b, mo, counted) {
+    const rows = { loss: {}, tb: 0, air: 0, ground: 0, leak: 0, vent: 0, ventGross: 0, gain: {}, internal: 0, opaque: 0 };
+    const kinds = b.internalKindsMonths;
+    if (kinds) rows.internalKinds = Object.fromEntries(Object.keys(kinds).map(k => [k, 0]));
+    mo.forEach((x, m) => {
+      if (!counted(x, m)) return;
+      const p = x.parts;
+      for (const [k, v] of Object.entries(p.loss)) rows.loss[k] = (rows.loss[k] || 0) + v;
+      for (const k of ["tb", "air", "ground", "leak", "vent", "ventGross"]) rows[k] += p[k];
+      for (const [k, v] of Object.entries(p.gain)) {
+        if (k === "internal") rows.internal += v;
+        else if (k.startsWith("opaque:")) rows.opaque += v;
+        else rows.gain[k] = (rows.gain[k] || 0) + v;
+      }
+      rows.opaque -= p.sky;
+      if (kinds) for (const k of Object.keys(kinds)) rows.internalKinds[k] += kinds[k][m];
+    });
+    if (kinds) {
+      const byKind = Object.values(rows.internalKinds).reduce((s, v) => s + v, 0);
+      if (Math.abs(byKind - rows.internal) > 1e-6 * Math.max(1, Math.abs(rows.internal))) {
+        throw new Error(
+          `CoolingISO52016: b.internalKindsMonths sums to ${byKind} kWh over the heating months, the internal gains to ${rows.internal}`
+        );
+      }
+    }
+    return rows;
   }
 
   /**
@@ -676,6 +758,7 @@
     heatingNeeds,
     groundCoolingOf,
     heatingYear,
+    heatingRows,
     run,
     attribute,
     latentLoad,

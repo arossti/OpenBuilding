@@ -16,7 +16,8 @@
 
   // Component definitions - matches Section11.js legacy structure
   // NOTE: every heat GAIN (k column) is the component's share of the ISO 52016-1
-  // monthly cooling need (cooling.iso52016); the heat losses are unchanged
+  // monthly cooling need (cooling.iso52016). The heat LOSSES (i column) are the degree days' under the Static
+  // engine and the engine's own under Monthly and Hourly (window.TEUI.HeatingRows; O5-SANKEY T2, 2026-12-17)
   // The opaque rows (Openings.js; Andy 2026-11-20): each its own component, its type (c_) and, above
   // grade, its facing (cf_) chosen per row. The old component ids - roof, walls, exposedFloor,
   // wallsBelowGrade, slabOnGrade - are now the per-TYPE sums (OPAQUE TYPE SUMS below), so every reader of
@@ -358,10 +359,15 @@
         dependencies: [
           `transmissionLoss.${id}.area`,
           `transmissionLoss.${id}.uValue`,
-          "climate.heating.degreedays"
+          "climate.heating.degreedays",
+          ...window.TEUI.HeatingRows.DEPS
         ],
         label: `${label} Heat Loss (kWh/yr)`,
         compute: (inputs) => {
+          // Monthly and Hourly engines: the engine's own loss through this row (HeatingRows, CoolingNodes.js;
+          // O5-SANKEY T2, Andy 2026-12-17: "heating rows follow the engine"). Static: the degree days, below.
+          const engine = window.TEUI.HeatingRows.read(inputs, (r) => r.loss[id]);
+          if (engine !== undefined) return engine;
           const hdd = inputs["climate.heating.degreedays"];
           if (isUnavailable(hdd)) return "Unavailable";
 
@@ -404,10 +410,15 @@
           "transmissionLoss.slabOnGrade.area",
           "climate.groundFacing.hdd",
           "ground.methodInEffect",
-          "ground.basesimp"
+          "ground.basesimp",
+          ...window.TEUI.HeatingRows.DEPS
         ],
         label: `${label} Heat Loss (kWh/yr)`,
         compute: (inputs) => {
+          // Monthly and Hourly engines: the engine's own loss through this row, against the year's mean outdoor
+          // temperature (HeatingRows). Static: BASESIMP in F280 Mode, else the ground's degree days, below.
+          const engine = window.TEUI.HeatingRows.read(inputs, (r) => r.loss[id]);
+          if (engine !== undefined) return engine;
           // F280 Mode On (BASESIMP): the row's share of the foundation's heating-season loss
           // (ground.basesimp.annual: walls = above grade + their below-grade share, slab = the rest),
           // split over the rows of its type by area (one row of a type takes it whole)
@@ -718,10 +729,14 @@
       classification: "C",
       dependencies: [
         "transmissionLoss.components.subtotalHeatLoss",
-        "transmissionLoss.thermalBridgePenalty"
+        "transmissionLoss.thermalBridgePenalty",
+        ...window.TEUI.HeatingRows.DEPS
       ],
       label: "Thermal Bridge Penalty Heat Loss (kWh/yr)",
       compute: (inputs) => {
+        // Monthly and Hourly engines: the engine's thermal bridges, the same % on the same rows (HeatingRows)
+        const engine = window.TEUI.HeatingRows.read(inputs, (r) => r.tb);
+        if (engine !== undefined) return engine;
         // i_97 = i_98 * (penalty% / 100) - From Section11.js line 2702
         const subtotal = parseNum(inputs["transmissionLoss.components.subtotalHeatLoss"]);
         const penaltyPercent = parseNum(inputs["transmissionLoss.thermalBridgePenalty"], 5);
