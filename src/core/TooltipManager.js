@@ -160,7 +160,7 @@
       cell: "H21",
       title: "Select Calculation Method",
       message:
-        "Static: Conventional Thermal Transfer_x000a_Capacitance: Simulates Thermal Mass Transfer & Storage Characteristics (uses G.4.2) - 50% assumes equilibrium reached_x000a__x000a_Capacitance only if sub-grade surfaces form part of conditioned volume",
+        "Static: Conventional Thermal Transfer_x000a_Capacitance: Simulates Thermal Mass Transfer & Storage Characteristics (uses G.4.2) - 50% assumes equilibrium reached_x000a__x000a_Capacitance only if sub-grade surfaces form part of conditioned volume_x000a__x000a_Read by the cooling of the Static and Monthly engines. Greyed under the Hourly engine, whose balance carries the ground itself, hour by hour: the setting is kept",
     },
     l_25: {
       cell: "L25",
@@ -294,7 +294,7 @@
       cell: "I21",
       title: "Capacitance Factor",
       message:
-        "Fakes a value (0-50% max.) for ground-facing elements, that absorb some excess thermal energy. Cooling season is short in Canada and massy elements eventually reach equilibrium/steady-state. Enter 0% when subgrade elements are not part of the conditioned volume_x000a__x000a_Greyed under Static, which gives the ground no summer credit: the percentage is kept for a return to Capacitance",
+        "Fakes a value (0-50% max.) for ground-facing elements, that absorb some excess thermal energy. Cooling season is short in Canada and massy elements eventually reach equilibrium/steady-state. Enter 0% when subgrade elements are not part of the conditioned volume_x000a__x000a_Greyed under Static, which gives the ground no summer credit: the percentage is kept for a return to Capacitance. Greyed under the Hourly engine too, whose balance carries the ground itself, hour by hour",
     },
     l_21: {
       cell: "L21",

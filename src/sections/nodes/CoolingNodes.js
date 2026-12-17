@@ -204,7 +204,8 @@
     "building.typologySelection",
     // S05's stated thermal mass, read under "Modelled Value" (Andy 2026-12-14)
     "building.statedThermalMass",
-    // S03's Capacitance (h_21, i_21): how much of the ground's summer credit the cooling takes (groundCoolingOf)
+    // S03's Capacitance (h_21, i_21): how much of the ground's summer credit the cooling takes (groundCoolingOf);
+    // not read under the hourly method
     "building.capacitance.setting",
     "building.capacitance.percentage",
     ...[...AIR_COMPONENTS.map(([key]) => key), ...GROUND_COMPONENTS].flatMap((key) => [
@@ -562,7 +563,14 @@
         }
         // S05 "Modelled Value": the mass is the stated d_42 (Andy 2026-12-14), never a class in its place; one that is
         // not a number of kJ/m²K above C_int's 10 and at most 1000 is refused by name (CoolingISO52016.statedMass)
-        const groundCooling = ISO.groundCoolingOf(inputs["building.capacitance.setting"], inputs["building.capacitance.percentage"]);
+        // S03's Capacitance is the monthly cooling's. Under the hourly method it is not read (Andy 2026-12-17, O5-V9
+        // §6.4: "yes to the capacitance grey"): the hourly balance carries the ground itself, and this monthly year
+        // then gives only the split of the hourly cooling among the rows (ruling 3), taken at the whole credit so
+        // a greyed input moves nothing.
+        const groundCooling =
+          inputs["radiantGains.utilizationMethod"] === HOURLY_METHOD
+            ? { share: 1 }
+            : ISO.groundCoolingOf(inputs["building.capacitance.setting"], inputs["building.capacitance.percentage"]);
         if (groundCooling.why) return refuseYear(groundCooling.why);
         let cmStated = 0;
         if (inputs["building.typologySelection"] === "Modelled Value") {
@@ -583,7 +591,8 @@
             ...component([key, "ground", true]),
             type: typeOf(O.BELOW.find((o) => o.id === key))
           })),
-          // S03's Capacitance: the share of the ground rows' summer credit the monthly cooling takes (0 to 1)
+          // S03's Capacitance: the share of the ground rows' summer credit the monthly cooling takes (0 to 1);
+          // 1 under the hourly method, which does not read it
           groundCooling: groundCooling.share,
           tbPercent: parseNum(inputs["transmissionLoss.thermalBridgePenalty"], 5),
           // F_w on the glazing's sun: ISO 52016-1's 0.90 when S10's d_80 is on the ISO path (monthly or hourly; heating and cooling

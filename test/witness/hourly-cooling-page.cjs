@@ -15,6 +15,9 @@
 //  5. ruling 4: on case 01 (summer % 100 / 90 against winter 0) the node is the year with the summer % all year;
 //  6. a value the year cannot use is named: the Target's d_80b as words, on a model with no cooling system; S14's
 //     d_129 and m_129 then read Unavailable (T4), and the year's need again once it is mended.
+//  7. S03's Capacitance (h_21, i_21; Andy 2026-12-17, "yes to the capacitance grey"): under Hourly both are greyed
+//     with the reason on the cell, a change is kept and moves neither the year nor its rows; under Monthly it is
+//     live and read, and the split Hourly takes is the monthly year's at the whole credit.
 const fs = require("fs");
 const path = require("path");
 const { webkit } = require(path.join(__dirname, "../../node_modules/playwright"));
@@ -292,6 +295,52 @@ function sameShape(m) {
       near(t.node.mitigated - t.node.latent.total, t.summerAllYear.mitigatedSensible) &&
       sameYear(t),
     `case 01 (${t.seasonalRows} rows whose summer and winter % differ): the node is the year with the summer % all year (sensible ${k0(t.node.sensible)}, mitigated ${k0(t.node.mitigated - t.node.latent.total)} kWh)`
+  );
+  // 7. S03's Capacitance (h_21, i_21) is the monthly cooling's: under Hourly greyed, kept, and it moves nothing
+  const greys = () =>
+    two.p.evaluate(() =>
+      ["h_21", "i_21"].map((id) => {
+        const cell = document.querySelector(`td[data-field-id="${id}"]`);
+        return { id, greyed: cell.classList.contains("disabled-input"), why: cell.title };
+      })
+    );
+  const set2 = (k, v) => two.p.evaluate(([k, v]) => window.TEUI.StateManager.setValue(k, v, "user-modified"), [k, v]);
+  const grey = await greys();
+  check(
+    grey.every((g) => g.greyed && /Hourly engine/.test(g.why)),
+    `case 01 under Hourly: h_21 and i_21 are greyed, the reason on the cell`
+  );
+  const nRows = Object.keys(t.node.rows).length;
+  await set2("h_21", "Static");
+  const st = await settle(two.p, (s) => isYear(s.target), "h_21 Static under Hourly");
+  const kept = await two.p.evaluate(() => window.TEUI.StateManager.getValue("h_21"));
+  check(
+    kept === "Static" &&
+      st.target.node.sensible === t.node.sensible &&
+      st.target.monthly.sensible === t.monthly.sensible &&
+      JSON.stringify(st.target.node.rows) === JSON.stringify(t.node.rows),
+    `h_21 Static under Hourly: kept, and the year, the monthly split and the ${nRows} rows stand to the last figure`
+  );
+  await two.p.evaluate(() => document.querySelector('#op-engine-menu [data-engine="Monthly"]').click());
+  const mo = await settle(
+    two.p,
+    (s) => s.target.method === "ISO 52016-1" && s.target.monthly !== null,
+    "case 01 monthly"
+  );
+  const greyMo = await greys();
+  check(
+    !greyMo[0].greyed && greyMo[1].greyed && greyMo.every((g) => g.why === ""),
+    "under Monthly h_21 is live, and at Static its i_21 is greyed as before"
+  );
+  await set2("h_21", "Capacitance");
+  const cap = await settle(two.p, (s) => s.target.monthly !== null, "h_21 Capacitance under Monthly");
+  check(
+    cap.target.monthly.sensible < mo.target.monthly.sensible && !(await greys())[1].greyed,
+    `under Monthly it is read: the cooling ${k0(mo.target.monthly.sensible)} kWh at Static, ${k0(cap.target.monthly.sensible)} at Capacitance`
+  );
+  check(
+    cap.target.monthly.sensible === t.monthly.sensible,
+    "the split Hourly takes is the monthly year's at the whole credit"
   );
   check(two.errors.length === 0, `no page error on case 01 (${two.errors.slice(0, 2).join(" | ")})`);
 

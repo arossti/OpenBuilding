@@ -15,9 +15,8 @@
 - **Ruled** (Andy, 2026-12-17; §2, four rulings). **T1 to T4 done**: the engine has the cooling year
   (`HourlyBalance.coolingYear`), the page has its node (`cooling.hourly`), and the fourteen readers take it under
   the Hourly engine (`window.TEUI.CoolingYear.of`). Static and Monthly are figure for figure as on `main`.
-- **T5 done** (the page's words, §5; the reads run under Hourly, §6.4). One question from it is open with Andy and
-  is not T6's to settle: whether S03's capacitance (`h_21`, `i_21`) is greyed under Hourly, which no longer reads it
-  (§7). Nothing was greyed.
+- **T5 done** (the page's words, §5; the reads run under Hourly, §6.4), and **T5b**, the ruling that came of it
+  (ruling 5, §2): S03's capacitance (`h_21`, `i_21`) is greyed under Hourly, which does not read it.
 - **Next**: tranche T6 (§5), the proofs and records, then the merge question. How to run each proof is in §6.5.
 - **Tick the tranche table in §5 as each commit lands**, with the commit and what its checks returned. A session
   that runs short of context stops at a tranche boundary, never inside one.
@@ -88,6 +87,13 @@ And, on T2's gate (§6.2), Andy 2026-12-17: _"Yes, summer % all year."_
    year's (its winter % outside S03's cooling days); f_C takes its heating from the heating year's months. A row
    with a shading geometry (overhang, fins, reveal) is untouched: under Monthly and Hourly its own shade already
    governs every month and hour, heating and cooling alike, and neither % is read.
+
+And, on T5's reads run (§6.4), Andy 2026-12-17: _"yes to the capacitance grey"_.
+
+5. **S03's capacitance is not Hourly's.** Under the Hourly engine `h_21` and `i_21` are greyed and kept, by the model
+   on screen, as Static's `i_21` is. A greyed input moves nothing: the monthly year that gives the split of the hourly
+   cooling among the rows (ruling 3) is taken at the whole credit, whatever the two fields hold. Static and Monthly
+   read them as before.
 
 Standing from earlier rulings: Hourly engine only; Monthly and Static keep the monthly balance; latent stays on S13
 `i_122`; F280 untouched and pinned; the case studies' bill ratios tabulated before and after; Target and Reference
@@ -196,6 +202,7 @@ One commit each. A tranche is done when its checks are written beside it here.
 | T3  | **Node: `cooling.hourly`.** Venting by ruling 1, the summer % all year and f_C's heating by ruling 4 (in `coolingYear`: `season: "summer"`, `heatingMonths`), latent, rows by ruling 3, refusals named, cache. The monthly year carries its indoor humidity ratio (`wIn`) for it. The solver's correction of §4.                                                                                                                                                                                          | New `hourly-cooling-page.cjs` (in the page) ALL PASS, 24 checks: null under Static and Monthly; under Hourly each model's node equals `coolingYear` run on its own building, figure for figure, Target and Reference each their own; latent = `latentLoad` on the hourly f_C; rows = the monthly rows × one scale, summing to the unmitigated need; ruling 1 on the Target alone (No Cooling: vents as `d_80b` says; the Reference does not move); case 01 = the year with the summer % all year; `d_80b` "ajar" refused by name. `hourly-cooling.cjs` ALL PASS, 42 checks (with: a flow and the cooling together, the hour solved on the whole flow and cooled, 4e-14 K; the summer % all year; f_C on the heating year). `hourly-balance.cjs` ALL PASS, `iso52016-hourly.cjs` and `parity.cjs` ALL MATCH; 140's hourly cooling again 0 of 3,953 differ (private `out-v9-t3`). Nothing reads the node: no page figure moved. | ✅   |
 | T4  | **Readers.** `window.TEUI.CoolingYear.of(inputs)` (CoolingNodes) at the fourteen sites of §1, each node listing `cooling.hourly` and `radiantGains.utilizationMethod` beside `cooling.iso52016`. S14's `d_129` and `m_129` read Unavailable when the hourly year cannot run, never the rows' quiet 0.                                                                                                                                                                                                     | New `cooling-readers.cjs --main <the tag, served>`, ALL PASS on the 14 case studies, Target and Reference: under Monthly 0 of 2,232 fields differ from `objective-5.000` on any case; under Hourly 0 of the 34 heating figures watched differ, 35 to 86 fields move per model (107 ids in all, the cooling's and what follows from it: S13's cooling rows, S14, S15, S04, S01); on our page `d_129` = the year's unmitigated need (its rows sum to it), `d_123` its recovered, `h_124` its free cooling, `m_129` = `d_129` − `h_124` − `d_123`, `m_124` its days. `parity.cjs` ALL MATCH (Static). `hourly-cooling-page.cjs` ALL PASS (26, with `d_129` and `m_129` Unavailable under a refused year), `hourly-cooling.cjs`, `hourly-balance.cjs` ALL PASS.                                                                                                                                                                   | ✅   |
 | T5  | **Page words.** The Engine menu's Hourly title (heating and cooling hour by hour); the tooltips of S10's method note (`d_80`) and Venting (`d_80b`: the heating year, and the cooling year of a model with no cooling system), S03's cooling days (`m_19`) and Thermostat Senses (`l_23`: the cooling set point too), S13's cooling system (`d_116`) and Summer Boost (`l_119`); S22's notes on Venting and ISO 52016-1; `engine-reads.cjs` on the cooling inputs under Hourly; the entry script's `?v=`. | `engine-menu.cjs`, `venting-input.cjs`, `csv-round-trip.cjs`, `thermostat.cjs`, `heat-delivery.cjs`, `partitions.cjs` and `version.cjs` ALL PASS; `parity.cjs` ALL MATCH; `hourly-cooling-page.cjs` ALL PASS (26); `easy-expert.cjs` ALL OK. `engine-reads.cjs` on S03 rows 19 to 24, S05 `d_42b`, S10 rows 73 to 80 and S13 rows 113 to 124 (340 inputs; cases 01, 03, 11 and 14 under Monthly and Hourly; 2,632 edits): ALL PASS, nothing greyed is read, no Target input moves the Reference, every edit comes back. Candidates under Hourly: `h_21` and `i_21` on all four cases, `l_119` on case 03 (§6.4). No grey was changed.                                                                                                                                                                                                                                                                                         | ✅   |
+| T5b | **The capacitance grey** (ruling 5). `Section03.js` `updateCapacitanceUI`: `h_21` and `i_21` greyed under the hourly method, the reason on the cell; their tooltips. `CoolingNodes` `cooling.iso52016`: under the hourly method the ground rows' credit is 1 and the two inputs are not read.                                                                                                                                                                                                             | `hourly-cooling-page.cjs` ALL PASS, 30 checks, with five for it on case 01: greyed under Hourly with the reason on the cell; `h_21` Static there is kept and the year, the monthly split and all 66 rows stand to the last figure; under Monthly `h_21` is live and read (8,957 kWh at Static, 6,728 at Capacitance); the split Hourly takes is the monthly year's at the whole credit. `parity.cjs` ALL MATCH. `engine-reads.cjs --only '^[hi]_21$'`, cases 01 and 14 under Monthly and Hourly: ALL PASS, no candidate left, nothing greyed is read. `cooling-readers.cjs --main` (the tag): its record is T4's, field for field, on all 14 cases.                                                                                                                                                                                                                                                                           | ✅   |
 | T6  | **Proofs and records.** Bill ratios (`h_10` ÷ `k_10`) and cooling energy, every case study under Hourly, before and after; F280's 45 cases against `QO_run_2026-12-17` (private); O4-CROSSROADS §3 and §6.5, O4-VENTING V9, schema.md where it names cooling.                                                                                                                                                                                                                                             | The before / after table in §6 here; F280 identical; then "❓ Merge" to Andy.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |      |
 
 ## 6. Results
@@ -305,8 +312,9 @@ reads what it read before V9, with three differences, each traced to its cause:
   +2,378 kWh at Static or 0 %; case 11 +61,424; case 14 +53,336). The hourly balance has no such term: the credit is
   `CoolingISO52016.groundCoolingOf`, on the monthly balance's ground rows, and `HourlyBalance` carries the ground by
   its own node. Under Hourly it can still change how the cooling is split among S11's rows (ruling 3 scales the
-  monthly rows), never their sum. Until V9 Hourly read it through the monthly cooling (O4-CROSSROADS §3, §6.4). A
-  candidate to grey under Hourly: Andy's to rule (§7).
+  monthly rows), never their sum. Until V9 Hourly read it through the monthly cooling (O4-CROSSROADS §3, §6.4). Ruled
+  and built (ruling 5, T5b): greyed under Hourly, and the split taken at the whole credit. Every case file holds
+  Capacitance at 50 %, the whole credit, so no case study's figure moves.
 - **S13 Summer Boost (`l_119`): unread on case 03 under Hourly**, at every setting from 1.10 to 1.80. Case 03 states
   No Cooling, so its cooling year vents (ruling 1, `d_80b` On): the open windows already hold the room at the
   Cooling Setpoint in every hour the outdoor air is cooler, and nothing is left for the boost. Cases 01, 11 and 14,
@@ -346,13 +354,6 @@ _(T6's before / after table goes here.)_ How each proof is run:
 
 ## 7. Open, and later
 
-- **OPEN with Andy (asked 2026-12-17, from T5's reads run, §6.4): grey S03's capacitance (`h_21`, `i_21`) under the
-  Hourly engine?** It is unread there on every case run. Recommended: yes, greyed and kept, by the rule Static's
-  `i_21` already follows (`Section03.js` `updateCapacitanceUI`), following the model on screen; its tooltip to say
-  Monthly and Static's Capacitance read it. One thing to settle with it: under Hourly the value still changes how
-  the cooling is split among S11's rows (never the sum), because ruling 3 scales the monthly rows; a greyed input
-  should move nothing, so the rows' split under Hourly would take the monthly year at the whole credit, or the
-  input stays live. Not built.
 - Hour-by-hour latent (the coil's moisture removal from the hourly humidity): later, its own ruling.
 - A peak cooling load and an overheating readout (`hoursAboveLimit`) on the page: the node keeps them; no row yet.
 - **The Sankey arc, its own branch after V9** (Andy 2026-12-17: _"Yes, Sankey arc as its own branch after V9"_). Under
@@ -372,3 +373,4 @@ _(T6's before / after table goes here.)_ How each proof is run:
 | 2026-12-17 | —      | T3: ruling 4; the node; the solver's correction     |
 | 2026-12-17 | —      | T4: the readers; §6.3                               |
 | 2026-12-17 | —      | T5: the page's words; the reads run, §6.4; T6's how |
+| 2026-12-17 | —      | T5b: ruling 5, the capacitance grey                 |
