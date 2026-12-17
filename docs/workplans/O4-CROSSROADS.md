@@ -10,7 +10,7 @@
 ### Status for the 2026-12-16 cold start
 
 - **Where the split stands:** Phases 0–3 done (the engines ruled; the Engine menu, §5; Phase 2's run, no grey,
-  §6.2; Phase 3, Static, #289–#299; Phase 4, Monthly, #300–#307, §6.4). **Phase 5, Hourly's own, is started** (§6.5): venting (#265) merged; its reads run found nothing Hourly-specific to rule; V9 still waits on Kieran.
+  §6.2; Phase 3, Static, #289–#299; Phase 4, Monthly, #300–#307, §6.4). **Phase 5, Hourly's own, is started** (§6.5): venting (#265) merged; its reads run found nothing Hourly-specific to rule; V9 was ruled yes on 2026-12-17 and is being built on `O5-V9-hourly-cooling` (O5-V9-COOLING.md); until it merges, cooling under Hourly is the monthly balance, as below.
 - **OB `main`** = `6a5184f` (#289–#299 merged 2026-12-16). Merged 2026-12-15 on Andy's word: #268 (the Engine menu), #271–#273 (Phase 2's faults),
   #274–#280 (case 14, the Huntsville MURB; S01 `e_6` and BR18 4.8; Reference edits reach the Target at once), #282,
   #284, #156 (BEAM remnants), #266 (the side-by-side check reads andy-rnd served locally: Q6 answered), #285 (the two
