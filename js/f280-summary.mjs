@@ -10,6 +10,8 @@
 //      the same labels, a line left empty where nothing was entered;
 //   2. the supplement: the same fields with where each is entered, the further inputs, the schedules, the loads.
 
+import { OBJECTIVE_NAME } from "./shared/version.mjs";
+
 const KEY = "objective.f280.summary";
 
 const el = (tag, cls, text) => {
@@ -236,7 +238,7 @@ function drawForm(sheet, when) {
     el(
       "p",
       "ff-foot",
-      `Laid out as CSA F280-12 Annex D, Figure D.1. Produced ${when} by OBJECTIVE 4.0, from the ${sheet.model} model${sheet.project ? ` of \u201c${sheet.project}\u201d` : ""}. A line is empty where nothing was entered. The supplement that follows gives where each value is entered, the further inputs, the schedules of envelope rows and openings, and the design loads.`
+      `Laid out as CSA F280-12 Annex D, Figure D.1. Produced ${when} by ${OBJECTIVE_NAME}, from the ${sheet.model} model${sheet.project ? ` of \u201c${sheet.project}\u201d` : ""}. A line is empty where nothing was entered. The supplement that follows gives where each value is entered, the further inputs, the schedules of envelope rows and openings, and the design loads.`
     )
   );
 }
@@ -259,7 +261,7 @@ function draw(sheet) {
     el(
       "p",
       "fs-sub",
-      "The summary sheet's fields as OBJECTIVE 4.0 holds them, each with where it is entered. Field numbers are those of CSA F280-12 Table E.1."
+      "The summary sheet's fields as OBJECTIVE holds them, each with where it is entered. Field numbers are those of CSA F280-12 Table E.1."
     )
   );
   const facts = el("dl", "fs-facts");
@@ -349,8 +351,8 @@ function draw(sheet) {
     )
   );
 
-  document.getElementById("fs-bar-sub").textContent = `${sheet.project || "OBJECTIVE 4.0"} · ${sheet.model} model`;
-  document.title = `${sheet.project || "OBJECTIVE 4.0"} — F280 calculation summary (${sheet.model})`;
+  document.getElementById("fs-bar-sub").textContent = `${sheet.project || OBJECTIVE_NAME} · ${sheet.model} model`;
+  document.title = `${sheet.project || OBJECTIVE_NAME} — F280 calculation summary (${sheet.model})`;
 }
 
 const sheet = read();

@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>OBJECTIVE 4.0 — the targeted energy use intensity tool (OpenBuilding.ca)</title>
+    <title>OBJECTIVE 5.000 — the targeted energy use intensity tool (OpenBuilding.ca)</title>
     <link rel="icon" type="image/svg+xml" href="graphics/ob-favicon.svg" />
     <link rel="icon" type="image/png" href="graphics/ob-logo-sm.png" />
     <meta
       name="description"
-      content="OBJECTIVE 4.0, the targeted energy use intensity tool: in development. Hosted walls and windows, Take Off, Eh! envelope import, the bridge to hourly analysis and ASHRAE 140."
+      content="OBJECTIVE 5.000, the targeted energy use intensity tool: in development. Hosted walls and windows, Take Off, Eh! envelope import, the bridge to hourly analysis and ASHRAE 140."
     />
 
     <!-- CSS: single consolidated file (obstyles.css holds shared + per-app rules scoped by html class). Bootstrap only here, for modals/dropdowns. -->
@@ -27,11 +27,11 @@
   <body>
     <div id="op-app">
       <!-- ── Masthead: the logo, and S01's key values under it: the dashboard, always on screen (Andy 2026-11-29;
-           js/objective4.mjs renderHud moves V3's Key Values section into #op-hud). -->
+           js/objective5.mjs renderHud moves V3's Key Values section into #op-hud). -->
       <header class="site-header op-header">
-        <h1 class="op-brand" title="OBJECTIVE 4.0, the targeted energy use intensity tool: in development">
+        <h1 class="op-brand" title="OBJECTIVE 5.000, the targeted energy use intensity tool: in development">
           <img src="graphics/objective-lateral.svg" alt="OBJECTIVE" class="header-logo" />
-          <span class="op-brand-tag">4.0 · in development</span>
+          <span class="op-brand-tag">5.000 · in development</span>
         </h1>
 
         <div id="op-hud" class="op-hud" role="region" aria-label="S01 key values"></div>
@@ -56,7 +56,7 @@
       </div>
 
       <!-- ── OBJECTIVE's sections S01–S21, from V3 (andy-rnd index.html @ 5e0b2f0), maintained here: each
-           .section-content is what FieldManager renders into. objective4.mjs moves each into its S-panel. -->
+           .section-content is what FieldManager renders into. objective5.mjs moves each into its S-panel. -->
       <div id="op-v3-sections" hidden>
         <div id="keyValues" class="section op-v3">
           <div class="section-content">
@@ -199,7 +199,7 @@
       </div>
 
       <!-- ── "Using this calculator": V3's disclaimer modal, with 4.0's introduction. Shown on the first launch
-           (objective4.mjs) and from the View menu's Show Disclaimer. -->
+           (objective5.mjs) and from the View menu's Show Disclaimer. -->
       <div
         class="modal fade"
         id="disclaimerModal"
@@ -217,7 +217,7 @@
               <div class="bw-intro">
                 <img src="graphics/objective-logo.svg" alt="OBJECTIVE" class="bw-intro-logo" />
                 <p class="bw-intro-tagline">the targeted energy use intensity tool</p>
-                <h3>OBJECTIVE 4.0</h3>
+                <h3>OBJECTIVE 5.000</h3>
                 <p class="bw-intro-lede">
                   The bridge from OBJECTIVE's annual energy model to dynamic hourly analysis, ASHRAE 140 compliance and
                   the ABCD.EARTH building model.
@@ -225,8 +225,8 @@
               </div>
 
               <div class="op-disclaimer-alert" role="alert">
-                <strong>&#9888;&#65039; DEMO ONLY</strong> - OBJECTIVE 4.0 is under active development and debugging.
-                <strong>DO NOT USE for real projects yet.</strong> For production work, OBJECTIVE 3 stays live at
+                <strong>&#9888;&#65039; DEMO ONLY</strong> - OBJECTIVE 5.000 is under active development and debugging.
+                <strong>DO NOT USE for real projects yet.</strong> For production work, the earlier OBJECTIVE (4.012) stays live at
                 <a href="https://objective.openbuilding.ca" target="_blank" rel="noopener">objective.openbuilding.ca</a
                 >.
               </div>
@@ -241,7 +241,7 @@
                 automatically.
               </p>
 
-              <h3 class="op-disclaimer-h">What 4.0 changes</h3>
+              <h3 class="op-disclaimer-h">What version 5 changes</h3>
               <ul class="op-disclaimer-list">
                 <li>Every above-grade wall faces a direction.</li>
                 <li>
@@ -256,11 +256,10 @@
                   The envelope can come straight from <a href="takeoffeh.html" class="ob-link">Take Off, Eh!</a>: each
                   wall with its facing, each window with its width and height.
                 </li>
-                <li>Files say their version, so a 4.0 project always reopens whole.</li>
               </ul>
               <hr />
               <p>
-                <strong>Disclaimer:</strong> OBJECTIVE 4.0 is software IN DEVELOPMENT. IT IS NOT YET COMPLETE! As such
+                <strong>Disclaimer:</strong> OBJECTIVE 5.000 is software IN DEVELOPMENT. IT IS NOT YET COMPLETE! As such
                 it is not fit for any purpose, and is meant for demonstration only. Our team has made every effort to
                 have OBJECTIVE's Targeted Energy Use match real-world values by reviewing a wide range of actual
                 building types and their utility bills, but <strong>no</strong> energy model can accurately predict
@@ -293,7 +292,7 @@
       <!-- ── Main: tabs sidebar + content panel ──────────── -->
       <div id="op-main">
         <nav id="op-sidebar">
-          <!-- S01–S23, populated by objective4.mjs from OBJECTIVE_TABS -->
+          <!-- S01–S23, populated by objective5.mjs from OBJECTIVE_TABS -->
         </nav>
 
         <!-- The pane beside the sidebar: the row of controls, then the sections. The sidebar runs the full height
@@ -301,7 +300,7 @@
         <div id="op-pane">
           <!-- The row of controls, over the sections: the File / Edit / View menus, the two switches, the project's
                name and + / −. Every control keeps the ID it had as a button, so V3's FileHandler and
-               ReferenceToggle and js/objective4.mjs wire them as before. -->
+               ReferenceToggle and js/objective5.mjs wire them as before. -->
           <div id="op-action-bar">
             <div class="op-menubar" role="group" aria-label="Menus">
               <!-- File -->
@@ -547,7 +546,7 @@
                       id="disclaimerBtn"
                       data-bs-toggle="modal"
                       data-bs-target="#disclaimerModal"
-                      title="Using this calculator: what 4.0 is, and the disclaimer"
+                      title="Using this calculator: what OBJECTIVE 5 is, and the disclaimer"
                     >
                       <svg class="ob-icon ob-icon-em" aria-hidden="true">
                         <use href="graphics/icons.svg#lucide-info" />
@@ -664,7 +663,7 @@
           </div>
 
           <section id="op-content">
-            <!-- The one page: every section's card, rendered by objective4.mjs -->
+            <!-- The one page: every section's card, rendered by objective5.mjs -->
           </section>
         </div>
       </div>
@@ -756,10 +755,10 @@
 
       <!-- ── Status bar ──────────────────────────────────── -->
       <div id="op-status-bar">
-        <span id="op-status-msg" class="status-ready">Ready · OBJECTIVE 4.0 scaffold</span>
+        <span id="op-status-msg" class="status-ready">Ready · OBJECTIVE 5.000</span>
         <span class="op-spacer"></span>
         <span class="op-build-tag"
-          >build: OBJECTIVE 4.0 dev ·
+          >build: OBJECTIVE 5.000 dev ·
           <a href="dependencies.html" style="color: var(--text-dim); text-decoration: none" title="Dependency manifest"
             >deps</a
           ></span
@@ -873,6 +872,6 @@
     <script src="src/sections/Section20.js"></script>
     <script src="src/sections/Section21.js"></script>
     <script src="js/objective-boot.js?v=2026-12-04"></script>
-    <script type="module" src="js/objective4.mjs?v=2026-12-17c"></script>
+    <script type="module" src="js/objective5.mjs?v=2026-12-17d"></script>
   </body>
 </html>

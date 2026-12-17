@@ -2,7 +2,7 @@ const { webkit } = require("playwright"); const fs = require("fs");
 (async () => {
   const b = await webkit.launch(); const p = await (await b.newContext({ viewport: { width: 1527, height: 970 }, acceptDownloads: true })).newPage();
   const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
-  await p.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await p.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   await p.goto("http://localhost:8831/objectivepro.html#transmission"); await p.waitForTimeout(6000);
   const st = (row, bid) => p.evaluate(([row, bid]) => ({ g: document.querySelector(`[data-field-id="g_${row}"]`)?.textContent.trim(), link: window.TEUI.StateManager.getValue("ca_" + row), chip: document.querySelector(`tr[data-id="${bid}"] .op-asm-name`)?.textContent || "", idClass: document.querySelector(`tr[data-id="${bid}"] td.id-cell`)?.className, title: document.querySelector(`tr[data-id="${bid}"] td.id-cell`)?.title }), [row, bid]);
   const width = () => p.evaluate(() => { const s = document.getElementById("envelopeTransmissionLosses"); const t = s.querySelector("table"); return Math.round(t.getBoundingClientRect().right - s.getBoundingClientRect().right); });

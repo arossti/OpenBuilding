@@ -51,13 +51,13 @@ export const GLOSSARY = [
   {
     abbr: "Facing",
     full: "Wall orientation",
-    desc: "The compass direction a wall faces. In 4.0 every above-grade wall has one, and its windows' solar gains follow it.",
+    desc: "The compass direction a wall faces. From version 5 every above-grade wall has one, and its windows' solar gains follow it.",
     source: "OBJECTIVE"
   },
   {
     abbr: "Hosted opening",
     full: "Window, door or skylight in its host",
-    desc: "In 4.0 a window or door sits in a named wall, and a skylight in a roof: its area is its width × height, it faces the way its wall faces, and the wall's area is net of it.",
+    desc: "From version 5 a window or door sits in a named wall, and a skylight in a roof: its area is its width × height, it faces the way its wall faces, and the wall's area is net of it.",
     source: "OBJECTIVE"
   },
   {
@@ -75,7 +75,7 @@ export const GLOSSARY = [
   {
     abbr: "ASHRAE 140",
     full: "Method of test for building energy simulation programs",
-    desc: "The standard test suite an hourly energy model is checked against; 4.0's bridge to hourly analysis aims at it.",
+    desc: "The standard test suite an hourly energy model is checked against; OBJECTIVE's Hourly engine aims at it.",
     source: "OBJECTIVE"
   },
   {

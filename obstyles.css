@@ -2413,7 +2413,7 @@ input.op-pill:checked::before {
 }
 
 /* ── S01 Key Values: the masthead's dashboard, on every section (Andy 2026-11-29) ──
-   V3's own Key Values section (#keyValues, moved here whole by js/objective4.mjs renderHud): Section01.js
+   V3's own Key Values section (#keyValues, moved here whole by js/objective5.mjs renderHud): Section01.js
    draws it and brings its own stylesheet, and §8b's .op-v3 rules give it V4's colours, exactly as when it
    was the S01 card. It is the masthead's ground, with no frame of its own (Andy: "more like ground with the
    section below as figure ... The S01 can be bezel-free"): no panel, no table border, a hairline between the
@@ -2483,7 +2483,7 @@ input.op-pill:checked::before {
    V3's own light stylesheet is not loaded; the behaviour it carried (rows and
    cells V3 hides, the Sankey overlays, S18's graph heights) is restated at the
    end of this block. Here each V3 section sits in the PROJECT form's card (.bw-asm-group, built by
-   objective4.mjs) and reads like that form (Andy 2026-11-25: "lose the ugly
+   objective5.mjs) and reads like that form (Andy 2026-11-25: "lose the ugly
    grid styling of the V3 and emulate ... the new V4 styling"): no cell grid,
    dim labels, every input and dropdown a sunken V4 box. Scoped to .op-v3. */
 body {
@@ -3256,7 +3256,7 @@ body {
 
 /* The File / Edit / View menus (Bootstrap's dropdowns, in V4's colours). An item is a <button> or a link with
    the ID its button had; .op-submenu is a flyout (File > Load Sample), opened by the pointer resting on its
-   item, by a click on it, or by the right arrow key (js/objective4.mjs wireMenus). */
+   item, by a click on it, or by the right arrow key (js/objective5.mjs wireMenus). */
 .op-menubar {
   display: flex;
   align-items: center;
@@ -3474,7 +3474,7 @@ body {
 .op-feedback[data-kind="error"] {
   color: #ff8a8a;
 }
-/* The project's name, at the right of the row: an input, S02's B.2 (js/objective4.mjs wireProjectName) */
+/* The project's name, at the right of the row: an input, S02's B.2 (js/objective5.mjs wireProjectName) */
 .op-project-name {
   flex: 1 1 90px;
   width: 240px;
@@ -3562,7 +3562,7 @@ body {
   background: var(--bg);
 }
 
-/* The one page: every section's card in one container (objective4.mjs sectionCard) */
+/* The one page: every section's card in one container (objective5.mjs sectionCard) */
 .op-onepage {
   display: flex;
   flex-direction: column;
@@ -3771,7 +3771,7 @@ a.op-field-link:hover {
   }
 }
 
-/* ── The section cards: the group chrome js/objective4.mjs sectionCard gives each V3 section ── */
+/* ── The section cards: the group chrome js/objective5.mjs sectionCard gives each V3 section ── */
 .bw-asm-group {
   background: var(--bg-surface);
   border: 1px solid var(--border);
@@ -4466,7 +4466,7 @@ table.bw-pdf-import-table .delta.overwrite {
 
 /* ── §8f What applies only to utility bills ─────────────────────────────────
    Shown only while the model on screen has S.2 at Utility Bills, in BOTH views (Andy 2026-11-27: "IF S.2 =
-   Utility Bills, show, Else Off in Expert and Easy modes"); objective4.mjs `syncUse` sets op-targeted-use.
+   Utility Bills, show, Else Off in Expert and Easy modes"); objective5.mjs `syncUse` sets op-targeted-use.
    S02's prices of gas, propane, wood and oil: the engine reads each only against that fuel's bill (S15's
    ∑ Other Energy, EnergyNodes.js `energy.cost.otherFuel`). The price of ELECTRICITY stays: S15's annual cost
    of electricity and S18's financials read it at Targeted Use too. A hidden cell keeps its place. */

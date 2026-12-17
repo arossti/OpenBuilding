@@ -8,7 +8,7 @@ const fs = require("fs");
   const p = await (await b.newContext({ viewport: { width: 1527, height: 970 }, acceptDownloads: true })).newPage();
   const errs = [];
   p.on("pageerror", (e) => errs.push(String(e)));
-  await p.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await p.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   await p.goto("http://localhost:8831/objectivepro.html");
   await p.waitForTimeout(7000);
   const st = () =>

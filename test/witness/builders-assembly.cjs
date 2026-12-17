@@ -2,7 +2,7 @@ const { webkit } = require("playwright"); const fs = require("fs");
 (async () => {
   const b = await webkit.launch(); const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }); const p = await ctx.newPage();
   const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
-  await p.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await p.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   await p.goto("http://localhost:8831/objectivepro.html#transmission"); await p.waitForTimeout(6000);
   const cell = (id) => p.evaluate((id) => { const e = document.querySelector(`[data-field-id="${id}"]`); return e ? e.textContent.trim() : null; }, id);
   const st = async (row, bid) => ({ f: await cell("f_" + row), g: await cell("g_" + row), link: await p.evaluate((r) => window.TEUI.StateManager.getValue("ca_" + r), row), chip: await p.evaluate((bid) => document.querySelector(`tr[data-id="${bid}"] .op-asm-name`)?.textContent || "", bid), linked: await p.evaluate((bid) => document.querySelector(`tr[data-id="${bid}"] td.id-cell`).className, bid) });

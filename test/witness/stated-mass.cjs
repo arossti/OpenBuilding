@@ -160,7 +160,7 @@ if (pageAt < 0) {
   const page = await (await browser.newContext({ acceptDownloads: true })).newPage();
   const errs = [];
   page.on("pageerror", (e) => errs.push(String(e)));
-  await page.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await page.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   await page.goto(`http://localhost:${port}/objectivepro.html`, { waitUntil: "load" });
   await page.waitForFunction(() => window.TEUI?.ComputationIntegration?.isInitialized?.(), null, { timeout: 60000 });
   await page.waitForTimeout(3000);

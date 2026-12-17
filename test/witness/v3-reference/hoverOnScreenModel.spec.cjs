@@ -13,7 +13,7 @@ const path = require("path");
 const CASE = path.join(__dirname, "../../..", "src/template/case-studies/10-residence-sb12-duplex-f280.csv");
 
 test("the BASESIMP and AIM-2 hovers describe the Reference in Reference mode", async ({ page }) => {
-  await page.addInitScript(() => (localStorage.setItem("disclaimerSeen", "true"), localStorage.setItem("objective4DisclaimerSeen", "true")));
+  await page.addInitScript(() => (localStorage.setItem("disclaimerSeen", "true"), localStorage.setItem("objective5DisclaimerSeen", "true")));
   await page.goto("/objectivepro.html");
   await page.waitForFunction(
     () => window.TEUI?.ComputationIntegration?.isInitialized?.() && window.TEUI?.FileHandler?.processImportedCSV,

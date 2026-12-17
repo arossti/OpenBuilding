@@ -9,6 +9,7 @@
  */
 
 import { openBuilder } from "./builder-popup.mjs";
+import { OBJECTIVE_NAME } from "./shared/version.mjs";
 
 /** A click on a Builder's link opens it in the popup; ⌘- or Ctrl-click still gives it a tab of its own */
 export function popupOnClick(el, app, href) {
@@ -43,7 +44,7 @@ export const APPS = [
     id: "objective",
     num: "3",
     code: "OBJ",
-    name: "OBJECTIVE 4.0",
+    name: OBJECTIVE_NAME,
     href: "objectivepro.html",
     icon: "lucide-zap",
     role: "The building's energy use intensity: its Target model beside the code's Reference, and the CSA F280 heat loss and gain. In early design to set the targets, at permit to show compliance."

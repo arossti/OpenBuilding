@@ -7,7 +7,7 @@
  * S12; P3: the others). The S01 heads-up display rides the masthead on every
  * section. The old calculator's tabs are gone (Andy 2026-11-25: no legacy).
  *
- * Code names: js/objective/, app-objective, the op-* IDs, window.O4 (renamed 2026-12-04).
+ * Code names: js/objective/, app-objective, the op-* IDs, window.O5 (renamed 2026-12-04).
  */
 
 import { GLOSSARY } from "./objective/reference-data.mjs";
@@ -173,7 +173,7 @@ function wireProjectName() {
 
 // "Using this calculator" (V3's disclaimer modal): shown on the first launch, and from the View menu's
 // Show Disclaimer after that.
-const DISCLAIMER_SEEN = "objective4DisclaimerSeen";
+const DISCLAIMER_SEEN = "objective5DisclaimerSeen";
 function showDisclaimerOnFirstLaunch() {
   const el = document.getElementById("disclaimerModal");
   if (!el || !window.bootstrap) return;
@@ -507,7 +507,7 @@ function syncModelToggle() {
 // shows. DISPLAY ONLY: the class op-easy on <html> is all there is to it, so no input, no calculation and no
 // saved file can change with the view. The page launches in Easy (Andy 2026-11-26); the choice is remembered in
 // this browser, never in the project file. What Easy hides is obstyles.css §8e, one section at a time.
-const VIEW_KEY = "objective4View";
+const VIEW_KEY = "objective5View";
 function currentView() {
   return localStorage.getItem(VIEW_KEY) === "expert" ? "expert" : "easy";
 }
@@ -530,7 +530,7 @@ function syncView() {
 // view has its own setting, ON in Easy and OFF in Expert until the user changes it (Andy 2026-11-27), kept in
 // this browser. TooltipManager holds the one switch; this sets it to the view's setting whenever the view or
 // the setting changes. A popover made later takes the manager's state as it is then.
-const HELP_KEY = "objective4Help";
+const HELP_KEY = "objective5Help";
 const HELP_DEFAULT = { easy: true, expert: false };
 function helpSettings() {
   let stored = null;
@@ -1085,10 +1085,10 @@ function setStatus(msg, kind = "info") {
 }
 
 // ──────────────────────────────────────────────────────────────────────
-// Global for debugging: window.O4.*
+// Global for debugging: window.O5.*
 // Mirrors OBJECTIVE's window.TEUI.* namespace so algorithms port cleanly.
 // ──────────────────────────────────────────────────────────────────────
-window.O4 = {
+window.O5 = {
   state,
   setActiveTab,
   TABS: OBJECTIVE_TABS,

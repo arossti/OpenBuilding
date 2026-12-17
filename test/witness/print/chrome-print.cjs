@@ -8,7 +8,7 @@ const fs = require("fs"), path = require("path");
   const b = await chromium.launch({ channel: "chrome" });
   const p = await (await b.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   const errs = []; p.on("pageerror", (e) => errs.push(String(e).slice(0, 120)));
-  await p.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await p.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   await p.goto(url);
   const state = await p.evaluate(fs.readFileSync(path.join(__dirname, "prep.js"), "utf8"));
   const t = setTimeout(() => { console.error("pdf() did not return in 90 s"); process.exit(9); }, 90000);

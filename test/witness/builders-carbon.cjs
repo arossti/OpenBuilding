@@ -2,7 +2,7 @@ const { webkit } = require("playwright");
 (async () => {
   const b = await webkit.launch(); const p = await (await b.newContext({ viewport: { width: 1527, height: 970 } })).newPage();
   const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
-  await p.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await p.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   await p.goto("http://localhost:8831/objectivepro.html#transmission"); await p.waitForTimeout(6000);
   const row = () => p.evaluate(() => { const tr = document.querySelector('#emissions tr[data-id="E.3.5"]'); const g = (f) => tr?.querySelector(`[data-op-field="${f}"]`)?.textContent; const c = (id) => document.querySelector(`[data-field-id="${id}"]`).textContent.trim();
     return { exists: !!tr, total: g("asm_carbon_total"), perM2: g("asm_carbon_intensity"), status: g("asm_carbon_status"), i_41: c("i_41"), d_40: c("d_40"), d_39: document.querySelector('[data-field-id="d_39"]')?.value ?? c("d_39") }; });

@@ -140,7 +140,7 @@ async function runCase(browser, file) {
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  await page.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await page.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   const defaultCase = page.waitForResponse((r) => /src\/template\/case-studies\/.+\.csv/.test(r.url()), {
     timeout: 60000
   });

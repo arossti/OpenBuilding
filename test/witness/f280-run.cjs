@@ -1,4 +1,4 @@
-// CSA F280-12 Cl. 8.2: the qualified operator's run of the verification agent's case files on OBJECTIVE 4.0.
+// CSA F280-12 Cl. 8.2: the qualified operator's run of the verification agent's case files on OBJECTIVE (5.000 from 2026-12-17; 4.0 before).
 //
 //   node test/witness/f280-run.cjs <case inputs dir> <out dir> [--url <page>] [--annexj <fixture.json>]
 //                                  [--only <regex on case id>] [--jobs <n>]
@@ -22,6 +22,8 @@ const path = require("path");
 const crypto = require("crypto");
 const { execSync } = require("child_process");
 
+// the software's name as the pages state it: js/shared/version.mjs holds the number
+const OBJECTIVE_NAME = `OBJECTIVE ${/OBJECTIVE_VERSION = "([^"]+)"/.exec(fs.readFileSync(path.join(__dirname, "../../js/shared/version.mjs"), "utf8"))[1]}`;
 const args = process.argv.slice(2);
 const opt = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
@@ -263,7 +265,7 @@ async function runCase(browser, run, text) {
   const page = await ctx.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
-  await page.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await page.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   // the page loads its default case 1.5 s after start (js/objective-boot.js): let it land first
   const defaultCase = page.waitForResponse((r) => /src\/template\/case-studies\/.+\.csv/.test(r.url()), { timeout: 60000 });
   await page.goto(URL, { waitUntil: "load" });
@@ -408,7 +410,7 @@ async function runCase(browser, run, text) {
   const meta = {
     what: "CSA F280-12 Cl. 8.2: the qualified operator's run of the verification agent's case files",
     run_at: new Date().toISOString(),
-    software: "OBJECTIVE 4.0 (objectivepro.html)",
+    software: `${OBJECTIVE_NAME} (objectivepro.html)`,
     repository: git("config --get remote.origin.url"),
     commit: git("rev-parse HEAD"),
     branch: git("rev-parse --abbrev-ref HEAD"),

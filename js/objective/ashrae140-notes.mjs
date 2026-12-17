@@ -2,7 +2,7 @@
  * OBJECTIVE 4.0's S22 ASHRAE 140 (Andy 2026-12-11: "just as we have Tab S21 for F280, I am not adverse to a S22
  * to add an ASHRAE 140 section to map controls to or add explanatory notes, we can hide it when we are done if
  * needed"). Notes and links only: every control stays in its own section, and a link here opens that section at
- * the field (js/objective4.mjs wireFieldLinks), so no value is held twice.
+ * the field (js/objective5.mjs wireFieldLinks), so no value is held twice.
  *
  * Public page: the standard is cited by section number and paraphrased; no table, figure or result from it or
  * its files, and none of OBJECTIVE's own test results (docs/workplans/O4-140.md, Q8). Notes in the third person.

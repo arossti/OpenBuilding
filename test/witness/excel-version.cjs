@@ -20,7 +20,7 @@ if (!files.length) {
   let bad = 0;
   for (const file of files) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    await ctx.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "1"));
+    await ctx.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "1"));
     const page = await ctx.newPage();
     const errors = [];
     page.on("pageerror", (e) => errors.push(String(e)));

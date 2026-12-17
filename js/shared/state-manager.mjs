@@ -1,5 +1,5 @@
 // state-manager.mjs
-// The page's own field values (js/objective4.mjs loads and clears it), apart
+// The page's own field values (js/objective5.mjs loads and clears it), apart
 // from V3's TEUI.StateManager, which src/ keeps. Mirrors OBJECTIVE's
 // TEUI.StateManager architecture (dependencies, listeners, dirty tracking,
 // localStorage autosave) but simplified — no dual Reference/Target state.
@@ -504,8 +504,8 @@ export const StateManager = {
 };
 
 if (typeof window !== "undefined") {
-  window.O4 = window.O4 || {};
-  window.O4.StateManager = StateManager;
-  window.O4.parseNumeric = parseNumeric;
-  window.O4.formatNumber = formatNumber;
+  window.O5 = window.O5 || {};
+  window.O5.StateManager = StateManager;
+  window.O5.parseNumeric = parseNumeric;
+  window.O5.formatNumber = formatNumber;
 }

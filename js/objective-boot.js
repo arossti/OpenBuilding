@@ -4,7 +4,7 @@
  *
  * Kept from init.js, in its order and timing:
  *  - On DOMContentLoaded: StateManager, a second FieldManager render (the first is
- *    FieldManager.js's own listener; objective4.mjs has already moved each V3 .section
+ *    FieldManager.js's own listener; objective5.mjs has already moved each V3 .section
  *    into its S-panel), SectionIntegrator, ReferenceManager, ReferenceToggle, and the
  *    input styling (editing-intent / user-modified).
  *  - +500 ms: the computation graph initialises, the LegacyAdapter is enabled, and a

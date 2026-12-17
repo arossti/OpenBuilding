@@ -48,7 +48,7 @@ async function open(b, url) {
   const warnings = [];
   p.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
   p.on("console", (m) => m.type() === "warning" && warnings.push(m.text().slice(0, 200)));
-  await p.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await p.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   await p.goto(url, { waitUntil: "load" });
   await p.waitForFunction(
     () => window.TEUI?.StateManager && document.querySelector('[data-dropdown-id="dd_h_19"]'),
