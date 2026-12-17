@@ -399,7 +399,7 @@
         : sum + parseNum(inputs[`transmissionLoss.${o.id}.${suffix}`]), 0);
     const GROUND_KEYS = OPENINGS.BELOW.map(o => o.id);
     const share = (inputs, keys) =>
-      keys.reduce((s, k) => s + (inputs["cooling.iso52016"]?.rows?.[k] ?? 0), 0);
+      keys.reduce((s, k) => s + (window.TEUI.CoolingYear.of(inputs)?.rows?.[k] ?? 0), 0);
 
     // k_101: Total Heat Gain (Air-Facing)
     graph.registerNode({
@@ -407,7 +407,7 @@
       legacyId: "k_101",
       section: "S12",
       classification: "C",
-      dependencies: ["cooling.iso52016"],
+      dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod"],
       label: "Total Heat Gain (Ae) (kWh/yr)",
       compute: (inputs) => share(inputs, AIR_KEYS)
     });
@@ -432,7 +432,7 @@
       legacyId: "k_102",
       section: "S12",
       classification: "C",
-      dependencies: ["cooling.iso52016"],
+      dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod"],
       label: "Total Heat Gain (Ag) (kWh/yr)",
       compute: (inputs) => share(inputs, GROUND_KEYS)
     });
@@ -706,9 +706,9 @@
       legacyId: "k_103",
       section: "S12",
       classification: "C",
-      dependencies: ["cooling.iso52016"],
+      dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod"],
       label: "Air Leakage Heat Gain (kWh/yr)",
-      compute: (inputs) => inputs["cooling.iso52016"]?.rows?.leak ?? 0
+      compute: (inputs) => window.TEUI.CoolingYear.of(inputs)?.rows?.leak ?? 0
     });
 
     // ========================================================================

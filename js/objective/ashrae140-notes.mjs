@@ -66,7 +66,7 @@ const CONTROLS = [
     "radiant-gains",
     "d_80b",
     "Venting",
-    "Under the hourly method: Off for the heating runs, which have no window opening (§12.2.1.7); On is the default."
+    "Under the hourly method: Off for the heating runs, which have no window opening (§12.2.1.7); On is the default. A model with a cooling system runs its cooling year with the windows closed either way."
   ],
   [
     "S05",
@@ -124,8 +124,8 @@ export function renderAshrae140Panel() {
         Passive House Canada and the Passive House Institute). Given PHPP's window factors and internal gains,
         OBJECTIVE's ISO 52016-1 balance comes within 2 % of a PHPP model on one of its Passive House case studies.</li>
         <li><strong>ISO 52016-1.</strong> The monthly heating balance is S10 ${field("radiant-gains", "d_80")}'s
-        ISO 52016-1 option; its ISO 52016-1 Hourly option steps the station's year hour by hour, checked against the EPB
-        workbook, with S03 ${field("climate", "l_23")} and S10 ${field("radiant-gains", "d_80b")} set as the test states.</li>
+        ISO 52016-1 option; its ISO 52016-1 Hourly option steps the station's year hour by hour, heating and
+        cooling, checked against the EPB workbook, with S03 ${field("climate", "l_23")} and S10 ${field("radiant-gains", "d_80b")} set as the test states.</li>
       </ul>
 
       <h4>The sun through the glass</h4>

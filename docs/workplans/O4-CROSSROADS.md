@@ -10,7 +10,7 @@
 ### Status for the 2026-12-16 cold start
 
 - **Where the split stands:** Phases 0–3 done (the engines ruled; the Engine menu, §5; Phase 2's run, no grey,
-  §6.2; Phase 3, Static, #289–#299; Phase 4, Monthly, #300–#307, §6.4). **Phase 5, Hourly's own, is started** (§6.5): venting (#265) merged; its reads run found nothing Hourly-specific to rule; V9 still waits on Kieran.
+  §6.2; Phase 3, Static, #289–#299; Phase 4, Monthly, #300–#307, §6.4). **Phase 5, Hourly's own, is started** (§6.5): venting (#265) merged; its reads run found nothing Hourly-specific to rule; V9 was ruled yes on 2026-12-17 and is built (O5-V9-COOLING.md, PR #322): under Hourly the cooling is the hourly year's, as below.
 - **OB `main`** = `6a5184f` (#289–#299 merged 2026-12-16). Merged 2026-12-15 on Andy's word: #268 (the Engine menu), #271–#273 (Phase 2's faults),
   #274–#280 (case 14, the Huntsville MURB; S01 `e_6` and BR18 4.8; Reference edits reach the Target at once), #282,
   #284, #156 (BEAM remnants), #266 (the side-by-side check reads andy-rnd served locally: Q6 answered), #285 (the two
@@ -114,17 +114,17 @@ from O4 (§4.3).
 
 ## 3. The switches, under each engine
 
-| Switch                          | Static                                                      | Monthly                | Hourly                                                                                                     |
-| ------------------------------- | ----------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------------------------- |
-| S10 `d_80` heating method       | NRC 0 / 40 / 50 / 60 %, PH Method (the user's choice)       | "ISO 52016-1", fixed   | "ISO 52016-1 Hourly", fixed                                                                                |
-| Cooling                         | the monthly ISO 52016-1 balance, as #134                    | the monthly balance    | still monthly: V9 is held (Andy 2026-12-13, _"leave monthly cooling as is until Kieran answers"_); Phase 5 |
-| S21 `f280_mode`                 | Off or On, per model (BASESIMP, AIM-2, F280's gains)        | Off, fixed             | Off, fixed                                                                                                 |
-| S13 `i_122` latent              | read: the monthly cooling's latent, and S21's design latent | read, as Static (§6.4) | read, as Static, until Phase 5 (its latent hour by hour)                                                   |
-| S03 `l_23` thermostat           | greyed                                                      | greyed                 | read                                                                                                       |
-| S10 `d_80b` venting (#265)      | greyed                                                      | greyed                 | read                                                                                                       |
-| S13 `d_113b` heat delivery      | greyed                                                      | greyed                 | read: its share of the heating to the room air (§6.5)                                                      |
-| S05 `d_42b` partitions          | greyed                                                      | greyed                 | read: the interior walls' surface, both faces (§6.5)                                                       |
-| S03 `h_21` / `i_21` capacitance | rewired (§4.3, Q4, #289)                                    | read, as Static        | read, as Static, until Phase 5: its cooling is the monthly balance                                         |
+| Switch                          | Static                                                      | Monthly                | Hourly                                                                                                                     |
+| ------------------------------- | ----------------------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| S10 `d_80` heating method       | NRC 0 / 40 / 50 / 60 %, PH Method (the user's choice)       | "ISO 52016-1", fixed   | "ISO 52016-1 Hourly", fixed                                                                                                |
+| Cooling                         | the monthly ISO 52016-1 balance, as #134                    | the monthly balance    | the hourly year (V9, O5-V9-COOLING.md, 2026-12-17): windows closed where S13 has a cooling system, S10's summer % all year |
+| S21 `f280_mode`                 | Off or On, per model (BASESIMP, AIM-2, F280's gains)        | Off, fixed             | Off, fixed                                                                                                                 |
+| S13 `i_122` latent              | read: the monthly cooling's latent, and S21's design latent | read, as Static (§6.4) | read, as Static, on the hourly year's f_C (hour-by-hour latent is later, its own ruling)                                   |
+| S03 `l_23` thermostat           | greyed                                                      | greyed                 | read                                                                                                                       |
+| S10 `d_80b` venting (#265)      | greyed                                                      | greyed                 | read                                                                                                                       |
+| S13 `d_113b` heat delivery      | greyed                                                      | greyed                 | read: its share of the heating to the room air (§6.5)                                                                      |
+| S05 `d_42b` partitions          | greyed                                                      | greyed                 | read: the interior walls' surface, both faces (§6.5)                                                                       |
+| S03 `h_21` / `i_21` capacitance | rewired (§4.3, Q4, #289)                                    | read, as Static        | greyed (O5-V9 ruling 5, 2026-12-17): the hourly balance carries the ground itself                                          |
 
 Phase 1 (built) fixes `d_80` and `f280_mode`; the thermostat greys by `d_80`, as it did. Phase 2 greys the rest, each
 engine's unread inputs by the engine's own predicate (the reachability script in §4.2, run once per engine).
@@ -272,14 +272,14 @@ So the F280 latent load that O4 counts as energy was not physically spent. Its s
 
 ## 6. Phase breakdown
 
-| Phase | Scope                                                                                                                                             | Status                         |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------ |
-| 0     | Andy rules the engines                                                                                                                            | done 2026-12-15                |
-| 1     | The Engine menu, fixing S10's method and F280 Mode, with no engine change (§5)                                                                    | built, `O4-engine`             |
-| 2     | Grey each engine's unread inputs, from the reachability script run per engine, kept as a witness                                                  | run 2026-12-15: no grey (§6.2) |
-| 3     | Static: rewire the duds (§4.2), capacitance first (§4.3, Q4). The side-by-side check against #134 (Q6) and reading the Actual column (§4.1)       | done 2026-12-16 (#289–#299)    |
-| 4     | Monthly: what it reads of S03, S10 and S13, ruled input by input                                                                                  | done 2026-12-16 (#300–#307)    |
-| 5     | Hourly's own: cooling and latent hour by hour (V9 when Kieran answers), and the thermostat, venting (#265) and mass with no other engine's inputs | started 2026-12-16 (§6.5)      |
+| Phase | Scope                                                                                                                                             | Status                                                        |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| 0     | Andy rules the engines                                                                                                                            | done 2026-12-15                                               |
+| 1     | The Engine menu, fixing S10's method and F280 Mode, with no engine change (§5)                                                                    | built, `O4-engine`                                            |
+| 2     | Grey each engine's unread inputs, from the reachability script run per engine, kept as a witness                                                  | run 2026-12-15: no grey (§6.2)                                |
+| 3     | Static: rewire the duds (§4.2), capacitance first (§4.3, Q4). The side-by-side check against #134 (Q6) and reading the Actual column (§4.1)       | done 2026-12-16 (#289–#299)                                   |
+| 4     | Monthly: what it reads of S03, S10 and S13, ruled input by input                                                                                  | done 2026-12-16 (#300–#307)                                   |
+| 5     | Hourly's own: cooling and latent hour by hour (V9 when Kieran answers), and the thermostat, venting (#265) and mass with no other engine's inputs | cooling done 2026-12-17 (V9, §6.5); latent hour by hour later |
 
 ### 6.1 Phase 2: how to find what each engine reads
 
@@ -682,6 +682,21 @@ area.
   0.82, demising 0.67), their capacity 2.6 times the exterior walls'. ASHRAE 140's test house states 0.67
   (§12.2.1.6). The house case studies are to be traced for a house figure. Until more are
   in, the page suggests no value by occupancy.
+
+**V9, the hourly cooling** (2026-12-17, PR #322; the plan, rulings, measurement and proofs are O5-V9-COOLING.md).
+Andy ruled it yes on 2026-12-17, with four rulings on how the cooling year runs and a fifth from its reads run:
+
+- Under the Hourly engine the page's cooling (S14 `d_129`, `m_129`; S13 `d_123`, `h_124`, `m_124`; the cooling
+  columns of S10 to S13; S15's cooling electricity) is `HourlyBalance.coolingYear`'s, through the node
+  `cooling.hourly`; Static and Monthly keep the monthly balance, figure for figure.
+- The cooling year runs with the windows closed where S13 has a cooling system (S10's Venting then acts on the heating
+  year alone); the heat recovery is bypassed by the monthly balance's rule; the rows are the monthly rows scaled to
+  the hourly need; a glazing row with no shading geometry takes S10's summer % on every day.
+- **What Hourly reads changed in one place**: S03's capacitance (`h_21`, `i_21`) is the monthly cooling's alone, so
+  under Hourly it is greyed and kept (ruling 5). `m_19` is read by the heating year only. `engine-reads.cjs` on S03,
+  S10 and S13, cases 01, 03, 11 and 14 under Monthly and Hourly: ALL PASS.
+- The case studies' bill ratios move by 0.023 at most, heating not at all; F280's 45 cases and 140's hourly cooling
+  are identical to the release tag's (O5-V9-COOLING.md §6.5).
 
 ## 7. Open questions
 

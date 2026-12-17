@@ -306,13 +306,17 @@
         "transmissionLoss.thermalBridgePenalty.heatGain",
         "envelope.total.heatGain",
         "airTightness.heatGain",
-        "ventilation.heatGain"
+        "ventilation.heatGain",
+        "cooling.hourly",
+        "radiantGains.utilizationMethod"
       ],
       classification: "C",
       section: "S14",
       label: "Cooling Energy Demand Unmitigated",
       unit: "kWh/yr",
       compute: (inputs) => {
+        // the Hourly engine's cooling year cannot run (O5-V9): Unavailable, never the rows' quiet 0
+        if (window.TEUI.CoolingYear?.unavailable(inputs)) return "Unavailable";
         // CED = k_71 + k_79 + k_97 + k_104 + k_103 + d_122 (Section13.js line 3056)
         // k_71 = occupant cooling load
         // k_79 = radiant gains cooling
@@ -360,6 +364,7 @@
       unit: "kWh/yr",
       compute: (inputs) => {
         // m_129 = MAX(0, d_129 - h_124 - d_123) per Section13.js line 3078
+        if (inputs["energy.ced.unmitigated"] === "Unavailable") return "Unavailable";
         const d129 = parseNum(inputs["energy.ced.unmitigated"], 0);
         const h124 = parseNum(inputs["cooling.freeCoolingLimit"], 0);
         const d123 = parseNum(inputs["ventilation.energyRecoveredCooling"], 0);
@@ -696,7 +701,7 @@
         "radiantGains.subtotal.coolingGain",
         "ventilation.heatGain",
         "internal.occupants.coolingGain",
-        "cooling.iso52016",
+        "cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod",
         "climate.coolingDays"
       ],
       classification: "C",
@@ -713,7 +718,7 @@
         const internalGainsKw = (d65 + d66 + d67) * area / 1000;
         // Annual kWh gains → average kW during cooling season
         const k79 = parseNum(inputs["radiantGains.subtotal.coolingGain"], 0);
-        const latent = inputs["cooling.iso52016"]?.latent;
+        const latent = window.TEUI.CoolingYear.of(inputs)?.latent;
         const d122 = parseNum(inputs["ventilation.heatGain"], 0) - (latent?.vent ?? 0);
         const k64 = parseNum(inputs["internal.occupants.coolingGain"], 0) - (latent?.people ?? 0);
         const coolingDays = parseNum(inputs["climate.coolingDays"], 120);

@@ -29,6 +29,9 @@ Test and triage before new features (Andy 2026-12-14). The Engine menu (Static, 
 (#268); Phase 2, greying what each engine does not read, is next (§6.1 there). The START HERE sections below are
 older handoffs, kept for their history.
 
+2026-12-17: the tool is OBJECTIVE 5 (`docs/workplans/O5-VERSION.md`), and under the Hourly engine the cooling is
+the hourly year's, as its heating is (`docs/workplans/O5-V9-COOLING.md`, PR #322).
+
 ### ▶ START HERE (2026-12-04, the laptop `M2max`): the trace-to-description tool, PR 1 of 2
 
 **Built on branch `TakeOff-Description`.**
@@ -1698,7 +1701,7 @@ against it, so a drift shows on the page before it ships (that check found ABCD 
 | Cost markup chain (40/40/20)                      | ABCD.EARTH `CostPolicy` (labour 1.0, P&O 0.5, tax 0.13) | the pages' defaults                                                    | the fold fixture (#266 found the 0.2)                                                   |
 | Junction sections                                 | ABCD.EARTH `seed/junctions.json`                        | the Section Builder page                                               | ❓ none yet                                                                             |
 | F280, BASESIMP, AIM-2, ISO 52016 cooling          | the OBJECTIVE web codebase (v3 and v4 share it, §7.1)   | ported into Pro by ABCD-OBJECTIVE-PRO                                  | Excel-computed fixtures (`test/basesimp.test.cjs`, `aim2.test.cjs`) and the F280 tables |
-| Hourly energy balance (8760 h)                    | ABCD.EARTH (ABCD-OBJECTIVE-PRO §4.6)                    | ❓ how v4 reaches it is open                                           | —                                                                                       |
+| Hourly energy balance (8760 h) | the OBJECTIVE web codebase (`src/core/HourlyISO52016.js`, `HourlyBalance.js`: ISO 52016-1's hourly method, one zone; heating since O4-VENTING, cooling since O5-V9) | ABCD.EARTH's port of it is the desktop's plan (ABCD-OBJECTIVE-PRO §4.6; under review there, 2026-12-17) | the EPB workbook's hours (`test/witness/iso52016-hourly.cjs`), `hourly-balance.cjs`, `hourly-cooling.cjs` |
 | Envelope takeoff                                  | Take Off, Eh! (this repo)                               | its CSV into v4's S11 (V4-7)                                           | `sample csv exports/takeoffeh-measurements.csv`                                         |
 | Design tokens (colours, fonts)                    | ❓ proposed: ABCD.EARTH `docs/mockups/tokens.css`       | published beside the Builders; `obstyles.css` maps its names onto them | —                                                                                       |
 

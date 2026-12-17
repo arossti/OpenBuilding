@@ -162,9 +162,9 @@
       legacyId: "d_122",
       section: "S13",
       classification: "C",
-      dependencies: ["cooling.iso52016"],
+      dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod"],
       label: "Net Ventilation Heat Gain (kWh/yr)",
-      compute: (inputs) => inputs["cooling.iso52016"]?.rows?.vent ?? 0
+      compute: (inputs) => window.TEUI.CoolingYear.of(inputs)?.rows?.vent ?? 0
     });
 
     // Ventilation energy recovered (cooling season) - d_123: what heat
@@ -175,9 +175,9 @@
       legacyId: "d_123",
       section: "S13",
       classification: "C",
-      dependencies: ["cooling.iso52016"],
+      dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod"],
       label: "Ventilation Energy Recovered Cooling (kWh/yr)",
-      compute: (inputs) => inputs["cooling.iso52016"]?.recovered ?? 0
+      compute: (inputs) => window.TEUI.CoolingYear.of(inputs)?.recovered ?? 0
     });
 
     // ========================================================================

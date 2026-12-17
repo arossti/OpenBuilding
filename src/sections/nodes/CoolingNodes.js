@@ -73,6 +73,19 @@
   // and the model not edited comes back with the same building, so its three hourly years are not run again
   const HOURLY_RUNS = new Map();
   const HOURLY_RUNS_MAX = 8;
+  // the hourly cooling years (cooling.hourly, O5-V9), kept the same way
+  const COOLING_RUNS = new Map();
+  // The cooling year the page reads (O5-V9 T4): under the Hourly engine the hourly year (cooling.hourly), else the
+  // monthly balance's (cooling.iso52016). Both carry the same fields, so a reader changes its source and nothing
+  // else. A node that reads through it lists all three: "cooling.iso52016", "cooling.hourly",
+  // "radiantGains.utilizationMethod".
+  window.TEUI.CoolingYear = {
+    of: (inputs) =>
+      inputs["radiantGains.utilizationMethod"] === HOURLY_METHOD ? inputs["cooling.hourly"] : inputs["cooling.iso52016"],
+    // under the Hourly engine, an hourly year that cannot run (its cause named in the console by cooling.hourly)
+    unavailable: (inputs) =>
+      inputs["radiantGains.utilizationMethod"] === HOURLY_METHOD && inputs["cooling.hourly"] === "Unavailable"
+  };
   // A window row's own shade, for the hourly balance and the monthly ISO path (WindowShading.js, Andy 2026-12-13): with an overhang
   // or fins stated (S10's D), its glass (one unit's W x H, S11) and them; else none. A missing W or H is
   // passed as given, so the hourly balance refuses the row by name rather than guess.
@@ -191,7 +204,8 @@
     "building.typologySelection",
     // S05's stated thermal mass, read under "Modelled Value" (Andy 2026-12-14)
     "building.statedThermalMass",
-    // S03's Capacitance (h_21, i_21): how much of the ground's summer credit the cooling takes (groundCoolingOf)
+    // S03's Capacitance (h_21, i_21): how much of the ground's summer credit the cooling takes (groundCoolingOf);
+    // not read under the hourly method
     "building.capacitance.setting",
     "building.capacitance.percentage",
     ...[...AIR_COMPONENTS.map(([key]) => key), ...GROUND_COMPONENTS].flatMap((key) => [
@@ -549,7 +563,14 @@
         }
         // S05 "Modelled Value": the mass is the stated d_42 (Andy 2026-12-14), never a class in its place; one that is
         // not a number of kJ/m²K above C_int's 10 and at most 1000 is refused by name (CoolingISO52016.statedMass)
-        const groundCooling = ISO.groundCoolingOf(inputs["building.capacitance.setting"], inputs["building.capacitance.percentage"]);
+        // S03's Capacitance is the monthly cooling's. Under the hourly method it is not read (Andy 2026-12-17, O5-V9
+        // §6.4: "yes to the capacitance grey"): the hourly balance carries the ground itself, and this monthly year
+        // then gives only the split of the hourly cooling among the rows (ruling 3), taken at the whole credit so
+        // a greyed input moves nothing.
+        const groundCooling =
+          inputs["radiantGains.utilizationMethod"] === HOURLY_METHOD
+            ? { share: 1 }
+            : ISO.groundCoolingOf(inputs["building.capacitance.setting"], inputs["building.capacitance.percentage"]);
         if (groundCooling.why) return refuseYear(groundCooling.why);
         let cmStated = 0;
         if (inputs["building.typologySelection"] === "Modelled Value") {
@@ -570,7 +591,8 @@
             ...component([key, "ground", true]),
             type: typeOf(O.BELOW.find((o) => o.id === key))
           })),
-          // S03's Capacitance: the share of the ground rows' summer credit the monthly cooling takes (0 to 1)
+          // S03's Capacitance: the share of the ground rows' summer credit the monthly cooling takes (0 to 1);
+          // 1 under the hourly method, which does not read it
           groundCooling: groundCooling.share,
           tbPercent: parseNum(inputs["transmissionLoss.thermalBridgePenalty"], 5),
           // F_w on the glazing's sun: ISO 52016-1's 0.90 when S10's d_80 is on the ISO path (monthly or hourly; heating and cooling
@@ -631,10 +653,14 @@
         // S08's basis sets the indoor state for latent AND the drier test
         const wIn =
           inputs["building.coolingLatentBasis"] === "Target" ? undefined : ISO.F280_INDOOR_W;
-        const year = ISO.annual(b, station.months, CS.freeCooling(station, setpoint, indoorRH, wIn));
+        const fc = CS.freeCooling(station, setpoint, indoorRH, wIn);
+        const year = ISO.annual(b, station.months, fc);
         if (aim2Mode && !aim2Ok) year.heating = { unavailable: "AIM-2 (S12) cannot run" };
         // the building, for the hourly balance (heating.hourly): not enumerable, so no copy or export carries it
         Object.defineProperty(year, "b", { value: b, enumerable: false });
+        // the indoor humidity ratio this year's latent and "drier" test read, g/kg, for the hourly cooling year
+        // (cooling.hourly): the same state in both, never derived twice
+        Object.defineProperty(year, "wIn", { value: fc.wIn, enumerable: false });
         return year;
       }
     },
@@ -808,18 +834,178 @@
     },
 
     // ========================================================================
+    // The hourly cooling year (O5-V9, Andy 2026-12-17; docs/workplans/O5-V9-COOLING.md): under the Hourly engine
+    // the cooling the page shows comes from the same building and the same hours as its heating. null under any
+    // other method. It returns the fields of cooling.iso52016's year that the page reads, so a reader changes its
+    // source and nothing else:
+    //  - HourlyBalance.coolingYear: three runs (no recovery; the recovery bypassed with the outdoor air below
+    //    h_24, ruling 2; with S13's summer boost), heating and cooling in one year;
+    //  - ruling 1: where the model has a cooling system (S13 d_116 is not "No Cooling") no window opens; a model
+    //    with none vents as S10's Venting (d_80b) says, and the need that remains is reported as the monthly year's is;
+    //  - ruling 4: a glazing row with no shading geometry takes S10's summer % on every day (the monthly cooling
+    //    balance's rule); f_C takes the heating year's months (heating.hourly), as the monthly year takes its
+    //    heating from the heating balance;
+    //  - the latent load is CoolingISO52016.latentLoad, as the monthly year's, on the hourly f_C (S13 i_122's
+    //    method unchanged);
+    //  - ruling 3: each row is the monthly year's row x (the hourly sensible need / the monthly sensible need),
+    //    so the rows keep their proportions and sum to the hourly need; where the monthly need is 0 and the hourly
+    //    is not, there is no row to scale and the year is refused by name;
+    //  - freeCoolingPotential is the monthly year's (the extra flow's K.h credit, uncapped).
+    // ========================================================================
+    {
+      id: "cooling.hourly",
+      dependencies: [
+        "cooling.iso52016",
+        "heating.hourly",
+        "radiantGains.utilizationMethod",
+        "climate.station",
+        "climate.thermostat.control",
+        "radiantGains.hourly.venting",
+        "mechanical.heating.delivery",
+        "building.partitionRatio",
+        "mechanical.cooling.systemType"
+      ],
+      classification: "C",
+      section: "S13",
+      label: "ISO 52016-1 Hourly Cooling",
+      compute: (inputs) => {
+        if (inputs["radiantGains.utilizationMethod"] !== HOURLY_METHOD) return null;
+        const unavailable = (why) => {
+          console.warn(`[CoolingNodes] ISO 52016-1 hourly cooling: ${why}`);
+          return "Unavailable";
+        };
+        const monthly = inputs["cooling.iso52016"];
+        if (!monthly || !monthly.b) return null;
+        // the heating year gives f_C its heating: still loading with it, and unavailable with it (its own warning
+        // names the cause)
+        const heatingYear = inputs["heating.hourly"];
+        if (heatingYear === null || heatingYear === undefined) return null;
+        if (typeof heatingYear !== "object" || !Array.isArray(heatingYear.months)) {
+          return unavailable("the hourly heating year (heating.hourly) is unavailable, and f_C takes its months");
+        }
+        const sensed = inputs["climate.thermostat.control"];
+        const control = { Operative: "operative", Air: "air" }[sensed];
+        if (!control) return unavailable(`S03's Thermostat Senses (l_23) is "${sensed}": Operative or Air`);
+        // ruling 1: windows closed under mechanical cooling; else S10's Venting, named when it is neither
+        const system = inputs["mechanical.cooling.systemType"];
+        if (typeof system !== "string" || !system) {
+          return unavailable(`S13's Cooling System (d_116) is "${system}": the cooling year's windows follow it`);
+        }
+        let venting = false;
+        if (system === "No Cooling") {
+          const ventingSaid = inputs["radiantGains.hourly.venting"];
+          venting = { On: true, Off: false }[ventingSaid];
+          if (venting === undefined) return unavailable(`S10's Venting (d_80b) is "${ventingSaid}": On or Off`);
+        }
+        const delivery = inputs["mechanical.heating.delivery"];
+        const heatingConvective = window.TEUI?.HeatDelivery?.airShare(delivery);
+        if (heatingConvective === undefined) {
+          return unavailable(
+            `S13's Heat Delivery (d_113b) is "${delivery}": ${window.TEUI?.HeatDelivery?.values().join(", ")}`
+          );
+        }
+        const partitions = window.TEUI?.Partitions?.read(inputs["building.partitionRatio"]);
+        if (!partitions || partitions.why) return unavailable(partitions?.why || "BuildingInfoNodes.js is not loaded");
+        const H = window.TEUI?.HourlyBalance;
+        const S = window.TEUI?.SolarISO52010;
+        const CS = window.TEUI?.ClimateStation;
+        const ISO = window.TEUI?.CoolingISO52016;
+        if (!H?.coolingYear || !window.TEUI?.HourlyISO52016) {
+          return unavailable("HourlyBalance.js or HourlyISO52016.js is not loaded");
+        }
+        if (!S) return unavailable("SolarISO52010.js is not loaded");
+        const id = inputs["climate.station"];
+        const station = CS.request(id);
+        if (!station) return CS.failure(id) ? unavailable(`station ${id}: ${CS.failure(id)}`) : null;
+        const parts = CS.requestSolar(id);
+        if (!parts) {
+          const why = CS.solarFailure(id);
+          return why ? unavailable(`station ${id}'s solar hours: ${why}`) : null;
+        }
+        let solar = SOLAR_TOTALS.get(parts);
+        if (!solar) {
+          solar = S.totals(parts);
+          SOLAR_TOTALS.set(parts, solar);
+        }
+        const b = monthly.b;
+        const wIn = monthly.wIn;
+        const partitionArea = window.TEUI.Partitions.surface(partitions.ratio, b.floorArea);
+        const heatingMonths = heatingYear.months.map((mo) => mo.heat);
+        const key = `${id}|${control}|${venting}|${heatingConvective}|${partitionArea}|${wIn}|${heatingMonths.join(",")}|${JSON.stringify(b)}`;
+        if (COOLING_RUNS.has(key)) return COOLING_RUNS.get(key);
+        try {
+          const cy = H.coolingYear(b, station, solar, {
+            control,
+            venting,
+            heatingConvective,
+            partitionArea,
+            wIn,
+            heatingMonths
+          });
+          // ruling 3: the monthly year's rows, scaled to the hourly sensible need
+          if (cy.sensible > 0 && !(monthly.sensible > 0)) {
+            return unavailable(
+              `the hourly year needs ${cy.sensible.toFixed(0)} kWh of sensible cooling and the monthly balance none: no row to scale it by`
+            );
+          }
+          const scale = monthly.sensible > 0 ? cy.sensible / monthly.sensible : 0;
+          const rowsSensible = {};
+          for (const [row, kWh] of Object.entries(monthly.rowsSensible)) rowsSensible[row] = kWh * scale;
+          const latent = ISO.latentLoad(b, station.months, wIn, cy.fC);
+          const rows = { ...rowsSensible };
+          for (const [row, kWh] of [
+            ["vent", latent.vent],
+            ["leak", latent.leak],
+            ["internal", latent.people]
+          ]) {
+            if (kWh > 0) rows[row] = (rows[row] || 0) + kWh;
+          }
+          const result = {
+            sensible: cy.sensible,
+            latent,
+            unmitigated: cy.sensible + latent.total,
+            recovered: cy.recovered,
+            freeCooling: cy.freeCooling,
+            freeCoolingPotential: monthly.freeCoolingPotential,
+            mitigated: cy.mitigatedSensible + latent.total,
+            rowsSensible,
+            rows,
+            coolingDays: cy.coolingDays,
+            // the hourly year's own: its windows, the rows' scale, the hours the room stood above the set point,
+            // and by month the cooling of each run and f_C
+            venting,
+            scale,
+            hoursAboveLimit: cy.hoursAboveLimit,
+            vented: cy.runs.both.vented,
+            months: {
+              none: cy.runs.none.months.map((mo) => mo.cool),
+              hr: cy.runs.hr.months.map((mo) => mo.cool),
+              both: cy.runs.both.months.map((mo) => mo.cool),
+              fC: cy.fC
+            }
+          };
+          if (COOLING_RUNS.size >= HOURLY_RUNS_MAX) COOLING_RUNS.delete(COOLING_RUNS.keys().next().value);
+          COOLING_RUNS.set(key, result);
+          return result;
+        } catch (e) {
+          return unavailable(e && e.message ? e.message : String(e));
+        }
+      }
+    },
+
+    // ========================================================================
     // Free Cooling Potential (cooling_h_124) - the boost's extra flow over the
     // cooler-AND-drier hours, before the need caps it
     // ========================================================================
     {
       id: "cooling.freeCoolingRaw",
       legacyId: "cooling_h_124",
-      dependencies: ["cooling.iso52016"],
+      dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod"],
       classification: "C",
       section: "S13",
       label: "Free Cooling Potential",
       unit: "kWh/yr",
-      compute: (inputs) => +(inputs["cooling.iso52016"]?.freeCoolingPotential ?? 0).toFixed(2)
+      compute: (inputs) => +(window.TEUI.CoolingYear.of(inputs)?.freeCoolingPotential ?? 0).toFixed(2)
     },
 
     // ========================================================================
@@ -829,12 +1015,12 @@
     {
       id: "cooling.freeCoolingLimit",
       legacyId: "h_124",
-      dependencies: ["cooling.iso52016"],
+      dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod"],
       classification: "C",
       section: "S13",
       label: "Free Cooling Limit",
       unit: "kWh/yr",
-      compute: (inputs) => +(inputs["cooling.iso52016"]?.freeCooling ?? 0).toFixed(2)
+      compute: (inputs) => +(window.TEUI.CoolingYear.of(inputs)?.freeCooling ?? 0).toFixed(2)
     }
   ];
 
@@ -851,14 +1037,14 @@
     {
       id: "cooling.daysActiveCooling",
       legacyId: "m_124",
-      dependencies: ["cooling.iso52016", "mechanical.cooling.systemType"],
+      dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod", "mechanical.cooling.systemType"],
       classification: "C",
       section: "S13",
       label: "Days of Active Cooling",
       unit: "days",
       compute: (inputs) => {
         if (inputs["mechanical.cooling.systemType"] === "No Cooling") return 0;
-        return Math.round(inputs["cooling.iso52016"]?.coolingDays ?? 0);
+        return Math.round(window.TEUI.CoolingYear.of(inputs)?.coolingDays ?? 0);
       }
     },
 

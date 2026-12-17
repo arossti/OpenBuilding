@@ -337,7 +337,7 @@ window.TEUI.SectionModules.sect03 = (function () {
           section: "climateCalculations",
           tooltip: true, // Capacitance Factor
           defaultValue: "50",
-          conditionalDeps: ["h_21"], // Greyed, and kept, when h_21="Static" (updateCapacitanceUI)
+          conditionalDeps: ["h_21"], // Greyed, and kept, when h_21="Static" or under the Hourly engine (updateCapacitanceUI)
         },
         // NEW: Summer RH% field (l_21) - Cooling Refactor Phase 5.1.1
         // Replaces: j_21 "CDD Reference Lookup" and k "CDD - Energy Star"
@@ -1715,14 +1715,27 @@ window.TEUI.SectionModules.sect03 = (function () {
   // G.4.2's percentage is read only under Capacitance: Static gives the ground rows no summer credit whatever it says
   // (CoolingISO52016 groundCoolingOf; ClimateNodes h_22). So Static greys it and keeps it, where V3 wrote 0 and a
   // return to Capacitance came back at 0 % (the Phase 4 reads witness, 2026-12-16; Andy: "yes").
+  // Under the Hourly engine neither is read (Andy 2026-12-17, "yes to the capacitance grey"; O5-V9 §6.4): the credit
+  // is the monthly cooling's, and the hourly balance carries the ground itself. Both are greyed and kept, by the
+  // model on screen's method. The reason is on the cell: a disabled control shows no hover in Firefox.
   function updateCapacitanceUI() {
-    window.TEUI.DOMBridge?.ghostField("i_21", getModeValue("h_21") === "Static");
+    const hourly = getModeValue("d_80") === "ISO 52016-1 Hourly";
+    window.TEUI.DOMBridge?.ghostField("h_21", hourly);
+    window.TEUI.DOMBridge?.ghostField("i_21", hourly || getModeValue("h_21") === "Static");
+    const why = hourly
+      ? "Not read by the Hourly engine, whose balance carries the ground hour by hour: kept for the Static and Monthly engines"
+      : "";
+    for (const id of ["h_21", "i_21"]) {
+      const cell = document.querySelector(`td[data-field-id="${id}"]`);
+      if (cell) cell.title = why;
+    }
   }
 
   // h_20 and m_19 are shared by the two models (G), each of which has its own engine: greyed only when neither
   // model's engine reads them (Andy 2026-12-16, "yes to h_20 and m_19"; O4-CROSSROADS §6.4). h_20 is read by Static
   // alone (the N-factor's zone under Monthly and Hourly is the present HDD's, VolumeMetricsNodes g_110); m_19 by
-  // Static's seasons and Hourly's summer shading, never by the monthly balances.
+  // Static's seasons and the Hourly heating year's summer shading (its cooling year takes the summer % every day,
+  // O5-V9 ruling 4), never by the monthly balances.
   function updateEngineUI() {
     const SM = window.TEUI.StateManager;
     const engines = [SM?.getValue("engine"), SM?.getValue("ref_engine")].map((e) => e || "Static");

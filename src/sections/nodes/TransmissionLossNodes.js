@@ -380,9 +380,9 @@
         legacyId: `k_${row}`,
         section: "S11",
         classification: "C",
-        dependencies: ["cooling.iso52016"],
+        dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod"],
         label: `${label} Heat Gain (kWh/yr)`,
-        compute: (inputs) => inputs["cooling.iso52016"]?.rows?.[id] ?? 0
+        compute: (inputs) => window.TEUI.CoolingYear.of(inputs)?.rows?.[id] ?? 0
       });
     });
 
@@ -442,9 +442,9 @@
         legacyId: `k_${row}`,
         section: "S11",
         classification: "C",
-        dependencies: ["cooling.iso52016"],
+        dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod"],
         label: `${label} Heat Gain (kWh/yr)`,
-        compute: (inputs) => inputs["cooling.iso52016"]?.rows?.[id] ?? 0
+        compute: (inputs) => window.TEUI.CoolingYear.of(inputs)?.rows?.[id] ?? 0
       });
     });
 
@@ -736,9 +736,9 @@
       classification: "C",
       // The thermal bridges' share of the unmitigated ISO 52016-1 monthly need
       // (the penalty % on every component's conductance, cooling.iso52016)
-      dependencies: ["cooling.iso52016"],
+      dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod"],
       label: "Thermal Bridge Penalty Heat Gain (kWh/yr)",
-      compute: (inputs) => inputs["cooling.iso52016"]?.rows?.tb ?? 0
+      compute: (inputs) => window.TEUI.CoolingYear.of(inputs)?.rows?.tb ?? 0
     });
 
     // ========================================================================

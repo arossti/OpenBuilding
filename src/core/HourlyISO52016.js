@@ -277,7 +277,28 @@
    * opts.heating === false skips step 1 (ASHRAE 140's cooling run, HEAT = OFF, §12.2.1.14).
    * opts.control "air" holds the AIR temperature at each set point instead of the operative (ASHRAE 140
    * §12.2.1.13: "The thermostat senses only the air temperature"); the default is the operative (V14).
-   * Returns per hour through onHour(i, { theta, air, mrt, op, heat, vent, cool }) (W, all >= 0).
+   * opts.bypass (O5-V9, Andy 2026-12-17): the heat recovery is bypassed in an hour when the room is above the
+   * cooling set point and the outdoor air is below it, the monthly balance's rule (CoolingISO52016: recovery on the
+   * hot hours only). The hour carries H_ve_bypass, its ventilation conductance with no recovery (HourlyBalance.build);
+   * the extra conductance, H_ve_bypass - H_ve, takes heat from the air node, at most what the whole of it would at
+   * the temperature the air ends the hour with, and no more than brings the room to the set point (a unit that
+   * modulates). At the cap the hour's temperatures are those of the same hour solved on H_ve_bypass. Before
+   * venting. Where the whole flow is not enough and opts.cooling is on, the flow and the cooling are solved
+   * together (the cooling lowers the air the flow meets): the hour is the one solved on H_ve_bypass and cooled to
+   * the set point; a flow that would only warm the cooled air stays shut. The same for the boost and for the hot
+   * hours of opts.recovery false, below.
+   * opts.boost (O5-V9, S13's summer boost): the hour carries H_ve_boost, the conductance of the boost's extra flow
+   * (no recovery) where the hour qualifies, else 0 (HourlyBalance.build: outdoor air cooler than the set point and
+   * drier than indoors). With the room above the cooling set point and the outdoor air below it, the extra flow
+   * takes heat from the air node as the bypass does, after it: the bypass at its whole flow, the boost what is still
+   * wanted, the two together capped at what both flows take at the air temperature they leave behind (the hour
+   * solved on H_ve_bypass + H_ve_boost) and at what brings the room to the set point.
+   * opts.recovery === false (O5-V9, the cooling year's run with no recovery): with the room above the cooling set
+   * point and the outdoor air NOT below it, the heat recovery is off too: the hour is solved on H_ve_bypass, exactly,
+   * uncapped (no unit modulates; outdoor air warmer than the room air brings heat in). With opts.bypass, the
+   * recovery is then off in every hour the room is above the set point.
+   * Returns per hour through onHour(i, { theta, air, mrt, op, heat, vent, cool, bypass, boost, unrecovered }) (W;
+   * all >= 0 but unrecovered, the heat the unrecovered flow brought in, negative where it took some out).
    */
   function runIdeal(m, hours, opts = {}, onHour) {
     const z = m.zone;
@@ -315,24 +336,94 @@
       let heat = 0;
       let vent = 0;
       let cool = 0;
+      let bypass = 0;
+      let boost = 0;
+      let unrecovered = 0;
       const s0 = sensed(theta, t0);
       if (opts.heating !== false && s0 < h.theta_H_set) {
         heat = (h.theta_H_set - s0) / f.sH;
         for (let j = 0; j < m.n; j++) theta[j] += heat * f.xH[j];
       } else {
         let op = s0;
+        const above = op > h.theta_C_set + 1e-9;
+        const extra = (name) => {
+          const d = name === "bypass" ? h.H_ve_bypass - h.H_ve : h.H_ve_boost;
+          if (!(d >= 0)) {
+            throw new Error(
+              name === "bypass"
+                ? "HourlyISO52016: bypass needs each hour's H_ve_bypass, at least its H_ve"
+                : "HourlyISO52016: boost needs each hour's H_ve_boost, 0 or more"
+            );
+          }
+          return d;
+        };
+        // An extra flow of outdoor air (conductance d) takes q = d (air - theta_e) from the air node, at the air
+        // temperature the hour ENDS with. Alone: q = d (air0 - theta_e) / (1 + d xV[0]). With mechanical cooling c in
+        // the same hour, the two are solved together, since the cooling lowers the air the flow meets:
+        //   q (1 + d xV[0]) + c d xC[0] = d (air0 - theta_e);   q sV + c sC = sensed0 - theta_C_set.
+        // The hour is then the one solved on H_ve + d and cooled to the set point. Venting, where it will act
+        // (ideal: it holds theta_V with no cooling), follows the flow as before.
+        const air0 = theta[0];
+        const willVent = opts.venting && h.theta_e < h.theta_V;
+        const withCooling = (d) => {
+          const det = (1 + d * f.xV[0]) * f.sC - d * f.xC[0] * f.sV;
+          const rq = d * (air0 - h.theta_e);
+          const rc = op - h.theta_C_set;
+          return { q: (rq * f.sC - d * f.xC[0] * rc) / det, c: ((1 + d * f.xV[0]) * rc - f.sV * rq) / det };
+        };
+        const apply = (q, c) => {
+          for (let j = 0; j < m.n; j++) theta[j] -= q * f.xV[j] + c * f.xC[j];
+          cool = c;
+          op = sensed(theta, temps(m, theta));
+        };
+        let cooled = false;
+        if (above && (opts.bypass || opts.boost) && h.theta_e < h.theta_C_set) {
+          const dB = opts.bypass ? extra("bypass") : 0;
+          const dF = opts.boost ? extra("boost") : 0;
+          const dH = dB + dF;
+          const most = (dH * (air0 - h.theta_e)) / (1 + dH * f.xV[0]);
+          const wanted = (op - h.theta_C_set) / f.sV;
+          let q = 0;
+          if (most > 0 && (wanted <= most || !opts.cooling || willVent)) {
+            // the flow alone: what brings the room to the set point (a unit that modulates), at most its whole
+            q = Math.min(most, wanted);
+            apply(q, 0);
+          } else if (opts.cooling && !willVent) {
+            // the whole flow and the cooling together; a flow that would only warm the cooled air stays shut
+            const both = withCooling(dH);
+            q = both.q > 0 ? both.q : 0;
+            apply(q, both.q > 0 ? both.c : (op - h.theta_C_set) / f.sC);
+            cooled = true;
+          }
+          // the bypass first, its whole flow at the air temperature the hour ends with; the boost the rest
+          bypass = dF > 0 ? Math.min(q, Math.max(0, dB * (theta[0] - h.theta_e))) : q;
+          boost = q - bypass;
+        } else if (above && opts.recovery === false && !(h.theta_e < h.theta_C_set)) {
+          // no recovery in a hot hour: the whole ventilation flow, exactly (the hour as solved on H_ve_bypass)
+          const dB = extra("bypass");
+          const alone = (dB * (air0 - h.theta_e)) / (1 + dB * f.xV[0]);
+          if (opts.cooling && !willVent && op - alone * f.sV > h.theta_C_set + 1e-9) {
+            const both = withCooling(dB);
+            unrecovered = -both.q;
+            apply(both.q, both.c);
+            cooled = true;
+          } else {
+            unrecovered = -alone;
+            apply(alone, 0);
+          }
+        }
         if (opts.venting && op > h.theta_V && h.theta_e < h.theta_V) {
           vent = (op - h.theta_V) / f.sV;
           for (let j = 0; j < m.n; j++) theta[j] -= vent * f.xV[j];
           op = sensed(theta, temps(m, theta));
         }
-        if (opts.cooling && op > h.theta_C_set + 1e-9) {
+        if (opts.cooling && !cooled && op > h.theta_C_set + 1e-9) {
           cool = (op - h.theta_C_set) / f.sC;
           for (let j = 0; j < m.n; j++) theta[j] -= cool * f.xC[j];
         }
       }
       old = theta;
-      if (onHour) onHour(i, { theta, ...temps(m, theta), heat, vent, cool });
+      if (onHour) onHour(i, { theta, ...temps(m, theta), heat, vent, cool, bypass, boost, unrecovered });
     });
   }
 

@@ -83,7 +83,8 @@ andy-rnd #32. **Built:** `objectivepro.html` loads `HourlyISO52016.js` and `Hour
 - The window inputs of the ISO path (F_w, a window's own shade, the product's glass and frame, S11's slider
   readouts) apply under both ISO methods.
 - **Cooling stays the monthly ISO 52016-1 balance** (V9; Andy 2026-12-13: "leave monthly cooling as is until Kieran
-  answers"). The hourly cooling into S13 waits for that ruling.
+  answers"). The hourly cooling into S13 waited for that ruling. **Ruled yes 2026-12-17 and built** (PR #322): under
+  the Hourly engine the cooling is the hourly year's, O5-V9-COOLING.md; Static and Monthly keep the monthly balance.
 - V7's Venting input: built 2026-12-14 (S10 G.3.1 `d_80b`, On | Off, default On, greyed off the hourly method,
   Target and Reference independent, in the CSV; `test/witness/venting-input.cjs`). Not built: the TED hover naming the
   method.
@@ -349,7 +350,7 @@ it one stated input: **above a set temperature the occupants open the windows, a
   rules it out for O4's own reasons. The venting limit is set from a stated source (§7, V5) and never tuned to move a
   result.
 - **Not a new cooling method.** CED stays the monthly ISO 52016-1 balance (V9). The hourly balance may later carry
-  cooling too; that is a separate ruling.
+  cooling too; that is a separate ruling. (It was ruled on 2026-12-17: O5-V9-COOLING.md.)
 - **Not Class I, and not NECB's 8,760-hour path.** One zone and one mass node, as Andy ruled on 2026-09-08 (quoted in
   ABCD-OBJECTIVE-PRO §4.6): _"Hourly is actually FINE as long as we step our simple model through it. No need for
   super complex interzonal transfers, or heavy bulk capacitance modelling, we can just map each hour in our OBJECTIVE
@@ -699,17 +700,17 @@ comes next, checked against this module, not the workbook.
 
 **How O4's inputs map onto it (V13, RULED yes 2026-12-11).** Each from a field O4 already has:
 
-| ISO input               | From O4                                                                                                                         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| Opaque elements (OP)    | each `b.air` row (S11 85–93): A, U × (1 + TB %), tilt wall / roof / floor; walls facing "Average" = the mean of the 8 verticals |
-| Windows (W)             | each `b.glazing` row (S10 73–78): A, U, τ_sol = SHGC × (1 − winter shading); faces as S10 says                                  |
-| Ground rows (S11 94–95) | an element whose outside node sits at the station's annual mean air (ruled 2026-12-11), its U as O4 has it; no ISO 13370 layer  |
-| κ_m                     | S05 typology's class, read from the same row of the table: Light 75, Medium 110, Heavy 175 kJ/m²K                               |
-| Mass class              | **I** (at the inside surface) for every opaque element: O4's C*m is the monthly method's \_internal* effective capacity         |
-| C_int                   | 10,000 J/m²K × floor area (the workbook's default)                                                                              |
-| H_ve                    | leakage (as `i_103`) + ventilation × (1 − recovery), constant; H_tb = 0 (folded into U)                                         |
-| Gains                   | S09 internal, sensible, flat (V6); solar per hour from the station's `.sol` via `SolarISO52010`                                 |
-| Set points              | heating `h_23`; the venting limit `h_24` (V5); ideal power, no cap                                                              |
+| ISO input               | From O4                                                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Opaque elements (OP)    | each `b.air` row (S11 85–93): A, U × (1 + TB %), tilt wall / roof / floor; walls facing "Average" = the mean of the 8 verticals             |
+| Windows (W)             | each `b.glazing` row (S10 73–78): A, U, τ_sol = SHGC × (1 − winter shading); faces as S10 says                                              |
+| Ground rows (S11 94–95) | an element whose outside node sits at the station's annual mean air (ruled 2026-12-11), its U as O4 has it; no ISO 13370 layer              |
+| κ_m                     | S05 typology's class, read from the same row of the table: Light 75, Medium 110, Heavy 175 kJ/m²K                                           |
+| Mass class              | **I** (at the inside surface) for every opaque element: O4's C*m is the monthly method's \_internal* effective capacity                     |
+| C_int                   | 10,000 J/m²K × floor area (the workbook's default)                                                                                          |
+| H_ve                    | leakage (as `i_103`) + ventilation × (1 − recovery), constant; H_tb = 0 (folded into U)                                                     |
+| Gains                   | S09 internal, sensible, flat (V6); solar per hour from the station's `.sol` via `SolarISO52010`                                             |
+| Set points              | heating `h_23`; the venting limit `h_24` (V5); ideal power, no cap                                                                          |
 | Coefficients            | the workbook's: h_ci, h_ri, h_ce, h_re, F_sk, Δθ_er, a_sol 0.6, f_int_c 0.4, f_sol_c 0.1, f_H_c 0.5 (an option since 2026-12-16, O4-140 §0) |
 
 **What the mapping changes from O4's monthly ISO option.** Mass becomes per m² of envelope, not of floor: for a
@@ -815,7 +816,7 @@ more than S10's winter shading. Each is a ruling, and none is tuned in (principl
 | 2     | **`HourlyBalance.js`**, pure and tested in node: energy closes every hour (gains − losses − heating + vented = Δ stored); with no solar and no gains, the year's loss equals Σ U·A × (set point − dry bulb); venting off never vents; a heavier mass never vents more; warm-up settled. A witness for 5R1C itself is to be found (an open implementation or the standard's own example) |           no            | **solver built** (`HourlyISO52016.js`, witnessed ALL MATCH against the EPB workbook, §4.7); V13/V14 ruled; adapter + fast run built (`HourlyBalance.js`, `runIdeal`); NEXT Phase 3 |
 | 3     | **Measurement, no UI:** the module run in the page on every case study (venting on) and the 21 Class II heating cases (venting off), by the measuring tools of O4-140 §0 (in-page, no edit). Tabulated: `h_10` ÷ `k_10`, TED, vented heat, effective utilisation, by S05 typology; 140 figures private. **Andy rules on this table**                                                    |      no (measured)      | **3a measured** (§4.8: venting does not close the gap); 3b (140) and 3c (PHPP) next                                                                                                |
 | 4     | **The station factors** (§4.5): the NRC path on station factors, measured in the page beside Phase 3; the table retires per V10                                                                                                                                                                                                                                                         |      no (measured)      | **measured, ruled** (§4.5): the table stays on the NRC path (V10); the station's sun is the hourly path's                                                                          |
-| 5     | **Surfacing,** as Andy rules (V8): the S10 option and inputs, the nodes wired, parity re-recorded with a key per cause (`node test/witness/parity.cjs changes <key> "<why>"`)                                                                                                                                                                                                           |       per ruling        | **step 1 built** (§0): "ISO 52016-1 Hourly" in `d_80`, heating only; Venting input (V7) built 2026-12-14 (`d_80b`); hourly cooling next                                                                    |
+| 5     | **Surfacing,** as Andy rules (V8): the S10 option and inputs, the nodes wired, parity re-recorded with a key per cause (`node test/witness/parity.cjs changes <key> "<why>"`)                                                                                                                                                                                                           |       per ruling        | **step 1 built** (§0): "ISO 52016-1 Hourly" in `d_80`, heating only; Venting input (V7) built 2026-12-14 (`d_80b`); hourly cooling next                                            |
 | 6     | O4-140's Q6: if it becomes the default, Kieran's formal run tests it                                                                                                                                                                                                                                                                                                                    |            —            | after 5                                                                                                                                                                            |
 
 **Cost drivers**, named before any estimate:
@@ -856,7 +857,8 @@ None here; the open question on the window factors is O4-140's Q22.
   - **V7** the Venting input in S10 beside `d_80`, greyed unless the hourly method is chosen, Target and Reference
     independent;
   - **V8** a new `d_80` option first ("Hourly + Venting" proposed), the default only on Andy's ruling after Phase 3;
-  - **V9** cooling stays the monthly ISO 52016-1 balance.
+  - **V9** cooling stays the monthly ISO 52016-1 balance. (Ruled again 2026-12-17: hourly under the Hourly engine,
+    O5-V9-COOLING.md.)
 - **The solar factors** (Andy, 2026-12-11): per station, from each station's irradiance, in the table's units; the
   old table and its two locations go (§4.5; when, V10).
 - **The zone > 6 tier's source** (Andy, 2026-12-11): ArchiCAD / StruSoft annual modelling for Iqaluit.

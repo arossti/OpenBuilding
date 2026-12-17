@@ -845,5 +845,80 @@ const share = (hs) => {
   }
 }
 
+// 20. The heat recovery's bypass (opts.bypass, O5-V9): off by default (the year as before, no `bypass` in its
+//     months); on, it takes heat only in an hour when the room is above the cooling set point and the outdoor air
+//     below it, never brings the room under the set point, and at its cap leaves the hour's temperatures those of
+//     the same hour solved with no recovery; the energy closes every hour with it; cooling never rises by it; a
+//     house with no recovery bypasses nothing.
+{
+  const b = { ...house("Pt.9 Res. Stick Frame"), ventLs: 120, hrvPercent: 85 };
+  const HB = T.HourlyBalance;
+  const HI = T.HourlyISO52016;
+  const base = HB.year(b, station, solar, { venting: false, cooling: true });
+  const off = HB.year(b, station, solar, { venting: false, cooling: true, bypass: false });
+  const on = HB.year(b, station, solar, { venting: false, cooling: true, bypass: true });
+  check(
+    off.ted === base.ted && off.cooling === base.cooling && base.bypassed === undefined && !("bypass" in base.months[0]),
+    `bypass off by default: the year as before (cooling ${base.cooling.toFixed(0)} kWh)`
+  );
+  check(
+    on.bypassed > 0 && on.cooling < base.cooling,
+    `bypass on: ${on.bypassed.toFixed(0)} kWh leaves by the bypass, cooling ${base.cooling.toFixed(0)} -> ${on.cooling.toFixed(0)} kWh`
+  );
+  check(on.ted >= base.ted - 1e-6, `bypass on never lowers the heating need (${base.ted.toFixed(1)} -> ${on.ted.toFixed(1)} kWh)`);
+  const { model: m, hours } = HB.build(b, station, solar);
+  const z = m.zone;
+  let old = new Float64Array(m.n).fill(20);
+  let wrongHour = 0;
+  let under = 0;
+  let capped = 0;
+  let worstCap = 0;
+  let worstClose = 0;
+  HI.runIdeal(m, hours, { bypass: true }, (i, r) => {
+    const h = hours[i];
+    const th = r.theta;
+    if (r.bypass > 0) {
+      if (!(h.theta_e < h.theta_C_set)) wrongHour++;
+      if (r.op < h.theta_C_set - 1e-9) under++;
+      if (r.op > h.theta_C_set + 1e-6) {
+        // at the cap: the hour solved on the whole ventilation flow, from the same start
+        capped++;
+        const full = HI.solve(HI.matrix(m, h.H_ve_bypass, h.dt), HI.rhs(m, { ...h, H_ve: h.H_ve_bypass }, old, 0, 0), m.n);
+        for (let j = 0; j < m.n; j++) worstCap = Math.max(worstCap, Math.abs(full[j] - th[j]));
+      }
+    }
+    let stored = (z.C_int * (th[0] - old[0])) / h.dt;
+    let gains = r.heat - r.vent - r.bypass + h.phi_int + h.phi_sol_extra;
+    let losses = h.H_ve * (th[0] - h.theta_sup) + z.H_tb * (th[0] - h.theta_e);
+    m.elements.forEach((e, k) => {
+      for (let p = 0; p < e.n_nodes; p++) {
+        const j = m.first[k] + p;
+        stored += (e.A * e.kappa_pl[p] * (th[j] - old[j])) / h.dt;
+        gains += e.A * e.a_sol_pl[p] * h.I_sol[k];
+      }
+      const j1 = m.first[k];
+      if (e.subtype === "GR") losses += (e.A * (th[j1] - e.theta_gr)) / e.R_gr_ve;
+      else losses += e.A * ((e.h_ce + e.h_re) * (th[j1] - h.theta_e) + e.F_sk * e.h_re * z.delta_theta_er);
+    });
+    worstClose = Math.max(worstClose, Math.abs(gains - losses - stored));
+    old = Float64Array.from(th);
+  });
+  check(wrongHour === 0, "bypass: only in an hour with the outdoor air below the cooling set point");
+  check(under === 0, "bypass: never brings the room under the cooling set point");
+  check(
+    capped > 0 && worstCap < 1e-8,
+    `bypass at its cap (${capped} hours): the temperatures of the hour solved with no recovery (worst ${worstCap.toExponential(1)} K)`
+  );
+  check(worstClose < 1e-6, `bypass: energy closes every hour (worst ${worstClose.toExponential(2)} W)`);
+  const none = HB.year({ ...b, hrvPercent: 0 }, station, solar, { venting: false, cooling: true, bypass: true });
+  const noneOff = HB.year({ ...b, hrvPercent: 0 }, station, solar, { venting: false, cooling: true });
+  check(
+    none.bypassed === 0 && none.cooling === noneOff.cooling,
+    "a house with no heat recovery bypasses nothing: its cooling as without the option"
+  );
+  // for the record (no check: the recovery kept in the hot hours saves cooling, and kept in the cool ones stores heat)
+  console.log(`     cooling: recovery all year ${base.cooling.toFixed(0)}, bypassed ${on.cooling.toFixed(0)}, no recovery at all ${none.cooling.toFixed(0)} kWh`);
+}
+
 console.log(fails ? `${fails} FAILED` : "ALL PASS");
 process.exit(fails ? 1 : 0);
