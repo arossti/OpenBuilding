@@ -1337,6 +1337,29 @@ window.TEUI.SectionModules.sect10 = (function () {
         l: { content: "Opaque Absorptance", span: 2 },
       },
     },
+
+    // Row 82b: G.6, the sun on the opaque envelope less its radiation to the sky (O5-SANKEY T2, Andy 2026-12-17).
+    // The Monthly engine counts it among the gains, so e_80 (G.3 Total Gains) holds it there; it reads 0 and is
+    // greyed under Static (never in the degree-day method) and under Hourly (inside the hourly losses):
+    // updateOpaqueGainUI, the engine's own test. Below zero where the sky takes more than the sun gives.
+    "82b": {
+      id: "G.6",
+      rowId: "G.6",
+      label: "Opaque Envelope, Sun less Sky",
+      cells: {
+        c: { label: "Opaque Envelope, Sun less Sky" },
+        i: {
+          fieldId: "i_82b",
+          semanticPath: "radiant.opaque.heatingGain",
+          type: "calculated",
+          value: "0.00",
+          section: "radiantGains",
+          tooltip: true, // Opaque Envelope, Sun less Sky
+          label: "Opaque Envelope, Sun less Sky: Heating kWh/yr",
+        },
+        j: { content: "in G.3 Total Gains", span: 2 },
+      },
+    },
   };
 
   // The opening rows after the first (Openings.js; Andy 2026-11-20): door rows G.7.2-G.7.4 take row
@@ -1770,6 +1793,16 @@ window.TEUI.SectionModules.sect10 = (function () {
     }
   }
 
+  // G.6 (i_82b), the sun on the opaque envelope less the sky: a gain of the Monthly engine's alone (the node
+  // radiantGains.opaque.heatingGain reads 0 under the others), so it is greyed unless the model on screen runs
+  // S10's "ISO 52016-1"
+  function updateOpaqueGainUI() {
+    const monthly = (getModeValue("d_80") || "") === "ISO 52016-1";
+    window.TEUI.DOMBridge?.ghostField("i_82b", !monthly);
+    const cell = document.querySelector('td[data-field-id="i_82b"]');
+    cell?.nextElementSibling?.classList.toggle("disabled-input", !monthly);
+  }
+
   //==========================================================================
   // PUBLIC API
   //==========================================================================
@@ -1794,6 +1827,7 @@ window.TEUI.SectionModules.sect10 = (function () {
       OPENINGS.applyVisibility("S10");
       updateMethodUI();
       updateVentingUI();
+      updateOpaqueGainUI();
     },
   };
 })();

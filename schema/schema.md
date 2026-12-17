@@ -32,6 +32,12 @@ older handoffs, kept for their history.
 2026-12-17: the tool is OBJECTIVE 5 (`docs/workplans/O5-VERSION.md`), and under the Hourly engine the cooling is
 the hourly year's, as its heating is (`docs/workplans/O5-V9-COOLING.md`, PR #322).
 
+2026-12-17: S16's Sankeys are one table of links read by graph id (`src/core/SankeyLinks.js`), and under the Monthly
+and Hourly engines S09–S13's heating rows are the engine's own losses and gains, so the heating Sankey balances
+under each engine as it does under Static (`docs/workplans/O5-SANKEY-ENGINES.md`, PR #323). S10 has a row G.6
+(`i_82b`), the sun on the opaque envelope less the sky, which the Monthly engine counts among the gains. PHPP's PER
+(S04 `l_35`) is a convenience field: no method is to be built for it (Andy 2026-12-17).
+
 ### ▶ START HERE (2026-12-04, the laptop `M2max`): the trace-to-description tool, PR 1 of 2
 
 **Built on branch `TakeOff-Description`.**
@@ -1930,6 +1936,13 @@ certified_by, w_mm, h_mm, edited }`. In `js/objective-builders.mjs` the door (B.
   assembly's is. **Which U:** the certificate's Uw where the product has one (`basis: "certified"`), else the
   Builder's computed Uw (`"computed"`: its frame is a solid first pass); the ID's tooltip says which. **RULED**, Andy
   2026-11-26: _"Yes Product Uw or if not available our calculated value."_ **Not applied:** the opening's W × H and any SHGC (the Builder computes none); S10 is untouched.
+  **Since the frame term (2026-12-13, 2026-12-14), the message also carries the product's solar figures**: `ag_m2`,
+  `aw_m2` (glass and whole-window area), `g_glass`, `ug_computed` / `ug_certified`, `uf_certified`,
+  `frame_solar_absorptance` and `shgc_window`; `ca_<row>` keeps them as `ag_m2`, `aw_m2`, `g_glass`, `ug`, `uf`,
+  `frame_alpha`, `shgc_window` (`js/objective-builders.mjs` `openingSolar`: the stated Ug and Uf where the product
+  has them, else the Builder's computed; a figure the Builder did not send is null, never a default). On the ISO
+  52016-1 paths S10 takes a row's solar gain from them (`CoolingISO52016.solarFactor`). Recorded 2026-12-17, found
+  missing here by the desktop.
   Witnessed in WebKit: B.8.1 → Window, B.7.0 → Door, B.8.5 → Skylight, each opening unscrolled; EnerSign primus
   writes 0.600 (certified; computed 0.638), a skylight with no certificate its computed 1.394; save, typed U,
   reload and reopen behave; the assembly rows still open the Assembly Builder; parity 2146 / 2146.

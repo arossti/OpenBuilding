@@ -9,9 +9,11 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-17 (session 3: every tranche built, T0 to T6; the PR waits on Andy's word to merge)
+### Status as of 2026-12-17 (session 3: every tranche built, T0 to T6; **merged as #322, `main` `e8cdb4c`, live**)
 
-- **Branch / PR**: `O5-V9-hourly-cooling`, draft PR #322. `main` is the release tag `objective-5.000` (`89a9c18`).
+- **COMPLETE.** Branch `O5-V9-hourly-cooling`, PR #322, merged on Andy's word 2026-12-17 (_"yes, merge #322, then
+  smoke the live page"_): `main` `e8cdb4c`, deployed to Pages. It was cut from the release tag `objective-5.000`
+  (`89a9c18`). Nothing of V9 is open; what it left for later is §7. The record of the merge and the live smoke: §6.6.
 - **Ruled** (Andy, 2026-12-17; §2, four rulings). **T1 to T4 done**: the engine has the cooling year
   (`HourlyBalance.coolingYear`), the page has its node (`cooling.hourly`), and the fourteen readers take it under
   the Hourly engine (`window.TEUI.CoolingYear.of`). Static and Monthly are figure for figure as on `main`.
@@ -19,7 +21,7 @@
   (ruling 5, §2): S03's capacitance (`h_21`, `i_21`) is greyed under Hourly, which does not read it.
 - **T6 done** (§6.5): the bill ratios before and after, F280's 45 cases and 140's hourly cooling identical to the
   tag's, the records in O4-CROSSROADS, O4-VENTING and schema.md.
-- **Next**: Andy's word on "Merge #322?". Then the Sankey arc (§7), its own branch.
+- **Next**: the Sankey arc (§7), its own branch: `docs/workplans/O5-SANKEY-ENGINES.md` (#323).
 - **Tick the tranche table in §5 as each commit lands**, with the commit and what its checks returned. A session
   that runs short of context stops at a tranche boundary, never inside one.
 - F280's engine is pinned at the tag (O5-VERSION): F280 Mode runs under Static only, and T6 proves the 45 F280 cases
@@ -381,6 +383,26 @@ How each was run, for the next change to the cooling: the tag served from a work
 `node test/witness/f280-run.cjs "<private>/F280_case_inputs" <out dir outside the repo>`;
 `node test/witness/hourly-phase3.cjs --cases <kit>/cases-1217 --cooling --json <out, outside the repo>`.
 
+### 6.6 Completion: the merge and the live smoke (2026-12-17)
+
+- **Merged**: PR #322 → `main` `e8cdb4c`. Pages deployed first time (run 50117856092).
+- **Live smoke**, a fresh WebKit context on the deployed page, case 01 opened from the live site's own CSV and each
+  engine chosen from the Engine menu; 0 page errors, 0 failed requests:
+
+  | Engine  | `h_10` | `d_129` | Notes                                                                                    |
+  | ------- | -----: | ------: | ---------------------------------------------------------------------------------------- |
+  | Static  |   94.7 |  64,587 |                                                                                          |
+  | Monthly |   83.1 |  64,274 |                                                                                          |
+  | Hourly  |   83.1 |  67,445 | sensible 11,753 + latent 55,692, windows closed (ruling 1); `d_127` 43,734; `d_80b` live |
+
+  Under Hourly `h_21` and `i_21` are greyed with the reason on the cell (ruling 5), and the Engine menu's Hourly
+  title and the new Venting tooltip are served. The Hourly figures are §6.1's and §6.5's for case 01.
+
+- **All seven tranches and T5b are ticked in §5**, each with its checks. The proofs of §6.5 stand at the merge: the
+  bill ratios, F280's 45 cases and 140's hourly cooling identical to the tag's, `parity.cjs` ALL MATCH.
+- **For ABCD's port** (ABCD-O5 §6): V9 is W1's first half. The pin is a later minor build (5.00x), cut after the
+  Sankey arc (W2) and the recorder (W3) merge; `objective-5.000` is before V9.
+
 ## 7. Open, and later
 
 - Hour-by-hour latent (the coil's moisture removal from the hourly humidity): later, its own ruling.
@@ -390,17 +412,20 @@ How each was run, for the next change to the cooling: the tag served from a work
   `d_131`) and gain rows (`i_64`, `i_70`, `i_73`–`i_78`, `e_80`), so the diagram does not close (case 03, Hourly:
   out − in 1,675 kWh; under Monthly `i_82` reads −2,589). Ruled: under an ISO engine the heating rows are scaled to
   the engine's own losses and gains, and the unusable gains are the engine's gains less its usable gains, as ruling 3
-  does for cooling. Not part of this PR.
+  does for cooling. Not part of this PR. **Started 2026-12-17**: `docs/workplans/O5-SANKEY-ENGINES.md`, branch
+  `O5-SANKEY-engines`, PR #323. Andy confirmed there that the figures live in the rows' cells and the Sankey only
+  reads them (_"Yes, heating rows follow the engine"_); its T1, the Sankeys' links as one table, is built.
 - Venting as a limited flow in place of the ideal one: not asked; ruling 1 removes it from cooled buildings.
 
 ## Revision history
 
-| Date       | Commit | Change                                              |
-| ---------- | ------ | --------------------------------------------------- |
-| 2026-12-17 | —      | Written from the measurement and Andy's rulings; T0 |
-| 2026-12-17 | —      | T2: the cooling year in the engine; §6.1, §6.2      |
-| 2026-12-17 | —      | T3: ruling 4; the node; the solver's correction     |
-| 2026-12-17 | —      | T4: the readers; §6.3                               |
-| 2026-12-17 | —      | T5: the page's words; the reads run, §6.4; T6's how |
-| 2026-12-17 | —      | T5b: ruling 5, the capacitance grey                 |
-| 2026-12-17 | —      | T6: the proofs, §6.5; the records                   |
+| Date       | Commit    | Change                                                 |
+| ---------- | --------- | ------------------------------------------------------ |
+| 2026-12-17 | —         | Written from the measurement and Andy's rulings; T0    |
+| 2026-12-17 | —         | T2: the cooling year in the engine; §6.1, §6.2         |
+| 2026-12-17 | —         | T3: ruling 4; the node; the solver's correction        |
+| 2026-12-17 | —         | T4: the readers; §6.3                                  |
+| 2026-12-17 | —         | T5: the page's words; the reads run, §6.4; T6's how    |
+| 2026-12-17 | —         | T5b: ruling 5, the capacitance grey                    |
+| 2026-12-17 | —         | T6: the proofs, §6.5; the records                      |
+| 2026-12-17 | `e8cdb4c` | Merged (#322) and live; §6.6, the record of completion |

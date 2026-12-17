@@ -140,10 +140,15 @@
           `radiantGains.row${row}.gainFactor`,
           `radiantGains.row${row}.shgc`,
           `radiantGains.row${row}.winterShading`,
-          `radiantGains.row${row}.dirt`
+          `radiantGains.row${row}.dirt`,
+          ...window.TEUI.HeatingRows.DEPS
         ],
         label: `${label} Heating Gain (kWh/yr)`,
         compute: (inputs) => {
+          // Monthly and Hourly engines: the sun through this row over the months that need heat, as the engine
+          // counts it (HeatingRows, CoolingNodes.js; O5-SANKEY T2). Static: S10's gain factors, below.
+          const engine = window.TEUI.HeatingRows.read(inputs, (r) => r.gain[`glazing${row}`]);
+          if (engine !== undefined) return engine;
           const area = parseNum(inputs[`radiantGains.row${row}.area`]);
           const gainFactor = parseNum(inputs[`radiantGains.row${row}.gainFactor`]);
           const shgc = parseNum(inputs[`radiantGains.row${row}.shgc`], 0.35);
@@ -161,7 +166,8 @@
     // unmitigated ISO 52016-1 monthly need (cooling.iso52016, CoolingNodes.js)
     // - area x SHGC x (1 - summer shading) x the station's monthly irradiation
     // on the row's orientation, in the months with a need. The heating side
-    // keeps the gain factors above (NRC, ruled 2026-10-30).
+    // keeps the gain factors above under Static (NRC, ruled 2026-10-30); under Monthly and Hourly it is the
+    // engine's own (HeatingRows, above).
     // ========================================================================
     rows.forEach(({ row, label }) => {
       graph.registerNode({
@@ -277,22 +283,41 @@
       legacyId: "e_80",
       section: "S10",
       classification: "C",
-      dependencies: ["radiantGains.subtotal.heatingGain", "internal.heatingGains"],
+      dependencies: ["radiantGains.subtotal.heatingGain", "internal.heatingGains", "radiantGains.opaque.heatingGain"],
       label: "Total Gains (Solar + Internal)",
       compute: (inputs) => {
         // i_71 is Unavailable where S09's lighting has no latitude to place it (S09-SCHEDULES §4.3): pass it on
         if (inputs["internal.heatingGains"] === "Unavailable") return "Unavailable";
+        if (inputs["radiantGains.opaque.heatingGain"] === "Unavailable") return "Unavailable";
         const solarGains = parseNum(inputs["radiantGains.subtotal.heatingGain"]);
         const internalGains = parseNum(inputs["internal.heatingGains"]);
-        return solarGains + internalGains;
+        // i_82b: the sun on the opaque faces less the sky, under the Monthly engine; 0 under the others
+        return solarGains + internalGains + parseNum(inputs["radiantGains.opaque.heatingGain"]);
       }
+    });
+
+    // i_82b, G.6: the sun on the opaque envelope less its radiation to the sky (O5-SANKEY T2, Andy 2026-12-17).
+    // The Monthly engine counts it among the gains (CoolingISO52016.monthGains: the absorptance d_82 x R_se x U x A
+    // x the irradiation on each opaque face, less the sky term), so the gains rows sum to the engine's gains only
+    // with it. It is below zero where the sky takes more than the sun gives over the heating months. 0 under
+    // Static (never in the degree-day method: small in a heating climate) and under Hourly (the hourly year
+    // carries the opaque sun and the sky inside its losses).
+    graph.registerNode({
+      id: "radiantGains.opaque.heatingGain",
+      legacyId: "i_82b",
+      section: "S10",
+      classification: "C",
+      dependencies: window.TEUI.HeatingRows.DEPS,
+      label: "Opaque Envelope, Sun less Sky (kWh/yr)",
+      compute: (inputs) => window.TEUI.HeatingRows.read(inputs, (r) => r.opaque) ?? 0
     });
 
     // Utilization factor
     // For PH Method, calculates PHPP utilization factor using gamma formula.
     // For "ISO 52016-1" (O4-140 tranche D; selectable, not the default, Q18): the year's effective η_H,gn from the
     // monthly balance (heating.iso52016's utilisation, the usable share of the heating months' gains). TED then
-    // reads the monthly balance itself (EnergyNodes), so i_80 = e_80 x g_80 is shown, not subtracted.
+    // reads the monthly balance itself (EnergyNodes). Since O5-SANKEY T2 e_80 is that balance's gains too (the
+    // rows follow the engine), so i_80 = e_80 x g_80 holds under these methods as under Static.
     // "ISO 52016-1 Hourly" (O4-VENTING Phase 5): the same, from the hourly year (heating.hourly): the hourly
     // balance has no utilisation factor (the gains enter each hour; the mass stores them or the zone floats),
     // so the nGains is its result, not an input.
@@ -364,8 +389,8 @@
     });
 
     // Usable gains. Under the ISO 52016-1 methods (monthly or hourly), the balance's own usable gains (the review of
-    // #254): its g_80 is the usable share of ITS heating months' gains, so e_80 x g_80 (the year's S10 gains times
-    // that share) was not the gain the balance credited.
+    // #254): its g_80 is the usable share of ITS heating months' gains. e_80 was then S10's degree-day gains, not
+    // the balance's; since O5-SANKEY T2 it is the balance's gains, and i_82 = e_80 - i_80 its unusable gains.
     graph.registerNode({
       id: "radiantGains.usableGains",
       legacyId: "i_80",

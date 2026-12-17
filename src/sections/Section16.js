@@ -65,78 +65,6 @@ window.TEUI.SectionModules.sect16 = (function () {
     },
   };
 
-  const SANKEY_STRUCTURE_TEMPLATE = {
-    nodes: [
-      { name: "Building", color: "#4A96BA" }, // [0]
-      { name: "G.1.2 Occupant Gains", color: "#FF8C00" }, // [1]
-      { name: "G.2 Plug Light Equipment", color: "#A5D3ED" }, // [2]
-      { name: "W.5.2 SHW Net Demand", color: "#BE343D" }, // [3]
-      { name: "G.8.1 Windows N", color: "#F9DF4B" }, // [4]
-      { name: "G.8.2 Windows E", color: "#F9DF4B" }, // [5]
-      { name: "G.8.3 Windows S", color: "#F9DF4B" }, // [6]
-      { name: "G.8.4 Windows W", color: "#F9DF4B" }, // [7]
-      { name: "G.7.0 Doors", color: "#F9DF4B" }, // [8]
-      { name: "M.2.1.S Sink (Air/Ground)", color: "#D4B26F" }, // [9]
-      { name: "M.2.1.D Energy Input", color: "#A9D7F2" }, // [10]
-      { name: "Thermal Energy Demand", color: "#BFA586" }, // [11]
-      { name: "B.4 Roof", color: "#8FAFA6" }, // [12]
-      { name: "B.5 Walls Above Grade", color: "#8FAFA6" }, // [13]
-      { name: "B.6 Floor Exposed", color: "#8FAFA6" }, // [14]
-      { name: "B.7.0 Doors", color: "#8FAFA6" }, // [15]
-      { name: "B.8.1 Windows N", color: "#F9DF4B" }, // [16]
-      { name: "B.8.2 Windows E", color: "#F9DF4B" }, // [17]
-      { name: "B.8.3 Windows S", color: "#F9DF4B" }, // [18]
-      { name: "B.8.4 Windows W", color: "#F9DF4B" }, // [19]
-      { name: "B.9 Walls Below Grade", color: "#8FAFA6" }, // [20] // i_94, for future cooling mode, value might be negative from K column
-      { name: "B.10 Floor Slab", color: "#8FAFA6" }, // [21] // i_95, for future cooling mode, value might be negative from K column
-      { name: "B.12 TB Penalty", color: "#8FAFA6" }, // [22]
-      { name: "B.18.3 Air Leakage", color: "#A4D3ED" }, // [23]
-      { name: "V.2.3 Unrecovered Ventilation", color: "#A5D3ED" }, // [24]
-      { name: "W.2.W SHW Wasted", color: "#BE343D" }, // [25]
-      { name: "G.5 Unusable Gains", color: "#FFA500" }, // [26]
-      { name: "GasExhaust", color: "#BE343D", hidden: true }, // [27]
-      { name: "Total Envelope Losses", color: "#8FAFA6" }, // [28]
-      { name: "E1 Scope 1 Emissions", color: "#808080" }, // [29]
-      { name: "E2 Scope 2 Emissions", color: "#808080" }, // [30]
-      { name: "B.8.5 Skylights", color: "#F9DF4B" }, // [31]
-      { name: "G.8.5 Skylights", color: "#F9DF4B" }, // [32]
-    ],
-    links: [
-      { source: 1, target: 0, value: 0.0001, id: "OccupantGains" },
-      { source: 2, target: 0, value: 0.0001, id: "EquipmentGains" },
-      { source: 3, target: 0, value: 0.0001, id: "SHWNetDemand" },
-      { source: 4, target: 0, value: 0.0001, id: "WinNorthGains" },
-      { source: 5, target: 0, value: 0.0001, id: "WinEastGains" },
-      { source: 6, target: 0, value: 0.0001, id: "WinSouthGains" },
-      { source: 7, target: 0, value: 0.0001, id: "WinWestGains" },
-      { source: 8, target: 0, value: 0.0001, id: "DoorGains" },
-      { source: 32, target: 0, value: 0.0001, id: "SkylightGains" },
-      { source: 9, target: 11, value: 0.0001, id: "HeatPumpSourceToTED" },
-      { source: 10, target: 11, value: 0.0001, id: "HeatPumpElecToTED" },
-      { source: 11, target: 0, value: 0.0001, id: "TEDToBuilding" },
-      { source: 28, target: 12, value: 0.0001, id: "TELToRoof" },
-      { source: 28, target: 13, value: 0.0001, id: "TELToWallAG" },
-      { source: 28, target: 14, value: 0.0001, id: "TELToFloorExp" },
-      { source: 28, target: 15, value: 0.0001, id: "TELToDoor" },
-      { source: 28, target: 16, value: 0.0001, id: "TELToWinN" },
-      { source: 28, target: 17, value: 0.0001, id: "TELToWinE" },
-      { source: 28, target: 18, value: 0.0001, id: "TELToWinS" },
-      { source: 28, target: 19, value: 0.0001, id: "TELToWinW" },
-      { source: 28, target: 31, value: 0.0001, id: "TELToSkylight" },
-      { source: 28, target: 20, value: 0.0001, id: "TELToWallBG" },
-      { source: 28, target: 21, value: 0.0001, id: "TELToSlab" },
-      { source: 28, target: 22, value: 0.0001, id: "TELToTB" },
-      { source: 28, target: 23, value: 0.0001, id: "TELToAirLeak" },
-      { source: 0, target: 24, value: 0.0001, id: "BuildingToVentLoss" },
-      { source: 0, target: 25, value: 0.0001, id: "BuildingToSHWWaste" },
-      { source: 0, target: 26, value: 0.0001, id: "BuildingToUnusableGains" },
-      { source: 0, target: 27, value: 0.0001, id: "BuildingToGasExhaust" },
-      { source: 0, target: 28, value: 0.0001, id: "BuildingToTEL" },
-      { source: 11, target: 27, value: 0.0001, id: "TEDToGasExhaust" },
-      { source: 3, target: 27, value: 0.0001, id: "SHWToGasExhaust" },
-    ],
-  };
-
   class TEUI_SankeyDiagram {
     constructor(options) {
       this.containerId = options.containerId;
@@ -1035,156 +963,6 @@ window.TEUI.SectionModules.sect16 = (function () {
       return d3.interpolateRgb(d.source.color, d.target.color)(0.5);
     }
 
-    updateEmissionsFlows(dataObjectToModify) {
-      const scope1NodeIndex = dataObjectToModify.nodes.findIndex(
-        n => n.name === "E1 Scope 1 Emissions"
-      );
-      const scope2NodeIndex = dataObjectToModify.nodes.findIndex(
-        n => n.name === "E2 Scope 2 Emissions"
-      );
-      const buildingNodeIndex = dataObjectToModify.nodes.findIndex(
-        n => n.name === "Building"
-      );
-
-      if (
-        scope1NodeIndex === -1 ||
-        scope2NodeIndex === -1 ||
-        buildingNodeIndex === -1
-      ) {
-        // console.warn("Section 16: Emission sink nodes (E1/E2) or Building node not found in Sankey data.");
-        return;
-      }
-
-      // Remove existing emission links going to emission nodes
-      dataObjectToModify.links = dataObjectToModify.links.filter(link => {
-        // Check target based on original node reference or index if already processed
-        let targetNodeToCheck =
-          typeof link.target === "object"
-            ? link.target
-            : dataObjectToModify.nodes[link.target];
-        if (!targetNodeToCheck) return true; // Should not happen if data is consistent
-        const targetIdx = dataObjectToModify.nodes.indexOf(targetNodeToCheck);
-
-        // Keep link if it's not going to an emissions node
-        return !(
-          targetIdx === scope1NodeIndex || targetIdx === scope2NodeIndex
-        );
-      });
-
-      if (
-        this.showEmissions &&
-        window.TEUI &&
-        window.TEUI.StateManager &&
-        window.TEUI.StateManager.getValue
-      ) {
-        // Get information about the heating systems - MODE AWARE
-        const primaryHeatingSystem = getModeAwareValue("d_113"); // M.1.0 Primary Heating System
-        const dhwSystem = getModeAwareValue("d_51"); // DHW System
-        const isHeatingGasOrOil =
-          primaryHeatingSystem === "Gas" || primaryHeatingSystem === "Oil";
-        const isDhwGasOrOil = dhwSystem === "Gas" || dhwSystem === "Oil";
-
-        const energyInputNodeIndex = dataObjectToModify.nodes.findIndex(
-          n => n.name === "M.2.1.D Energy Input"
-        );
-        const tedNodeIndex = dataObjectToModify.nodes.findIndex(
-          n => n.name === "Thermal Energy Demand"
-        );
-        const shwNetDemandIndex = dataObjectToModify.nodes.findIndex(
-          n => n.name === "W.5.2 SHW Net Demand"
-        );
-
-        if (energyInputNodeIndex === -1) {
-          // console.warn("S16: 'M.2.1.D Energy Input' node not found for emissions linking.");
-          return;
-        }
-
-        // Track total Scope 1 emissions for Building→Scope1 link
-        let totalScope1EmissionsGrams = 0;
-
-        // Handle electricity emissions (Scope 2) - direct path to emissions node - MODE AWARE
-        const elecEmissionsKg = parseFloat(getModeAwareValue("k_27") || 0);
-        if (elecEmissionsKg > 0) {
-          const elecEmissionsGrams = elecEmissionsKg * 1000;
-          if (elecEmissionsGrams > 0.0001) {
-            dataObjectToModify.links.push({
-              source: energyInputNodeIndex,
-              target: scope2NodeIndex,
-              value: elecEmissionsGrams,
-              isEmissions: true,
-              id: "ElectricityToScope2Emissions",
-            });
-          }
-        }
-
-        // Handle Space Heating emissions (Scope 1) using dedicated field f_114 - MODE AWARE
-        const spaceHeatingEmissionsKg = parseFloat(
-          getModeAwareValue("f_114") || 0
-        );
-        if (spaceHeatingEmissionsKg > 0 && isHeatingGasOrOil) {
-          const spaceHeatingEmissionsGrams = spaceHeatingEmissionsKg * 1000;
-          if (spaceHeatingEmissionsGrams > 0.0001) {
-            // For gas/oil heating, emissions flow through building
-
-            // 1. First, TED emissions go to the building
-            if (tedNodeIndex !== -1) {
-              // Add TED → Building emissions flow
-              dataObjectToModify.links.push({
-                source: tedNodeIndex,
-                target: buildingNodeIndex,
-                value: spaceHeatingEmissionsGrams,
-                isEmissions: true,
-                id: "TEDEmissionsToBuilding",
-              });
-            } else {
-              // Fallback if TED node not found: direct flow from energy input to building
-              dataObjectToModify.links.push({
-                source: energyInputNodeIndex,
-                target: buildingNodeIndex,
-                value: spaceHeatingEmissionsGrams,
-                isEmissions: true,
-                id: "EnergyInputEmissionsToBuilding",
-              });
-            }
-
-            // Add to total Scope 1 emissions
-            totalScope1EmissionsGrams += spaceHeatingEmissionsGrams;
-          }
-        }
-
-        // Handle DHW/SHW emissions (Scope 1) using dedicated field k_49 - MODE AWARE
-        const dhwEmissionsKg = parseFloat(getModeAwareValue("k_49") || 0);
-        if (dhwEmissionsKg > 0 && isDhwGasOrOil && shwNetDemandIndex !== -1) {
-          const dhwEmissionsGrams = dhwEmissionsKg * 1000;
-          if (dhwEmissionsGrams > 0.0001) {
-            // 1. SHW emissions to building
-            dataObjectToModify.links.push({
-              source: shwNetDemandIndex,
-              target: buildingNodeIndex,
-              value: dhwEmissionsGrams,
-              isEmissions: true,
-              id: "SHWEmissionsToBuilding",
-            });
-
-            // Add to total Scope 1 emissions
-            totalScope1EmissionsGrams += dhwEmissionsGrams;
-          }
-        }
-
-        // Final step: Create the link from Building to Scope 1 Emissions
-        // only if we have actual Scope 1 emissions
-        if (totalScope1EmissionsGrams > 0.0001) {
-          dataObjectToModify.links.push({
-            source: buildingNodeIndex,
-            target: scope1NodeIndex,
-            value: totalScope1EmissionsGrams,
-            isEmissions: true,
-            id: "BuildingToScope1Emissions",
-          });
-        }
-      }
-    }
-
     _getLinkValueByName(sourceName, targetName) {
       // This function now searches within this._cleanDataInput if it needs pre-D3 values,
       // or it can search within the D3 processed data if appropriate for its use case.
@@ -1807,7 +1585,9 @@ window.TEUI.SectionModules.sect16 = (function () {
           );
         } else {
           // Fallback to fetch new data
-          const sankeyData = buildSankeyDataFromStateManager();
+          const sankeyData = buildHeatingSankeyData({
+            emissions: !!window.TEUI.sect16.showEmissions,
+          });
           window.TEUI.sect16.fullscreenSankeyInstance.render(sankeyData, true);
         }
 
@@ -2010,53 +1790,6 @@ window.TEUI.SectionModules.sect16 = (function () {
    * Mode-aware getValue helper - reads ref_ prefixed values when in Reference mode
    * Uses global ReferenceToggle as the single source of truth for mode state.
    */
-  /**
-   * The openings, ONE NODE PER ROW (Andy 2026-11-20: "we can identify windows with gains that are too
-   * high, or losses that are too low and track them"), each named with its row and its orientation as
-   * set in S10 ("G.8.1 Window · N", "B.8.1 Window · N"). The first rows keep the template's nodes,
-   * renamed; a row after them that shows (Openings.js) brings a gain node and a loss node of its own.
-   */
-  const OPENING_GAIN_NODE = { 73: 8, 74: 4, 75: 5, 76: 6, 77: 7, 78: 32 };
-  const OPENING_LOSS_NODE = { 73: 15, 74: 16, 75: 17, 76: 18, 77: 19, 78: 31 };
-  function openingNodeName(o, s11) {
-    const O = window.TEUI.Openings;
-    const id = s11 ? O.s11RowId(o) : O.s10RowId(o);
-    if (o.kind === "skylight") return `${id} Skylights`;
-    const orientation = getModeAwareValue(`e_${o.s10}`);
-    const facing = O.SHORT[orientation] || orientation || "";
-    return `${id} ${o.kind === "door" ? "Door" : "Window"}${facing ? ` · ${facing}` : ""}`;
-  }
-  function addOpeningNodes(sankeyData) {
-    const O = window.TEUI.Openings;
-    const value = fieldId => Math.max(0.0001, parseFloat(getModeAwareValue(fieldId)) || 0.0001);
-    O.ALL.forEach(o => {
-      if (!O.isSlot(o)) {
-        sankeyData.nodes[OPENING_GAIN_NODE[o.s10]].name = openingNodeName(o, false);
-        sankeyData.nodes[OPENING_LOSS_NODE[o.s10]].name = openingNodeName(o, true);
-        return;
-      }
-      if (!O.isShown(o)) return;
-      const gain = sankeyData.nodes.push({ name: openingNodeName(o, false), color: "#F9DF4B" }) - 1;
-      sankeyData.links.push({ source: gain, target: 0, value: value(`i_${o.s10}`), id: `OpeningGains${o.s10}` });
-      const loss = sankeyData.nodes.push({ name: openingNodeName(o, true), color: o.kind === "door" ? "#8FAFA6" : "#F9DF4B" }) - 1;
-      sankeyData.links.push({ source: 28, target: loss, value: value(`i_${o.s11}`), id: `TELToOpening${o.s11}` });
-    });
-
-    // The opaque rows likewise (Andy 2026-11-20): one loss node per row, named by its type, number and a
-    // wall's facing ("B.5.2 Wall above grade · N"); B.4-B.10 keep the template's nodes, renamed
-    const prefix = window.TEUI.ReferenceToggle?.isReferenceMode() ? "ref_" : "";
-    O.OPAQUE.forEach(o => {
-      if (!O.isSlot(o)) {
-        sankeyData.nodes[OPAQUE_LOSS_NODE[o.s11]].name = O.opaqueName(o, prefix);
-        return;
-      }
-      if (!O.isShown(o)) return;
-      const loss = sankeyData.nodes.push({ name: O.opaqueName(o, prefix), color: "#8FAFA6" }) - 1;
-      sankeyData.links.push({ source: 28, target: loss, value: value(`i_${o.s11}`), id: `TELToOpaque${o.s11}` });
-    });
-  }
-  const OPAQUE_LOSS_NODE = { 85: 12, 86: 13, 87: 14, 94: 20, 95: 21 };
-
   function getModeAwareValue(fieldId) {
     if (!window.TEUI?.StateManager) return null;
 
@@ -2068,146 +1801,18 @@ window.TEUI.SectionModules.sect16 = (function () {
     }
   }
 
-  function buildSankeyDataFromStateManager() {
-    // Start with the template structure
-    let sankeyData = JSON.parse(JSON.stringify(SANKEY_STRUCTURE_TEMPLATE));
-
-    // Get StateManager instance
-    const teuiState = window.TEUI.StateManager;
-    if (!teuiState || typeof teuiState.getValue !== "function") {
-      // console.warn("Section 16: TEUI.StateManager not available for data fetching. Using template defaults.");
-      return sankeyData;
-    }
-
-    // Get system configurations - MODE AWARE
-    const primaryHeatingSystem = getModeAwareValue("d_113");
-    const dhwSystem = getModeAwareValue("d_51");
-    const isPrimaryGasOrOil =
-      primaryHeatingSystem === "Gas" || primaryHeatingSystem === "Oil";
-    const isDhwGasOrOil = dhwSystem === "Gas" || dhwSystem === "Oil";
-
-    // Configure the GasExhaust node visibility
-    const gasExhaustNode = sankeyData.nodes.find(n => n.name === "GasExhaust");
-    if (gasExhaustNode) {
-      gasExhaustNode.hidden = !(isPrimaryGasOrOil || isDhwGasOrOil);
-    }
-
-    // Map link IDs to TEUI StateManager field IDs
-    const linkIdToTeuiField = {
-      OccupantGains: "i_64",
-      EquipmentGains: "i_70",
-      SHWNetDemand: "j_52",
-      WinNorthGains: "i_74",
-      WinEastGains: "i_75",
-      WinSouthGains: "i_76",
-      WinWestGains: "i_77",
-      DoorGains: "i_73",
-      SkylightGains: "i_78",
-      HeatPumpSourceToTED: "l_113",
-      HeatPumpElecToTED: "d_114",
-      TEDToBuilding: "d_127",
-      TELToRoof: "i_85",
-      TELToWallAG: "i_86",
-      TELToFloorExp: "i_87",
-      TELToDoor: "i_88",
-      TELToWinN: "i_89",
-      TELToWinE: "i_90",
-      TELToWinS: "i_91",
-      TELToWinW: "i_92",
-      TELToSkylight: "i_93",
-      TELToWallBG: "i_94",
-      TELToSlab: "i_95",
-      TELToTB: "i_97",
-      TELToAirLeak: "i_103",
-      BuildingToVentLoss: "m_121",
-      BuildingToSHWWaste: "j_53",
-      BuildingToUnusableGains: "i_82",
-      BuildingToTEL: "d_131",
-      TEDToGasExhaust: "l_115",
-      SHWToGasExhaust: "j_54",
-      BuildingToGasExhaust: null,
-    };
-
-    // Process each link to get values from StateManager
-    sankeyData.links.forEach(link => {
-      if (!link.id) return; // Skip links without IDs
-
-      let teuiFieldId = linkIdToTeuiField[link.id];
-      let valueToAssign = 0.0001; // Default minimum value
-      let rawValueFromState = null; // For logging
-
-      // Special case handling for specific links
-      if (link.id === "HeatPumpSourceToTED") {
-        if (isPrimaryGasOrOil) {
-          valueToAssign = 0.0001; // Minimal value in gas mode
-        } else {
-          rawValueFromState = getModeAwareValue(teuiFieldId);
-          valueToAssign = parseFloat(rawValueFromState) || 0.0001;
-        }
-      } else if (link.id === "HeatPumpElecToTED") {
-        if (isPrimaryGasOrOil) {
-          teuiFieldId = "d_115"; // Use gas input instead
-        }
-        rawValueFromState = getModeAwareValue(teuiFieldId);
-        valueToAssign = parseFloat(rawValueFromState) || 0.0001;
-      } else if (link.id === "TEDToGasExhaust") {
-        if (isPrimaryGasOrOil) {
-          rawValueFromState = getModeAwareValue(teuiFieldId);
-          valueToAssign = parseFloat(rawValueFromState) || 0.0001;
-        } else {
-          valueToAssign = 0.0001; // Minimal value in non-gas mode
-        }
-      } else if (link.id === "SHWToGasExhaust") {
-        if (isDhwGasOrOil) {
-          rawValueFromState = getModeAwareValue(teuiFieldId);
-          valueToAssign = parseFloat(rawValueFromState) || 0.0001;
-        } else {
-          valueToAssign = 0.0001; // Minimal value in non-gas mode
-        }
-      } else if (link.id === "BuildingToGasExhaust") {
-        valueToAssign = 0.0001; // Always minimal for this link
-      } else if (teuiFieldId) {
-        // Standard processing for most links
-        rawValueFromState = getModeAwareValue(teuiFieldId);
-        if (rawValueFromState !== null && rawValueFromState !== undefined) {
-          valueToAssign = parseFloat(rawValueFromState) || 0.0001;
-        }
-      }
-
-      // Set the link value
-      link.value = Math.max(0.0001, valueToAssign);
-
-      // Log for debugging
-      // console.warn(`S16 LINK LOG: ID: ${link.id}, TEUI Field: ${teuiFieldId || 'N/A'}, Raw State Value: '${rawValueFromState}', Assigned Link Value: ${link.value}`);
-    });
-
-    addOpeningNodes(sankeyData);
-
-    // Now ensure all nodes and links have the correct structure
-    // This converts node references to indexes for D3 to process properly
-    sankeyData.links = sankeyData.links.map(link => {
-      if (typeof link.source === "number" && typeof link.target === "number") {
-        // Keep direct numeric indices
-        return link;
-      } else {
-        // Convert node references to indices
-        return {
-          source:
-            typeof link.source === "number"
-              ? link.source
-              : sankeyData.nodes.findIndex(n => n.name === link.source.name),
-          target:
-            typeof link.target === "number"
-              ? link.target
-              : sankeyData.nodes.findIndex(n => n.name === link.target.name),
-          value: link.value,
-          id: link.id,
-          isEmissions: link.isEmissions,
-        };
-      }
-    });
-
-    return sankeyData;
+  /**
+   * The heating Sankey's nodes and links for the model on screen, read from the table of links
+   * (src/core/SankeyLinks.js): each link's value is the graph's, by its graph id, so the diagram holds no
+   * arithmetic of its own. The openings and the opaque rows are ONE NODE PER ROW (Andy 2026-11-20: "we can
+   * identify windows with gains that are too high, or losses that are too low and track them"), named as
+   * S10 and S11 name them ("G.8.1 Window · N", "B.5.2 Wall above grade · N"); a row after the first of its
+   * kind that shows (Openings.js) brings nodes of its own, by the table's `rows` rules.
+   * opts.emissions: the emissions links too (Show Emissions).
+   * Every node and link is made new on each call: D3 turns a drawn link's indices into node objects.
+   */
+  function buildHeatingSankeyData(opts = {}) {
+    return window.TEUI.SankeyLinks.onScreen("heating", { emissions: !!opts.emissions });
   }
 
   function fetchDataAndRenderSankey(isInitialLoad = true) {
@@ -2219,30 +1824,23 @@ window.TEUI.SectionModules.sect16 = (function () {
       return;
     }
 
-    // Get data based on current mode (heating or cooling)
+    // The view on screen: heating or cooling, and under Show Emissions the heating view's emissions links
+    // (the cooling Sankey has none)
+    const emissions = !!window.TEUI.sect16.showEmissions;
     let sankeyData;
     if (window.TEUI.sect16.currentMode === "cooling") {
-      // Use cooling module data
       if (window.TEUI.CoolingSankey) {
         sankeyData = window.TEUI.CoolingSankey.getCoolingSankeyData();
       } else {
         console.error(
           "Section 16: Cooling module not loaded. Falling back to heating."
         );
-        sankeyData = buildSankeyDataFromStateManager();
+        sankeyData = buildHeatingSankeyData({ emissions });
       }
     } else {
-      // Use heating data (default)
-      sankeyData = buildSankeyDataFromStateManager();
+      sankeyData = buildHeatingSankeyData({ emissions });
     }
-
-    // Update emissions if enabled
-    if (window.TEUI.sect16.showEmissions) {
-      window.TEUI.sect16.sankeyInstance.showEmissions = true;
-      window.TEUI.sect16.sankeyInstance.updateEmissionsFlows(sankeyData);
-    } else {
-      window.TEUI.sect16.sankeyInstance.showEmissions = false;
-    }
+    window.TEUI.sect16.sankeyInstance.showEmissions = emissions;
 
     // Apply any custom options
     const nodePadding = window.TEUI.sect16.nodePadding || 15;
@@ -2308,8 +1906,9 @@ window.TEUI.SectionModules.sect16 = (function () {
     getLayout: getLayout,
     initializeEventHandlers: initializeEventHandlers,
     onSectionRendered: onSectionRendered,
-    // The heating Sankey's nodes and links as drawn (test/openings.spec.cjs reads the opening nodes)
-    buildSankeyData: buildSankeyDataFromStateManager,
+    // The heating Sankey's nodes and links as drawn, { emissions: true } with its emissions links
+    // (test/witness/sankey-links.cjs)
+    buildSankeyData: buildHeatingSankeyData,
     activateAndRender: function () {
       if (!document.getElementById("s16ControlsContainer")) {
         if (!setupSection16DOM()) return;

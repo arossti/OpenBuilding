@@ -744,6 +744,12 @@
       message:
         "0.60 = 60% of the sun striking the walls, roofs and gables is absorbed (Default, ISO 52016-1)_x000a_The share the opaque outer faces absorb; the rest is reflected. One value for the building._x000a_Light colours (white, light grey): 0.2-0.3_x000a_Mid colours, weathered wood, brick: 0.5-0.7_x000a_Dark colours (black, dark roofing): 0.8-0.95_x000a_Higher numbers add solar heat through the opaque assemblies: Increases Cooling, and Reduces Heating on the ISO 52016-1 method (G.3)",
     },
+    i_82b: {
+      cell: "I82b",
+      title: "Opaque Envelope, Sun less Sky",
+      message:
+        "The sun absorbed by the walls and roofs that reaches the room, less the heat their outer faces radiate to the sky, over the months that need heat_x000a_Counted by the Monthly engine among the gains (in G.3 Total Gains), from G.5's Opaque Absorptance, each face's U-value and area, and the station's sun_x000a_Below zero where the sky takes more than the sun gives_x000a_0 under the Static engine, whose degree-day method does not count it, and under the Hourly engine, which carries both inside its losses",
+    },
     o_84: {
       cell: "O84",
       title: "Thermal Phase Lag",

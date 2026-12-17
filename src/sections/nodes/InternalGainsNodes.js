@@ -682,10 +682,15 @@
         "internal.lighting.heatingGain",
         "internal.occupants.annual",
         "waterHeating.systemLosses",
-        "climate.coolingDays"
+        "climate.coolingDays",
+        ...window.TEUI.HeatingRows.DEPS
       ],
       label: "Internal Gains - Heating Season (kWh/yr)",
       compute: (inputs) => {
+        // Monthly and Hourly engines: the engine's internal gains over the months that need heat (HeatingRows,
+        // CoolingNodes.js; O5-SANKEY T2): the occupants' sensible share, the lighting by its season. Static: below.
+        const engine = window.TEUI.HeatingRows.read(inputs, (r) => r.internal);
+        if (engine !== undefined) return engine;
         const i66 = inputs["internal.lighting.heatingGain"];
         if (i66 === "Unavailable") return "Unavailable";
         const h70 = parseFloat(inputs["energy.plugLoads.subtotal"]) || 0;
@@ -765,9 +770,17 @@
         legacyId: `i_${legacySuffix}`,
         section: "S09",
         classification: "C",
-        dependencies: [annual, "climate.coolingDays", ...(lighting ? ["internal.lighting.season"] : [])],
+        dependencies: [
+          annual,
+          "climate.coolingDays",
+          ...(lighting ? ["internal.lighting.season"] : []),
+          ...window.TEUI.HeatingRows.DEPS
+        ],
         label: `${id} Heating Gain (kWh/yr)`,
         compute: (inputs) => {
+          // Monthly and Hourly engines: this kind's share of the engine's internal gains (HeatingRows)
+          const engine = window.TEUI.HeatingRows.read(inputs, (r) => r.internalKinds?.[id]);
+          if (engine !== undefined) return engine;
           const annualVal = parseFloat(inputs[annual]) || 0;
           if (lighting) {
             if (!(annualVal > 0)) return 0;
