@@ -1,7 +1,7 @@
-# O5 — OBJECTIVE 4.0 becomes OBJECTIVE 5.0
+# O5 — OBJECTIVE 4.0 becomes OBJECTIVE 5.000
 
 > **Workplan + cold-start handoff for the version bump.** Read section 0 first if you are joining fresh. Nothing in
-> this document is built: it is the plan for one PR, and the questions Andy rules before it.
+> this document is built: it is the plan for one PR, and Andy's rulings on it (§4).
 
 ---
 
@@ -21,7 +21,7 @@ live V3 site has called itself 4.012 for over a year, so "OBJECTIVE 4.0" on this
 tool it replaces. _"V4 and O4 is the shorthand for the development cycle, but V5 or O5 really is where we are at as
 of today"_, and _"It will stay V5 or O5 as it ports into ABCD also."_
 
-So: the tool's name where a user reads it becomes **OBJECTIVE 5.0**; the shorthand in code, comments, branches and
+So: the tool's name where a user reads it becomes **OBJECTIVE 5.000**; the shorthand in code, comments, branches and
 new documents becomes **O5** (V5 for the generation). O4 and V4 remain the name of the development cycle that
 produced it, and stay wherever they are history.
 
@@ -36,7 +36,7 @@ produced it, and stay wherever they are history.
 
 ### Where to pick up next (cold-start one-liner)
 
-Get Andy's answers to §4, then do §3 Phase 1 to 3 as one PR on `O5-version-bump`.
+§4 is answered. Do §3 Phase 1 to 3 as one PR on `O5-version-bump`, then tag the release for the F280 run.
 
 ---
 
@@ -49,7 +49,7 @@ Get Andy's answers to §4, then do §3 Phase 1 to 3 as one PR on `O5-version-bum
 4. The names outside this repo (ABCD.EARTH, andy-rnd, the private F280 and 140 kits) are listed and handed to
    whoever owns each; none is changed from here without that owner.
 5. F280 is verified on the software as released: a final validating run by the verification agent on OBJECTIVE
-   5.0, after which F280's engine is pinned (Andy 2026-12-17; §4 Answered).
+   5.000, after which F280's engine is pinned (Andy 2026-12-17; §4 Answered).
 
 ## 2. Inventory (main `191f2bc`; `builders/`, `lib/`, `node_modules/` and V3's frozen answers excluded)
 
@@ -67,48 +67,45 @@ and library versions.
 
 A house CSV states no application version today (it carries `building.engine` and the field headers), so no
 file changes. The disclaimer's line "Files say their version, so a 4.0 project always reopens whole" describes
-something the CSV does not do: see §4 Q4.
+something the CSV does not do: the sentence is removed (§4).
 
 ## 3. Phases (one PR, three commits, so each can be read alone)
 
-| Phase | Scope                                                                                                                                                                                                                                                                                                                                                   | Proof                                                                                                                                   |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | **Tier A**: every "OBJECTIVE 4.0" a user reads becomes "OBJECTIVE 5.0"; "What 4.0 changes" becomes "What 5.0 changes"; the disclaimer's wording as Andy rules it (Q3).                                                                                                                                                                                  | A search of the served pages' text for "4.0" finds only library versions; the F280 summary sheet and the print witness read 5.0.        |
-| 2     | **Tiers B and C**: the entry script becomes `js/objective5.mjs` (its `?v=` bumped, `dependencies.html` and the witnesses following); the three `objective4*` keys become `objective5*`, each read once from its old name and then removed (Q2); `window.O4` and the two `O4_*` keys as Q2 rules; `o4-changes.json` and the css-guard shot names follow. | `parity.cjs` ALL MATCH; `css-guard.cjs` no difference; a browser holding the old keys opens with its disclaimer seen and its view kept. |
-| 3     | **Tier D**: O4 → O5 and V4 → V5 in comments, `README.md`, `CLAUDE.md` and `schema/schema.md`'s current-state text, where the sentence is about the tool as it stands. Dated records keep their words (Q1).                                                                                                                                              | `npm run lint`; prettier on the files touched; the diff holds no line outside comments and prose.                                       |
-| 4     | **Tier E**, after the PR merges: a note to the desktop for ABCD.EARTH and the Builders; andy-rnd's README; the private 140 report at its next build; the release tag for the F280 verification agent's final run (§4 Answered), and the operator's run at it. The memory index takes a line saying O4 = O5 from 2026-12-17.                             | Each owner's own.                                                                                                                       |
+| Phase | Scope                                                                                                                                                                                                                                                                                                                                                                                            | Proof                                                                                                                               |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | **Tier A**: every "OBJECTIVE 4.0" a user reads becomes "OBJECTIVE 5.000"; "What 4.0 changes" becomes "What 5 changes"; the disclaimer as §4 rules it. The number is one constant (`js/shared/version.mjs`).                                                                                                                                                                                      | `test/witness/version.cjs`: every served page states the constant's number and none states 4.0; the F280 summary sheet reads 5.000. |
+| 2     | **Tiers B and C**: the entry script becomes `js/objective5.mjs` (its `?v=` bumped, `dependencies.html` and the witnesses following); the three `objective4*` keys become `objective5*`, not carried over; `window.O4` becomes `window.O5`, and the first-generation store's two `O4_*` keys keep their names (the page only clears them); `o4-changes.json` and the css-guard shot names follow. | `parity.cjs` ALL MATCH; `css-guard.cjs` no difference beyond the name on the page; the witnesses that set the disclaimer key pass.  |
+| 3     | **Tier D**, by the rollover date: `README.md` and `CLAUDE.md` describe the tool as it stands, so they say O5 / OBJECTIVE 5.000. Comments, workplans and records written before 2026-12-17 keep O4.                                                                                                                                                                                               | `npm run lint`; prettier on the files touched.                                                                                      |
+| 4     | **Tier E**, after the PR merges: a note to the desktop for ABCD.EARTH and the Builders; andy-rnd's README; the private 140 report at its next build; the release tag for the F280 verification agent's final run (§4 Answered), and the operator's run at it. The memory index takes a line saying O4 = O5 from 2026-12-17.                                                                      | Each owner's own.                                                                                                                   |
 
 Order matters only in that Phase 2 renames the script every witness loads, so it lands with the witnesses in
 the same commit.
 
-## 4. Open questions
+## 4. Questions
 
 ### Still open
 
-- ❓ **Q1. Do the three `O4-*.md` workplans keep their file names?** Recommended: yes. They are the record of the O4
-  cycle, and merged PRs, andy-rnd's addenda and the memory notes link to them by name. Each gets one line at its
-  top saying O4 is OBJECTIVE 5.0 from 2026-12-17; new workplans are named `O5-*`.
-- ❓ **Q2. Should a returning browser keep what it has (disclaimer seen, Easy / Expert, Help) across the rename?**
-  Recommended: yes, by reading each old key once. The ruling of 2026-12-04 that storage keys rename freely (no
-  outside users yet) would also allow dropping them; carrying them costs a few lines. `O4_State`,
-  `O4_Last_Imported_State` and `window.O4` belong to the first-generation store, which the page only loads and
-  clears: recommended to rename the global to `window.O5` and leave the two keys' clearing in place under both names.
-- ❓ **Q3. Does graduation change the disclaimer's "DEMO ONLY … DO NOT USE for real projects yet. For production
-  work, OBJECTIVE 3 stays live"?** Recommended: no in this PR; the bump renames, and the wording of fitness for use
-  is its own ruling. But that sentence calls the live site "OBJECTIVE 3" while the live site calls itself 4.012:
-  recommended to say "the earlier OBJECTIVE stays live at objective.openbuilding.ca" until V3's sunset is ruled.
-- ❓ **Q4. Should the house CSV state the version that wrote it?** The disclaimer says files do; they do not.
-  Recommended: no in this PR (it is a file-format change, with its own refusal rules); remove the sentence from the
-  disclaimer now and open a separate item if wanted.
-- ❓ **Q5. Is the number shown "5.0", or does it carry a build (5.0.1, 5.001 as V3's 4.012 did)?** Recommended:
-  "OBJECTIVE 5.0" on every page, and the status bar's build tag carries the entry script's date stamp, which
-  already changes with every release.
+None.
 
-### Answered
+### Answered (Andy, 2026-12-17)
 
-- **The name** (Andy 2026-12-17): O5 / V5 / OBJECTIVE 5.0, here and in ABCD.
-- **The F280 verification** (Andy 2026-12-17): the verification agent makes a final validating run on the
-  release under its 5.0 name, with the current run harness, so his tests are current on the public release; after
-  it F280's performance is pinned, with no change to its engine. Asked of him on the private repository (andy-rnd
-  issue 33). The operator's run of his 45 files on `main` `191f2bc` gives every loss and gain of the tagged run of
-  2026-11-26, so the release tag follows the bump, and the F280 chip's ✓ then rests on a report that names 5.0.
+- **The name**: O5 / V5 / OBJECTIVE 5, here and in ABCD.
+- **The number is 5.000**, three decimals as V3's 4.012, so minor builds carry (5.001 …): _"5.000 works so we can
+  carry minor builds, O3 was pinned at 4.012"_. Where a page states the tool's version it reads "OBJECTIVE 5.000";
+  the number is one constant, and a witness holds every page to it.
+- **The rollover date is 2026-12-17**: _"Our rollover date is now, Dec 17, so docs before this date can carry
+  O4."_ So the three `O4-*.md` workplans keep their names and their words, as does every dated record, merged PR
+  and comment written before it. From this date new text says O5, and new workplans are named `O5-*`. Phase 3
+  shrinks to the documents that describe the tool as it stands (`README.md`, `CLAUDE.md`).
+- **The browser's keys are renamed and not carried over**: _"we have no users of our andy repo version of 04 here,
+  so no user will care."_ A browser that had seen the disclaimer sees it once more.
+- **The disclaimer keeps "in development" and DEMO ONLY for now**: _"we never lost the beta because development
+  is constant. We may lose demo after the ABCD port and more case studies land."_ Its "OBJECTIVE 3 stays live"
+  becomes "the earlier OBJECTIVE (4.012) stays live at objective.openbuilding.ca".
+- **The CSV states no version in this PR.** The disclaimer's sentence that files say their version is removed.
+- **The F280 verification**: the verification agent makes a final validating run on the release under its 5.000
+  name, with the current run harness, so his tests are current on the public release; after it F280's performance
+  is pinned, with no change to its engine. Asked of him on the private repository (andy-rnd issue 33). It does not
+  wait for CSA's answer on the errata, which may take months. The operator's run of his 45 files on `main`
+  `191f2bc` gives every loss and gain of the tagged run of 2026-11-26, so the release tag follows the bump, and the
+  F280 chip's ✓ then rests on a report that names the software as released.
