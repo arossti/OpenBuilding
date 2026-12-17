@@ -97,12 +97,16 @@ const COOLING_140 = args.includes("--cooling");
 // control for 140 runs"); the case studies keep O4's operative control (V14).
 const CONTROL = opt("control", CASES_140 ? "air" : "operative");
 if (!["air", "operative"].includes(CONTROL)) throw new Error(`--control ${CONTROL}: air | operative`);
-// --heating-convective <0..1>: the share of the heating that goes to the room air (HourlyBalance's
-// opts.heatingConvective, ISO 52016-1's f_H_c). The 140 runs take 1 by default: §12.2.1.13 states a "100% convective
-// air system". The case studies keep the engine's own (0.5) unless it is given.
-// --partitions <m2>: the interior partitions' surface facing the room, both faces (opts.partitionArea). The 140 runs
-// take 190.26 m2 by default: every Class II case has 1,024 ft2 of interior walls, one side (Table 12-3), whose mass
-// §12.2.1.6 says shall be modelled. The case studies have none unless it is given.
+// The share of the heating that goes to the room air (HourlyBalance's opts.heatingConvective, ISO 52016-1's f_H_c)
+// and the interior partitions' surface facing the room, both faces (opts.partitionArea), are each model's own, as
+// its file states them and the page reads them: S13 M.1.7 Heat Delivery (d_113b) and S05 E.3.8 Partitions +
+// Demising (d_42b, a ratio to the floor), since 2026-12-17. A case study that states neither runs on the page's
+// defaults (Radiant Slab's 0.5, no partitions), as before. A 140 case file (--cases) must state both: §12.2.1.13
+// states a "100% convective air system" (Forced Air) and Table 12-3 1,024 ft2 of interior walls, one side, whose
+// mass §12.2.1.6 says shall be modelled; a file with neither column would run on the page's defaults, which are not
+// the tests', so it is refused by name. From 2026-12-16 to 12-17 the 140 runs forced 1 and 190.26 m2 here.
+// --heating-convective <0..1> and --partitions <m2, both faces> replace what the file states, in both models (a
+// sensitivity, as --glass).
 // Before 2026-12-16 the 140 runs had neither (0.5, no partitions): every heating case read above the reference
 // programs' mean (+10.1 % on average); with both, -0.8 % (O4-140 §0).
 const numOpt = (name, fallback, lo, hi) => {
@@ -112,9 +116,22 @@ const numOpt = (name, fallback, lo, hi) => {
   if (!(Number.isFinite(v) && v >= lo && v <= hi)) throw new Error(`--${name} ${raw}: a number from ${lo} to ${hi}`);
   return v;
 };
-const HEATING_CONVECTIVE = numOpt("heating-convective", CASES_140 ? 1 : undefined, 0, 1);
-const PARTITIONS = numOpt("partitions", CASES_140 ? 2 * 1024 * 0.09290304 : undefined, 0, 1e6);
-// the year's options, as HourlyBalance.year takes them (a share or an area not given is left to the engine)
+const HEATING_CONVECTIVE = numOpt("heating-convective", undefined, 0, 1);
+const PARTITIONS = numOpt("partitions", undefined, 0, 1e6);
+// what a 140 case file must state unless the flag replaces it: [the flag's value, the field, what it is]
+const STATED_140 = [
+  [
+    HEATING_CONVECTIVE,
+    "d_113b",
+    "S13 M.1.7 Heat Delivery (the tests state Forced Air, §12.2.1.13): --heating-convective 1 replaces it"
+  ],
+  [
+    PARTITIONS,
+    "d_42b",
+    "S05 E.3.8 Partitions + Demising (the tests' interior walls, §12.2.1.6): --partitions <m2> replaces it"
+  ]
+];
+// the year's options, as HourlyBalance.year takes them (a share or an area not given is the model's own: HOURLY)
 const YEAR_OPTS = {
   control: CONTROL,
   ...(HEATING_CONVECTIVE === undefined ? {} : { heatingConvective: HEATING_CONVECTIVE }),
@@ -182,7 +199,7 @@ const WRAP = ([glass, internal, internalWm2, reveal, win, yo]) => {
   const T = window.TEUI;
   const ISO = T.CoolingISO52016;
   const f = ISO.annual;
-  window.__P3 = { mode: "pass", station: null, solar: null, calls: 0 };
+  window.__P3 = { mode: "pass", station: null, solar: null, calls: 0, own: {} };
   ISO.annual = function (b0, ...rest) {
     const b = Object.keys(glass).length
       ? { ...b0, glazing: b0.glazing.map((g) => ({ ...g, shgc: g.shgc * (glass[g.orientation] ?? glass["*"] ?? 1) })) }
@@ -209,9 +226,10 @@ const WRAP = ([glass, internal, internalWm2, reveal, win, yo]) => {
       const venting = P.mode === "on";
       const H = T.HourlyBalance;
       // --control: the bill columns carry the same thermostat as the printed years (before 2026-12-14 they ran
-      // operative whatever --control said)
-      const full = H.year(b, P.station, P.solar, { venting, ...yo });
-      const env = H.year(b, P.station, P.solar, { venting, ventilation: false, ...yo });
+      // operative whatever --control said); and the Target's own heat delivery and partitions (P.own, set from
+      // HOURLY's Target before the bill columns are run): the bill ratio is the Target's (h_10 / k_10)
+      const full = H.year(b, P.station, P.solar, { venting, ...yo, ...P.own });
+      const env = H.year(b, P.station, P.solar, { venting, ventilation: false, ...yo, ...P.own });
       y.heating = { ...y.heating, ted: full.ted, tedEnvelope: env.ted, __hourly: P.mode };
     }
     return y;
@@ -322,6 +340,29 @@ const HOURLY = ([cooling140, yo]) => {
       out[m] = { error: "no building (cooling.iso52016 carries no __b)" };
       continue;
     }
+    // the heating's share to the room air and the interior walls' surface: the flag's, else the model's own (S13
+    // d_113b, S05 d_42b), read as the page's hourly node reads them and refused by name as it refuses them
+    const own = { ...yo };
+    const stated = {};
+    if (own.heatingConvective === undefined) {
+      stated.delivery = state.getValueForModel(ID[m], "mechanical.heating.delivery");
+      own.heatingConvective = T.HeatDelivery.airShare(stated.delivery);
+      if (own.heatingConvective === undefined) {
+        out[m] = {
+          error: `S13's Heat Delivery (d_113b) is "${stated.delivery}": ${T.HeatDelivery.values().join(", ")}`
+        };
+        continue;
+      }
+    }
+    if (own.partitionArea === undefined) {
+      stated.partitionRatio = state.getValueForModel(ID[m], "building.partitionRatio");
+      const read = T.Partitions.read(stated.partitionRatio);
+      if (read.why) {
+        out[m] = { error: read.why };
+        continue;
+      }
+      own.partitionArea = T.Partitions.surface(read.ratio, b.floorArea);
+    }
     try {
       // every path HourlyBalance reads the internal gains by: S09's schedule, then by month, then the annual figure
       // (before 2026-12-14 only internalKWh was zeroed, so the twin kept the gains: utilisation = the glass's share)
@@ -343,14 +384,14 @@ const HOURLY = ([cooling140, yo]) => {
         return { usable, gains, utilisation: gains > 0 ? usable / gains : null };
       };
       const run = (venting) => {
-        const r = H.year(b, station, solar, { venting, ...yo });
-        const ng = H.year(noGains, station, solar, { venting, ...yo });
+        const r = H.year(b, station, solar, { venting, ...own });
+        const ng = H.year(noGains, station, solar, { venting, ...own });
         return {
           ted: r.ted,
           vented: r.vented,
           filmsYield: r.filmsYield,
           hoursAboveLimit: r.hoursAboveLimit,
-          tedEnvelope: H.year(b, station, solar, { venting, ventilation: false, ...yo }).ted,
+          tedEnvelope: H.year(b, station, solar, { venting, ventilation: false, ...own }).ted,
           monthsHeat: r.months.map((x) => x.heat),
           monthsVent: r.months.map((x) => x.vent),
           monthsHeatNoGains: ng.months.map((x) => x.heat),
@@ -364,6 +405,10 @@ const HOURLY = ([cooling140, yo]) => {
       out[m] = {
         typology: b.typology,
         floorArea: b.floorArea,
+        // what the years ran on, and what the model stated where no flag replaced it
+        heatingConvective: own.heatingConvective,
+        partitionArea: own.partitionArea,
+        ...stated,
         internalKWh: b.internalKWh,
         internalKWhS09: b.internalKWhS09,
         // the window rows with a geometry (their own overhang, or --reveal's), and those --reveal could not take
@@ -374,7 +419,7 @@ const HOURLY = ([cooling140, yo]) => {
         // 140's cooling run (§12.2.1.14): heating OFF, no venting, cooled to S03's h_24
         ...(cooling140
           ? {
-              cooling140: H.year(b, station, solar, { venting: false, cooling: true, heating: false, ...yo }).cooling
+              cooling140: H.year(b, station, solar, { venting: false, cooling: true, heating: false, ...own }).cooling
             }
           : {})
       };
@@ -479,6 +524,18 @@ async function runCase(browser, file) {
   };
   await settle(() => true, "start-up");
   const text = withSet(fs.readFileSync(path.join(DIR, file), "utf8"), file);
+  if (CASES_140) {
+    // a 140 case file states the tests' heat delivery and interior walls, or the flag replaces them: never the
+    // page's defaults in their place
+    const ids = text
+      .replace(/^\uFEFF/, "")
+      .split(/\r?\n/)[0]
+      .split(",")
+      .map((h) => h.replace(/^"|"$/g, "").split(":")[0].trim());
+    for (const [flag, id, what] of STATED_140) {
+      if (flag === undefined && !ids.includes(id)) throw new Error(`${file} states no ${id}, ${what}`);
+    }
+  }
   await page.evaluate((csv) => window.TEUI.FileHandler.processImportedCSV(csv, { replaceNotes: true }), text);
   let today = await settle(
     (s) => s.target.isoMonthlyTed !== null && s.reference.isoMonthlyTed !== null && s.project !== null,
@@ -521,7 +578,14 @@ async function runCase(browser, file) {
     return r140;
   }
 
-  // the Target's bill ratio under the monthly ISO option, then the hourly year off and on
+  // the Target's bill ratio under the monthly ISO option, then the hourly year off and on, on the Target's own heat
+  // delivery and partitions (as HOURLY ran them)
+  if (hourly.target && !hourly.target.error) {
+    await page.evaluate((own) => (window.__P3.own = own), {
+      heatingConvective: hourly.target.heatingConvective,
+      partitionArea: hourly.target.partitionArea
+    });
+  }
   const recalc = async (mode, what) => {
     await page.evaluate((m) => {
       window.__P3.mode = m;
@@ -666,8 +730,8 @@ async function runCase(browser, file) {
       internalWm2: INTERNAL_WM2,
       set: SET,
       control: CONTROL,
-      heating_convective: HEATING_CONVECTIVE ?? "the engine's (0.5)",
-      partitions_m2: PARTITIONS ?? 0,
+      heating_convective: HEATING_CONVECTIVE ?? "each model's own (S13 d_113b)",
+      partitions_m2: PARTITIONS ?? "each model's own (S05 d_42b x 2 x the floor area)",
       run_at: new Date().toISOString(),
       commit: git("rev-parse HEAD"),
       branch: git("rev-parse --abbrev-ref HEAD"),
@@ -678,6 +742,12 @@ async function runCase(browser, file) {
     fs.mkdirSync(path.dirname(path.resolve(JSON_OUT)), { recursive: true });
     fs.writeFileSync(JSON_OUT, JSON.stringify({ meta, cases: rows }, null, 2) + "\n");
     console.log(`-> ${JSON_OUT}`);
+  }
+  // A case that failed (a file refused, a page that would not load) fails the run: its figures are not in the output.
+  const failed = rows.filter((r) => r.failed);
+  if (failed.length) {
+    console.log(`\n${failed.length} of ${rows.length} FAILED: ${failed.map((r) => r.file).join(", ")}`);
+    process.exitCode = 1;
   }
 })().catch((e) => {
   console.error(e);
