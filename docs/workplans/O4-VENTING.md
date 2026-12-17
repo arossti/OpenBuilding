@@ -710,7 +710,7 @@ comes next, checked against this module, not the workbook.
 | H_ve                    | leakage (as `i_103`) + ventilation × (1 − recovery), constant; H_tb = 0 (folded into U)                                         |
 | Gains                   | S09 internal, sensible, flat (V6); solar per hour from the station's `.sol` via `SolarISO52010`                                 |
 | Set points              | heating `h_23`; the venting limit `h_24` (V5); ideal power, no cap                                                              |
-| Coefficients            | the workbook's: h_ci, h_ri, h_ce, h_re, F_sk, Δθ_er, a_sol 0.6, f_int_c 0.4, f_sol_c 0.1, f_H_c 0.5                             |
+| Coefficients            | the workbook's: h_ci, h_ri, h_ce, h_re, F_sk, Δθ_er, a_sol 0.6, f_int_c 0.4, f_sol_c 0.1, f_H_c 0.5 (an option since 2026-12-16, O4-140 §0) |
 
 **What the mapping changes from O4's monthly ISO option.** Mass becomes per m² of envelope, not of floor: for a
 house with 2.5 m² of opaque envelope per m² of floor, Light gives 75 × 2.5 ≈ 190 kJ/m²K of floor where the monthly
