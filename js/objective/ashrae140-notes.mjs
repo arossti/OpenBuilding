@@ -68,6 +68,13 @@ const CONTROLS = [
     "Venting",
     "Under the hourly method: Off for the heating runs, which have no window opening (§12.2.1.7); On is the default."
   ],
+  [
+    "S13",
+    "mechanical",
+    "d_113b",
+    "Heat Delivery",
+    "Under the hourly method: Forced Air, the tests' 100 % convective air system (§12.2.1.13); Radiant Slab is the default."
+  ],
   ["S13", "mechanical", "i_122", "Latent Load Method", "F280, OBJECTIVE, or ASHRAE 140 (Part 3)."]
 ];
 

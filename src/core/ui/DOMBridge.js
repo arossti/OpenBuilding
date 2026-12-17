@@ -160,6 +160,7 @@
 
     // S13 Cooling: latent load factor display
     h_122: "percent-0dp",
+    h_113b: "percent-0dp", // M.1.8: Heat Delivery's share to the room air
     // S13 Cooling: compliance ratios and pass/fail checkmarks
     m_113: "integer-percent", m_115: "integer-percent", m_116: "integer-percent",
     m_117: "integer-percent", m_118: "integer-percent", m_119: "integer-percent",

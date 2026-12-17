@@ -50,7 +50,8 @@ O4 has grown method switches section by section:
 - S13's latent method (`i_122`);
 - S21's F280 Mode (`f280_mode`);
 - S03's thermostat (`l_23`);
-- S10's venting (`d_80b`).
+- S10's venting (`d_80b`);
+- S13's heat delivery (`d_113b`, 2026-12-17).
 
 Each switch is set per model, and any combination was allowed. That gives over a hundred combinations per model, and
 no witness covers more than a handful.
@@ -120,6 +121,7 @@ from O4 (§4.3).
 | S13 `i_122` latent              | read: the monthly cooling's latent, and S21's design latent | read, as Static (§6.4) | read, as Static, until Phase 5 (its latent hour by hour)                                                   |
 | S03 `l_23` thermostat           | greyed                                                      | greyed                 | read                                                                                                       |
 | S10 `d_80b` venting (#265)      | greyed                                                      | greyed                 | read                                                                                                       |
+| S13 `d_113b` heat delivery      | greyed                                                      | greyed                 | read: its share of the heating to the room air (§6.5)                                                      |
 | S03 `h_21` / `i_21` capacitance | rewired (§4.3, Q4, #289)                                    | read, as Static        | read, as Static, until Phase 5: its cooling is the monthly balance                                         |
 
 Phase 1 (built) fixes `d_80` and `f280_mode`; the thermostat greys by `d_80`, as it did. Phase 2 greys the rest, each
@@ -603,6 +605,33 @@ Monthly) and, on case 01, `m_19` (S10's summer shading %, where a row's summer a
 at 50 % (`groundCoolingOf`, V3's _"0-50% max."_) while the slider ran to 100. Ruled (Andy 2026-12-16, _"yes to the i_21
 slider cap"_): the slider stops at 50; every case file holds 50, so no value moves (parity ALL MATCH; the witness
 reads `i_21` under Monthly and Hourly on case 01).
+
+**Heat Delivery** (2026-12-17, S13 M.1.7 `d_113b`, a new row under M.1.0; Andy: _"S13 is very busy but you may add a
+row for this as a new line"_). How the heating gives its heat to the room: the method sets the share that goes to the
+room air (shown beside it, M.1.8 `h_113b`), the rest being radiant, onto the room's surfaces. The hourly balance has
+taken half and half for every building since it was written (`HourlyBalance` `F_H_C`, the EPB workbook's value); #313
+made the share an option of the balance, and this row states it on the page.
+
+| Method                            | To the room air |
+| --------------------------------- | --------------- |
+| Forced Air                        | 100 %           |
+| Convectors (hydronic or electric) | 90 %            |
+| Column Radiators                  | 80 %            |
+| Panel Radiators                   | 70 %            |
+| Radiant Slab (the default)        | 50 %            |
+| Radiant Ceiling or Wall panel     | 33 %            |
+| High-Temperature Radiant          | 10 %            |
+
+- The shares are 1 − the emitter's radiant fraction, **after CIBSE Guide A's table of heat emitters, to be
+  confirmed**: they were read from a secondary table that names no source, and the Guide itself has not been checked.
+- The default is Radiant Slab, the half the balance always took, and a file without the field reads Radiant Slab: no
+  figure moves (parity ALL MATCH; the 18 case studies through `hourly-phase3.cjs`, 7,515 figures, 0 differ; every case
+  study under the Hourly engine in the page, both models, identical to main).
+- Read by Hourly only (`heating.hourly` → `HourlyBalance.yearSet` `heatingConvective`), greyed under Static and
+  Monthly by the engine's own test; Target and Reference each hold their own; a value that is no method is refused by
+  name (TED Unavailable), never read as the default. Witness: `test/witness/heat-delivery.cjs`.
+- Which share suits real buildings waits for the bills (Andy 2026-12-17: leave 0.5 until then). ASHRAE 140's test
+  houses state Forced Air (§12.2.1.13).
 
 ## 7. Open questions
 

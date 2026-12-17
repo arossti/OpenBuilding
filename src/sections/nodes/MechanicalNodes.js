@@ -107,6 +107,45 @@
   });
 
   // ============================================================================
+  // HEAT DELIVERY (M.1.7, d_113b) - one source for the nodes, Section 13 and the
+  // file import (window.TEUI.HeatDelivery)
+  // ============================================================================
+  //
+  // Andy 2026-12-17: "If we need to add a heat delivery method: Forced Air, Radiant Convectors (Hydronic, Electric
+  // Convectors, Radiant Slab, Radiant Ceiling, etc.) we should add them if needed. S13 is very busy but you may add
+  // a row for this as a new line." How the heating gives its heat to the room: each method's share to the room AIR
+  // (convective, ISO 52016-1's f_H_c); the rest is radiant, onto the room's surfaces. Read by the hourly balance
+  // only (CoolingNodes heating.hourly -> HourlyBalance opts.heatingConvective): the monthly and static methods have
+  // no surface temperatures for it to act on. Radiant Slab's 0.50 is the default and the value the hourly balance
+  // took for every building before this input (the EPB workbook's), so a file without it computes as it did.
+  // The shares are 1 - the emitter's radiant fraction, after CIBSE Guide A's table of heat emitters, to be
+  // confirmed against the Guide (read 2026-12-17 from a secondary table that names no source). ASHRAE 140's Class II
+  // cases state Forced Air ("100% convective air system", section 12.2.1.13).
+  const HEAT_DELIVERY = Object.freeze({
+    DEFAULT: "Radiant Slab",
+    // [value (the file's), the name shown (short enough for M.1.7's two columns; the tooltip says the rest:
+    // convectors are hydronic or electric baseboards, the radiant ceiling's share is a wall panel's too), the share
+    // to the room air]
+    METHODS: Object.freeze([
+      ["Forced Air", "Forced Air", 1.0],
+      ["Convectors", "Convectors (Baseboard)", 0.9],
+      ["Column Radiators", "Column Radiators", 0.8],
+      ["Panel Radiators", "Panel Radiators", 0.7],
+      ["Radiant Slab", "Radiant Slab", 0.5],
+      ["Radiant Ceiling", "Radiant Ceiling or Wall", 0.33],
+      ["High-Temp Radiant", "High-Temperature Radiant", 0.1],
+    ].map(Object.freeze)),
+    values() {
+      return this.METHODS.map((m) => m[0]);
+    },
+    // the share to the room air, or undefined for a value that is no method (the caller refuses it by name)
+    airShare(value) {
+      return this.METHODS.find((m) => m[0] === value)?.[2];
+    },
+  });
+  window.TEUI.HeatDelivery = HEAT_DELIVERY;
+
+  // ============================================================================
   // INPUT NODES
   // ============================================================================
 
@@ -127,6 +166,16 @@
       classification: "C",
       section: "S13",
       label: "HSPF (Heat Pump Seasonal Performance Factor)"
+    },
+    {
+      // S13 M.1.7 Heat Delivery (window.TEUI.HeatDelivery, above): read by S10's hourly method only
+      id: "mechanical.heating.delivery",
+      legacyId: "d_113b",
+      defaultValue: HEAT_DELIVERY.DEFAULT,
+      classification: "C",
+      section: "S13",
+      label: "Heat Delivery",
+      validate: (v) => HEAT_DELIVERY.values().includes(v)
     },
     {
       id: "mechanical.heating.afue",
@@ -290,6 +339,17 @@
         }
         return 1; // Gas/Oil systems have effective COP of 1
       }
+    },
+    {
+      // S13 M.1.8: the share of the heating's output given to the room air under M.1.7's method, shown beside it;
+      // a method that is none of the list's reads Unavailable, as the hourly heating that takes it does
+      id: "mechanical.heating.deliveryAirShare",
+      legacyId: "h_113b",
+      dependencies: ["mechanical.heating.delivery"],
+      classification: "C",
+      section: "S13",
+      label: "Heat Delivery: Share to the Room Air",
+      compute: (inputs) => HEAT_DELIVERY.airShare(inputs["mechanical.heating.delivery"]) ?? "Unavailable"
     },
     {
       id: "mechanical.heating.copCoolDerived",

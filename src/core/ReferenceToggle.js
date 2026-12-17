@@ -189,6 +189,7 @@ TEUI.ReferenceToggle = (function () {
     d_112e: "C",
     g_112e: "C",
     d_113: "C",
+    d_113b: "C", // M.1.7 Heat Delivery: the model's own, as its method (d_80) is
     f_113: "C",
     j_115: "C",
     j_116: "C",

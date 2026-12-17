@@ -838,6 +838,12 @@
       message:
         "Select Electric, Heatpump or Gas and note defined efficiency inputs (HSPF or AFUE). Electricity is assumed 100% efficient. ",
     },
+    d_113b: {
+      cell: "D113b",
+      title: "Heat Delivery",
+      message:
+        "How the heating gives its heat to the room, read by the ISO 52016-1 Hourly method only. Each method gives a share of its output to the room air (M.1.8); the rest is radiant, onto the floor, walls, ceiling and glass, which warm the air in turn and lose a little more to the outdoors._x000a_Forced Air 100%_x000a_Convectors (hydronic or electric baseboard) 90%_x000a_Column Radiators 80%_x000a_Panel Radiators 70%_x000a_Radiant Slab 50% (the default)_x000a_Radiant Ceiling or Wall Panel 33%_x000a_High-Temperature Radiant 10%_x000a_Shares after CIBSE Guide A's table of heat emitters, to be confirmed. ASHRAE 140's test houses state Forced Air.",
+    },
     f_113: {
       cell: "F113",
       title: "HSPF Dictates COP, CEER",
