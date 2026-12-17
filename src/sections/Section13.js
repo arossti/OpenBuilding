@@ -171,6 +171,51 @@ window.TEUI.SectionModules.sect13 = (function () {
       },
     },
 
+    // ROW 113b: Heat Delivery (Andy 2026-12-17: "S13 is very busy but you may add a row for this as a new line").
+    // How the heating gives its heat to the room: M.1.7's method sets the share to the room air (M.1.8), the rest
+    // radiant onto the surfaces. Read by S10's "ISO 52016-1 Hourly" only (CoolingNodes heating.hourly); greyed
+    // under any other method (updateDeliveryUI). The methods and shares: window.TEUI.HeatDelivery (MechanicalNodes).
+    "113b": {
+      id: "M.1.7",
+      rowId: "M.1.7",
+      label: "Heat Delivery",
+      cells: {
+        c: { label: "Heat Delivery", classes: ["flex-cell"] },
+        d: {
+          fieldId: "d_113b",
+          semanticPath: "mechanical.heating.delivery",
+          type: "dropdown",
+          dropdownId: "dd_d_113b",
+          value: window.TEUI.HeatDelivery.DEFAULT,
+          section: "mechanicalLoads",
+          span: 2, // spans the empty E: the method's full name shows
+          tooltip: true,
+          options: window.TEUI.HeatDelivery.METHODS.map(([value, name]) => ({ value, name })),
+        },
+        e: {},
+        f: {},
+        g: {
+          content: "M.1.8 To Air",
+          classes: ["label-prefix"],
+        },
+        h: {
+          fieldId: "h_113b",
+          semanticPath: "mechanical.heating.deliveryAirShare",
+          type: "calculated",
+          value: "50%",
+          section: "mechanicalLoads",
+          dependencies: ["d_113b"],
+          label: "Heat Delivery: Share to the Room Air",
+        },
+        i: {},
+        j: {},
+        k: {},
+        l: {},
+        m: {},
+        n: {},
+      },
+    },
+
     // ROW 114: Heating System Demand
     114: {
       id: "M.2.1",
@@ -1086,11 +1131,12 @@ window.TEUI.SectionModules.sect13 = (function () {
       layoutRows.push(createLayoutRow(sectionRows["header"]));
     }
 
-    Object.entries(sectionRows).forEach(([key, row]) => {
-      if (key !== "header") {
-        layoutRows.push(createLayoutRow(row));
-      }
-    });
+    // By row number, a lettered row after its number (113, 113b, 114): an object lists its integer keys first,
+    // so "113b" would otherwise fall below row 124
+    Object.entries(sectionRows)
+      .filter(([key]) => key !== "header")
+      .sort(([a], [b]) => parseInt(a, 10) - parseInt(b, 10) || a.localeCompare(b))
+      .forEach(([, row]) => layoutRows.push(createLayoutRow(row)));
 
     return { rows: layoutRows };
   }
@@ -1700,6 +1746,48 @@ window.TEUI.SectionModules.sect13 = (function () {
   }
 
   /**
+   * M.1.7 Heat Delivery (d_113b) shows the model on screen's own value, else what the engine reads for it, and a
+   * value that is no method as itself, marked; greyed, with M.1.8, unless that model's method is the hourly one, the
+   * only one that reads it (CoolingNodes heating.hourly). The reason is on the cell: a disabled control shows no
+   * hover in Firefox (as S03's B.1.5 and S10's G.3.1).
+   */
+  function updateDeliveryUI() {
+    const HD = window.TEUI.HeatDelivery;
+    const own = getModeValue("d_113b");
+    const CI = window.TEUI.ComputationIntegration;
+    const said = String(
+      own !== undefined && own !== null && own !== ""
+        ? own
+        : (CI?.getState?.()?.getValueForModel(CI.getOnScreenModelId(), "mechanical.heating.delivery") ?? "")
+    );
+    const cell = document.querySelector('td[data-field-id="d_113b"]');
+    const select = document.querySelector('[data-dropdown-id="dd_d_113b"]');
+    const refused = HD.airShare(said) === undefined;
+    if (select) {
+      select.querySelector("option[data-refused]")?.remove();
+      if (refused) {
+        const stored = document.createElement("option");
+        stored.dataset.refused = "";
+        stored.value = said;
+        stored.textContent = `"${said}" ✗`;
+        select.appendChild(stored);
+      }
+      if (select.value !== said) select.value = said;
+      select.title = "";
+    }
+    const hourly = !!window.TEUI.HourlyMethod?.onScreen();
+    window.TEUI.DOMBridge?.ghostField("d_113b", !hourly);
+    window.TEUI.DOMBridge?.ghostField("h_113b", !hourly);
+    if (cell) {
+      cell.title = refused
+        ? `Heat Delivery is "${said}": ${HD.values().join(", ")} (the hourly method refuses any other)`
+        : hourly
+          ? ""
+          : "Read by the ISO 52016-1 Hourly method only: the other methods have no room surfaces hour by hour";
+    }
+  }
+
+  /**
    * The inputs V.1.4's requirement reads, greyed where they have no effect -
    * the house rule (Andy 2026-11-18): S09 Bedrooms / Units only under the
    * Part 9 rule, S02's 62.1 space type only when 62.1 sets the requirement.
@@ -1838,6 +1926,7 @@ window.TEUI.SectionModules.sect13 = (function () {
     updateConditionalUI();
     updateVentilationFieldsUI();
     updateSetbackUI();
+    updateDeliveryUI();
   }
 
   //==========================================================================
@@ -1863,6 +1952,7 @@ window.TEUI.SectionModules.sect13 = (function () {
       updateCoolingUI();
       updateVentilationFieldsUI();
       updateSetbackUI();
+      updateDeliveryUI();
     },
 
     // Ghosting functions

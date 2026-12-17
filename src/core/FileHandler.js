@@ -767,6 +767,9 @@
         m_22: "Sea level",
         // S10 G.3.1 Venting (2026-12-14, O4-VENTING V7): a file without it vents, never the previous project's choice
         d_80b: "On",
+        // S13 M.1.7 Heat Delivery (2026-12-17): a file without it is Radiant Slab (half to the room air, every
+        // hourly year's before it), never the previous project's choice
+        d_113b: window.TEUI.HeatDelivery.DEFAULT,
         // Wombat's own settings (S19 19.1 / 19.RT / 19.W): a file without them takes Wombat's defaults,
         // never the previous project's - the aspect sets the footprint perimeter BASESIMP takes when
         // G.4.6 is blank, so a case's F280 figures hung on what was loaded before it (2026-11-20)
@@ -843,13 +846,14 @@
         }
       }
 
-      // The hourly method's choices (S03 B.1.5 the thermostat, S10 G.3.1 Venting): a value that is neither choice (a
+      // The hourly method's choices (S03 B.1.5 the thermostat, S10 G.3.1 Venting, S13 M.1.7 Heat Delivery): a value that is neither choice (a
       // hand-edited "air", a blank cell) is the file's, in either model, kept so the hourly method refuses it by name
       // (TED Unavailable) and its section shows it marked. PASS 2's dropdown check would skip it, and the Target kept
       // the previous project's choice (the review of #264).
       const HOURLY_CHOICES = {
         l_23: ["S03 B.1.5 Thermostat Senses", ["Operative", "Air"]],
         d_80b: ["S10 G.3.1 Venting", ["On", "Off"]],
+        d_113b: ["S13 M.1.7 Heat Delivery", window.TEUI.HeatDelivery.values()],
       };
       for (const [id, [name, choices]] of Object.entries(HOURLY_CHOICES)) {
         for (const prefix of ["", "ref_"]) {
@@ -1500,6 +1504,7 @@
 
         // Section 13: Mechanical Loads
         "d_113",
+        "d_113b", // M.1.7 Heat Delivery (2026-12-17), read by S10's hourly method only
         "f_113",
         "j_115",
         "j_116",

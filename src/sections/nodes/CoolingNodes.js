@@ -619,7 +619,10 @@
     // S03's B.1.5 (l_23): operative (V14, the default) or air (ASHRAE 140),
     // heated to S03's h_23, vented to S03's h_24 when the outdoor air
     // is cooler (V4, V5) and S10's Venting (d_80b, V7) is On; Off, no window
-    // opens (ASHRAE 140's test building). The same shape as heating.iso52016: S10's g_80 /
+    // opens (ASHRAE 140's test building). The heating gives S13's Heat Delivery
+    // (d_113b) share of its output to the room air, the rest to the surfaces
+    // (Radiant Slab's half the default; ASHRAE 140 states Forced Air).
+    // The same shape as heating.iso52016: S10's g_80 /
     // i_80 and S14's TED read it under this method. Its utilisation is the
     // hourly year's effective one (a second year with no internal gains and
     // no glass: usable = the heat that run needs more, over the months the
@@ -639,7 +642,8 @@
         "radiantGains.utilizationMethod",
         "climate.station",
         "climate.thermostat.control",
-        "radiantGains.hourly.venting"
+        "radiantGains.hourly.venting",
+        "mechanical.heating.delivery"
       ],
       classification: "C",
       section: "S10",
@@ -662,6 +666,14 @@
         const ventingSaid = inputs["radiantGains.hourly.venting"];
         const venting = { On: true, Off: false }[ventingSaid];
         if (venting === undefined) return unavailable(`S10's Venting (d_80b) is "${ventingSaid}": On or Off`);
+        // S13 M.1.7 Heat Delivery: its share to the room air (window.TEUI.HeatDelivery), named when it is no method
+        const delivery = inputs["mechanical.heating.delivery"];
+        const heatingConvective = window.TEUI?.HeatDelivery?.airShare(delivery);
+        if (heatingConvective === undefined) {
+          return unavailable(
+            `S13's Heat Delivery (d_113b) is "${delivery}": ${window.TEUI?.HeatDelivery?.values().join(", ")}`
+          );
+        }
         const year = inputs["cooling.iso52016"];
         if (!year || !year.b) return null;
         const H = window.TEUI?.HourlyBalance;
@@ -683,12 +695,12 @@
           SOLAR_TOTALS.set(parts, solar);
         }
         const b = year.b;
-        const key = `${id}|${control}|${venting}|${JSON.stringify(b)}`;
+        const key = `${id}|${control}|${venting}|${heatingConvective}|${JSON.stringify(b)}`;
         if (HOURLY_RUNS.has(key)) return HOURLY_RUNS.get(key);
         try {
           // the year, its twin with no internal gains and no sun through the glass, and the year without
           // ventilation, from one build (HourlyBalance.yearSet)
-          const set = H.yearSet(b, station, solar, { control, venting });
+          const set = H.yearSet(b, station, solar, { control, venting, heatingConvective });
           const r = set.year;
           const ng = set.noGains;
           // usable: the heat the twin needs more, over the months the year needs heat, over those months' gains
