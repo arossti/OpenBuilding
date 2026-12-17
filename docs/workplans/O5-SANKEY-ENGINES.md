@@ -13,7 +13,9 @@
 
 - **Branch**: `O5-SANKEY-engines`, from `main` `e8cdb4c` (V9, #322, merged and live).
 - **Done**: the measurement of §3 on the 14 case studies, three engines, both models. No code changed.
-- **Open with Andy before T2** (§4): where the scaling lives. T1 (the link table, no value moves) does not wait.
+- **Open with Andy before T2** (§4): where the scaling lives. Andy 2026-12-17: _"I need to better understand this
+  after the handoff so we can chat after clear."_ **So the next session opens with that conversation**, from the
+  worked case of §4.1, before any code. T1 (the link table, no value moves) may follow it without the answer.
 - **Next**: T1.
 - O5-V9-COOLING.md's §0 still says its PR waits on Andy's word: it merged on 2026-12-17 (`e8cdb4c`).
 
@@ -92,6 +94,32 @@ the graph (`ComputationIntegration.getValueForModel`), no longer through legacy 
 `ted` = `losses` − `usable`. Every `loss` link is its row × (engine losses ÷ the loss rows' sum) and every `gain`
 link its row × (engine gains ÷ the gain rows' sum); unusable gains = `gains` − `usable`. Then in = gains + TED and
 out = losses + unusable, equal by construction. Static is unscaled.
+
+### 4.1 The worked case for the conversation: case 03, Target (kWh/yr, from §3's run)
+
+|                                                              |              Static |      Monthly |           Hourly |
+| ------------------------------------------------------------ | ------------------: | -----------: | ---------------: |
+| Loss rows on the page: TEL `d_131` + ventilation `m_121`     | 8,122 + 897 = 9,019 |     the same |         the same |
+| Gain rows on the page: `e_80` (S16 draws 7,230 of it)        |               7,470 |     the same |         the same |
+| The engine's losses                                          |                   — |       10,419 | 7,584 (5 months) |
+| The engine's gains                                           |                   — |       31,753 |           11,814 |
+| Utilisation `g_80`, usable gains `i_80`                      |         0.90, 6,732 | 0.32, 10,059 |      0.60, 7,090 |
+| TED `d_127` = losses − usable                                |               2,288 |          361 |              494 |
+| Unusable gains `i_82` as the page shows it (`e_80` − `i_80`) |                 738 |       −2,589 |              380 |
+| Unusable gains on the engine's balance (gains − usable)      |                   — |       21,695 |            4,724 |
+
+- Under Static the three lines agree: 9,019 − 6,732 = 2,288. Under Monthly and Hourly TED is the engine's, and the
+  rows beside it are still Static's, so 9,019 − 10,059 is not 361.
+- Why the engine's figures differ from the rows': it counts losses and gains only over the months that need heat,
+  and its gains are the station's whole sun through the glass (with a low utilisation), where S10's rows hold
+  the gain factors' share of it over the heating season.
+- **A** on this case, Hourly: the Sankey draws each loss link × 0.84 (7,584 ÷ 9,019) and each gain link × 1.58
+  (11,814 ÷ 7,470), unusable 4,724; in = 11,814 + 494, out = 7,584 + 4,724, equal. On the page only `i_82` moves,
+  380 → 4,724. TEL stays 8,122.
+- **B** on this case, Hourly: the same factors written into the rows' cells. S11's loss column × 0.84, so TEL reads
+  about 6,830 and TELI falls 16 % with the envelope unchanged; S10's gain column × 1.58.
+- To settle in the conversation as well: whether `i_82` should move at all under A (it is the one page cell A
+  changes), and what the diagram says on its face under Monthly and Hourly.
 
 **❓ Open (Andy): where the scaling lives.**
 
