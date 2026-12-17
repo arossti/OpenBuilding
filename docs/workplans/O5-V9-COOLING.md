@@ -170,7 +170,12 @@ _(T2's case table and T6's before / after table go here.)_
 
 - Hour-by-hour latent (the coil's moisture removal from the hourly humidity): later, its own ruling.
 - A peak cooling load and an overheating readout (`hoursAboveLimit`) on the page: the node keeps them; no row yet.
-- The Sankey (S16) and the energy balance under Monthly and Hourly: a separate arc (Andy 2026-12-17).
+- **The Sankey arc, its own branch after V9** (Andy 2026-12-17: _"Yes, Sankey arc as its own branch after V9"_). Under
+  Monthly and Hourly S16 draws the engine's TED (`d_127`) against Static's loss rows (`i_85`–`i_103`, `m_121`,
+  `d_131`) and gain rows (`i_64`, `i_70`, `i_73`–`i_78`, `e_80`), so the diagram does not close (case 03, Hourly:
+  out − in 1,675 kWh; under Monthly `i_82` reads −2,589). Ruled: under an ISO engine the heating rows are scaled to
+  the engine's own losses and gains, and the unusable gains are the engine's gains less its usable gains, as ruling 3
+  does for cooling. Not part of this PR.
 - Venting as a limited flow in place of the ideal one: not asked; ruling 1 removes it from cooled buildings.
 
 ## Revision history
