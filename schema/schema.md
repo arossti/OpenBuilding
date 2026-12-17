@@ -1531,7 +1531,9 @@ CSA F280-12 and ASHRAE 140 (the compliance targets); NBC 2025 / NECB; the OBJECT
 - S11 hosts doors and windows: a wall's + window / + door (a roof's + skylight), the openings listed under it, a −
   per row; W × H × quantity sets the S10 area; the wall's area is net of what it hosts.
 - Window overhangs: S10's "Overhang: above / depth" set the summer % by F280 Annex A (the plain shaded fraction);
-  F280's peak gain puts only that share back at north's 93 W/m².
+  F280's peak gain puts only that share back at north's 93 W/m². The Static methods' cooling year takes the
+  overhang over the cooling days instead, from its geometry on the station's sun (2026-12-17, O4-CROSSROADS §6.3);
+  Monthly and Hourly take it month by month and hour by hour.
 - The CSV writes only the opening rows in use.
 
 ## 4. What v4 changes (each a PR, in this order)

@@ -2418,6 +2418,31 @@ window.TEUI.SectionModules.sect11 = (function () {
   }
 
   /**
+   * Under the Static methods (S10's NRC options and the PH Method), a window's overhang gives its summer shading over
+   * S03's cooling days, from its geometry on the station's sun: the cooling year's own figure (CoolingNodes,
+   * StaticOverhang.summerOf), for the summer slider to show. { percent }, { pending }, { why }, or null where the
+   * slider is the user's or the ISO path's.
+   */
+  function staticShading(o, prefix = modePrefix()) {
+    const SO = window.TEUI.StaticOverhang;
+    if (o.kind !== "window" || !SO) return null;
+    const get = id => window.TEUI.StateManager?.getValue(prefix + id);
+    if (SO.onIsoPath(get("d_80") || "NRC 40%")) return null;
+    return SO.summerOf(o.s10, {
+      [`radiantGains.row${o.s10}.overhangDepth`]: get(`ed_${o.s10}`),
+      [`radiantGains.row${o.s10}.overhangAbove`]: get(`eh_${o.s10}`),
+      [`radiantGains.row${o.s10}.orientation`]: get(`e_${o.s10}`),
+      [`transmissionLoss.${o.id}.width`]: get(`dl_${o.s11}`),
+      [`transmissionLoss.${o.id}.height`]: get(`dh_${o.s11}`),
+      "climate.coolingDays": get("m_19"),
+      "climate.station": window.TEUI.ClimateStation?.stationFor(
+        String(get("d_19") || "").trim().toUpperCase(),
+        String(get("h_19") || "").trim()
+      ),
+    });
+  }
+
+  /**
    * The frame term on S10's ISO 52016-1 path (CoolingNodes, CoolingISO52016.solarFactor): a window or skylight
    * row with an Opening Builder product stating its glass and frame shows, on its SHGC slider, the product's
    * solar factor before F_w and dirt: g_glass x Ag/Aw + frame absorptance x Uf x (1 - Ag/Aw) x R_se (the
@@ -2707,13 +2732,30 @@ window.TEUI.SectionModules.sect11 = (function () {
       }
       if (slider && !geo) {
         const pct = overhangPercent(o);
-        const fromOverhang = pct !== null;
-        slider.disabled = fromOverhang;
-        slider.title = fromOverhang ? `From its overhang (F280 Annex A): ${pct.toFixed(1)} % of the glass shaded. Clear D to set it by hand.` : "";
-        if (fromOverhang) {
+        // the Static methods: the cooling year takes the overhang over the cooling days (staticShading), shown
+        // here, display only; the field keeps Annex A's figure, which F280's peak gain reads
+        const own = staticShading(o, prefix);
+        const def = window.TEUI.FieldManager?.getField?.(`h_${o.s10}`);
+        const annexA = pct === null ? "" : ` F280's peak gain takes Annex A's ${pct.toFixed(1)} %.`;
+        if (own) {
+          slider.dataset.fromStatic = "1";
+          slider.disabled = true;
+          if (own.why) slider.title = `Its overhang's shade cannot be calculated: ${own.why}`;
+          else if (own.pending) slider.title = "Its overhang's shade: loading the station's solar hours";
+          else {
+            slider.title = `From its overhang on the station's sun: ${own.percent.toFixed(1)} % over the cooling days (S03).${annexA} Clear D to set it by hand.`;
+            if (def) window.TEUI.FieldManager.updateFieldDisplay(`h_${o.s10}`, String(+own.percent.toFixed(1)), def);
+          }
+        } else {
+          const fromOverhang = pct !== null;
+          const wasStatic = !!slider.dataset.fromStatic;
+          delete slider.dataset.fromStatic;
+          slider.disabled = fromOverhang;
+          slider.title = fromOverhang ? `From its overhang (F280 Annex A): ${pct.toFixed(1)} % of the glass shaded. Clear D to set it by hand.` : "";
           const held = getModeValue(`h_${o.s10}`);
-          const def = window.TEUI.FieldManager?.getField?.(`h_${o.s10}`);
-          if (def && String(slider.value) !== String(Math.round(parseFloat(held)))) window.TEUI.FieldManager.updateFieldDisplay(`h_${o.s10}`, String(held), def);
+          if (def && (wasStatic || (fromOverhang && String(slider.value) !== String(Math.round(parseFloat(held)))))) {
+            window.TEUI.FieldManager.updateFieldDisplay(`h_${o.s10}`, String(held ?? 0), def);
+          }
         }
       }
       const orientation = document.querySelector(`select[data-field-id="e_${o.s10}"]`);

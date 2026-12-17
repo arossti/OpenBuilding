@@ -94,6 +94,52 @@
       }
     };
   }
+  // Static (S10's NRC options and the PH Method), a window's overhang (Andy 2026-12-17): its summer shading for the
+  // cooling year is the mean over S03's cooling days of the overhang's own shade on the station's sun (staticSummer,
+  // below), the geometry the ISO path takes month by month. The row's glass and overhang, where it has an overhang
+  // and a compass facing; else nothing, and S10's summer % stands as held. No fins: they are read on the ISO
+  // 52016-1 paths only (Section11 greys their boxes on the others).
+  function staticOverhangOf(row, inputs) {
+    const o = O.ALL.find((r) => r.s10 === row);
+    if (!o || o.kind !== "window") return null;
+    const D = parseNum(inputs[`radiantGains.row${row}.overhangDepth`]);
+    if (!(D > 0)) return null;
+    if (!window.TEUI?.WindowShading?.FACING?.[inputs[`radiantGains.row${row}.orientation`] || "Average"]) return null;
+    return {
+      W: parseNum(inputs[`transmissionLoss.${o.id}.width`]),
+      H: parseNum(inputs[`transmissionLoss.${o.id}.height`]),
+      overhang: { D, L: parseNum(inputs[`radiantGains.row${row}.overhangAbove`]) }
+    };
+  }
+  /**
+   * A row's Static summer shading from its overhang: { percent }, { pending } while the station's solar hours load,
+   * { why } where it cannot be computed (named), or null where the row has no overhang to take (S10's % stands).
+   * Section11 shows it on the slider; the cooling year (below) takes it.
+   */
+  function staticSummerOf(row, inputs) {
+    const geom = staticOverhangOf(row, inputs);
+    if (!geom) return null;
+    const WS = window.TEUI.WindowShading;
+    const CS = window.TEUI.ClimateStation;
+    const days = parseNum(inputs["climate.coolingDays"], NaN);
+    if (!(days > 0 && days <= 365)) {
+      return { why: `S10 row ${row}'s overhang: its summer shade is taken over S03's cooling days (m_19), which read "${inputs["climate.coolingDays"]}": 1 to 365` };
+    }
+    const id = inputs["climate.station"];
+    const parts = CS.requestSolar(id);
+    if (!parts) {
+      const why = CS.solarFailure(id);
+      return why ? { why: `S10 row ${row}'s overhang: station ${id}'s solar hours: ${why}` } : { pending: true };
+    }
+    try {
+      const r = WS.forWindow(id, parts, inputs[`radiantGains.row${row}.orientation`], geom);
+      return { percent: WS.percentOver(r.days, WS.summerOf(days)) };
+    } catch (e) {
+      return { why: `S10 row ${row}'s overhang: ${e.message}` };
+    }
+  }
+  // the engine's own figure, for S10's slider to show (Section11): the same function, the same refusals
+  window.TEUI.StaticOverhang = { onIsoPath, summerOf: staticSummerOf };
   // LIMITATION: no climate.timeframe (h_20) and no climate.cooling.degreedays
   // (d_21) here. The station is one CWEC 2020 typical year with no future
   // period, so "Future" moves heating (HDD18_2021_2050) but models no warmer
@@ -396,7 +442,8 @@
         // "lock up the shading % ... same for Winter and Summer"): each window row with an S10 overhang takes
         // its shading % month by month from its geometry on the station's sun (WindowShading.forWindow), in
         // the heating and the cooling balance alike, in place of S10's winter and summer %. The NRC options
-        // and the PH Method keep S10's %; F280's peak gain keeps Annex A's. Refused by name where it cannot
+        // and the PH Method keep S10's winter %, and take an overhang's summer % over the cooling days (staticSummer,
+        // below); F280's peak gain keeps Annex A's. Refused by name where it cannot
         // be computed (the whole year says Unavailable, refuseYear); null while the station's solar hours load.
         // A year the balance cannot run is "Unavailable" whole (the review of #255): the engine then gives every
         // reader, heating and cooling alike (S10-S13's rows, latent, cooling days, free cooling, recovered),
@@ -486,6 +533,20 @@
             }
           }
         }
+        // Static: a window's overhang gives its summer shading over the cooling days, from its geometry on the
+        // station's sun (staticSummerOf), in place of the summer % its field holds: that is F280 Annex A's figure
+        // for the design hour (Section11.applyOverhang), which F280's peak gain keeps. Held all season it took
+        // nearly all of a south window's summer sun. The heating side (S10's gain factors, its winter %) is as it was.
+        const staticSummer = {};
+        if (!isoPath) {
+          for (const row of GLAZING_ROWS) {
+            const own = staticSummerOf(row, inputs);
+            if (!own) continue;
+            if (own.pending) return null;
+            if (own.why) return refuse(own.why);
+            staticSummer[row] = own.percent;
+          }
+        }
         // S05 "Modelled Value": the mass is the stated d_42 (Andy 2026-12-14), never a class in its place; one that is
         // not a number of kJ/m²K above C_int's 10 and at most 1000 is refused by name (CoolingISO52016.statedMass)
         const groundCooling = ISO.groundCoolingOf(inputs["building.capacitance.setting"], inputs["building.capacitance.percentage"]);
@@ -525,7 +586,7 @@
             ...(O.ALL.find((o) => o.s10 === row)?.kind === "door" ? { door: true } : {}),
             A: parseNum(inputs[`radiantGains.row${row}.area`]),
             shgc: parseNum(inputs[`radiantGains.row${row}.shgc`], 0.35),
-            summerShading: parseNum(inputs[`radiantGains.row${row}.summerShading`]),
+            summerShading: staticSummer[row] ?? parseNum(inputs[`radiantGains.row${row}.summerShading`]),
             winterShading: parseNum(inputs[`radiantGains.row${row}.winterShading`]),
             dirt: parseNum(inputs[`radiantGains.row${row}.dirt`]),
             orientation: inputs[`radiantGains.row${row}.orientation`] || "Average",

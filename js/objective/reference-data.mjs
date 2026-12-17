@@ -63,7 +63,7 @@ export const GLOSSARY = [
   {
     abbr: "Overhang H / D",
     full: "Shading device height and depth",
-    desc: "H is the overhang's height above the window head, D its projection from the wall. Together they set the window's summer shading by CSA F280 Annex A.",
+    desc: "H is the overhang's height above the window head, D its projection from the wall. Together they set the window's summer shading: its own shade on the station's sun, over the cooling days under the Static engine, month by month under Monthly and hour by hour under Hourly. F280's peak gain takes CSA F280 Annex A's figure.",
     source: "OBJECTIVE"
   },
   {

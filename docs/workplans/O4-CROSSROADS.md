@@ -482,6 +482,33 @@ plus DHW by days and S09's monthly plug, light and equipment) is 0.57 of the bil
 the ERV) or the model; four months cannot say which. The case's annual "bills" (`k_10` 103.5) are the report's
 estimate, July–December mirrored, construction months included. Case 01 stays the bill witness.
 
+**A window's overhang under Static** (2026-12-17, branch `O4-static-seasonal-shade`; Andy: _"yes build the Static
+seasonal shade on its own branch"_). An overhang (S10's H and D on a window row) wrote F280 Annex A's figure into
+the row's Summer Shading % (`h_73`–`h_78` and the added rows), and the Static methods held it through the whole
+cooling season. Annex A's figure is the shade at the design hour, which F280's peak gain wants; over a season the
+same overhang shades less (lower sun in the shoulder months and off noon, and the sky's diffuse light gets under
+it). At the default case's south window (W 2 m, H 1.5 m, D 0.6 m, 0.2 m above the head) Annex A gives 65.9 % and the
+cooling days give 40.0 %.
+
+- **Now:** under the NRC options and the PH Method, the cooling year (`cooling.iso52016`, which S10's `k_73`–`k_78`
+  and S13's cooling rows read) takes, for a window with an overhang on a compass facing, the mean over S03's cooling
+  days (`m_19`) of the overhang's own shade on the station's sun: `WindowShading`, the geometry Monthly and Hourly
+  take month by month and hour by hour (`CoolingNodes` `staticSummerOf`). No fins: they stay the ISO paths'.
+- **The field keeps Annex A's figure**, and F280's peak gain reads it as before: the design loads do not move. The
+  slider shows the cooling-days figure, locked, its hover giving both.
+- **Not touched:** the heating side. Static's gain factors take the winter % as held; an overhang's winter shade is
+  still Monthly's and Hourly's only.
+- **Refused by name**, the cooling year Unavailable: an overhang on glass with no W or H, cooling days outside 1 to
+  365, a station whose solar hours do not load. A facing with no compass direction (Average, a skylight) has no
+  figure from Annex A or the geometry: its slider stays the user's, as before.
+- **Found on the way, not changed:** Mirror Geometry carries an overhang's H and D to the Reference at once, but
+  the Reference's field takes Annex A's figure only at the next file open or city change. The Reference's cooling
+  year now reads the dimensions themselves, so it no longer waits; the Reference's F280 peak gain still reads the
+  field.
+- **No case study moves** (none states an overhang): parity ALL MATCH; the 18 case studies through
+  `hourly-phase3.cjs`, 0 figures differ, every bill ratio as it was; the F280 run's losses and gains unchanged.
+  Witness: `test/witness/static-overhang.cjs`.
+
 ### 6.4 Phase 4: Monthly (2026-12-16)
 
 The run: `engine-reads.cjs --only` S03 rows 19–24, S10 rows 73–80 and S13 rows 113–124 (336 inputs), cases 01, 03,
