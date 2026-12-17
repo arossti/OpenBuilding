@@ -83,8 +83,8 @@ andy-rnd #32. **Built:** `objectivepro.html` loads `HourlyISO52016.js` and `Hour
 - The window inputs of the ISO path (F_w, a window's own shade, the product's glass and frame, S11's slider
   readouts) apply under both ISO methods.
 - **Cooling stays the monthly ISO 52016-1 balance** (V9; Andy 2026-12-13: "leave monthly cooling as is until Kieran
-  answers"). The hourly cooling into S13 waits for that ruling. **Ruled yes 2026-12-17**: the plan and its tranches are
-  O5-V9-COOLING.md (branch `O5-V9-hourly-cooling`); this stays true of `main` until that PR merges.
+  answers"). The hourly cooling into S13 waited for that ruling. **Ruled yes 2026-12-17 and built** (PR #322): under
+  the Hourly engine the cooling is the hourly year's, O5-V9-COOLING.md; Static and Monthly keep the monthly balance.
 - V7's Venting input: built 2026-12-14 (S10 G.3.1 `d_80b`, On | Off, default On, greyed off the hourly method,
   Target and Reference independent, in the CSV; `test/witness/venting-input.cjs`). Not built: the TED hover naming the
   method.
@@ -350,7 +350,7 @@ it one stated input: **above a set temperature the occupants open the windows, a
   rules it out for O4's own reasons. The venting limit is set from a stated source (§7, V5) and never tuned to move a
   result.
 - **Not a new cooling method.** CED stays the monthly ISO 52016-1 balance (V9). The hourly balance may later carry
-  cooling too; that is a separate ruling.
+  cooling too; that is a separate ruling. (It was ruled on 2026-12-17: O5-V9-COOLING.md.)
 - **Not Class I, and not NECB's 8,760-hour path.** One zone and one mass node, as Andy ruled on 2026-09-08 (quoted in
   ABCD-OBJECTIVE-PRO §4.6): _"Hourly is actually FINE as long as we step our simple model through it. No need for
   super complex interzonal transfers, or heavy bulk capacitance modelling, we can just map each hour in our OBJECTIVE
@@ -857,7 +857,8 @@ None here; the open question on the window factors is O4-140's Q22.
   - **V7** the Venting input in S10 beside `d_80`, greyed unless the hourly method is chosen, Target and Reference
     independent;
   - **V8** a new `d_80` option first ("Hourly + Venting" proposed), the default only on Andy's ruling after Phase 3;
-  - **V9** cooling stays the monthly ISO 52016-1 balance.
+  - **V9** cooling stays the monthly ISO 52016-1 balance. (Ruled again 2026-12-17: hourly under the Hourly engine,
+    O5-V9-COOLING.md.)
 - **The solar factors** (Andy, 2026-12-11): per station, from each station's irradiance, in the table's units; the
   old table and its two locations go (§4.5; when, V10).
 - **The zone > 6 tier's source** (Andy, 2026-12-11): ArchiCAD / StruSoft annual modelling for Iqaluit.

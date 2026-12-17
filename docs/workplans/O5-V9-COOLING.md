@@ -9,7 +9,7 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-17 (session 3: T1 to T5 built; T6, the proofs, is what remains)
+### Status as of 2026-12-17 (session 3: every tranche built, T0 to T6; the PR waits on Andy's word to merge)
 
 - **Branch / PR**: `O5-V9-hourly-cooling`, draft PR #322. `main` is the release tag `objective-5.000` (`89a9c18`).
 - **Ruled** (Andy, 2026-12-17; §2, four rulings). **T1 to T4 done**: the engine has the cooling year
@@ -17,7 +17,9 @@
   the Hourly engine (`window.TEUI.CoolingYear.of`). Static and Monthly are figure for figure as on `main`.
 - **T5 done** (the page's words, §5; the reads run under Hourly, §6.4), and **T5b**, the ruling that came of it
   (ruling 5, §2): S03's capacitance (`h_21`, `i_21`) is greyed under Hourly, which does not read it.
-- **Next**: tranche T6 (§5), the proofs and records, then the merge question. How to run each proof is in §6.5.
+- **T6 done** (§6.5): the bill ratios before and after, F280's 45 cases and 140's hourly cooling identical to the
+  tag's, the records in O4-CROSSROADS, O4-VENTING and schema.md.
+- **Next**: Andy's word on "Merge #322?". Then the Sankey arc (§7), its own branch.
 - **Tick the tranche table in §5 as each commit lands**, with the commit and what its checks returned. A session
   that runs short of context stops at a tranche boundary, never inside one.
 - F280's engine is pinned at the tag (O5-VERSION): F280 Mode runs under Static only, and T6 proves the 45 F280 cases
@@ -203,7 +205,7 @@ One commit each. A tranche is done when its checks are written beside it here.
 | T4  | **Readers.** `window.TEUI.CoolingYear.of(inputs)` (CoolingNodes) at the fourteen sites of §1, each node listing `cooling.hourly` and `radiantGains.utilizationMethod` beside `cooling.iso52016`. S14's `d_129` and `m_129` read Unavailable when the hourly year cannot run, never the rows' quiet 0.                                                                                                                                                                                                     | New `cooling-readers.cjs --main <the tag, served>`, ALL PASS on the 14 case studies, Target and Reference: under Monthly 0 of 2,232 fields differ from `objective-5.000` on any case; under Hourly 0 of the 34 heating figures watched differ, 35 to 86 fields move per model (107 ids in all, the cooling's and what follows from it: S13's cooling rows, S14, S15, S04, S01); on our page `d_129` = the year's unmitigated need (its rows sum to it), `d_123` its recovered, `h_124` its free cooling, `m_129` = `d_129` − `h_124` − `d_123`, `m_124` its days. `parity.cjs` ALL MATCH (Static). `hourly-cooling-page.cjs` ALL PASS (26, with `d_129` and `m_129` Unavailable under a refused year), `hourly-cooling.cjs`, `hourly-balance.cjs` ALL PASS.                                                                                                                                                                   | ✅   |
 | T5  | **Page words.** The Engine menu's Hourly title (heating and cooling hour by hour); the tooltips of S10's method note (`d_80`) and Venting (`d_80b`: the heating year, and the cooling year of a model with no cooling system), S03's cooling days (`m_19`) and Thermostat Senses (`l_23`: the cooling set point too), S13's cooling system (`d_116`) and Summer Boost (`l_119`); S22's notes on Venting and ISO 52016-1; `engine-reads.cjs` on the cooling inputs under Hourly; the entry script's `?v=`. | `engine-menu.cjs`, `venting-input.cjs`, `csv-round-trip.cjs`, `thermostat.cjs`, `heat-delivery.cjs`, `partitions.cjs` and `version.cjs` ALL PASS; `parity.cjs` ALL MATCH; `hourly-cooling-page.cjs` ALL PASS (26); `easy-expert.cjs` ALL OK. `engine-reads.cjs` on S03 rows 19 to 24, S05 `d_42b`, S10 rows 73 to 80 and S13 rows 113 to 124 (340 inputs; cases 01, 03, 11 and 14 under Monthly and Hourly; 2,632 edits): ALL PASS, nothing greyed is read, no Target input moves the Reference, every edit comes back. Candidates under Hourly: `h_21` and `i_21` on all four cases, `l_119` on case 03 (§6.4). No grey was changed.                                                                                                                                                                                                                                                                                         | ✅   |
 | T5b | **The capacitance grey** (ruling 5). `Section03.js` `updateCapacitanceUI`: `h_21` and `i_21` greyed under the hourly method, the reason on the cell; their tooltips. `CoolingNodes` `cooling.iso52016`: under the hourly method the ground rows' credit is 1 and the two inputs are not read.                                                                                                                                                                                                             | `hourly-cooling-page.cjs` ALL PASS, 30 checks, with five for it on case 01: greyed under Hourly with the reason on the cell; `h_21` Static there is kept and the year, the monthly split and all 66 rows stand to the last figure; under Monthly `h_21` is live and read (8,957 kWh at Static, 6,728 at Capacitance); the split Hourly takes is the monthly year's at the whole credit. `parity.cjs` ALL MATCH. `engine-reads.cjs --only '^[hi]_21$'`, cases 01 and 14 under Monthly and Hourly: ALL PASS, no candidate left, nothing greyed is read. `cooling-readers.cjs --main` (the tag): its record is T4's, field for field, on all 14 cases.                                                                                                                                                                                                                                                                           | ✅   |
-| T6  | **Proofs and records.** Bill ratios (`h_10` ÷ `k_10`) and cooling energy, every case study under Hourly, before and after; F280's 45 cases against `QO_run_2026-12-17` (private); O4-CROSSROADS §3 and §6.5, O4-VENTING V9, schema.md where it names cooling.                                                                                                                                                                                                                                             | The before / after table in §6 here; F280 identical; then "❓ Merge" to Andy.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |      |
+| T6  | **Proofs and records.** Bill ratios (`h_10` ÷ `k_10`) and cooling energy, every case study under Hourly, before and after; F280's 45 cases against `QO_run_2026-12-17` (private); O4-CROSSROADS §3 and §6.5, O4-VENTING V9, schema.md where it names cooling.                                                                                                                                                                                                                                             | §6.5: the bill ratios and cooling of the 14 case studies before and after (ratios move by 0.023 at most; heating, the bills and the Reference do not move); F280's 45 cases identical to the formal run of the tag (35,128 values, 0 differ); 140's hourly cooling identical (3,682 figures, 0 differ); `cooling-readers.cjs --main` ALL PASS; `parity.cjs` and `iso52016-hourly.cjs` ALL MATCH; `hourly-cooling.cjs`, `hourly-balance.cjs`, `hourly-cooling-page.cjs` ALL PASS. Records: O4-CROSSROADS §0, §3, §6.5; O4-VENTING; schema.md §0 and §6.                                                                                                                                                                                                                                                                                                                                                                        | ✅   |
 
 ## 6. Results
 
@@ -331,26 +333,53 @@ heating year only. `d_80b`, `l_23`, `d_42b` and `d_113b` are read under Hourly a
 
 ### 6.5 T6: before and after
 
-_(T6's before / after table goes here.)_ How each proof is run:
+Every case study's Target under the Hourly engine: before = the release tag `objective-5.000` (its cooling under
+Hourly the monthly balance), after = this branch at T5b (`20b3dfc`), both served and read in the page. `k_10` is
+S01's Actual TEUI from the bills, `h_10` the Target's, kWh/m²·yr; `d_129` the cooling need with no mitigation,
+`m_129` the mitigated need, `d_117` the cooling's electricity, kWh/yr.
 
-- **Bill ratios and cooling energy, before and after.** Before = the tag `objective-5.000`, served from a worktree:
-  `git worktree add <scratch>/main-tree objective-5.000`, then `python3 schema/scripts/nocache-serve.py 8834` in it
-  (it needs `npm run stage:data`'s `data/`, or a copy of this tree's). After = this tree on 8831.
-  `node test/witness/cooling-readers.cjs --main http://localhost:8834/objectivepro.html` reads both, all 14 cases,
-  Target and Reference, under Monthly and Hourly. T4's record of every field that moved is private scratch
-  (`drafts/2026-12-17-v9-cooling/readers-t4.json`): the table needs `h_10`, `k_10` (the bills, unmoved), `d_129`,
-  `m_129` and S13's cooling electricity `d_117` per case, the ratio `h_10` ÷ `k_10` before and after on the cases
-  that have bills.
-- **F280's 45 cases**: `node test/witness/f280-run.cjs "<private>/F280_case_inputs" <out dir outside the repo>`
-  against the formal run of the tag, `<private>/QO_run_2026-12-17/f280-results.json`: every loss and gain identical.
-- **The other witnesses once more on the final tree**: `parity.cjs`, `cooling-readers.cjs`, `hourly-cooling.cjs`,
-  `hourly-cooling-page.cjs`, `hourly-balance.cjs`, `iso52016-hourly.cjs` (with
-  `../climate-data/oracles/iso52016_hourly_athens.json`), and 140's hourly cooling from the private kit
-  (`hourly-phase3.cjs --cases ../ASHRAE140-private/cases-1217 --cooling` against `out-objective-5.000`).
-- **Records**: O4-CROSSROADS §0, §3 (the Cooling, `i_122` and capacitance rows of the engines table) and §6.5;
-  O4-VENTING's V9 lines (§0 and its "Cooling stays the monthly" paragraph); `schema/schema.md` where it names the
-  Hourly engine's cooling; CLAUDE.md's Engine menu paragraph if it should say the cooling. Then take the PR out of
-  draft and ask "❓ Merge #322?".
+| Case | `k_10` bills | `h_10` before | after | `h_10` ÷ `k_10` before | after | `d_129` before |   after | `m_129` before |   after | `d_117` before |   after |
+| ---- | -----------: | ------------: | ----: | ---------------------: | ----: | -------------: | ------: | -------------: | ------: | -------------: | ------: |
+| 01   |         93.1 |          83.3 |  83.1 |                  0.895 | 0.893 |         64,274 |  67,445 |         63,224 |  62,797 |         23,737 |  23,577 |
+| 02   |        103.5 |          77.6 |  77.2 |                  0.750 | 0.746 |          1,109 |     737 |          1,089 |     713 |            330 |     216 |
+| 03   |         56.3 |          44.9 |  44.9 |                  0.798 | 0.798 |         16,232 |   4,189 |         16,184 |   4,090 |              0 |       0 |
+| 04   |        184.6 |         168.7 | 169.8 |                  0.914 | 0.920 |         36,586 |  40,833 |         34,569 |  37,727 |         10,475 |  11,432 |
+| 05   |         79.6 |          81.7 |  82.4 |                  1.026 | 1.035 |        179,077 | 193,037 |        173,262 | 185,544 |         52,504 |  56,225 |
+| 06   |        104.7 |          97.3 |  97.2 |                  0.929 | 0.928 |         93,178 |  92,571 |         90,959 |  89,619 |         27,563 |  27,157 |
+| 07   |        105.1 |          95.7 |  93.3 |                  0.911 | 0.888 |        114,768 | 100,080 |        112,975 |  97,872 |         58,512 |  50,690 |
+| 08   |        122.2 |         118.2 | 120.2 |                  0.967 | 0.984 |        155,931 | 167,715 |        152,288 | 162,380 |        140,890 | 150,227 |
+| 09   |          0 ¹ |            -6 | -10.2 |                      — |     — |         20,300 |  14,464 |         20,241 |  14,347 |          7,600 |   5,386 |
+| 10   |       14.8 ¹ |           1.8 |   1.3 |                      — |     — |          4,292 |   3,901 |          4,241 |   3,838 |          2,196 |   1,988 |
+| 11   |        518.5 |         521.7 | 517.6 |                  1.006 | 0.998 |        886,631 | 768,270 |        885,670 | 765,333 |        331,711 | 286,642 |
+| 12   |         57.8 |          56.2 |  57.1 |                  0.972 | 0.988 |          3,773 |   4,001 |          3,726 |   3,941 |          2,197 |   2,323 |
+| 13   |            — |         189.7 | 189.7 |                      — |     — |         55,864 |  21,463 |         54,738 |  19,923 |              0 |       0 |
+| 14   |            — |         140.7 | 138.7 |                      — |     — |        100,010 |  86,752 |         99,034 |  85,351 |         54,606 |  47,062 |
+
+¹ Cases 09 and 10 net out their renewables, so their TEUI has no bill ratio; cases 13 and 14 hold no bills.
+
+- **The bill ratios move by 0.023 at most** (case 07, 0.911 → 0.888). Of the ten cases with a ratio, four move
+  toward 1 (04, 08 and 12 from below; 11 from 1.006 to 0.998, the one that changes side), five move away (01, 02
+  and 06 by 0.004 or less, 05 from 1.026 to 1.035, 07) and 03 stands.
+- **Heating does not move**: `d_127`, the Reference's TEUI (`e_10`) and the bills (`k_10`) are the same on every
+  case, before and after. Under Monthly no field of the page differs from the tag's, on any case, either model
+  (`cooling-readers.cjs --main`, 0 of 2,232 fields); under Hourly 0 of the 34 heating figures watched differ, and
+  107 field ids move on at least one case, the cooling's and what follows from it.
+- **Cases 03 and 13 state No Cooling**: their cooling year now vents (ruling 1), so the need that stands falls
+  (16,232 → 4,189 and 55,864 → 21,463 kWh) and no electricity follows; their TEUI stands.
+- **F280's 45 cases are identical** to the formal run of the tag (private, `QO_run_2026-12-17`): every loss and gain
+  and their terms, 1,305 figures in the results table and 35,128 values in the full record, 0 differ (run at T5b
+  without the Annex J fixture, so the Annex J comparison columns are the formal run's alone).
+- **140's hourly cooling is identical**: the 17 Class II cooling cases through `hourly-phase3.cjs --cooling` (the
+  private kit), 3,682 figures, 0 differ from the tag's run. The harness runs the engine's year directly, with
+  heating off and no venting, so V9 does not move the 140 results.
+- **On the final tree**: `parity.cjs` ALL MATCH (Static); `hourly-cooling.cjs`, `hourly-balance.cjs`,
+  `hourly-cooling-page.cjs` (30) and `version.cjs` ALL PASS; `iso52016-hourly.cjs` ALL MATCH.
+
+How each was run, for the next change to the cooling: the tag served from a worktree
+(`git worktree add <scratch>/main-tree objective-5.000`, a copy of this tree's `data/` in it, then
+`python3 schema/scripts/nocache-serve.py <port>`); `node test/witness/cooling-readers.cjs --main <its page>`;
+`node test/witness/f280-run.cjs "<private>/F280_case_inputs" <out dir outside the repo>`;
+`node test/witness/hourly-phase3.cjs --cases <kit>/cases-1217 --cooling --json <out, outside the repo>`.
 
 ## 7. Open, and later
 
@@ -374,3 +403,4 @@ _(T6's before / after table goes here.)_ How each proof is run:
 | 2026-12-17 | —      | T4: the readers; §6.3                               |
 | 2026-12-17 | —      | T5: the page's words; the reads run, §6.4; T6's how |
 | 2026-12-17 | —      | T5b: ruling 5, the capacitance grey                 |
+| 2026-12-17 | —      | T6: the proofs, §6.5; the records                   |
