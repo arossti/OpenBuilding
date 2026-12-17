@@ -106,7 +106,8 @@ async function start(browser) {
   check("Table E.1's 64 fields, numbered 1 to 64 in order", numbered.length === 64 && numbered.every((f, i) => f.no === i + 1), numbered.length);
   const c = s0.counts;
   check("every field is held, not entered, not carried or not needed", c.held + c.blank + c.none + c.unused === 64 && numbered.every((f) => ["held", "blank", "none", "unused"].includes(f.state)), c);
-  check("the one field not carried is the interior shading (21)", c.none === 1 && byNo(s0)[21].state === "none");
+  // field 21 read "not carried" until #117 (Kieran's Cl. 8.3.2 review, finding I20): it now states None, the summer shading % being the one shading input
+  check("no field is not carried; the interior shading (21) states None", c.none === 0 && byNo(s0)[21].state === "held" && byNo(s0)[21].value === "None", [c.none, byNo(s0)[21].state, byNo(s0)[21].value]);
   check("a field left empty reads not entered, never a made-up value", byNo(s0)[4].state === "blank" && byNo(s0)[4].value === "");
 
   // ---- the sections' own values ----
@@ -221,8 +222,8 @@ async function start(browser) {
   });
   const BANDS = ["Building location", "Calculations based on", "Heating design conditions", "Cooling design conditions", "Above grade walls", "Below grade walls", "Floors on soil", "Ceilings", "Exposed floors", "Doors", "Windows", "Skylights", "Calculations performed by"];
   check("the summary sheet comes first, with Figure D.1's thirteen blocks", form.first && form.title === "Heat loss and gain calculation summary sheet" && BANDS.every((b) => form.bands.includes(b)) && form.bands.length === 13, form.bands.length);
-  check("its lines hold the record; one left empty stays empty; the shading line points to the schedule", form.address === "496 Fake Street" && form.lot === "16" && form.site === "" && form.shading === "see the window schedule", [form.address, form.lot, form.site, form.shading]);
-  check("the tab shows the model's record, one field not carried, and a Print button", drawn.address === "496 Fake Street" && drawn.notCarried === 1 && drawn.print, drawn);
+  check("its lines hold the record; one left empty stays empty; the shading line states None", form.address === "496 Fake Street" && form.lot === "16" && form.site === "" && form.shading === "None", [form.address, form.lot, form.site, form.shading]);
+  check("the tab shows the model's record, no field not carried, and a Print button", drawn.address === "496 Fake Street" && drawn.notCarried === 0 && drawn.print, drawn);
   check("no page error", errs.length === 0, errs);
   if (OUT) {
     fs.mkdirSync(OUT, { recursive: true });

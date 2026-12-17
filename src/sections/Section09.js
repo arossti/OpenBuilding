@@ -684,11 +684,13 @@ window.TEUI.SectionModules.sect09 = (function () {
       },
     },
 
-    // Row 72: G.3 The code's figure, for comparison (S09-SCHEDULES tranches 3 and 4, S1, S3): NBC 2025 Table
+    // Row 72: G.2.1 The code's figure, for comparison (S09-SCHEDULES tranches 3 and 4, S1, S3): NBC 2025 Table
     // 9.36.6.4 for a Part 9 house, else NECB 2020, beside S09's own. Display only; nothing reads it.
+    // It was G.3 (and its "Read as" G.3.1) until 2026-12-17: those are S10's n-Factor row and its Venting
+    // (one ID, one thing; test/witness/easy-expert.cjs). It sits under G.2, the subtotal it is compared with.
     72: {
-      id: "G.3",
-      rowId: "G.3",
+      id: "G.2.1",
+      rowId: "G.2.1",
       label: "Code Basis (compare)",
       cells: {
         c: { label: "Code Basis (compare)" },
@@ -701,7 +703,7 @@ window.TEUI.SectionModules.sect09 = (function () {
           tooltip: true,
           label: "The Code's Load: W/m²",
         },
-        e: { content: "G.3.1", classes: ["label-prefix"] },
+        e: { content: "G.2.2", classes: ["label-prefix"] },
         f: { content: "Read as", classes: ["label-main"] },
         g: {
           fieldId: "g_72",

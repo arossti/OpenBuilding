@@ -149,7 +149,8 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
         named: ["B.1", "S.4", "T.6.10", "B.19.3", "F.27"].filter((i) => ids.includes(i)).join(" "),
         wattsS15: text('#teuiSummary tr[data-id="T.6.10"] td').filter((t) => t === "W").length,
         wattsS21: text("#f280Compliance td").filter((t) => t === "W").length,
-        metres: text('#climateCalculations tr[data-id="L.2.4"] td').filter((t) => t === "m").length,
+        // S03's elevation: its unit left its own cell for the caption when the air density switch (m_22) took the cell
+        metres: text('#climateCalculations tr[data-id="L.2.4"] td').filter((t) => t === "Elevation (ASL), m").length,
         captions: text("#op-main .data-table td.section-subheader").filter(Boolean),
         // S09's two percentage columns: heating, then cooling (the second read "Htg Gain (%)" until 2026-11-27)
         s09: ["j", "l"].map((c) => document.querySelector(`#occupantInternalGains tr[data-id="09-ID"] td.col-${c}`).textContent.replace(/\s+/g, " ").trim()).join(" | ")
@@ -377,7 +378,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
     const at = (id) => (where[id] || []).join(", ");
     return {
       twice,
-      placed: { "G.2": at("G.2"), "G.3": at("G.3"), "T.3": at("T.3"), "T.3.1": at("T.3.1"), "C.1": at("C.1"), "C.2": at("C.2"), "L.2.6": at("L.2.6"), "L.3.4": at("L.3.4"), "M.2.6": at("M.2.6"), "V.1.5": at("V.1.5"), "T.4.8": at("T.4.8"), "T.5.5": at("T.5.5"), "T.6.13": at("T.6.13"), "B.18.5.2": at("B.18.5.2"), "W.6.2": at("W.6.2"), "W.2.W": at("W.2.W"), "W.5.3": at("W.5.3"), "G.7.0": at("G.7.0"), "G.7.1": at("G.7.1"), "B.7.0": at("B.7.0") },
+      placed: { "G.2": at("G.2"), "G.2.1": at("G.2.1"), "G.2.2": at("G.2.2"), "G.3": at("G.3"), "T.3": at("T.3"), "T.3.1": at("T.3.1"), "C.1": at("C.1"), "C.2": at("C.2"), "L.2.6": at("L.2.6"), "L.3.4": at("L.3.4"), "M.2.6": at("M.2.6"), "V.1.5": at("V.1.5"), "T.4.8": at("T.4.8"), "T.5.5": at("T.5.5"), "T.6.13": at("T.6.13"), "B.18.5.2": at("B.18.5.2"), "W.6.2": at("W.6.2"), "W.2.W": at("W.2.W"), "W.5.3": at("W.5.3"), "G.7.0": at("G.7.0"), "G.7.1": at("G.7.1"), "B.7.0": at("B.7.0") },
       gone: ["W.X", "L", "A.1", "TEUI-imp", "Heat Load Imp"].filter((t) => [...document.querySelectorAll("#op-main .data-table td")].some((c) => c.textContent.trim().replace(/\.$/, "") === t)),
       captions: [...document.querySelectorAll("#teuiSummary td")].filter((c) => c.textContent.trim() === "Peak Heating Imp").length
     };
@@ -386,7 +387,9 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
   const pl = numbered.placed;
   ok(
     "the new numbers are where they were put",
-    pl["G.2"] === "occupantInternalGains row" && pl["G.3"] === "envelopeRadiantGains row" && pl["T.3"] === "teuiSummary row" && pl["T.3.1"] === "actualTargetEnergy row" &&
+    pl["G.2"] === "occupantInternalGains row" && pl["G.3"] === "envelopeRadiantGains row" &&
+      // S09's code basis row took G.3 and G.3.1, S10's n-Factor and Venting, until 2026-12-17: it is G.2.1, its "Read as" G.2.2
+      pl["G.2.1"] === "occupantInternalGains row" && pl["G.2.2"] === "occupantInternalGains" && pl["T.3"] === "teuiSummary row" && pl["T.3.1"] === "actualTargetEnergy row" &&
       ["C.1", "C.2"].every((k) => pl[k] === "buildingInfo") && ["L.2.6", "L.3.4"].every((k) => pl[k] === "climateCalculations") && ["M.2.6", "V.1.5"].every((k) => pl[k] === "mechanicalLoads") &&
       ["T.4.8", "T.5.5"].every((k) => pl[k] === "tediSummary") && pl["T.6.13"] === "teuiSummary" && pl["B.18.5.2"] === "volumeSurfaceMetrics" && pl["W.6.2"] === "waterUse" &&
       // as the Sankey names them: SHW Wasted is W.2.W, the first door G.7.0 beside S11's B.7.0

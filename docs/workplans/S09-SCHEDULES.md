@@ -140,7 +140,7 @@ parity ALL MATCH (no fixture change); `hourly-balance.cjs` ALL PASS.
 
 ### Status as of 2026-12-11 (session 6: tranche 3, the code's figure beside S09's own)
 
-**Built (display only; nothing reads it):** S09 row 72, G.3 "NECB 2020 Basis (compare)". `d_72` the peak receptacle
+**Built (display only; nothing reads it):** S09 row 72, G.3 "NECB 2020 Basis (compare)" (G.2.1 since 2026-12-17, its "Read as" G.2.2: G.3 and G.3.1 are S10's). `d_72` the peak receptacle
 load of the building type the occupancy is read as (NECB 2020 Table A-8.4.3.2.(2)-A); `g_72` that type and its
 schedule; `h_72` the code's year for this building: the receptacle load on the schedule's receptacle hours, plus S09's
 lighting density in effect on the schedule's lighting hours (Table -A gives illuminance, not a lighting density), over
