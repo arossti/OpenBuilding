@@ -6,8 +6,10 @@
     <title>OBJECTIVE 5.001 — Heat loss and gain calculation summary</title>
     <link rel="icon" type="image/svg+xml" href="graphics/ob-favicon.svg" />
     <link rel="icon" type="image/png" href="graphics/ob-logo-sm.png" />
+    <!-- Light or dark, before anything is drawn (js/shared/theme-boot.js) -->
+    <script src="js/shared/theme-boot.js"></script>
     <meta name="robots" content="noindex,nofollow" />
-    <link rel="stylesheet" href="obstyles.css?v=2026-12-05i" />
+    <link rel="stylesheet" href="obstyles.css?v=2026-12-17h" />
     <!-- The one rule kept out of obstyles.css (its §11 says why): this page's sheet is portrait, and @page
          cannot be scoped, so it has to come after OBJECTIVE's landscape @page and only on this page. -->
     <style>
@@ -28,6 +30,11 @@
       </div>
       <div style="flex: 1"></div>
       <span class="fs-bar-hint">Your browser prints this page. Choose Save as PDF there for a file.</span>
+      <!-- Light or dark on screen (js/shared/theme-boot.js); the sheet prints the same from either -->
+      <button type="button" class="ob-btn" data-ob-theme-toggle>
+        <svg class="ob-icon" aria-hidden="true"><use data-ob-theme-icon href="graphics/icons.svg#lucide-sun" /></svg>
+        <span data-ob-theme-label>Light Mode</span>
+      </button>
       <button type="button" class="nav-btn" id="fs-print">Print</button>
     </header>
     <main class="fs-ground">

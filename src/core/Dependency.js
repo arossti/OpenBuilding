@@ -321,12 +321,12 @@ window.TEUI.DependencyGraph = class DependencyGraph {
     graphContainer.className = "dependency-graph-svg-wrapper";
     container.appendChild(graphContainer);
 
-    // Check dimensions AFTER adding to DOM
-    this.width = graphContainer.clientWidth;
-    this.height = graphContainer.clientHeight;
-
-    // Use fallback dimensions if container hasn't been sized yet
-    if (this.width === 0 || this.height === 0) {
+    // The drawing's size is its frame's (obstyles.css, S17: the frame follows the window), in pixels, and its
+    // viewBox is that same size: one unit a pixel on screen. A viewBox fixed at activation scaled the whole
+    // drawing and left it cut off or letterboxed once the window changed (docs/workplans/O5-LIGHT-MODE.md, T4);
+    // resized() keeps it in step. On paper, where the frame is the sheet's, the viewBox fits the last view to it.
+    this.wrapper = graphContainer;
+    if (!this.measure()) {
       this.width = container.clientWidth || 800;
       this.height = 650;
     }
@@ -337,9 +337,18 @@ window.TEUI.DependencyGraph = class DependencyGraph {
       .append("svg")
       .attr("width", "100%")
       .attr("height", "100%")
-      .attr("viewBox", `0 0 ${this.width} ${this.height}`) // Use calculated dimensions
+      .attr("viewBox", `0 0 ${this.width} ${this.height}`)
       .attr("preserveAspectRatio", "xMidYMid meet")
       .style("cursor", "pointer"); // Set pointer cursor to indicate it's clickable
+
+    if (typeof ResizeObserver !== "undefined") {
+      if (this.resizeObserver) this.resizeObserver.disconnect();
+      this.resizeObserver = new ResizeObserver(() => {
+        clearTimeout(this.resizeTimer);
+        this.resizeTimer = setTimeout(() => this.resized(), 150);
+      });
+      this.resizeObserver.observe(graphContainer);
+    }
 
     // Zoom is now automatically enabled after activation (no overlay needed)
 
@@ -360,7 +369,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
       .attr("xoverflow", "visible")
       .append("svg:path")
       .attr("d", "M 0,-5 L 10,0 L 0,5")
-      .attr("fill", "#666") // Darker gray for better visibility
+      .style("fill", "var(--dg-arrow, #666)") // Darker gray for better visibility
       .style("stroke", "none");
 
     // Create zoom behavior and store it for later use (e.g., resetView)
@@ -397,6 +406,31 @@ window.TEUI.DependencyGraph = class DependencyGraph {
         this.svg.call(this.zoom).style("cursor", "grab");
       }
     });
+  }
+
+  /** The frame's size on screen, kept as the drawing's; false while it has none (its section is closed) */
+  measure() {
+    const w = this.wrapper ? this.wrapper.clientWidth : 0;
+    const h = this.wrapper ? this.wrapper.clientHeight : 0;
+    if (!(w > 0 && h > 0)) return false;
+    this.width = w;
+    this.height = h;
+    if (this.svg) this.svg.attr("viewBox", `0 0 ${w} ${h}`);
+    return true;
+  }
+
+  /** The frame changed size (the window, the sidebar, fullscreen): centre the forces there and fit the graph again */
+  resized() {
+    const w = this.width;
+    const h = this.height;
+    if (!this.measure() || (w === this.width && h === this.height)) return;
+    if (this.simulation) {
+      this.simulation
+        .force("center", d3.forceCenter(this.width / 2, this.height / 2))
+        .force("x", d3.forceX(this.width / 2).strength(0.05))
+        .force("y", d3.forceY(this.height / 2).strength(0.05));
+    }
+    this.fitGraphToContainer(250);
   }
 
   // --- Methods copied from 4007 (render, createFilterControls, etc.) ---
@@ -700,7 +734,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
           enter
             .append("path")
             .attr("class", "link")
-            .style("stroke", "#999")
+            .style("stroke", "var(--dg-link, #999)")
             .style("stroke-opacity", 0.6)
             .style("stroke-width", 1.5)
             .style("fill", "none")
@@ -721,7 +755,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
           g.append("circle")
             .attr("class", "node-background")
             .attr("r", d => d.size + 10) // Slightly larger than the node
-            .style("fill", "white")
+            .style("fill", "var(--dg-halo, white)")
             .style("opacity", 0) // Hidden by default
             .style("pointer-events", "none"); // Don't interfere with clicks
 
@@ -743,7 +777,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
             .attr("dx", d => d.size + 5) // Dynamic offset based on node size
             .attr("dy", ".35em")
             .style("font-size", `${this.settings.labelFontSize}px`)
-            .style("fill", "#000") // Black text for better contrast
+            .style("fill", "var(--dg-ink, #000)") // Black text for better contrast
             .style("font-weight", "500") // Semi-bold text
             .style("pointer-events", "none") // Labels don't block clicks on circle
             .style("display", "none"); // Hide labels initially
@@ -787,11 +821,11 @@ window.TEUI.DependencyGraph = class DependencyGraph {
           this.settings.colorScheme[d.group] || this.settings.colorScheme.Other;
         return color;
       })
-      .attr("stroke", d => {
+      .style("stroke", d => {
         // Architectural nodes get styled via CSS classes, regular nodes get white stroke
-        return d.isArchitectural ? null : "#fff";
+        return d.isArchitectural ? null : "var(--dg-node-line, #fff)";
       })
-      .attr("stroke-width", d => {
+      .style("stroke-width", d => {
         // Architectural nodes get styled via CSS classes, regular nodes get 2px stroke
         return d.isArchitectural ? null : 2;
       })
@@ -815,7 +849,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
       .text(d => d.enhancedLabel || d.label || d.id) // Use enhanced label
       .style(
         "text-shadow",
-        "0 0 3px white, 0 0 3px white, 0 0 3px white, 0 0 3px white"
+        "0 0 3px var(--dg-halo, white), 0 0 3px var(--dg-halo, white), 0 0 3px var(--dg-halo, white), 0 0 3px var(--dg-halo, white)"
       ); // Add text shadow for better readability
 
     this.nodeGroups.select("title").text(d => {
@@ -1178,8 +1212,9 @@ window.TEUI.DependencyGraph = class DependencyGraph {
     this.nodeGroups
       .style("opacity", 1)
       .select("circle:not(.node-background)")
-      .style("stroke", "#fff")
-      .style("stroke-width", 2)
+      // an architectural node's ring is its class's (obstyles.css): an inline stroke here once wiped it
+      .style("stroke", d => (d.isArchitectural ? null : "var(--dg-node-line, #fff)"))
+      .style("stroke-width", d => (d.isArchitectural ? null : 2))
       .attr("r", d => d.size); // Use the node's stored size instead of this.settings.nodeRadius
 
     this.nodeGroups.select(".node-background").style("opacity", 0); // Hide backgrounds
@@ -1188,7 +1223,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
 
     this.links
       .style("opacity", 0.6)
-      .style("stroke", "#999")
+      .style("stroke", "var(--dg-link, #999)")
       .style("stroke-width", 1.5);
 
     this.selectedNode = null; // Clear selected node reference
@@ -1231,7 +1266,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
     this.nodeGroups
       .filter(d => d.id === node.id)
       .select("circle:not(.node-background)")
-      .style("stroke", "#333")
+      .style("stroke", "var(--dg-select, #333)")
       .style("stroke-width", 3)
       .attr("r", d => d.size * 1.4); // Increase from 1.2 to 1.4 for more emphasis
 
@@ -1245,7 +1280,9 @@ window.TEUI.DependencyGraph = class DependencyGraph {
       .style("opacity", 0.8)
       .style("stroke-width", 2)
       .style("stroke", l =>
-        (l.source.id || l.source) === node.id ? "#cc0000" : "#0077cc"
+        (l.source.id || l.source) === node.id
+          ? "var(--dg-out, #cc0000)"
+          : "var(--dg-in, #0077cc)"
       ); // Red outgoing, Blue incoming
   }
 
@@ -1312,7 +1349,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
                     <p class="info-value">Click on a node to see details</p>
                     <p class="info-dependencies"></p>
                     <p class="info-dependents"></p>
-                    <p class="info-note" style="font-style: italic; font-size: 90%; margin-top: 10px; color: #666;">
+                    <p class="info-note">
                         <strong>Note:</strong> Red nodes with glow effect have high influence on building performance.
                     </p>
                 </div>
@@ -1356,6 +1393,10 @@ window.TEUI.DependencyGraph = class DependencyGraph {
                 ".dependency-graph-controls"
               );
               if (innerControls) {
+                // The copy has no Refresh button: its id is the page's one, and the buttons below are found by
+                // their place among the layout buttons (unscoped, the first of them was this one)
+                const refreshCopy = innerControls.querySelector("#s17ActivateBtn");
+                if (refreshCopy) refreshCopy.remove();
                 floatingControls.appendChild(innerControls);
 
                 // Re-attach event handlers to cloned controls
@@ -1383,14 +1424,14 @@ window.TEUI.DependencyGraph = class DependencyGraph {
 
                 // Re-attach layout buttons
                 const forceButton = floatingControls.querySelector(
-                  "button:nth-child(1)"
+                  ".dependency-graph-layout-container button:nth-child(1)"
                 );
                 if (forceButton) {
                   forceButton.onclick = () => this.switchLayout("force");
                 }
 
                 const dagreButton = floatingControls.querySelector(
-                  "button:nth-child(2)"
+                  ".dependency-graph-layout-container button:nth-child(2)"
                 );
                 if (dagreButton) {
                   dagreButton.onclick = () => this.switchLayout("dagre");
@@ -1398,14 +1439,14 @@ window.TEUI.DependencyGraph = class DependencyGraph {
 
                 // Reset button in fullscreen
                 const resetButton = floatingControls.querySelector(
-                  "button:nth-child(3)"
+                  ".dependency-graph-layout-container button:nth-child(3)"
                 );
                 if (resetButton) {
                   resetButton.onclick = () => this.resetView();
                 }
 
                 const legendButton = floatingControls.querySelector(
-                  "button:nth-child(4)"
+                  ".dependency-graph-layout-container button:nth-child(4)"
                 );
                 if (legendButton) {
                   legendButton.onclick = () => this.toggleLegend();
@@ -1413,7 +1454,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
 
                 // Replace fullscreen button with exit button
                 const fullscreenButton = floatingControls.querySelector(
-                  "button:nth-child(5)"
+                  ".dependency-graph-layout-container button:nth-child(5)"
                 );
                 if (fullscreenButton) {
                   fullscreenButton.innerHTML =
@@ -1428,11 +1469,6 @@ window.TEUI.DependencyGraph = class DependencyGraph {
             // Show and store the floating info panel in fullscreen
             this.floatingInfoPanel = floatingInfoPanel; // Store reference
             this.floatingInfoPanel.style.display = "block"; // Explicitly show it
-
-            // Add stronger box shadow for visibility against any background
-            this.floatingInfoPanel.style.boxShadow =
-              "0 6px 16px rgba(0,0,0,0.3)";
-            this.floatingInfoPanel.style.border = "1px solid #ddd";
 
             // If there's a selected node already, update the info panel with its info
             if (this.selectedNode) {
@@ -1558,7 +1594,9 @@ window.TEUI.DependencyGraph = class DependencyGraph {
       item.className = "dependency-graph-legend-item";
       const colorBox = document.createElement("span");
       colorBox.className = "dependency-graph-legend-color-box";
-      colorBox.style.backgroundColor = color;
+      // As a variable, for the stylesheet to paint: an inline background beginning rgb(24… or rgb(25… is taken
+      // for one of V3's light panels and repainted (obstyles.css §8b), which blanked three of these swatches
+      colorBox.style.setProperty("--dg-swatch", color);
 
       const label = document.createElement("span");
       label.className = "dependency-graph-legend-label";
@@ -1644,7 +1682,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
    * Fit the graph to fill the container
    * Uses D3's zoom transform to scale the graph appropriately
    */
-  fitGraphToContainer() {
+  fitGraphToContainer(duration = 750) {
     if (
       !this.svg ||
       !this.zoom ||
@@ -1720,7 +1758,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
                 // Use the stored zoom behavior's transform
                 this.svg
                   .transition()
-                  .duration(750)
+                  .duration(duration)
                   .call(
                     this.zoom.transform,
                     d3.zoomIdentity
@@ -1770,14 +1808,10 @@ window.TEUI.DependencyGraph = class DependencyGraph {
     // Ensure floating panel is visible
     this.floatingInfoPanel.style.display = "block";
 
-    // Add animation to draw attention to the update
-    this.floatingInfoPanel.style.transition = "box-shadow 0.3s ease-in-out";
-    this.floatingInfoPanel.style.boxShadow = "0 8px 20px rgba(0,0,0,0.4)";
-
-    // Reset shadow after animation
-    setTimeout(() => {
-      this.floatingInfoPanel.style.boxShadow = "0 6px 16px rgba(0,0,0,0.3)";
-    }, 300);
+    // Draw attention to the update (the shadows are the stylesheet's: .is-updated)
+    const floating = this.floatingInfoPanel;
+    floating.classList.add("is-updated");
+    setTimeout(() => floating.classList.remove("is-updated"), 300);
 
     const title = panel.querySelector(".info-title");
     const value = panel.querySelector(".info-value");
@@ -1801,7 +1835,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
 
       // If it's an influential node, add a note with stronger styling
       if (node.isInfluential) {
-        value.innerHTML += `<br><strong style="color:#ff5252; display: inline-block; margin-top: 5px; padding: 3px 6px; border-radius: 4px; background: rgba(255,82,82,0.1);">★ HIGH INFLUENCE NODE ★</strong>`;
+        value.innerHTML += `<br><strong class="dependency-influence">★ HIGH INFLUENCE NODE ★</strong>`;
       }
     }
 
@@ -1822,10 +1856,10 @@ window.TEUI.DependencyGraph = class DependencyGraph {
         const depList = fieldDependencies
           .map(
             dep =>
-              `<span style="display: inline-block; margin: 2px; padding: 2px 6px; background: #f1f8ff; border-radius: 4px; border: 1px solid #cfe4ff;">${dep}</span>`
+              `<span class="dependency-chip dependency-chip-in">${dep}</span>`
           )
           .join(" ");
-        dependencies.innerHTML = `<strong>Depends on:</strong><div style="margin-top: 4px;">${depList}</div>`;
+        dependencies.innerHTML = `<strong>Depends on:</strong><div class="dependency-chips">${depList}</div>`;
       } else {
         dependencies.innerHTML = `<strong>Depends on:</strong> None`;
       }
@@ -1847,10 +1881,10 @@ window.TEUI.DependencyGraph = class DependencyGraph {
         const depList = fieldDependents
           .map(
             dep =>
-              `<span style="display: inline-block; margin: 2px; padding: 2px 6px; background: #fff8f1; border-radius: 4px; border: 1px solid #ffe6cf;">${dep}</span>`
+              `<span class="dependency-chip dependency-chip-out">${dep}</span>`
           )
           .join(" ");
-        dependents.innerHTML = `<strong>Influences:</strong><div style="margin-top: 4px;">${depList}</div>`;
+        dependents.innerHTML = `<strong>Influences:</strong><div class="dependency-chips">${depList}</div>`;
       } else {
         dependents.innerHTML = `<strong>Influences:</strong> None`;
       }
@@ -1978,8 +2012,9 @@ function activateDependencyGraph() {
   if (!graphContainer) return;
 
   // Show graph container with proper height, hide placeholder
+  // Its height is the stylesheet's (obstyles.css, S17), by the window's
   graphContainer.style.display = "block";
-  graphContainer.style.height = "600px"; // Set height when activated
+  graphContainer.classList.add("activated");
   if (placeholder) placeholder.style.display = "none";
 
   // Update button text

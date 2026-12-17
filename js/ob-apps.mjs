@@ -1,8 +1,8 @@
 /**
  * The OpenBuilding.ca tools, in the order a building passes through them (Andy 2026-12-10): the website, Take Off,
  * OBJECTIVE with its Builders beneath it, then the two ends, the OBC Matrix and ABCD. One list for every app's
- * View menu (fillToolsMenu) and for Take Off's ecosystem map (js/ecosystem-map.mjs), so a tool is named, ordered
- * and linked the same way everywhere.
+ * View menu (fillToolsMenu, which also adds the light / dark switch) and for Take Off's ecosystem map
+ * (js/ecosystem-map.mjs), so a tool is named, ordered and linked the same way everywhere.
  *
  * `parent` marks a Builder as OBJECTIVE's: indented under it in a menu, inside its hyperedge on the map, and
  * opened in a popup over the page (js/builder-popup.mjs), never in a tab of its own (Andy 2026-12-10).
@@ -126,7 +126,30 @@ function icon(name) {
 }
 
 /**
- * Append the tools to a View menu (`ul.op-menu`), after a divider and the "OpenBuilding.ca tools" header. The page
+ * The light / dark switch, a View menu's item (Andy 2026-12-17; docs/workplans/O5-LIGHT-MODE.md): it names what a
+ * click will show, as Show Help / Hide Help does. js/shared/theme-boot.js does the switching and keeps the words
+ * and the icon in step; every page's menu gets it here, with the tools.
+ */
+function themeItem() {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "dropdown-item";
+  b.id = "ob-theme-toggle";
+  b.setAttribute("data-ob-theme-toggle", "");
+  const svg = icon("lucide-sun");
+  svg.firstChild.setAttribute("data-ob-theme-icon", "");
+  b.appendChild(svg);
+  b.appendChild(document.createTextNode(" "));
+  const label = document.createElement("span");
+  label.setAttribute("data-ob-theme-label", "");
+  label.textContent = "Light Mode";
+  b.appendChild(label);
+  window.setTimeout(() => window.OBTheme?.refresh(), 0); // once it is in the page
+  return b;
+}
+
+/**
+ * Append the light / dark switch and the tools to a View menu (`ul.op-menu`), after a divider and the "OpenBuilding.ca tools" header. The page
  * the menu is on (`current`, an APPS id) is named but not linked; every other opens in a new tab, so the work on
  * this page stays where it is. `prefix` is a path back to the site's root, for a page not at it.
  */
@@ -137,6 +160,7 @@ export function fillToolsMenu(ul, current, prefix = "") {
     el.appendChild(child);
     ul.appendChild(el);
   };
+  li(themeItem());
   const hr = document.createElement("hr");
   hr.className = "dropdown-divider";
   li(hr);

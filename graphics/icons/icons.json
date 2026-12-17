@@ -65,7 +65,9 @@
     "network",
     "snowflake",
     "flame",
-    "cloud"
+    "cloud",
+    "sun",
+    "moon"
   ],
   "abcd": ["polygons", "polylines", "openings.windows", "openings.doors", "stair"],
   "brand": ["github"]
