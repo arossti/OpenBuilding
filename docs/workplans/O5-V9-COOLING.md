@@ -113,6 +113,17 @@ recovery; the other two against the mitigated figure).
 - With ideal venting the hourly figure falls to 20 to 76 % of the monthly on 13 of 14.
 - Every case study states a summer boost of 1 (no free cooling), so no case-study figure rides on T2's free cooling.
 
+**After T1 (2026-12-17, branch at `eda5b11`): the ruled year's `hr` run** (windows closed, the bypass on), against the
+monthly mitigated figure:
+
+| Case  |     01 |    02 |     03 |     04 |     05 |     06 |     07 |     08 |     09 |    10 |      11 |    12 |     13 |     14 |
+| ----- | -----: | ----: | -----: | -----: | -----: | -----: | -----: | -----: | -----: | ----: | ------: | ----: | -----: | -----: |
+| kWh   | 14,210 | 1,302 | 16,566 | 11,671 | 94,117 | 35,402 | 51,835 | 93,718 | 10,171 | 5,968 | 238,450 | 4,761 | 47,004 | 82,432 |
+| Ratio |   2.50 |  2.37 |   1.09 |   1.15 |   1.07 |   0.88 |   0.77 |   1.05 |   5.32 |  1.84 |    0.94 |  1.44 |   0.86 |   0.83 |
+
+Nine of 14 are within 0.77 to 1.15 of the monthly figure. Cases 01, 02, 09 and 10 (and 12, at 1.44) are T2's to
+explain before the node is wired. Heating is unmoved (0.03 % at most).
+
 The "no recovery" column is not the ruled year (the ruled bypass keeps recovery in the hours hotter than `h_24`); it
 bounds it from below on the windows-closed side. T2 produces the ruled figures.
 
