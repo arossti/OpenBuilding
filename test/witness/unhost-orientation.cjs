@@ -24,7 +24,7 @@ async function open(b, text) {
   const p = await (await b.newContext({ viewport: { width: 1600, height: 1000 } })).newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push(String(e)));
-  await p.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await p.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   await p.goto(URL_);
   await p.waitForFunction(
     () => window.TEUI?.FileHandler && document.querySelector('select[data-field-id="ch_88"]'),

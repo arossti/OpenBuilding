@@ -17,8 +17,8 @@
         <div>
           <h1 class="dep-title">Dependency Manifest</h1>
           <span class="dep-subtitle"
-            >Every CDN library, local vendor file and internal module the OpenBuilding.ca pages load: OBJECTIVE 4.0
-            first, then Take Off, Eh!, the Builders and the landing page. Not linked from the public nav.</span
+            >Every CDN library, local vendor file and internal module the OpenBuilding.ca pages load: OBJECTIVE first,
+            then Take Off, Eh!, the Builders and the landing page. Not linked from the public nav.</span
           >
         </div>
         <div style="flex: 1"></div>
@@ -61,9 +61,9 @@
         <section class="dep-section">
           <h2>1. External libraries — version-pinned</h2>
           <p class="lede">
-            OBJECTIVE 4.0's engine and sections (<code>src/</code>) came from V3 and are maintained here, so its
-            libraries are V3's, as classic scripts, at V3's versions except SheetJS (0.20.3, for its security fixes).
-            Take Off, Eh! keeps PDF.js local. The Builders load nothing: each is one self-contained page published from
+            OBJECTIVE's engine and sections (<code>src/</code>) came from V3 and are maintained here, so its libraries
+            are V3's, as classic scripts, at V3's versions except SheetJS (0.20.3, for its security fixes). Take Off,
+            Eh! keeps PDF.js local. The Builders load nothing: each is one self-contained page published from
             ABCD.EARTH.
           </p>
           <table class="dep-table" id="cdn-table">
@@ -154,11 +154,11 @@
                 <td>Chart.js, kept idle</td>
                 <td>
                   Nothing in <code>src/</code> or <code>js/</code> draws a Chart yet (195 KB uncompressed). It stays for
-                  the graphs in OBJECTIVE 3's Excel that are still to migrate, and for O4's reports (Andy 2026-12-01).
-                  The drift detector (§0) notes it and will say so once code calls it. dagre-d3, jsPDF and html2canvas,
-                  which V3 also loads, were removed from <code>objectivepro.html</code> on 2026-12-01: nothing called
-                  them (jsPDF only in <code>src/core/init.js</code>, which 4.0 does not load). PDF writers are not to
-                  come back; print is the browser's own (<code>obstyles.css</code> §8d).
+                  the graphs in OBJECTIVE 3's Excel that are still to migrate, and for OBJECTIVE's reports (Andy
+                  2026-12-01). The drift detector (§0) notes it and will say so once code calls it. dagre-d3, jsPDF and
+                  html2canvas, which V3 also loads, were removed from <code>objectivepro.html</code> on 2026-12-01:
+                  nothing called them (jsPDF only in <code>src/core/init.js</code>, which OBJECTIVE does not load). PDF
+                  writers are not to come back; print is the browser's own (<code>obstyles.css</code> §8d).
                 </td>
               </tr>
               <tr>
@@ -339,7 +339,7 @@
           url: "https://cdn.jsdelivr.net/npm/chart.js@3.7.1/dist/chart.min.js",
           kind: "script",
           purpose:
-            "Kept on purpose, not yet called: V3's Excel graphs are still to migrate, and O4's reports may use it (Andy 2026-12-01).",
+            "Kept on purpose, not yet called: V3's Excel graphs are still to migrate, and OBJECTIVE's reports may use it (Andy 2026-12-01).",
           usedBy: ["OBJECTIVE"],
           status: "idle",
           globals: "window.Chart",
@@ -365,12 +365,12 @@
       ];
 
       const INTERNAL = [
-        // ── OBJECTIVE 4.0 ──
-        { group: "OBJECTIVE 4.0 — objectivepro.html" },
+        // ── OBJECTIVE ──
+        { group: "OBJECTIVE — objectivepro.html" },
         {
           path: "objectivepro.html",
           purpose:
-            "OBJECTIVE 4.0, the web app of OBJECTIVE Pro: S01 Key Values as the masthead's dashboard, the sidebar S02–S21, S22 ASHRAE 140 + S23 Glossary, the File / Edit / View row over the sections.",
+            "OBJECTIVE 5.000, the web app of OBJECTIVE Pro: S01 Key Values as the masthead's dashboard, the sidebar S02–S21, S22 ASHRAE 140 + S23 Glossary, the File / Edit / View row over the sections.",
           usedBy: ["OBJECTIVE"]
         },
         {
@@ -396,9 +396,9 @@
           usedBy: ["OBJECTIVE"]
         },
         {
-          path: "js/objective4.mjs",
+          path: "js/objective5.mjs",
           purpose:
-            "4.0's page: the S02–S23 router, the dashboard (renderHud), the menu bar (wireMenus), Easy / Expert (showView).",
+            "OBJECTIVE's page: the S02–S23 router, the dashboard (renderHud), the menu bar (wireMenus), Easy / Expert (showView).",
           usedBy: ["OBJECTIVE"]
         },
         {
@@ -473,8 +473,14 @@
         {
           path: "js/shared/state-manager.mjs",
           purpose:
-            "The first-generation state store (one model, no Target / Reference); objective4.mjs still loads and clears it. OBJECTIVE's own state is V3's src/core/StateManager.js.",
+            "The first-generation state store (one model, no Target / Reference); objective5.mjs still loads and clears it. OBJECTIVE's own state is V3's src/core/StateManager.js.",
           usedBy: ["OBJECTIVE"]
+        },
+        {
+          path: "js/shared/version.mjs",
+          purpose:
+            "OBJECTIVE's version, the one constant (5.000): the tools menu, the F280 summary sheet and the run harnesses read it; test/witness/version.cjs holds the pages' static text to it.",
+          usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!"]
         },
         {
           path: "js/shared/html-utils.mjs",

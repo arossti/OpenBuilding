@@ -103,7 +103,7 @@ const STATES = [
   },
   { name: "takeoff-menus", url: "/takeoffeh.html", run: openMenus },
   {
-    name: "o4-target-expert",
+    name: "o5-target-expert",
     url: "/objectivepro.html",
     wait: 6000,
     run: async (p) => {
@@ -112,7 +112,7 @@ const STATES = [
     }
   },
   {
-    name: "o4-target-easy",
+    name: "o5-target-easy",
     url: "/objectivepro.html",
     wait: 6000,
     run: async (p) => {
@@ -121,7 +121,7 @@ const STATES = [
     }
   },
   {
-    name: "o4-reference",
+    name: "o5-reference",
     url: "/objectivepro.html",
     wait: 6000,
     run: async (p) => {
@@ -131,7 +131,7 @@ const STATES = [
       await expandAll(p);
     }
   },
-  { name: "o4-menus", url: "/objectivepro.html", wait: 6000, run: openMenus },
+  { name: "o5-menus", url: "/objectivepro.html", wait: 6000, run: openMenus },
   { name: "obc", url: "/obcmatrix.html", wait: 3000, run: expandAll },
   { name: "obc-menus", url: "/obcmatrix.html", wait: 3000, run: openMenus },
   { name: "f280", url: "/f280-summary.html" },
@@ -176,7 +176,7 @@ async function snap(dir, browsers, base, only, widths, pc, dpr) {
 }
 async function snapState(b, which, out, st, base, W, pc, dpr) {
   const ctx = await b.newContext({ viewport: { width: W[0], height: 900 }, deviceScaleFactor: pc ? dpr : 2 }); // fresh: no cache, no storage
-  await ctx.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await ctx.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   const p = await ctx.newPage();
   await p.goto(base + st.url, { waitUntil: "load" });
   if (pc) await p.addStyleTag({ content: PC_FONTS });

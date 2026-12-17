@@ -18,7 +18,7 @@ const fs = require("fs");
 const path = require("path");
 
 async function open(page) {
-  await page.addInitScript(() => (localStorage.setItem("disclaimerSeen", "true"), localStorage.setItem("objective4DisclaimerSeen", "true")));
+  await page.addInitScript(() => (localStorage.setItem("disclaimerSeen", "true"), localStorage.setItem("objective5DisclaimerSeen", "true")));
   await page.goto("/objectivepro.html"); // playwright.config.cjs's server (Mark, #134)
   await page.waitForFunction(() => window.TEUI?.ComputationIntegration?.isInitialized?.() && document.getElementById("op-toggle-all"), { timeout: 60000 }); await page.waitForTimeout(2500); await page.evaluate(() => { const b = document.getElementById("op-toggle-all"); b.click(); if (b.getAttribute("aria-expanded") !== "true") b.click(); });
   await page.evaluate(async () => { const r = await fetch("src/template/case-studies/02-residence-sb12-net-zero.csv"); window.TEUI.FileHandler.processImportedCSV(await r.text()); }); await page.waitForTimeout(2500);

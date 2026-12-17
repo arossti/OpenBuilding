@@ -507,7 +507,7 @@ function _findPageBySheetId(sheetId) {
 /**
  * Read the URL hash. If it encodes #sheet=X, jump to the page whose
  * sheetId matches. Returns true if we navigated, false if the hash was
- * absent or did not resolve. OBJECTIVE's Trust dialog (js/objective4.mjs)
+ * absent or did not resolve. OBJECTIVE's Trust dialog (js/objective5.mjs)
  * emits these links with target="takeoffeh-tab" so subsequent clicks
  * reuse the same Take Off tab rather than spawning new ones.
  */

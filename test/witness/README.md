@@ -40,6 +40,7 @@ Run from this repo's root; `<out>` is any folder for screenshots:
     node test/witness/heat-delivery.cjs            # S13 M.1.7 Heat Delivery (d_113b): hourly only, per model, the seven shares, refusal, the CSV
     node test/witness/partitions.cjs               # S05 E.3.8 Partitions + Demising (d_42b): hourly only, per model, its surface, refusal, the CSV
     node test/witness/static-overhang.cjs          # a window's overhang under Static: the cooling days' shade from its geometry, Annex A kept for F280, refusals, the CSV
+    node test/witness/version.cjs                  # node only: OBJECTIVE's version is one number on every page (js/shared/version.mjs), no old name left
 
 The printed report (2026-11-29): `print/` prints the page, every section expanded and every diagram activated,
 through Chrome and through the system WebKit (Safari's engine and print path, by `wkprint.swift`: Playwright's
@@ -63,7 +64,7 @@ What each must show:
   `source.json` says where and when they were read: andy-rnd `main` `645784e`, 2026-12-05). `+18 only here` are
   fields V3 does not have; S21's mirrored numbers must be V3's rounded to the places shown. A difference is
   either a fault here or an intended change to the engine: the second is ruled by Andy, and then recorded in the
-  same PR with `parity.cjs changes <ruling key> "<why>"`. That writes `v3-answers/o4-changes.json`: per case, per
+  same PR with `parity.cjs changes <ruling key> "<why>"`. That writes `v3-answers/o5-changes.json`: per case, per
   field, V3's value, O4's value and the ruling key. V3's own files stay as V3 answered; compare expects O4's value
   where a change is recorded (`(n by ruling)` on the case's line) and refuses a record whose V3 value is stale. `parity.cjs freeze <V3 URL>` reads a live V3 again
   (each case twice; an answer that differs between the two reads is not frozen).
@@ -78,7 +79,7 @@ What each must show:
   Target, a concrete wall and an aluminium window in the Reference, on the same rows: each model shows its own
   name, value and S05 E.3.5; another project clears both; the saved file brings both back; a U typed in the
   Reference clears the Reference's product only; Copy from Target → All Inputs carries the Target's across.
-- A page opened fresh shows the launch modal once; the scripts set `objective4DisclaimerSeen` to skip it.
+- A page opened fresh shows the launch modal once; the scripts set `objective5DisclaimerSeen` to skip it.
 - `s19-reference.cjs <out>`: `target drawing unchanged: true | target controls unchanged: true` after the
   Reference takes a hip roof, aspect 2 and hidden windows, then `reload returns both drawings: true true`.
 - `v3-reference/`: andy-rnd's `ghostedReference`, `referenceDefaults` and `hoverOnScreenModel` specs, changed

@@ -4,7 +4,7 @@
  * The markup is O4's (objectivepro.html): `.op-menubar` holding `.dropdown`s, each a `.op-menu-btn` toggle and a
  * `ul.op-menu` of `.dropdown-item` buttons; the styles are O4's (obstyles.css), with Take Off's own rules for what
  * Bootstrap's CSS gives O4 (hidden until shown, placed under its toggle). The behaviour is a menu bar's, as
- * js/objective4.mjs wireMenus gives O4's:
+ * js/objective5.mjs wireMenus gives O4's:
  * - a click on a title opens its menu, a second click or a click elsewhere closes it;
  * - while one is open, the pointer resting on another title opens that one instead;
  * - ↓ / ↑ move through the items, ← / → to the next menu, Escape closes and gives the focus back to the title;

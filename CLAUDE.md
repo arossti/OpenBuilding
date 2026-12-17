@@ -1,21 +1,25 @@
 # OpenBuilding.ca — browser tools for Canadian buildings
 
 > Rewritten 2026-11-25 after the landing-page cleanup (the EC Matrix, EPD-Parser and CCLIMB deleted; BEAM's tabs
-> replaced by OBJECTIVE 4.0's sections). Andy reviews it; what follows is the code as it stands.
+> replaced by OBJECTIVE's sections). Andy reviews it; what follows is the code as it stands.
 
 ## Project Purpose
 
-Browser-native tools by OpenBuilding.ca: **OBJECTIVE 4.0** (the targeted energy use intensity tool, the PC form of
+Browser-native tools by OpenBuilding.ca: **OBJECTIVE 5** (the targeted energy use intensity tool, the PC form of
 OBJECTIVE Pro), **Take Off, Eh!** (area and volume takeoff from drawings), and the **Builders** published from
 ABCD.EARTH. One design system, one dependency manifest, deployed to GitHub Pages.
 
 **Scope: Canada.** US codes only where a Canadian standard references them (e.g. ASHRAE 140 for NECB, CSA F280).
 
-**The roadmap is [`schema/schema.md`](schema/schema.md)** (OBJECTIVE 4.0; it replaced the BEAM schema) — its §0 is the cold-start
+**The roadmap is [`schema/schema.md`](schema/schema.md)** (OBJECTIVE's; it replaced the BEAM schema) — its §0 is the cold-start
 handoff. New workplans start from `docs/workplans/WORKPLAN-TEMPLATE.md`.
 
 ## Working rules
 
+- **The tool is OBJECTIVE 5 (O5, V5) from 2026-12-17** (Andy; `docs/workplans/O5-VERSION.md`). O4 and V4 are the
+  development cycle's names: anything written before that date keeps them and means the same tool. The number is
+  `js/shared/version.mjs` (5.000, three decimals so a minor build carries 5.001); the pages' static text states it
+  too, and `node test/witness/version.cjs` holds them together. New text, branches and workplans say O5.
 - **A push to `main` redeploys Pages.** Work on a branch; merge only on Andy's word in the session.
 - Serve locally: `npm run stage:data` once (copies runtime data into the gitignored `data/`), then
   `python3 schema/scripts/nocache-serve.py <port>`. A plain `python3 -m http.server` lets the browser keep stale modules.
@@ -26,7 +30,7 @@ handoff. New workplans start from `docs/workplans/WORKPLAN-TEMPLATE.md`.
   refuses any other (REPORT!D2 names it) before a value is read. Never plan Excel features.
 - Lint and format the web code: `npm run lint`, `npx prettier --write <files you changed>` (run `npm install` once
   per clone). Format only the files you touch; a repo-wide `npm run format` rewrites unrelated files.
-- **`src/` is O4's engine** (OBJECTIVE's and the OBC Matrix's): it came from V3 and is maintained here, no
+- **`src/` is O5's engine** (OBJECTIVE's and the OBC Matrix's): it came from V3 and is maintained here, no
   longer kept verbatim (Andy 2026-12-01: _"When we eventually retire V3, V4 will take its place, so it needs to be
   self sufficient"_). A change that moves a calculated value is Andy's to rule first. After any change to `src/`,
   `node test/witness/parity.cjs` must read `ALL MATCH` against V3's frozen answers (`test/witness/v3-answers/`);
@@ -40,15 +44,15 @@ handoff. New workplans start from `docs/workplans/WORKPLAN-TEMPLATE.md`.
 
 The workflow stages a clean `_site/` (HTML, CSS, `js/`, `graphics/`, `lib/`, `builders/`, runtime data) and uploads it.
 
-| URL                  | File                | Role                                                                                                       |
-| -------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `/`                  | `takeoffeh.html`    | The landing (Andy 2026-12-10): the deploy copies Take Off, Eh! to `_site/index.html`                       |
-| `/objectivepro.html` | `objectivepro.html` | OBJECTIVE 4.0: S01 Key Values as the masthead's dashboard, sidebar S02–S22 (S22 ASHRAE 140) + S23 Glossary |
-| `/f280-summary.html` | `f280-summary.html` | OBJECTIVE's F280 calculation summary sheet: opened from S21 in its own tab, printed by the browser         |
-| `/takeoffeh.html`    | `takeoffeh.html`    | Take Off, Eh! — area + volume takeoff from drawings                                                        |
-| `/obcmatrix.html`    | `obcmatrix.html`    | The OBC Matrix: V3's (`src/obc/`) in OBJECTIVE 4.0's shell and dark styling (§8i)                          |
-| `/builders/*.html`   | `builders/`         | Material, Section, Opening and Assembly Builders (published from ABCD.EARTH)                               |
-| `/dependencies.html` | `dependencies.html` | Dev dependency manifest (not nav-linked)                                                                   |
+| URL                  | File                | Role                                                                                                     |
+| -------------------- | ------------------- | -------------------------------------------------------------------------------------------------------- |
+| `/`                  | `takeoffeh.html`    | The landing (Andy 2026-12-10): the deploy copies Take Off, Eh! to `_site/index.html`                     |
+| `/objectivepro.html` | `objectivepro.html` | OBJECTIVE 5: S01 Key Values as the masthead's dashboard, sidebar S02–S22 (S22 ASHRAE 140) + S23 Glossary |
+| `/f280-summary.html` | `f280-summary.html` | OBJECTIVE's F280 calculation summary sheet: opened from S21 in its own tab, printed by the browser       |
+| `/takeoffeh.html`    | `takeoffeh.html`    | Take Off, Eh! — area + volume takeoff from drawings                                                      |
+| `/obcmatrix.html`    | `obcmatrix.html`    | The OBC Matrix: V3's (`src/obc/`) in OBJECTIVE's shell and dark styling (§8i)                            |
+| `/builders/*.html`   | `builders/`         | Material, Section, Opening and Assembly Builders (published from ABCD.EARTH)                             |
+| `/dependencies.html` | `dependencies.html` | Dev dependency manifest (not nav-linked)                                                                 |
 
 ### Styling — one file plus the shared tokens
 
@@ -75,7 +79,7 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
 
 ### JS — ES modules, no build
 
-- `js/*.mjs` — Take Off, Eh! core + per-page entries (`app.mjs`, `objective4.mjs` = OBJECTIVE's router, …)
+- `js/*.mjs` — Take Off, Eh! core + per-page entries (`app.mjs`, `objective5.mjs` = OBJECTIVE's router, …)
 - `js/dxf-export.mjs` — Take Off, Eh!'s Export DXF (toolbar): the page on screen at its scale (inches for a sheet
   measured in feet, else mm), sorted onto layers (WALLS, LINES-\*, DASHES, TEXT, HATCH, SOLID, POCHE-/FILL- per fill
   colour, MASK-WHITE, SHEET) for ABCD's DXF-IN. Reads outlined-stroke plots (no strokes, only fills) back into
@@ -248,7 +252,7 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   sharing a level are told apart, (2), (3). A hole drawn once on a floor at several levels is a stair from each to
   the next: the top storey's own plan carries none (a stair to the roof: its hole on the top storey's own floor);
   where the top storey shares its plan, a ⚠ says ABCD builds them there too.
-- `js/menubar.mjs` — Take Off, Eh!'s File / Edit / View menus (Andy 2026-12-04): O4's markup and classes without
+- `js/menubar.mjs` — Take Off, Eh!'s File / Edit / View menus (Andy 2026-12-04): OBJECTIVE's markup and classes without
   Bootstrap (`obstyles.css` "#toolbar .op-menu"); File holds open, save and the three exports, Edit undo / redo, View
   zoom, fit, the pages and the summary table. Zoom, fit and the drawing tools stay on the bar as well.
 - `js/ob-apps.mjs` — the OpenBuilding.ca tools, in the order a building passes through them (Andy 2026-12-10):
@@ -274,7 +278,7 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
 - `js/ob-disclaimer.mjs` — the universal disclaimer (Andy 2026-12-10): OBJECTIVE's words, said of the tools, plus
   the Builders' Cost Disclaimer word for word. Take Off's dialog (`#to-disclaimer`) shows both; OBJECTIVE's modal
   gains the Cost Disclaimer. The OBC Matrix keeps its own.
-- `js/objective4.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S23 router, the dashboard, and V3's start-up.
+- `js/objective5.mjs` + `js/objective-boot.js` — OBJECTIVE's page: the S02–S23 router, the dashboard, and V3's start-up.
   OBJECTIVE itself is `src/` (engine, sections S01–S21, case studies, from V3) + `climate/`.
 - `js/obcmatrix.mjs` + `js/obc-boot.js` — the OBC Matrix's page, after OBJECTIVE's: the sidebar of sections 01–10,
   one page of cards, the Part / Edit / View row. The matrix itself is `src/obc/` (from V3)
@@ -309,19 +313,19 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   dashboard), not in the masthead: the File / Edit / Engine / View menus (Bootstrap dropdowns; each item keeps the ID its
   button had, so V3's `FileHandler` and `ReferenceToggle` wire them unchanged; File > Load Sample is a flyout that
   `FileHandler` fills, `#sample-project-list`), the Target / Reference and Easy / Expert pills, the project's name
-  and + / −. `js/objective4.mjs` `wireMenus` adds the menu-bar behaviour.
+  and + / −. `js/objective5.mjs` `wireMenus` adds the menu-bar behaviour.
 - The Engine menu (Andy 2026-12-15, `js/objective/engine-menu.mjs`, docs/workplans/O4-CROSSROADS.md): Static, Monthly
   or Hourly, per model (the model on screen), named for what each does, never for a standard. It fixes S10's method
   (`d_80`: Static the NRC options and PH Method, Monthly "ISO 52016-1", Hourly "ISO 52016-1 Hourly") and S21's F280
   Mode (Static only); the rules are `EnergyNodes.js`'s `window.TEUI.Engines`, and TED refuses a model whose switches
   disagree with its engine. The CSV carries it (`building.engine`); a file without it takes its method's engine.
-- Easy / Expert (the second pill in the row of controls): `js/objective4.mjs` `showView` sets the class `op-easy` on
-  `<html>`, kept in the browser as `objective4View`. Display only; what Easy hides is `obstyles.css` §8e (so
+- Easy / Expert (the second pill in the row of controls): `js/objective5.mjs` `showView` sets the class `op-easy` on
+  `<html>`, kept in the browser as `objective5View`. Display only; what Easy hides is `obstyles.css` §8e (so
   far the Cell IDs: the ID column and the cells `FieldManager.js` `markCellId` marks `cell-id`). View > Show Help /
-  Hide Help switches V3's field popovers, one setting per view (`objective4Help`). Easy hides a value by
+  Hide Help switches V3's field popovers, one setting per view (`objective5Help`). Easy hides a value by
   blanking its ink (`color: transparent`), never `visibility`, so the row's hairline (§8g) runs on under it.
 - `js/shared/*.mjs` — cross-page utilities (`state-manager.mjs`, `indexed-db-store.mjs`, …)
-- Global namespace: `window.O4.*` (to become OBJECTIVE's `window.TEUI.*` in the port).
+- Global namespace: `window.O5.*` (to become OBJECTIVE's `window.TEUI.*` in the port).
 
 ### Data — the materials
 

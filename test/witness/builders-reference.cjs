@@ -3,7 +3,7 @@ const { webkit } = require("playwright"); const fs = require("fs");
 (async () => {
   const b = await webkit.launch(); const p = await (await b.newContext({ viewport: { width: 1527, height: 970 }, acceptDownloads: true })).newPage();
   const errs = []; p.on("pageerror", (e) => errs.push(String(e)));
-  await p.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await p.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   await p.goto("http://localhost:8831/objectivepro.html#transmission"); await p.waitForTimeout(6000);
   const st = () => p.evaluate(() => { const SM = window.TEUI.StateManager; const c = (id) => document.querySelector(`[data-field-id="${id}"]`)?.textContent.trim(); const n = (k) => { try { return JSON.parse(SM.getValue(k) || "null")?.name || ""; } catch { return "?"; } };
     const tr = document.querySelector('#emissions tr[data-id="E.3.5"]'); const g = (f) => tr?.querySelector(`[data-op-field="${f}"]`)?.textContent;

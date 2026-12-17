@@ -33,7 +33,7 @@ async function start(browser) {
   const p = await ctx.newPage();
   const errs = [];
   p.on("pageerror", (e) => errs.push(String(e)));
-  await p.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await p.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   const started = p.waitForResponse((r) => /src\/template\/case-studies\/.+\.csv/.test(r.url()));
   await p.goto(URL);
   await started;

@@ -15,7 +15,7 @@ const path = require("path");
 const CASE = path.join(__dirname, "../../..", "src/template/case-studies/03-residence-phi-classic-f280.csv");
 
 test("Reference mode: a ghosted cell cannot be typed in; a live one can", async ({ page }) => {
-  await page.addInitScript(() => (localStorage.setItem("disclaimerSeen", "true"), localStorage.setItem("objective4DisclaimerSeen", "true")));
+  await page.addInitScript(() => (localStorage.setItem("disclaimerSeen", "true"), localStorage.setItem("objective5DisclaimerSeen", "true")));
   await page.goto("/objectivepro.html"); await page.waitForFunction(() => window.TEUI?.ComputationIntegration?.isInitialized?.() && document.getElementById("op-toggle-all"), { timeout: 60000 }); await page.waitForTimeout(2500); await page.evaluate(() => { const b = document.getElementById("op-toggle-all"); b.click(); if (b.getAttribute("aria-expanded") !== "true") b.click(); });
   await page.waitForFunction(() => window.TEUI?.ComputationIntegration?.isInitialized?.(), { timeout: 60000 });
   await page.waitForTimeout(3000);
@@ -56,7 +56,7 @@ test("Reference mode: a ghosted cell cannot be typed in; a live one can", async 
 test("Reference mode: M.3.3 stays live while the heat pump cools - an engineer's COPc, above or below the standard's", async ({ page }) => {
   // Andy 2026-11-23: "Reference COPc can and should also be an over-ride if an engineer or someone that knows
   // what they are doing wants to put in a lower or higher value in S13"
-  await page.addInitScript(() => (localStorage.setItem("disclaimerSeen", "true"), localStorage.setItem("objective4DisclaimerSeen", "true")));
+  await page.addInitScript(() => (localStorage.setItem("disclaimerSeen", "true"), localStorage.setItem("objective5DisclaimerSeen", "true")));
   await page.goto("/objectivepro.html"); await page.waitForFunction(() => window.TEUI?.ComputationIntegration?.isInitialized?.() && document.getElementById("op-toggle-all"), { timeout: 60000 }); await page.waitForTimeout(2500); await page.evaluate(() => { const b = document.getElementById("op-toggle-all"); b.click(); if (b.getAttribute("aria-expanded") !== "true") b.click(); });
   await page.waitForFunction(() => window.TEUI?.ComputationIntegration?.isInitialized?.(), { timeout: 60000 });
   await page.waitForTimeout(3000);

@@ -15,7 +15,7 @@ final class Runner: NSObject, WKNavigationDelegate {
   override init() {
     let cfg = WKWebViewConfiguration()
     cfg.websiteDataStore = .nonPersistent()
-    cfg.userContentController.addUserScript(WKUserScript(source: "try{localStorage.setItem('objective4DisclaimerSeen','true')}catch(e){}", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+    cfg.userContentController.addUserScript(WKUserScript(source: "try{localStorage.setItem('objective5DisclaimerSeen','true')}catch(e){}", injectionTime: .atDocumentStart, forMainFrameOnly: true))
     web = WKWebView(frame: NSRect(x: 0, y: 0, width: 1440, height: 900), configuration: cfg)
     window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1440, height: 900), styleMask: [.titled], backing: .buffered, defer: false)
     super.init()

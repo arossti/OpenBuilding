@@ -8,9 +8,9 @@
 //                                                     (andy-rnd main: node test/static-server.cjs 8791)
 //   node test/witness/parity.cjs changes <key> <why> [ours URL]
 //                                                     record, under a ruling, every field where O4 now differs
-//                                                     from V3 (read twice per case) in v3-answers/o4-changes.json
+//                                                     from V3 (read twice per case) in v3-answers/o5-changes.json
 //
-// o4-changes.json holds the answers Andy has ruled away from V3's: per case, per field, V3's value (as frozen)
+// o5-changes.json holds the answers Andy has ruled away from V3's: per case, per field, V3's value (as frozen)
 // and O4's, and the ruling that moved it. V3's own files stay as V3 answered; compare expects O4's value where a
 // change is recorded, and refuses a record whose V3 value no longer matches the frozen one.
 const { webkit } = require("playwright");
@@ -19,7 +19,7 @@ const path = require("path");
 const { execSync } = require("child_process");
 
 const FIXTURE = path.join(__dirname, "v3-answers");
-const CHANGES = path.join(FIXTURE, "o4-changes.json");
+const CHANGES = path.join(FIXTURE, "o5-changes.json");
 const readChanges = () => (fs.existsSync(CHANGES) ? JSON.parse(fs.readFileSync(CHANGES, "utf8")) : { rulings: {}, cases: {} });
 // Case studies born in O4, with no V3 answer to hold them to (Andy 2026-12-06, the Montréal MURB: "We can jump
 // right to a V4 (O4) case study here, no need to use V3"). Named here, so a V3 case that loses its fixture
@@ -144,7 +144,7 @@ async function compare(ours) {
     const extra = Object.keys(a.vals).filter((id) => !(id in v3));
     if (diff.length || a.errors.length) bad++;
     console.log(`${file}: ${ids.length - diff.length} / ${ids.length}` + (extra.length ? ` (+${extra.length} only here)` : "") +
-      (ex.changed ? ` (${ex.changed} by ruling, o4-changes.json)` : "") +
+      (ex.changed ? ` (${ex.changed} by ruling, o5-changes.json)` : "") +
       (rounded ? ` (${rounded} of S21's rounded for display)` : "") +
       (diff.length ? `  DIFF ${diff.slice(0, 8).map((id) => `${id}: ${a.vals[id]} vs ${v3[id]}`).join("; ")}` : "") +
       (a.errors.length ? `  ERRORS ${a.errors.slice(0, 3).join(" | ")}` : ""));
@@ -184,7 +184,7 @@ async function changes(key, why, ours) {
     console.log(`${file}: ${n} field(s) recorded under ${key}`);
   });
   await browser.close();
-  if (bad) return console.log(`FAILED: ${bad} case(s) not recorded; o4-changes.json left as it was`);
+  if (bad) return console.log(`FAILED: ${bad} case(s) not recorded; o5-changes.json left as it was`);
   const sortedCases = Object.fromEntries(Object.keys(all.cases).sort().map((f) => [f, sorted(all.cases[f])]));
   fs.writeFileSync(CHANGES, JSON.stringify({ rulings: all.rulings, cases: sortedCases }, null, 1) + "\n");
   console.log(`RECORDED in ${path.relative(process.cwd(), CHANGES)}`);

@@ -24,7 +24,7 @@ async function open(b) {
   const warnings = [];
   p.on("pageerror", (e) => errors.push(String(e)));
   p.on("console", (m) => m.type() === "warning" && warnings.push(m.text()));
-  await p.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await p.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   await p.goto(`${URL_}#climate`);
   await p.waitForFunction(
     () => window.TEUI?.FileHandler && document.querySelector('[data-dropdown-id="dd_l_23"]'),

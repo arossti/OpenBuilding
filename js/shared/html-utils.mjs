@@ -1,7 +1,7 @@
 // html-utils.mjs
 // App-agnostic HTML helpers used by any module that templates markup
 // via string concatenation. Consolidated from four near-identical copies
-// (two `esc` in the retired calculator's tabs; `escapeHtml` in objective4.mjs
+// (two `esc` in the retired calculator's tabs; `escapeHtml` in objective5.mjs
 // and the retired Database page) that had drifted in null-
 // handling but not in output.
 //

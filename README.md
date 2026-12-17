@@ -1,6 +1,6 @@
 # OpenBuilding.ca — Browser Tools for Canadian Buildings
 
-Browser tools for Canadian buildings by OpenBuilding.ca: OBJECTIVE 4.0, Take Off, Eh!, and the Builders.
+Browser tools for Canadian buildings by OpenBuilding.ca: OBJECTIVE 5, Take Off, Eh!, and the Builders.
 
 ## Live Tools
 
@@ -11,7 +11,7 @@ system, one dependency manifest, cross-app navigation.
 
 The tools directory, with a card for each tool.
 
-### OBJECTIVE 4.0 — `/objectivepro.html`
+### OBJECTIVE 5 — `/objectivepro.html`
 
 The targeted energy use intensity tool: the web app of OBJECTIVE Pro (the native ABCD.EARTH app is its full form).
 OBJECTIVE's sections S01–S21 run in one page (roadmap: `schema/schema.md`); S01's key values (Lifetime Carbon, Annual
@@ -55,7 +55,7 @@ The repo root is the site. The Pages workflow stages a clean `_site/` from the f
 ```
 OpenBuilding/
 ├── index.html                       Landing — tools directory
-├── objectivepro.html                OBJECTIVE 4.0
+├── objectivepro.html                OBJECTIVE 5
 ├── f280-summary.html                OBJECTIVE's F280 calculation summary sheet
 ├── takeoffeh.html                   Take Off, Eh! — area + volume takeoff
 ├── dependencies.html                Dev dependency manifest
@@ -64,7 +64,7 @@ OpenBuilding/
 │   └── template/case-studies/       The sample projects (File > Load Sample)
 ├── climate/stations/                Weather station data OBJECTIVE fetches
 ├── js/                              ES modules (vanilla JS, no build step)
-│   ├── objective4.mjs               OBJECTIVE's page: section router, dashboard, menus, Easy / Expert
+│   ├── objective5.mjs               OBJECTIVE's page: section router, dashboard, menus, Easy / Expert
 │   ├── objective-boot.js            OBJECTIVE's start-up
 │   ├── objective-builders.mjs       The Builders inside OBJECTIVE
 │   ├── f280-summary.mjs             Draws the F280 sheet
@@ -85,7 +85,7 @@ OpenBuilding/
 ├── builders/                        The Builders, published from ABCD.EARTH (never edited here)
 ├── graphics/                        Logos + iconography
 ├── lib/                             PDF.js 4.9.155 (local ESM build)
-├── schema/schema.md                 OBJECTIVE 4.0's roadmap (§0 = the handoff)
+├── schema/schema.md                 OBJECTIVE's roadmap (§0 = the handoff)
 ├── test/witness/                    Witness scripts (print matrix, F280 sheet)
 ├── docs/workplans/                  Living workstream specs + WORKPLAN-TEMPLATE.md
 ├── package.json                     npm tooling (ESLint + Prettier) + stage:data + builders:publish

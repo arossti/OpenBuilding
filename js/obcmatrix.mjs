@@ -1,5 +1,5 @@
 /**
- * The OBC Matrix (obcmatrix.html) — app entry + section router, after OBJECTIVE 4.0's (js/objective4.mjs).
+ * The OBC Matrix (obcmatrix.html) — app entry + section router, after OBJECTIVE 4.0's (js/objective5.mjs).
  *
  * The OBC Matrix is V3's (src/obc/, verbatim: OBC.FieldManager renders each section, OBC.StateManager keeps the
  * values). This page gives it OBJECTIVE 4.0's shell: the sidebar of sections 01–10, one page of collapsible

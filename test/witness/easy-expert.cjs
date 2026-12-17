@@ -20,7 +20,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
   p.on("pageerror", (e) => errs.push(String(e)));
   p.on("dialog", (d) => d.accept());
   // no view is stored: this is a first launch
-  await p.addInitScript(() => localStorage.setItem("objective4DisclaimerSeen", "true"));
+  await p.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
   await p.goto(URL);
   await p.waitForTimeout(7000);
 
@@ -29,7 +29,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
       easy: document.documentElement.classList.contains("op-easy"),
       pill: document.getElementById("op-view-switch").checked,
       active: [...document.querySelectorAll(".op-view-label.active")].map((l) => l.dataset.view).join(","),
-      stored: localStorage.getItem("objective4View"),
+      stored: localStorage.getItem("objective5View"),
       model: document.body.classList.contains("reference-mode") ? "reference" : "target"
     }));
   const closed = () => p.evaluate(() => [...document.querySelectorAll(".op-v3-card > .bw-asm-group-body")].filter((x) => x.hidden).length);
@@ -483,7 +483,7 @@ const URL = process.env.OBJ_URL || "http://localhost:8831/objectivepro.html";
   ok("no column letter in any header (Expert)", lx.found.length === 0, lx.found.join("; "));
 
   // 4. the view is the browser's: it survives a reload and a new project, and it is not in the file
-  ok("the view and the help setting are not in the saved file", !/objective4View|objective4Help|op-easy|\bexpert\b/i.test(expertCsv));
+  ok("the view and the help setting are not in the saved file", !/objective5View|objective5Help|op-easy|\bexpert\b/i.test(expertCsv));
   await p.reload();
   await p.waitForTimeout(6000);
   v = await view();
