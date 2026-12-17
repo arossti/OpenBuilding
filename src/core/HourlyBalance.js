@@ -54,7 +54,9 @@
  *    (S13 l_119, `b.boost`; opts.boost) adds its extra flow, (boost - 1) x the ventilation rate with no recovery,
  *    in an hour when the room is above the set point and the outdoor air is cooler than it and drier than indoors
  *    (opts.wIn, g/kg: the hours ClimateStation.freeCooling counts). The run with no recovery (opts.recovery false)
- *    has it off in the hot hours too, with the room above the set point.
+ *    has it off in the hot hours too, with the room above the set point. A glazing row with no shading geometry
+ *    takes S10's summer % all year there (opts.season "summer"; Andy 2026-12-17: "Yes, summer % all year"), as the
+ *    monthly cooling balance does, so its heating is not the heating year's: f_C takes the heating year's months.
  *  - The heating's convective share, ISO 52016-1's f_H_c (opts.heatingConvective, 0 to 1): the part of the heating
  *    that goes to the room air; the rest goes to the room's surfaces by area, as the radiant internal gains do.
  *    0.5 where not given (the EPB workbook's, O4's since Phase 2). ASHRAE 140 §12.2.1.13 states a 100 % convective
@@ -206,6 +208,8 @@
    * ventilation (S14's d_128). opts.wIn (g/kg, the indoor humidity ratio): with it and a summer boost above 1
    * (b.boost), each hour carries the boost's extra conductance, H_ve_boost, where the outdoor air is cooler than
    * b.setpoint and drier than opts.wIn (station.hourly.w), else 0; without it no hour carries any.
+   * opts.season "summer": a glazing row with no shading geometry takes S10's summer % on every day of the year
+   * (the cooling year, O5-V9 ruling 4), and b.summerDays is not read.
    * Returns { model, hours, filmsYield } for HourlyISO52016.runIdeal.
    */
   function build(b, station, solar, opts = {}) {
@@ -367,7 +371,12 @@
     const OUT = ISO.SOL_OUT;
     const seasonal = b.glazing.filter((g) => g.A > 0 && !g.shade && (g.summerShading || 0) !== (g.winterShading || 0));
     let inSummer = null;
-    if (seasonal.length) {
+    if (opts.season !== undefined && opts.season !== "summer") {
+      throw new Error(`HourlyBalance: the shading's season (opts.season) is "${opts.season}": "summer", or not given`);
+    }
+    // the cooling year (O5-V9 ruling 4): the summer % on every day, as the monthly cooling balance takes it
+    if (opts.season === "summer") inSummer = () => true;
+    else if (seasonal.length) {
       const WSs = root.TEUI.WindowShading;
       if (!WSs) throw new Error(`HourlyBalance: ${seasonal[0].key}'s summer and winter shading differ, but WindowShading.js (the season) is not loaded`);
       if (!(Number.isFinite(b.summerDays) && b.summerDays >= 0 && b.summerDays <= 365)) {
@@ -460,6 +469,7 @@
    * `bypass`), boost (default false: the summer boost's extra flow in the hours that carry it, which needs
    * opts.wIn; `boosted`, and each month `boost`), recovery (false: with the room above b.setpoint the recovery is
    * off in the hot hours too; `unrecovered`, the heat that brought in, and each month the same),
+   * season ("summer": S10's summer % on every day, build()),
    * heating (default true), control ("operative", the default, V14 | "air", ASHRAE 140
    * §12.2.1.13), heatingConvective (0 to 1, default 0.5: f_H_c), partitionArea (m2 of interior partition
    * surface, both faces; default none) }.
@@ -556,17 +566,28 @@
    *         kept in the hot hours                                            -> recovered = none - hr
    *   both  as hr, with the summer boost's extra flow (b.boost, S13 l_119)   -> freeCooling = hr - both
    * A boost of 1 gives no extra flow: `both` is then `hr`, not run again.
+   * A glazing row with no shading geometry takes S10's summer % on every day (ruling 4: the monthly cooling
+   * balance's rule), so the runs' own heating (their `ted`, their months' `heat`) is NOT the heating year's where
+   * a row's two % differ: f_C takes the heating year's months, opts.heatingMonths, as the monthly year takes its
+   * heating from the heating balance.
    * opts: venting (true | false, REQUIRED: the caller knows whether the model has mechanical cooling, O5-V9's
-   * ruling 1), wIn (g/kg, the indoor humidity ratio the boost's "drier" test reads; required with a boost above
-   * 1), control, heatingConvective, partitionArea (as year()).
-   * Returns { sensible, recovered, freeCooling, mitigatedSensible (the `both` run's cooling), fC (12: cooling /
-   * (cooling + heating) of the `both` run's months, 0 where no cooling), coolingDays (the sum of days x fC),
+   * ruling 1), heatingMonths (12, kWh, REQUIRED: the heating year's need by month), wIn (g/kg, the indoor humidity
+   * ratio the boost's "drier" test reads; required with a boost above 1), control, heatingConvective,
+   * partitionArea (as year()).
+   * Returns { sensible, recovered, freeCooling, mitigatedSensible (the `both` run's cooling), fC (12: the `both`
+   * run's cooling / (it + the heating year's heating), 0 where no cooling), coolingDays (the sum of days x fC),
    * hoursAboveLimit (the `both` run's), runs: { none, hr, both } (each year()'s result) }.
    */
   function coolingYear(b, station, solar, opts = {}) {
     if (!Number.isFinite(b.setpoint)) throw new Error("HourlyBalance: cooling needs the cooling set point (S03 h_24)");
     if (typeof opts.venting !== "boolean") {
       throw new Error(`HourlyBalance: the cooling year's venting (opts.venting) is ${opts.venting}: true or false`);
+    }
+    const heating = opts.heatingMonths;
+    if (!(Array.isArray(heating) && heating.length === 12 && heating.every((q) => typeof q === "number" && q >= 0))) {
+      throw new Error(
+        "HourlyBalance: the cooling year needs the heating year's need by month (opts.heatingMonths: 12, kWh, 0 or more)"
+      );
     }
     if (!(typeof b.boost === "number" && b.boost >= 1)) {
       throw new Error(`HourlyBalance: the summer boost (S13 l_119, b.boost) is ${b.boost}: 1 or more`);
@@ -577,19 +598,19 @@
         `HourlyBalance: a summer boost of ${b.boost} needs the indoor humidity ratio (opts.wIn, g/kg), not ${opts.wIn}`
       );
     }
-    const built = build(b, station, solar, { ...opts, ventilation: true });
+    const built = build(b, station, solar, { ...opts, ventilation: true, season: "summer" });
     const own = { venting: opts.venting, control: opts.control, cooling: true, heating: true, bypass: true };
     const none = runYear(built, { ...own, recovery: false });
     const hr = runYear(built, own);
     const both = boosted ? runYear(built, { ...own, boost: true }) : hr;
-    const fC = both.months.map((m) => (m.cool > 0 ? m.cool / (m.cool + m.heat) : 0));
+    const fC = both.months.map((m, i) => (m.cool > 0 ? m.cool / (m.cool + heating[i]) : 0));
     return {
       sensible: none.cooling,
       recovered: none.cooling - hr.cooling,
       freeCooling: hr.cooling - both.cooling,
       mitigatedSensible: both.cooling,
       fC,
-      coolingDays: fC.reduce((s, f, m) => s + f * DAYS[m], 0),
+      coolingDays: fC.reduce((t, f, m) => t + f * DAYS[m], 0),
       hoursAboveLimit: both.hoursAboveLimit,
       runs: { none, hr, both }
     };

@@ -9,12 +9,15 @@
 //  3. The summer boost: only in an hour the outdoor air is cooler than the set point and drier than indoors, with
 //     the room above the set point; never under the set point; at its cap the hour solved on both extra flows; the
 //     bypass at its whole flow before the boost takes any.
-//  4. Energy closes every hour with the bypass, the boost and the unrecovered heat.
+//  4. With cooling on, a flow and the cooling in one hour are solved together: the hour solved on the whole flow,
+//     cooled to the set point; a bypass that would warm the cooled air stays shut; energy closes every hour.
 //  5. A boost of 1: no extra flow, `both` is `hr`. A house with no recovery: none = hr, nothing recovered.
-//  6. f_C and the cooling days: cooling / (cooling + heating) by month of the `both` run.
+//  6. f_C and the cooling days: the `both` run's cooling / (it + the heating year's heating), by month.
 //  7. The heating need is the heating year's with venting on, within 0.5 %, and the same in all three runs.
 //  8. Venting on (a model with no cooling system): some heat is vented, and no more cooling is needed.
-//  9. Refusals, each by name: no venting stated, no boost, a boost with no indoor humidity, no hourly humidity.
+//  9. Refusals, each by name: no venting stated, no heating year, no boost, a boost with no indoor humidity, no
+//     hourly humidity, a season that is none.
+// 10. S10's summer % on every day of the cooling year (O5-V9 ruling 4), S03's cooling days unread.
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -110,14 +113,17 @@ const refused = (fn) => {
   }
 };
 const k0 = (x) => x.toFixed(0);
-const OPTS = { venting: false, wIn: W_IN };
+// the heating year's need by month, as the page's heating reads it (venting on, S10's d_80b): f_C's heating
+const heatingOf = (b) => HB.year(b, station, solar, { venting: true }).months.map((m) => m.heat);
+const HEATING = heatingOf(house());
+const OPTS = { venting: false, wIn: W_IN, heatingMonths: HEATING };
 
 // 1. The three runs are year()'s, and the year's figures their differences.
 const b = house();
 const cy = HB.coolingYear(b, station, solar, OPTS);
 {
   const yr = (extra) =>
-    HB.year(b, station, solar, { venting: false, cooling: true, bypass: true, wIn: W_IN, ...extra });
+    HB.year(b, station, solar, { venting: false, cooling: true, bypass: true, wIn: W_IN, season: "summer", ...extra });
   const same = (a, c) => a.ted === c.ted && a.cooling === c.cooling && a.bypassed === c.bypassed;
   const none = yr({ recovery: false });
   const hr = yr({});
@@ -242,14 +248,50 @@ const cy = HB.coolingYear(b, station, solar, OPTS);
   );
   check(closeBoost < 1e-6, `boost: energy closes every hour (worst ${closeBoost.toExponential(2)} W)`);
 
-  // 4. the year's own run: cooling on, all three terms' accounts
-  const closeYear = walk({ bypass: true, boost: true, cooling: true }, () => {});
-  check(closeYear < 1e-6, `the cooling year's hours close with cooling on (worst ${closeYear.toExponential(2)} W)`);
+  // 4. the year's own runs, cooling on: where an extra flow and the cooling act in one hour they are solved together
+  // (the cooling lowers the air the flow meets), so the hour is the one solved on the whole flow and cooled by the
+  // same power, at the set point; a flow that would only warm the cooled air stays shut
+  const cooledOn = (h, old, Hve, cool) =>
+    HI.solve(HI.matrix(m, Hve, h.dt), HI.rhs(m, { ...h, H_ve: Hve }, old, -cool, z.f_C_c), m.n);
+  for (const [name, opts] of [
+    ["hr", { bypass: true, cooling: true }],
+    ["both", { bypass: true, boost: true, cooling: true }],
+    ["none", { bypass: true, recovery: false, cooling: true }]
+  ]) {
+    let together = 0;
+    let worst = 0;
+    let offSet = 0;
+    let shut = 0;
+    let shutWrong = 0;
+    const close = walk(opts, (i, r, h, old) => {
+      if (!(r.cool > 0)) return;
+      if (Math.abs(r.op - h.theta_C_set) > 1e-9) offSet++;
+      const flows = r.bypass > 0 || r.boost > 0 || r.unrecovered !== 0;
+      if (flows) {
+        together++;
+        const Hve = h.H_ve_bypass + (r.boost > 0 ? h.H_ve_boost : 0);
+        worst = Math.max(worst, worstOf(cooledOn(h, old, Hve, r.cool), r.theta));
+      } else if (h.theta_e < h.theta_C_set && h.H_ve_bypass > h.H_ve) {
+        // cooled with the bypass shut and the outdoor air under the set point: the cooled air is under the outdoor air
+        shut++;
+        if (!(r.theta[0] <= h.theta_e + 1e-9)) shutWrong++;
+      }
+    });
+    check(
+      together > 0 && worst < 1e-8 && offSet === 0,
+      `${name}: ${together} hours with a flow and cooling together, each the hour solved on the whole flow and cooled to the set point (worst ${worst.toExponential(1)} K)`
+    );
+    check(
+      shutWrong === 0,
+      `${name}: the bypass stays shut in ${shut} cooled hours, the cooled air under the outdoor air in each`
+    );
+    check(close < 1e-6, `${name}: energy closes every hour with cooling on (worst ${close.toExponential(2)} W)`);
+  }
 }
 
 // 5. A boost of 1, and a house with no recovery.
 {
-  const one = HB.coolingYear(house({ boost: 1 }), station, solar, { venting: false });
+  const one = HB.coolingYear(house({ boost: 1 }), station, solar, { venting: false, heatingMonths: HEATING });
   check(
     one.runs.both === one.runs.hr && one.freeCooling === 0 && one.runs.hr.cooling === cy.runs.hr.cooling,
     "a boost of 1: no extra flow, both is hr, free cooling 0, and no indoor humidity is asked for"
@@ -265,11 +307,11 @@ const cy = HB.coolingYear(b, station, solar, OPTS);
 {
   const DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const mo = cy.runs.both.months;
-  const fC = mo.map((m) => (m.cool > 0 ? m.cool / (m.cool + m.heat) : 0));
+  const fC = mo.map((m, i) => (m.cool > 0 ? m.cool / (m.cool + HEATING[i]) : 0));
   const days = fC.reduce((s, f, m) => s + f * DAYS[m], 0);
   check(
     cy.fC.length === 12 && cy.fC.every((f, m) => f === fC[m] && f >= 0 && f <= 1) && cy.coolingDays === days,
-    `f_C by month from the both run; ${cy.coolingDays.toFixed(1)} cooling days`
+    `f_C by month: the both run's cooling against the heating year's heating; ${cy.coolingDays.toFixed(1)} cooling days`
   );
 }
 
@@ -296,20 +338,65 @@ const cy = HB.coolingYear(b, station, solar, OPTS);
 
 // 8. Venting on: a model with no cooling system (O5-V9 ruling 1).
 {
-  const v = HB.coolingYear(b, station, solar, { venting: true, wIn: W_IN });
+  const v = HB.coolingYear(b, station, solar, { ...OPTS, venting: true });
   check(
     v.runs.both.vented > 0 && v.mitigatedSensible <= cy.mitigatedSensible && cy.runs.both.vented === 0,
     `venting on: ${k0(v.runs.both.vented)} kWh vented, ${k0(v.mitigatedSensible)} kWh of cooling still needed (windows closed: ${k0(cy.mitigatedSensible)})`
   );
 }
 
+// 10. S10's summer % all year (ruling 4): a row whose summer and winter % differ takes the summer % on every day of
+// the cooling year, whatever S03's cooling days, so the year is that of the house with the summer % in both columns;
+// the hourly year on its own (the heating year) keeps the winter % outside the cooling days.
+{
+  const shaded = (winter, days) =>
+    house({
+      boost: 1,
+      ...(days === undefined ? {} : { summerDays: days }),
+      glazing: house().glazing.map((g) => ({ ...g, winterShading: winter, summerShading: 80 }))
+    });
+  const seasonal = shaded(0, 120);
+  const o = { venting: false, heatingMonths: heatingOf(seasonal) };
+  const a = HB.coolingYear(seasonal, station, solar, o);
+  const same = HB.coolingYear(shaded(80), station, solar, o);
+  const noDays = HB.coolingYear(shaded(0), station, solar, o);
+  check(
+    a.sensible === same.sensible && a.mitigatedSensible === same.mitigatedSensible && a.sensible === noDays.sensible,
+    `summer 80 %, winter 0: the cooling year is the year with 80 % all year (${k0(a.sensible)} kWh), S03's cooling days unread`
+  );
+  const calendar = HB.year(seasonal, station, solar, { venting: false, cooling: true, bypass: true });
+  const sun = (r) => r.months.reduce((t, m) => t + m.gainsSolar, 0);
+  check(
+    calendar.cooling > a.runs.hr.cooling &&
+      sun(calendar) > sun(a.runs.hr) &&
+      a.runs.hr.months[0].gainsSolar < calendar.months[0].gainsSolar,
+    `the year by S03's 120 cooling days takes more sun (${k0(sun(calendar))} against ${k0(sun(a.runs.hr))} kWh) and more cooling (${k0(calendar.cooling)} against ${k0(a.runs.hr.cooling)} kWh)`
+  );
+  const heatYear = heatingOf(seasonal).reduce((t, q) => t + q, 0);
+  check(
+    a.runs.both.ted > heatYear * 1.01,
+    `its own heating (${k0(a.runs.both.ted)} kWh, the summer % through the winter) is not the heating year's (${k0(heatYear)} kWh): f_C takes the heating year's`
+  );
+}
+
 // 9. Refusals, by name.
 {
   const cases = [
-    ["no venting stated", () => HB.coolingYear(b, station, solar, { wIn: W_IN }), /venting/],
+    ["no venting stated", () => HB.coolingYear(b, station, solar, { ...OPTS, venting: undefined }), /venting/],
+    ["no heating year", () => HB.coolingYear(b, station, solar, { ...OPTS, heatingMonths: undefined }), /heating year/],
+    [
+      "a heating year of 11 months",
+      () => HB.coolingYear(b, station, solar, { ...OPTS, heatingMonths: HEATING.slice(1) }),
+      /heating year/
+    ],
+    ["a season that is none", () => HB.year(b, station, solar, { season: "winter" }), /season/],
     ["no summer boost", () => HB.coolingYear(house({ boost: undefined }), station, solar, OPTS), /summer boost/],
     ["a boost under 1", () => HB.coolingYear(house({ boost: 0.5 }), station, solar, OPTS), /summer boost/],
-    ["a boost with no indoor humidity", () => HB.coolingYear(b, station, solar, { venting: false }), /indoor humidity/],
+    [
+      "a boost with no indoor humidity",
+      () => HB.coolingYear(b, station, solar, { ...OPTS, wIn: undefined }),
+      /indoor humidity/
+    ],
     [
       "a boost on a station with no hourly humidity",
       () => HB.coolingYear(b, { ...station, hourly: { t } }, solar, OPTS),
