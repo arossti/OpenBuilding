@@ -10,7 +10,7 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-17 (T2 built)
+### Status as of 2026-12-17 (complete: merged as #323, `main` `b9ccd21`, live)
 
 - **Branch / PR**: `O5-SANKEY-engines`, from `main` `e8cdb4c` (V9, #322, merged and live); draft PR #323.
 - **Ruled** (§2): the engine's figures live in the ROWS, and the Sankey only reads them. §4.2's list of cells and
@@ -22,8 +22,8 @@
   envelope less the sky; the heating Sankey draws the hot water system's losses (Static's missing link) and G.6.
   `test/witness/heating-rows.cjs` holds the rows to the engine and the diagram closed.
 - **T3**: the records are in (this plan's results, schema.md §0 and, in §10, the Builders' solar keys the desktop
-  found missing from its `ob-builder-apply` lines; CLAUDE.md). **Next**: "❓ Merge #323" to Andy; on the merge, a
-  note to the desktop that the table and the rows are in.
+  found missing from its `ob-builder-apply` lines; CLAUDE.md). **Merged** on Andy's word as #323 (`main` `b9ccd21`, live);
+  the note went to the desktop. The arc is complete.
 - **Not this arc** (Andy 2026-12-17, §2): no method for PHPP's PER; `l_35` stays as it is.
 
 ### What it is, and is not
@@ -251,7 +251,7 @@ inside its losses. Netting it into the opaque loss rows instead does not balance
 | T0  | This workplan and the measurement                                                                                                                                          | —                                                                                                                                                                                                                                                              | ✅   |
 | T1  | **The link table** (W2): `SankeyLinks.js`; both Sankeys built from it, by graph id; the emissions view's links in it too. No value moves.                                  | New `sankey-links.cjs`: on the 14 cases, three engines, both models, heating, cooling and emissions views, every node and link equals `main`'s, name for name and value for value.                                                                             | ✅   |
 | T2  | **The heating rows follow the engine** (§2, §4): Monthly's rows the engine's own, Hourly's the Monthly rows scaled to the hourly year; `i_82`; Static's missing gain link. | First §4.2 to Andy. Then: the heating Sankey closes on all 84 runs; Static's cells unmoved; `parity.cjs` ALL MATCH; the cells that differ from `main` are §4's and §4.2's, no other; the bill ratios before and after; `sankey-links` re-recorded, saying why. | ✅   |
-| T3  | **Records**: this plan's results, schema.md, a note to the desktop that the table is in.                                                                                   | Then "❓ Merge" to Andy.                                                                                                                                                                                                                                       |      |
+| T3  | **Records**: this plan's results, schema.md, a note to the desktop that the table is in.                                                                                   | Then "❓ Merge" to Andy.                                                                                                                                                                                                                                       | ✅   |
 
 ### T1, as built (2026-12-17)
 
@@ -333,6 +333,12 @@ inside its losses. Netting it into the opaque loss rows instead does not balance
   and one link (the hot water system's losses); under Monthly and Hourly its links carry the engine's rows, and
   Monthly's G.6 is drawn. Before recording, the old record was run against the new code: no cooling view and no
   emissions link differed, and under Static the heating view differed by that node and link alone.
+
+**After the merge** (#323 → `main` `b9ccd21`, 2026-12-17, live; Andy's smoke of the live page: _"everything
+balances now in heating and cooling, across all engines"_): the private ASHRAE 140 case set and the F280
+verification agent's 45 cases were run on `main` against their runs at the tag `objective-5.000`. 140: Static 0
+figures differ; Monthly and Hourly every result identical, the only figures that differ being the heating rows the
+harness reads from the page under Monthly. F280: 35,128 values, 0 differ. `main` then became 5.001 (O5-VERSION §5).
 
 ## 6. Later, not this arc
 

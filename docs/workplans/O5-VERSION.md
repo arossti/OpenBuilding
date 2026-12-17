@@ -109,3 +109,27 @@ None.
   wait for CSA's answer on the errata, which may take months. The operator's run of his 45 files on `main`
   `191f2bc` gives every loss and gain of the tagged run of 2026-11-26, so the release tag follows the bump, and the
   F280 chip's ✓ then rests on a report that names the software as released.
+
+## 5. Minor builds
+
+### 5.001 (2026-12-17)
+
+Andy, 2026-12-17: _"Yes, bump to 5.001 and rebuild the 140 report"_. 5.001 is `main` after #322 (O5-V9-COOLING: the
+Hourly engine's cooling is its own hourly year, on the page) and #323 (O5-SANKEY-ENGINES: under Monthly and Hourly
+the heating rows of S09–S13 are the engine's own, S10's row G.6, S16's Sankeys from one table of links). The private
+140 report named 5.000 and described the tag; it is rebuilt for 5.001.
+
+- **What the bump is**: the one constant (`js/shared/version.mjs`) and the pages' static text (`objectivepro.html`,
+  `f280-summary.html`, `dependencies.html`), 11 places in 3 files; `node test/witness/version.cjs` ALL PASS. No
+  calculated value moves by it.
+- **Proved on `main` `b9ccd21` before the bump** (the operator's runs, private, outside this repository), against
+  the runs at the tag `objective-5.000`:
+  - **ASHRAE 140**, the whole case set under each engine: Static, 0 figures differ; Monthly and Hourly, every heating
+    and cooling result identical. The figures that differ are the heating rows the harness reads from the page under
+    Monthly, which #323 moved on purpose; no result, pass band or delta reads them.
+  - **CSA F280**, the verification agent's 45 cases: every loss and gain and their terms, 35,128 values, 0 differ.
+- **F280's engine stays pinned at 5.000's** (§4): F280 Mode runs under Static only, and neither #322 nor #323 moves
+  a Static figure. The verification agent's final run was asked for at the tag `objective-5.000` (the private
+  repository, issue 33) and that request stands as written; a later build is held to it by the operator's run of the
+  same 45 files, as above.
+- **After the PR merges**: the tag `objective-5.001`; the operator's formal 140 run at it; the report rebuilt.

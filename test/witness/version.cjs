@@ -2,7 +2,7 @@
 // OBJECTIVE's version, one number everywhere a user reads it (docs/workplans/O5-VERSION.md, Andy 2026-12-17).
 // Node only, no server:
 //   node test/witness/version.cjs
-// js/shared/version.mjs holds the number (5.000; a minor build carries 5.001 and on). The pages' static text
+// js/shared/version.mjs holds the number (5.001; a minor build carries 5.002 and on). The pages' static text
 // states it too, so this reads every served page and script, comments set aside (those written before the
 // rollover date keep the name they were written under), and checks:
 //  1. the constant is three decimals;
