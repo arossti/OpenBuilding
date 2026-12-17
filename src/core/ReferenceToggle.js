@@ -82,6 +82,7 @@ TEUI.ReferenceToggle = (function () {
     l_31: "A",
     h_35: "C",
     d_39: "C",
+    d_42b: "G", // E.3.8 Partitions + Demising: the building's interior walls, mirrored with its floor area
     i_41: "C",
     d_44: "A",
     d_45: "A",

@@ -621,7 +621,9 @@
     // is cooler (V4, V5) and S10's Venting (d_80b, V7) is On; Off, no window
     // opens (ASHRAE 140's test building). The heating gives S13's Heat Delivery
     // (d_113b) share of its output to the room air, the rest to the surfaces
-    // (Radiant Slab's half the default; ASHRAE 140 states Forced Air).
+    // (Radiant Slab's half the default; ASHRAE 140 states Forced Air). S05's
+    // Partitions + Demising (d_42b) adds the interior walls' surface, both
+    // faces, to the room (none by default).
     // The same shape as heating.iso52016: S10's g_80 /
     // i_80 and S14's TED read it under this method. Its utilisation is the
     // hourly year's effective one (a second year with no internal gains and
@@ -643,7 +645,8 @@
         "climate.station",
         "climate.thermostat.control",
         "radiantGains.hourly.venting",
-        "mechanical.heating.delivery"
+        "mechanical.heating.delivery",
+        "building.partitionRatio"
       ],
       classification: "C",
       section: "S10",
@@ -674,6 +677,9 @@
             `S13's Heat Delivery (d_113b) is "${delivery}": ${window.TEUI?.HeatDelivery?.values().join(", ")}`
           );
         }
+        // S05 E.3.8 Partitions + Demising: a ratio to the floor (window.TEUI.Partitions), named when it is none
+        const partitions = window.TEUI?.Partitions?.read(inputs["building.partitionRatio"]);
+        if (!partitions || partitions.why) return unavailable(partitions?.why || "BuildingInfoNodes.js is not loaded");
         const year = inputs["cooling.iso52016"];
         if (!year || !year.b) return null;
         const H = window.TEUI?.HourlyBalance;
@@ -695,12 +701,14 @@
           SOLAR_TOTALS.set(parts, solar);
         }
         const b = year.b;
-        const key = `${id}|${control}|${venting}|${heatingConvective}|${JSON.stringify(b)}`;
+        // the interior walls' surface, both faces (0 where S05 states none: no element is added, as before the input)
+        const partitionArea = window.TEUI.Partitions.surface(partitions.ratio, b.floorArea);
+        const key = `${id}|${control}|${venting}|${heatingConvective}|${partitionArea}|${JSON.stringify(b)}`;
         if (HOURLY_RUNS.has(key)) return HOURLY_RUNS.get(key);
         try {
           // the year, its twin with no internal gains and no sun through the glass, and the year without
           // ventilation, from one build (HourlyBalance.yearSet)
-          const set = H.yearSet(b, station, solar, { control, venting, heatingConvective });
+          const set = H.yearSet(b, station, solar, { control, venting, heatingConvective, partitionArea });
           const r = set.year;
           const ng = set.noGains;
           // usable: the heat the twin needs more, over the months the year needs heat, over those months' gains

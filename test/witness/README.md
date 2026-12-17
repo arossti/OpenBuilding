@@ -38,6 +38,7 @@ Run from this repo's root; `<out>` is any folder for screenshots:
     node test/witness/v3-side-by-side.cjs          # every shared input edited on V3 (andy-rnd on 8791) and on O4: NO CHANGE / NEARLY NONE / OPPOSITE / NOT BACK
     node test/witness/venting-input.cjs            # S10 G.3.1 Venting (d_80b): hourly only, per model, refusal, the CSV, re-greyed on an edit
     node test/witness/heat-delivery.cjs            # S13 M.1.7 Heat Delivery (d_113b): hourly only, per model, the seven shares, refusal, the CSV
+    node test/witness/partitions.cjs               # S05 E.3.8 Partitions + Demising (d_42b): hourly only, per model, its surface, refusal, the CSV
 
 The printed report (2026-11-29): `print/` prints the page, every section expanded and every diagram activated,
 through Chrome and through the system WebKit (Safari's engine and print path, by `wkprint.swift`: Playwright's

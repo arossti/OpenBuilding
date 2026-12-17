@@ -51,7 +51,8 @@ O4 has grown method switches section by section:
 - S21's F280 Mode (`f280_mode`);
 - S03's thermostat (`l_23`);
 - S10's venting (`d_80b`);
-- S13's heat delivery (`d_113b`, 2026-12-17).
+- S13's heat delivery (`d_113b`, 2026-12-17);
+- S05's partitions (`d_42b`, 2026-12-17: an input, not a method switch, read by Hourly alone).
 
 Each switch is set per model, and any combination was allowed. That gives over a hundred combinations per model, and
 no witness covers more than a handful.
@@ -122,6 +123,7 @@ from O4 (§4.3).
 | S03 `l_23` thermostat           | greyed                                                      | greyed                 | read                                                                                                       |
 | S10 `d_80b` venting (#265)      | greyed                                                      | greyed                 | read                                                                                                       |
 | S13 `d_113b` heat delivery      | greyed                                                      | greyed                 | read: its share of the heating to the room air (§6.5)                                                      |
+| S05 `d_42b` partitions          | greyed                                                      | greyed                 | read: the interior walls' surface, both faces (§6.5)                                                       |
 | S03 `h_21` / `i_21` capacitance | rewired (§4.3, Q4, #289)                                    | read, as Static        | read, as Static, until Phase 5: its cooling is the monthly balance                                         |
 
 Phase 1 (built) fixes `d_80` and `f280_mode`; the thermostat greys by `d_80`, as it did. Phase 2 greys the rest, each
@@ -632,6 +634,27 @@ made the share an option of the balance, and this row states it on the page.
   name (TED Unavailable), never read as the default. Witness: `test/witness/heat-delivery.cjs`.
 - Which share suits real buildings waits for the bills (Andy 2026-12-17: leave 0.5 until then). ASHRAE 140's test
   houses state Forced Air (§12.2.1.13).
+
+**Partitions + Demising** (2026-12-17, S05 E.3.8 `d_42b`, a new row under the thermal mass; Andy: S05 gets a
+_"Partitions + Demising"_ slider). The walls inside the envelope, as m² of partition and demising wall face (one face
+of each wall) per m² of conditioned floor, 0 to 3. The hourly balance adds their surface, both faces, to the room
+(`HourlyBalance` `partitionArea`, an option since #313); E.3.9 (`i_42b`) shows that surface, 2 × the ratio × the floor
+area.
+
+- **Surface only.** The building's heat capacity stays S05's class total (or its stated mass), spread over more
+  surface. The walls' own capacity, summed from ABCD's assemblies, is later (Andy 2026-12-17: _"mass can wait until we
+  have more buildings fully dressed in the case studies"_).
+- **0 is the default**, and a file without the field reads 0: no figure moves (parity ALL MATCH; the 18 case studies
+  through `hourly-phase3.cjs`, 7,515 figures, 0 differ; every case study under the Hourly engine in the page, both
+  models, identical to main). No case study's file states a ratio yet: each one that gets a value has its bill ratio
+  tabulated before and after, and Andy rules before a case file changes.
+- Read by Hourly only (`heating.hourly`), greyed under Static and Monthly; Target and Reference each hold their own
+  (Mirror Geometry carries it, with the floor area it is a ratio of); a value that is not a number from 0 to 3 is
+  refused by name (TED Unavailable), never read as 0. Witness: `test/witness/partitions.cjs`.
+- **What has been traced** (Take Off, dressed in ABCD): case 14, the four-storey Huntsville MURB, 1.49 (partitions
+  0.82, demising 0.67), their capacity 2.6 times the exterior walls'. ASHRAE 140's test house states 0.67
+  (§12.2.1.6). The house case studies are to be traced for a house figure. Until more are
+  in, the page suggests no value by occupancy.
 
 ## 7. Open questions
 

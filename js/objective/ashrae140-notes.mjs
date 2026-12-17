@@ -69,6 +69,13 @@ const CONTROLS = [
     "Under the hourly method: Off for the heating runs, which have no window opening (§12.2.1.7); On is the default."
   ],
   [
+    "S05",
+    "emissions",
+    "d_42b",
+    "Partitions + Demising",
+    "Under the hourly method: the test house's interior walls (§12.2.1.6), as m² of wall face per m² of floor; 0 is the default."
+  ],
+  [
     "S13",
     "mechanical",
     "d_113b",
