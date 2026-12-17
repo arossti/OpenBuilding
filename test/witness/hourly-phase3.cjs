@@ -97,6 +97,29 @@ const COOLING_140 = args.includes("--cooling");
 // control for 140 runs"); the case studies keep O4's operative control (V14).
 const CONTROL = opt("control", CASES_140 ? "air" : "operative");
 if (!["air", "operative"].includes(CONTROL)) throw new Error(`--control ${CONTROL}: air | operative`);
+// --heating-convective <0..1>: the share of the heating that goes to the room air (HourlyBalance's
+// opts.heatingConvective, ISO 52016-1's f_H_c). The 140 runs take 1 by default: §12.2.1.13 states a "100% convective
+// air system". The case studies keep the engine's own (0.5) unless it is given.
+// --partitions <m2>: the interior partitions' surface facing the room, both faces (opts.partitionArea). The 140 runs
+// take 190.26 m2 by default: every Class II case has 1,024 ft2 of interior walls, one side (Table 12-3), whose mass
+// §12.2.1.6 says shall be modelled. The case studies have none unless it is given.
+// Before 2026-12-16 the 140 runs had neither (0.5, no partitions): every heating case read above the reference
+// programs' mean (+10.1 % on average); with both, -0.8 % (O4-140 §0).
+const numOpt = (name, fallback, lo, hi) => {
+  const raw = opt(name, null);
+  if (raw === null) return fallback;
+  const v = Number(raw);
+  if (!(Number.isFinite(v) && v >= lo && v <= hi)) throw new Error(`--${name} ${raw}: a number from ${lo} to ${hi}`);
+  return v;
+};
+const HEATING_CONVECTIVE = numOpt("heating-convective", CASES_140 ? 1 : undefined, 0, 1);
+const PARTITIONS = numOpt("partitions", CASES_140 ? 2 * 1024 * 0.09290304 : undefined, 0, 1e6);
+// the year's options, as HourlyBalance.year takes them (a share or an area not given is left to the engine)
+const YEAR_OPTS = {
+  control: CONTROL,
+  ...(HEATING_CONVECTIVE === undefined ? {} : { heatingConvective: HEATING_CONVECTIVE }),
+  ...(PARTITIONS === undefined ? {} : { partitionArea: PARTITIONS })
+};
 if (COOLING_140) args.splice(args.indexOf("--cooling"), 1);
 if (COOLING_140 && !CASES_140) throw new Error("--cooling needs --cases <140 cases dir>");
 // A window whose U is above ISO's films (the 140 cases' single panes) keeps its stated U in HourlyBalance itself
@@ -155,7 +178,7 @@ const cases = COOLING_140
 
 // ---- in the page ---------------------------------------------------------------------------------------------
 // The wrap: pass (the monthly year, carrying b), or "off" / "on" (the heating need replaced by the hourly year's).
-const WRAP = ([glass, internal, internalWm2, reveal, win, control]) => {
+const WRAP = ([glass, internal, internalWm2, reveal, win, yo]) => {
   const T = window.TEUI;
   const ISO = T.CoolingISO52016;
   const f = ISO.annual;
@@ -187,8 +210,8 @@ const WRAP = ([glass, internal, internalWm2, reveal, win, control]) => {
       const H = T.HourlyBalance;
       // --control: the bill columns carry the same thermostat as the printed years (before 2026-12-14 they ran
       // operative whatever --control said)
-      const full = H.year(b, P.station, P.solar, { venting, control });
-      const env = H.year(b, P.station, P.solar, { venting, ventilation: false, control });
+      const full = H.year(b, P.station, P.solar, { venting, ...yo });
+      const env = H.year(b, P.station, P.solar, { venting, ventilation: false, ...yo });
       y.heating = { ...y.heating, ted: full.ted, tedEnvelope: env.ted, __hourly: P.mode };
     }
     return y;
@@ -281,7 +304,7 @@ const LOAD_SUN = async (id) => {
 };
 
 // Per model: the hourly year off / on / on with no ventilation, and the no-gains twins for utilisation
-const HOURLY = ([cooling140, control]) => {
+const HOURLY = ([cooling140, yo]) => {
   const T = window.TEUI;
   const state = T.ComputationIntegration.getState();
   const all = state.getAllModels();
@@ -320,14 +343,14 @@ const HOURLY = ([cooling140, control]) => {
         return { usable, gains, utilisation: gains > 0 ? usable / gains : null };
       };
       const run = (venting) => {
-        const r = H.year(b, station, solar, { venting, control });
-        const ng = H.year(noGains, station, solar, { venting, control });
+        const r = H.year(b, station, solar, { venting, ...yo });
+        const ng = H.year(noGains, station, solar, { venting, ...yo });
         return {
           ted: r.ted,
           vented: r.vented,
           filmsYield: r.filmsYield,
           hoursAboveLimit: r.hoursAboveLimit,
-          tedEnvelope: H.year(b, station, solar, { venting, ventilation: false, control }).ted,
+          tedEnvelope: H.year(b, station, solar, { venting, ventilation: false, ...yo }).ted,
           monthsHeat: r.months.map((x) => x.heat),
           monthsVent: r.months.map((x) => x.vent),
           monthsHeatNoGains: ng.months.map((x) => x.heat),
@@ -351,7 +374,7 @@ const HOURLY = ([cooling140, control]) => {
         // 140's cooling run (§12.2.1.14): heating OFF, no venting, cooled to S03's h_24
         ...(cooling140
           ? {
-              cooling140: H.year(b, station, solar, { venting: false, cooling: true, heating: false, control }).cooling
+              cooling140: H.year(b, station, solar, { venting: false, cooling: true, heating: false, ...yo }).cooling
             }
           : {})
       };
@@ -439,7 +462,7 @@ async function runCase(browser, file) {
   for (const f of ["SolarISO52010", "WindowShading", "HourlyISO52016", "HourlyBalance"]) {
     await page.addScriptTag({ path: path.join(ROOT, `src/core/${f}.js`) });
   }
-  await page.evaluate(WRAP, [GLASS, INTERNAL, INTERNAL_WM2, REVEAL, WINDOW, CONTROL]);
+  await page.evaluate(WRAP, [GLASS, INTERNAL, INTERNAL_WM2, REVEAL, WINDOW, YEAR_OPTS]);
   const settle = async (isOurs, what) => {
     let last = null;
     let same = 0;
@@ -469,7 +492,7 @@ async function runCase(browser, file) {
     today = await settle((s) => s.city === site && s.target.isoMonthlyTed !== null, site);
   }
   await page.evaluate(LOAD_SUN, today.station);
-  const hourly = await page.evaluate(HOURLY, [COOLING_140, CONTROL]);
+  const hourly = await page.evaluate(HOURLY, [COOLING_140, YEAR_OPTS]);
   if (CASES_140) {
     const t = hourly.target;
     const r140 = {
@@ -643,6 +666,8 @@ async function runCase(browser, file) {
       internalWm2: INTERNAL_WM2,
       set: SET,
       control: CONTROL,
+      heating_convective: HEATING_CONVECTIVE ?? "the engine's (0.5)",
+      partitions_m2: PARTITIONS ?? 0,
       run_at: new Date().toISOString(),
       commit: git("rev-parse HEAD"),
       branch: git("rev-parse --abbrev-ref HEAD"),

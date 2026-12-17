@@ -47,6 +47,19 @@
  *    with opts.cooling, cool mechanically to the same `b.setpoint` (h_24, with S03's override
  *    l_24) when venting cannot hold it. opts.heating false runs without heating (ASHRAE 140's
  *    separate cooling run, §12.2.1.14).
+ *  - The heating's convective share, ISO 52016-1's f_H_c (opts.heatingConvective, 0 to 1): the part of the heating
+ *    that goes to the room air; the rest goes to the room's surfaces by area, as the radiant internal gains do.
+ *    0.5 where not given (the EPB workbook's, O4's since Phase 2). ASHRAE 140 §12.2.1.13 states a 100 % convective
+ *    air system: 1. On the 140 kit, air thermostat (2026-12-16, main fa4f62a): 0.5 put every heating case above
+ *    the reference programs' mean (+10.1 % on average, 13 of 21 within their range); 1 with the interior walls
+ *    below gives -0.8 %, 21 of 21 within. Radiant heat warms the surfaces above the air an air thermostat holds,
+ *    and the envelope loses from its surfaces.
+ *  - Interior partitions (opts.partitionArea, m2 of partition surface facing the room, BOTH faces counted; none
+ *    where not given): one adiabatic element (ISO's AD), half the partition with no heat through its middle. It
+ *    takes its share of the capacity, of the radiant gains and of the sun through the glass by area, as the opaque
+ *    elements do, and loses none of it outdoors. The building's capacity is unchanged (C_m x floor area), spread
+ *    over more surface. ASHRAE 140 §12.2.1.6: the interior walls' mass "shall be" modelled; every Class II case has
+ *    1,024 ft2 of them (Table 12-3, one side: 190.26 m2 of surface).
  *
  * The year is preceded by its own December as warm-up, from 20 C (as the EPB workbook).
  * A window whose U leaves less than a pane's resistance after its surface films (1/U - films
@@ -72,6 +85,8 @@
   const H_RE = 4.14;
   const H_CI = { roof: 5, wall: 2.5, floor: 0.7 };
   const C_INT = 10000; // J/m2K of floor: the air and furnishings (ISO 52016-1 default)
+  const F_H_C = 0.5; // the heating's convective share where opts.heatingConvective gives none (the EPB workbook's)
+  const R_PARTITION = 0.1; // m2K/W, half an interior partition: its nodes but the inside one hold no heat
   // The share of the sun through the glass that leaves by it again: about 2 % (Andy 2026-12-14, plan item 3a), as
   // ASHRAE 140's Table 12-3 gives a house (L100A: 0.0226). Stated, not derived: a window's share of the inside area
   // times its glass's g (1.6 to 6 % on the case studies, 13 % on 09) counts the sun as if it met the glass before
@@ -193,10 +208,21 @@
       );
     }
     if (!(b.floorArea > 0)) throw new Error(`HourlyBalance: the floor area is ${b.floorArea}`);
-    // the monthly balance's capacity, C_m x floor area, less C_int, over the massive elements by area
+    // f_H_c: named when it is not a share (no quiet fallback to 0.5 for a value that was given)
+    const fHc = opts.heatingConvective === undefined ? F_H_C : opts.heatingConvective;
+    if (!(typeof fHc === "number" && fHc >= 0 && fHc <= 1)) {
+      throw new Error(`HourlyBalance: the heating's convective share (opts.heatingConvective) is ${opts.heatingConvective}: 0 to 1`);
+    }
+    const partitionArea = opts.partitionArea === undefined ? 0 : opts.partitionArea;
+    if (!(typeof partitionArea === "number" && partitionArea >= 0 && Number.isFinite(partitionArea))) {
+      throw new Error(`HourlyBalance: the interior partitions' surface (opts.partitionArea) is ${opts.partitionArea}: m2, 0 or more`);
+    }
+    // the monthly balance's capacity, C_m x floor area, less C_int, over the massive elements by area: the opaque
+    // and ground elements, and the interior partitions' surface where given
     const massiveArea =
       b.air.filter((e) => e.opaque && e.A > 0).reduce((s, e) => s + e.A, 0) +
-      b.ground.filter((e) => e.A > 0).reduce((s, e) => s + e.A, 0);
+      b.ground.filter((e) => e.A > 0).reduce((s, e) => s + e.A, 0) +
+      partitionArea;
     if (!(massiveArea > 0)) throw new Error("HourlyBalance: no opaque or ground element to carry the thermal mass");
     const kappa = ((cm - C_INT) * b.floorArea) / massiveArea;
     const tb = 1 + b.tbPercent / 100;
@@ -235,6 +261,28 @@
       el.R_gr_ve = 1 / (H_CE + H_RE);
       elements.push(el);
     }
+    if (partitionArea > 0) {
+      // Half the partition, both of whose faces are in the room: no heat crosses its middle (ISO's AD, which has no
+      // outdoor side). Only its inside node holds heat, as every element here, so R_PARTITION moves no result.
+      elements.push({
+        name: "partitions",
+        A: partitionArea,
+        U: 0,
+        h_ci: H_CI.wall,
+        h_ri: H_RI,
+        h_ce: 0,
+        h_re: 0,
+        F_sk: 0,
+        R_c: R_PARTITION,
+        subtype: "AD",
+        n_nodes: 5,
+        h_pl: [6 / R_PARTITION, 3 / R_PARTITION, 3 / R_PARTITION, 6 / R_PARTITION],
+        kappa_pl: [0, 0, 0, 0, kappa],
+        a_sol_pl: [0, 0, 0, 0, 0],
+        tau_sol: 0,
+        sun: null
+      });
+    }
 
     const A_tot = elements.reduce((s, e) => s + e.A, 0);
     // The sun through the glass (O4-140 Addendum 19, plan item 3a, Andy 2026-12-14): its radiant share lands on
@@ -251,7 +299,7 @@
       f_int_c: 0.4,
       f_sol_c: 0.1,
       sol_share: solShare,
-      f_H_c: 0.5,
+      f_H_c: fHc,
       f_C_c: 1,
       delta_theta_er: 11,
       phi_H_avail: Infinity,
@@ -383,7 +431,8 @@
    * x 12, hoursAboveLimit (operative above the venting limit, the warm-up excluded) }.
    * opts: { venting (default true), ventilation (default true), cooling (default false: mechanical
    * cooling to b.setpoint), heating (default true), control ("operative", the default, V14 | "air", ASHRAE 140
-   * §12.2.1.13) }.
+   * §12.2.1.13), heatingConvective (0 to 1, default 0.5: f_H_c), partitionArea (m2 of interior partition
+   * surface, both faces; default none) }.
    */
   function year(b, station, solar, opts = {}) {
     if (opts.cooling === true && !Number.isFinite(b.setpoint)) {

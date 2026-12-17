@@ -16,6 +16,10 @@
 //     of #259); a row whose two differ, with no cooling days, refused by name.
 // 17. The hourly product row reads WindowAngle.forWindow's cached hours (the review of #259), equal to hourly();
 //     a refusal under it names HourlyBalance once.
+// 18. The heating's convective share (opts.heatingConvective): 0.5 where not given; an air thermostat needs less
+//     heat from an all-convective system (ASHRAE 140 §12.2.1.13); a share outside 0..1 refused by name.
+// 19. Interior partitions (opts.partitionArea): one adiabatic element, its share of the capacity and the sun by
+//     area, the building's capacity unchanged, energy closing every hour with it; a bad area refused by name.
 // Prints the monthly ISO 52016-1 option's TED for the same house beside the hourly figures.
 const fs = require("fs");
 const path = require("path");
@@ -735,6 +739,110 @@ const share = (hs) => {
     why = e.message;
   }
   check((why.match(/HourlyBalance:/g) || []).length === 1 && /g1/.test(why), `a product row's shade refused, named once: ${why}`);
+}
+
+// 18. The heating's convective share (opts.heatingConvective, f_H_c): 0.5 where not given, as before; under an air
+//     thermostat a 100 % convective system (ASHRAE 140 §12.2.1.13) needs less heat than one half radiant, which
+//     warms the surfaces above the air it holds; a share outside 0..1 is refused by name.
+{
+  const b = house("Pt.9 Res. Stick Frame");
+  const Y = (o) => T.HourlyBalance.year(b, station, solar, { venting: false, control: "air", ...o });
+  const dflt = Y({});
+  const half = Y({ heatingConvective: 0.5 });
+  const conv = Y({ heatingConvective: 1 });
+  const rad = Y({ heatingConvective: 0 });
+  check(dflt.ted === half.ted, `heating convective: 0.5 where not given (TED ${dflt.ted.toFixed(1)} kWh)`);
+  check(
+    conv.ted < half.ted && half.ted < rad.ted,
+    `air thermostat: all convective ${conv.ted.toFixed(0)} < half ${half.ted.toFixed(0)} < all radiant ${rad.ted.toFixed(0)} kWh`
+  );
+  const { model: m } = T.HourlyBalance.build(b, station, solar, { heatingConvective: 1 });
+  check(m.zone.f_H_c === 1 && m.zone.f_C_c === 1, "f_H_c is the share given; the cooling stays all convective");
+  for (const bad of [1.2, -0.1, "1", null]) {
+    let r = null;
+    try {
+      T.HourlyBalance.build(b, station, solar, { heatingConvective: bad });
+    } catch (e) {
+      r = e.message;
+    }
+    check(!!r && /heatingConvective/.test(r), `a convective share of ${JSON.stringify(bad)} is refused: ${r}`);
+  }
+}
+
+// 19. Interior partitions (opts.partitionArea, both faces): none where not given, as before; one adiabatic element
+//     that takes its share of the capacity and of the sun by area; the building's capacity is unchanged; energy
+//     closes every hour with it; an area that is not a number >= 0 is refused by name.
+{
+  const b = house("Pt.9 Res. Stick Frame");
+  const none = T.HourlyBalance.build(b, station, solar);
+  const zero = T.HourlyBalance.build(b, station, solar, { partitionArea: 0 });
+  const withP = T.HourlyBalance.build(b, station, solar, { partitionArea: 150 });
+  check(
+    none.model.elements.length === zero.model.elements.length && !none.model.elements.some((e) => e.subtype === "AD"),
+    "partitions: none where not given, none at 0"
+  );
+  const part = withP.model.elements.filter((e) => e.subtype === "AD");
+  check(part.length === 1 && part[0].A === 150 && part[0].F_sk === 0, "partitions: one adiabatic element of the area given, no sky");
+  const cap = (m) => m.zone.C_int + m.elements.reduce((s, e) => s + e.A * e.kappa_pl.reduce((a, k) => a + k, 0), 0);
+  check(
+    Math.abs(cap(withP.model) - cap(none.model)) < 1e-6 * cap(none.model),
+    `partitions: the building's capacity is unchanged (${(cap(withP.model) / 1e6).toFixed(3)} MJ/K)`
+  );
+  const sh = withP.model.zone.sol_share;
+  const k = withP.model.elements.findIndex((e) => e.subtype === "AD");
+  const massive = withP.model.elements.filter((e) => e.subtype !== "W").reduce((s, e) => s + e.A, 0);
+  check(
+    Math.abs(sh.reduce((s, x) => s + x, 0) - 1) < 1e-12 && Math.abs(sh[k] - 150 / massive) < 1e-12,
+    `partitions: ${(100 * sh[k]).toFixed(1)} % of the radiant sun, their share of the massive surface`
+  );
+  check(
+    Math.abs(withP.model.zone.A_tot - none.model.zone.A_tot - 150) < 1e-9,
+    "partitions: the room's surface (A_tot) grows by their area"
+  );
+  // energy closes: over a settled year the heat put in equals the heat lost, so the adiabatic element keeps none
+  const yN = T.HourlyBalance.year(b, station, solar, { venting: false, control: "air", heatingConvective: 1 });
+  const yP = T.HourlyBalance.year(b, station, solar, { venting: false, control: "air", heatingConvective: 1, partitionArea: 150 });
+  check(
+    Number.isFinite(yP.ted) && yP.ted > 0 && Math.abs(yP.ted - yN.ted) < 0.2 * yN.ted,
+    `partitions: TED ${yN.ted.toFixed(0)} -> ${yP.ted.toFixed(0)} kWh (air thermostat, convective heating)`
+  );
+  // energy closes every hour with them (check 1's balance; an adiabatic element has no outdoor side to lose by)
+  let worst = 0;
+  {
+    const opts = { control: "air", heatingConvective: 1, partitionArea: 150 };
+    const { model: m, hours } = T.HourlyBalance.build(b, station, solar, opts);
+    const z = m.zone;
+    let old = new Float64Array(m.n).fill(20);
+    T.HourlyISO52016.runIdeal(m, hours, { venting: true, control: "air" }, (i, r) => {
+      const h = hours[i];
+      const th = r.theta;
+      let stored = (z.C_int * (th[0] - old[0])) / h.dt;
+      let gains = r.heat - r.vent + h.phi_int + h.phi_sol_extra;
+      let losses = h.H_ve * (th[0] - h.theta_sup) + z.H_tb * (th[0] - h.theta_e);
+      m.elements.forEach((e, j0) => {
+        for (let p = 0; p < e.n_nodes; p++) {
+          const j = m.first[j0] + p;
+          stored += (e.A * e.kappa_pl[p] * (th[j] - old[j])) / h.dt;
+          gains += e.A * e.a_sol_pl[p] * h.I_sol[j0];
+        }
+        const j1 = m.first[j0];
+        if (e.subtype === "GR") losses += (e.A * (th[j1] - e.theta_gr)) / e.R_gr_ve;
+        else if (e.subtype !== "AD") losses += e.A * ((e.h_ce + e.h_re) * (th[j1] - h.theta_e) + e.F_sk * e.h_re * z.delta_theta_er);
+      });
+      worst = Math.max(worst, Math.abs(gains - losses - stored));
+      old = th;
+    });
+  }
+  check(worst < 1e-6, `partitions: energy closes every hour with them, losing nothing by them (worst ${worst.toExponential(1)} W)`);
+  for (const bad of [-1, "150", NaN]) {
+    let r = null;
+    try {
+      T.HourlyBalance.build(b, station, solar, { partitionArea: bad });
+    } catch (e) {
+      r = e.message;
+    }
+    check(!!r && /partitionArea/.test(r), `a partition area of ${String(bad)} is refused: ${r}`);
+  }
 }
 
 console.log(fails ? `${fails} FAILED` : "ALL PASS");
