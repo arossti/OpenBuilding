@@ -206,6 +206,17 @@ does read them, and so moves with them:
   Scope 2 link dwarfs the energy links (case 02: 876 kg drawn as 876,080 against a TED of about 16,500): `main`
   does the same; not T1's to change, raised with Andy.
 
+## 6. Later, not this arc
+
+- **The cooling Sankey's removal ribbons never draw** (asked by Andy 2026-12-17). Its table has, from the workbook's
+  BALANCE tab, a ground row (B.9, B.10) and the TB penalty as a gain where their `k` is over 0 and a removal where
+  under, and free cooling. Under every engine today each cooling row is its share of the cooling NEED
+  (`CoolingISO52016.attribute`, positive inflows only), so a ground row that takes heat reads 0, never a negative,
+  and no removal is drawn; free cooling draws once a model states a Summer Boost (`l_119`; every case study states
+  none). The diagram balances regardless (in = the need = out, all 84 runs). Drawing the gross gains in and the
+  ground's, the venting's and the utilisation's removals out would be the cooling twin of T2: a change to the
+  cooling rows, its own ruling. The heating diagram is not affected: its B.12 TB Penalty is an ordinary loss link.
+
 ## Revision history
 
 | Date       | Change                                                                                  |
