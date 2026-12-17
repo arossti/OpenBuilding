@@ -13,7 +13,8 @@
 //  4. ruling 1: with a cooling system no window opens whatever S10's Venting says; "No Cooling" on the Target vents
 //     as d_80b says (On: some heat leaves by the windows; Off: none), and the Reference's year does not move;
 //  5. ruling 4: on case 01 (summer % 100 / 90 against winter 0) the node is the year with the summer % all year;
-//  6. a value the year cannot use is named: the Target's d_80b as words, on a model with no cooling system.
+//  6. a value the year cannot use is named: the Target's d_80b as words, on a model with no cooling system; S14's
+//     d_129 and m_129 then read Unavailable (T4), and the year's need again once it is mended.
 const fs = require("fs");
 const path = require("path");
 const { webkit } = require(path.join(__dirname, "../../node_modules/playwright"));
@@ -254,6 +255,23 @@ function sameShape(m) {
     `No Cooling with d_80b "ajar": Unavailable, the field named in the console`
   );
   check(isYear(bad.reference), "the Reference keeps its year");
+  // T4: the page's cooling totals say so too, never the rows' quiet 0
+  const shown = await p.evaluate(() => ({
+    d129: window.TEUI.StateManager.getValue("d_129"),
+    m129: window.TEUI.StateManager.getValue("m_129"),
+    ref: window.TEUI.StateManager.getValue("ref_d_129")
+  }));
+  check(
+    shown.d129 === "Unavailable" && shown.m129 === "Unavailable" && shown.ref !== "Unavailable",
+    `S14's d_129 and m_129 read Unavailable with it (${shown.d129}, ${shown.m129}); the Reference's d_129 stands (${shown.ref})`
+  );
+  await set("d_80b", "On");
+  const mended = await settle(p, hourlyBoth, "d_80b mended");
+  const after = await p.evaluate(() => window.TEUI.StateManager.getValue("d_129"));
+  check(
+    Math.abs(parseFloat(String(after).replace(/,/g, "")) - mended.target.node.unmitigated) < 0.01,
+    `d_80b On again: d_129 is the year's unmitigated need (${after})`
+  );
   check(errors.length === 0, `no page error (${errors.slice(0, 2).join(" | ")})`);
   await p.context().close();
 

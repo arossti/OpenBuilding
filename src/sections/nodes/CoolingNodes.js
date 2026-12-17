@@ -75,6 +75,17 @@
   const HOURLY_RUNS_MAX = 8;
   // the hourly cooling years (cooling.hourly, O5-V9), kept the same way
   const COOLING_RUNS = new Map();
+  // The cooling year the page reads (O5-V9 T4): under the Hourly engine the hourly year (cooling.hourly), else the
+  // monthly balance's (cooling.iso52016). Both carry the same fields, so a reader changes its source and nothing
+  // else. A node that reads through it lists all three: "cooling.iso52016", "cooling.hourly",
+  // "radiantGains.utilizationMethod".
+  window.TEUI.CoolingYear = {
+    of: (inputs) =>
+      inputs["radiantGains.utilizationMethod"] === HOURLY_METHOD ? inputs["cooling.hourly"] : inputs["cooling.iso52016"],
+    // under the Hourly engine, an hourly year that cannot run (its cause named in the console by cooling.hourly)
+    unavailable: (inputs) =>
+      inputs["radiantGains.utilizationMethod"] === HOURLY_METHOD && inputs["cooling.hourly"] === "Unavailable"
+  };
   // A window row's own shade, for the hourly balance and the monthly ISO path (WindowShading.js, Andy 2026-12-13): with an overhang
   // or fins stated (S10's D), its glass (one unit's W x H, S11) and them; else none. A missing W or H is
   // passed as given, so the hourly balance refuses the row by name rather than guess.
@@ -980,12 +991,12 @@
     {
       id: "cooling.freeCoolingRaw",
       legacyId: "cooling_h_124",
-      dependencies: ["cooling.iso52016"],
+      dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod"],
       classification: "C",
       section: "S13",
       label: "Free Cooling Potential",
       unit: "kWh/yr",
-      compute: (inputs) => +(inputs["cooling.iso52016"]?.freeCoolingPotential ?? 0).toFixed(2)
+      compute: (inputs) => +(window.TEUI.CoolingYear.of(inputs)?.freeCoolingPotential ?? 0).toFixed(2)
     },
 
     // ========================================================================
@@ -995,12 +1006,12 @@
     {
       id: "cooling.freeCoolingLimit",
       legacyId: "h_124",
-      dependencies: ["cooling.iso52016"],
+      dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod"],
       classification: "C",
       section: "S13",
       label: "Free Cooling Limit",
       unit: "kWh/yr",
-      compute: (inputs) => +(inputs["cooling.iso52016"]?.freeCooling ?? 0).toFixed(2)
+      compute: (inputs) => +(window.TEUI.CoolingYear.of(inputs)?.freeCooling ?? 0).toFixed(2)
     }
   ];
 
@@ -1017,14 +1028,14 @@
     {
       id: "cooling.daysActiveCooling",
       legacyId: "m_124",
-      dependencies: ["cooling.iso52016", "mechanical.cooling.systemType"],
+      dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod", "mechanical.cooling.systemType"],
       classification: "C",
       section: "S13",
       label: "Days of Active Cooling",
       unit: "days",
       compute: (inputs) => {
         if (inputs["mechanical.cooling.systemType"] === "No Cooling") return 0;
-        return Math.round(inputs["cooling.iso52016"]?.coolingDays ?? 0);
+        return Math.round(window.TEUI.CoolingYear.of(inputs)?.coolingDays ?? 0);
       }
     },
 

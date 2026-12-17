@@ -706,9 +706,9 @@
       legacyId: "k_71",
       section: "S09",
       classification: "C",
-      dependencies: ["cooling.iso52016"],
+      dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod"],
       label: "Internal Gains - Cooling Season (kWh/yr)",
-      compute: (inputs) => inputs["cooling.iso52016"]?.rows?.internal ?? 0,
+      compute: (inputs) => window.TEUI.CoolingYear.of(inputs)?.rows?.internal ?? 0,
     });
 
     // ========================================================================
@@ -794,7 +794,7 @@
           "energy.plugLoads.subtotal",
           "internal.occupants.annual",
           "waterHeating.systemLosses",
-          "cooling.iso52016",
+          "cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod",
         ],
         label: `${id} Cooling Gain (kWh/yr)`,
         compute: (inputs) => {
@@ -802,7 +802,7 @@
             (parseFloat(inputs["energy.plugLoads.subtotal"]) || 0) +
             (parseFloat(inputs["internal.occupants.annual"]) || 0) +
             (parseFloat(inputs["waterHeating.systemLosses"]) || 0);
-          const latent = inputs["cooling.iso52016"]?.latent?.people ?? 0;
+          const latent = window.TEUI.CoolingYear.of(inputs)?.latent?.people ?? 0;
           const own = id === "occupants" ? latent : 0;
           if (total <= 0) return own;
           const k71 = parseFloat(inputs["internal.coolingLoad.occupants"]) || 0;

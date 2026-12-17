@@ -169,9 +169,9 @@
         legacyId: `k_${row}`,
         section: "S10",
         classification: "C",
-        dependencies: ["cooling.iso52016"],
+        dependencies: ["cooling.iso52016", "cooling.hourly", "radiantGains.utilizationMethod"],
         label: `${label} Cooling Gain (kWh/yr)`,
-        compute: (inputs) => inputs["cooling.iso52016"]?.rows?.[`glazing${row}`] ?? 0
+        compute: (inputs) => window.TEUI.CoolingYear.of(inputs)?.rows?.[`glazing${row}`] ?? 0
       });
     });
 
