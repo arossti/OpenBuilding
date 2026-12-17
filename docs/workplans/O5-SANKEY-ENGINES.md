@@ -18,10 +18,11 @@
 - **T1 done** (§5): `src/core/SankeyLinks.js` is the table; `Section16.js` and `Section16C.js` draw what it
   returns, read through the graph by graph id. No value moved: `test/witness/sankey-links.cjs` holds every node and
   link of the 14 cases (three engines, both models; heating, cooling, emissions) to the record made on `main`.
-- **Next = T2**, a calculation change, so it starts with Andy: §4's list of the cells that move and of everything
-  that reads them (§4.2, from the graph), put to him before a line is written (_"Calculation changes need his
-  understanding first"_). Two readers to raise by name: S04's PER factor `l_35`, and the comment in
-  `EnergyNodes.js` that TEL stays the degree-day figure under ISO (an earlier decision this ruling replaces).
+- **Next = T2**, a calculation change, so it starts with Andy: §4.2's list of the cells that move and of everything
+  that reads them, **now confirmed in the code** (2026-12-17, the session after T1), put to him before a line is written (_"Calculation
+  changes need his understanding first"_). With it: S04's PER factor `l_35`; S18's costs and S10's PHPP line, which
+  the graph alone had not shown; and the engine's gain that has no row (the sun on the opaque envelope less the
+  sky), for which §4.2 proposes one new S10 row.
 
 ### What it is, and is not
 
@@ -125,10 +126,11 @@ says. T2 gives the heating rows the same wiring:
 - Unusable gains `i_82` = the rows' gains − the usable gains, which is then the engine's gains − its usable gains,
   never negative. In = gains + TED, out = losses + unusable, equal because TED = losses − usable.
 
-What T2 moves, under Monthly and Hourly only (to be listed with every reader of each cell before it is built):
-S11's heat-loss column (`i_85`–`i_95` and the rows after them, `i_97`, the subtotals `i_98`–`i_104`), S12's
-`i_103`, S13's `m_121`, S14's TEL `d_131` and TELI `h_131`, S09's `i_64`, `i_70`, `i_71`, S10's `i_73`–`i_78`,
-`i_79`, `e_80`, `i_82`. Not TED, TEDI or TEUI, which read the engine already.
+What T2 moves, under Monthly and Hourly only (§4.2 lists each cell with its readers, confirmed in the code): S11's
+heat-loss column (`i_85`–`i_95` and the rows after them, `i_97`, `i_98`), S12's `h_101`, `h_102`, `i_101`–`i_104`,
+`i_107`, S13's `d_121`, `h_121`, `m_121`, S14's TEL `d_131`, TELI `h_131` and `m_131`, S09's `i_64`–`i_71`, S10's
+`i_73`–`i_78`, `i_79`, `e_80`, the PHPP line `e_81`, `g_81`, `i_81`, and `i_82`. Not TED, TEDI or TEUI, which read
+the engine already.
 
 ### 4.1 The worked case of the conversation: case 03, Target (kWh/yr, from §3's run)
 
@@ -154,26 +156,79 @@ S11's heat-loss column (`i_85`–`i_95` and the rows after them, `i_97`, the sub
   unusable out, against a TED of 361: true to the engine, and a diagram that is mostly summer sun passing through.
   Andy has been told (2026-12-17); to look at once it is built.
 
-### 4.2 What reads the cells T2 moves (from the graph, 2026-12-17; to confirm in the code before T2)
+### 4.2 What reads the cells T2 moves (confirmed in the code, 2026-12-17, branch head `82cd67a`)
 
-Under Monthly and Hourly, TED (`d_127`, `m_128`), the envelope-only TED (`d_128`), the utilisation `g_80`, the
-usable gains `i_80` and the TEUI total (`d_135`) already take the engine's balance and do not read the rows. What
-does read them, and so moves with them:
+Read two ways: the graph's own dependents of each cell (every node T2 would write, 146 of them with the rows after
+the first of each kind), then a search of `src/` and `js/` for anything that reads them outside the graph, by graph
+id or by cell id. **No cycle**: neither engine (`cooling.iso52016`, `heating.iso52016`, `heating.hourly`,
+`cooling.hourly`) has any of these cells upstream of it; the engines read areas, U-values and the annual gains
+(`h_66`, `h_70`, the occupants' sensible gain, `d_54`), never a heat-loss or a heating-gain cell.
 
-| The cells                                    | Read by                                                                                                   |
-| -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| S11 `i_85`–`i_95` and the rows after them    | their % column `j_`, the subtotal `i_98`, the TB penalty `i_97`, S12's `i_101`, `i_102`, `i_104`, `i_107` |
-| S11 `i_97`, `i_98`; S12 `i_103`              | TEL `d_131` → TELI `h_131` → the TELI ÷ TEDI ratio `m_131`; S12's `l_101`–`l_104`                         |
-| S12 `i_104`                                  | `spaceHeating.annualDemand` → **S04's PER factor `l_35`** → primary energy `d_35` (PH standards only)     |
-| S13 `m_121`                                  | nothing else under an ISO engine                                                                          |
-| S09 `i_64`–`i_71`; S10 `i_73`–`i_78`, `i_79` | their % columns, `e_80`                                                                                   |
-| S10 `e_80`                                   | `i_82`; the PHPP lines `e_81`, `g_81`, `i_81`                                                             |
-| The per-type sums (`transmissionLoss.roof…`) | BASESIMP, S21 (F280 Mode, Static only), S19's footprint: to check that none runs under an ISO engine      |
+**What does not move.** Under Monthly and Hourly these read the engine's balance and not the rows (the code path
+that reads the rows is the Static one): TED `m_128`, `d_127`; the envelope-only TED `d_128`; the utilisation `g_80`;
+the usable gains `i_80`; the TEUI total `d_135`; and everything after them (TEDI, S13's heating demand and fuel, S04,
+S01, the emissions, the costs).
 
-- `l_35` takes S12's envelope loss `i_104` as the heating demand, under every engine today. T2 would move it on a
-  PH case under Monthly or Hourly. To raise with Andy: leave it, or have it read TED.
+**The cells T2 writes, and what reads each:**
+
+| The cells                                                              | Read by                                                                                                                                                                         |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S11 `i_85`–`i_95` and the rows after them                              | Their % column `j_`; the subtotal `i_98`; S12's window and door loss `i_107` (shown, read by nothing); S18's cost of the windows (`i_88`–`i_93`); the Sankey                    |
+| S11 `i_98`, the TB penalty `i_97`; S12 `i_103`                         | TEL `d_131`; S10's PHPP line (`g_81`, `i_81`); S18's costs of thermal bridges and air leakage; the Sankey. (Also TED, `d_128`, `g_80`: their Static path only)                  |
+| S12 `i_101`, `i_102`, and their rates `h_101`, `h_102`                 | `i_104`; S12's `l_101`, `l_102`; S18's costs of the air- and ground-facing envelope. **They do not read S11's rows**: S12 computes them from its own U (`g_101`, `g_102`) × HDD |
+| S12 `i_104`                                                            | `l_101`–`l_103`; `spaceHeating.annualDemand` → **S04's PER factor `l_35`** → primary energy `d_35` (a PH standard only). (Also `d_135`: its Static path only)                   |
+| S13 `m_121`, and beside it the gross `d_121` and the recovered `h_121` | S10's PHPP line; S18's cost of ventilation; the Sankey. `d_121` and `h_121` are read by `m_121` alone (m = d − h)                                                               |
+| S14 TEL `d_131` → TELI `h_131` → the TELI ÷ TEDI ratio `m_131`         | S18: the TELI axis (`h_131`), and the TELI cost = the TEDI cost × `m_131`; the Sankey (`d_131`)                                                                                 |
+| S09 `i_64`–`i_69`, `i_70`, `i_71`; S10 `i_73`–`i_78` and after, `i_79` | Their % columns, `j_79`, `e_80`; the Sankey                                                                                                                                     |
+| S10 `e_80`                                                             | `i_82`; S10's PHPP line `e_81`, `g_81`, `i_81`. (Also `g_80`, `i_80`: their Static path only)                                                                                   |
+| S10 `i_82`                                                             | The Sankey alone                                                                                                                                                                |
+| The per-type sums (`transmissionLoss.roof.heatLoss` …, no cell)        | Nothing: no node and no code reads them. BASESIMP writes rows 94 and 95 in F280 Mode, which runs under Static only; S19 and S21 read none of these cells                        |
+
+**What the first list (from the graph alone) had not found:**
+
+- **S18's parallel coordinates** read the cells directly, outside the graph (`pcFinancials.js`, `pcConfig.js`):
+  `i_97`, `i_101`, `i_102`, `i_103`, `i_88`–`i_93`, `m_121`, `m_131`, `h_131`. Each axis's cost is its loss × the
+  fuel's rate, and the TELI cost is the TEDI cost × `m_131`. Today under Monthly and Hourly that ratio sets Static's
+  TELI over the engine's TEDI (case 03, Monthly: 22.5); after T2 both are the engine's.
+- **S10's PHPP line (row 81)** is computed under every engine from the rows (`e_80` over `i_97` + `i_98` + `i_103` +
+  `m_121`, PHPP's annual formula). After T2 it is that formula on the engine's losses and gains.
+- **S12's `i_101`, `i_102`** are not sums of S11's rows, so T2 wires them itself (the air rows' and the ground rows'
+  shares of the engine's losses), with `h_101`, `h_102`; and **S13's `d_121`, `h_121`** move with `m_121`, or the
+  row no longer adds.
+- `Cooling.js` `getFreeCoolingLimit` reads `i_71` and `ModelOperations.compareTargetToReference` reads an id
+  `energy.teli` that no node has: neither is called from anywhere. Left alone.
+
+**Two things for Andy, by name:**
+
+- **`l_35`** takes S12's envelope loss `i_104` as the heating demand, under every engine, as V3 did (case 03: V3
+  1.48; fed S13's `d_114` it would read 1.25; the node's own variable is named `d114`). PHPP's PER sheet, read
+  2026-12-17 from Andy's copy (9.6a; licensed, not in this repo), multiplies each end use's FINAL energy by its
+  factor: for a heat pump, the electricity it draws for heating, which is O5's `d_114`, never the envelope's loss.
+  Its electricity factors are also per climate station (household, hot water, heating, cooling, dehumidification),
+  where the node holds one set for the country (1.5, 1.2, 1.15). T2 as designed leaves the wiring, so `l_35`
+  moves with `i_104` under Monthly and Hourly on a PH model (case 03, Monthly: 1.57 today). Feeding it `d_114`,
+  and the factors by station, move Static too: their own arc, after this one.
 - `EnergyNodes.js` says of `m_128`: "S14's loss rows (TEL) stay the degree-day figures; TED is no longer TEL less
   i_80 under this method" (O4-140 tranche D, 2026-12-11). The ruling of §2 replaces that; T2 rewrites the comment.
+
+**A gain with no row (found reading the engine).** The Monthly engine's gains are the internal gains, the sun
+through the glass, **and the sun on the opaque envelope less its radiation to the sky** (`CoolingISO52016.monthGains`:
+α × R_se × U × A × the irradiation, less the sky term). S09 and S10 hold no row for that last one, so with the rows
+alone `e_80` would fall short of the engine's gains by it. Measured on the Monthly engine, Target (kWh/yr, all 12
+months counted on each):
+
+| Case | The engine's gains | Internal | Through the glass | Opaque sun less sky | Months it is below zero |
+| ---- | -----------------: | -------: | ----------------: | ------------------: | ----------------------: |
+| 02   |             29,094 |   13,199 |            15,159 |                 736 |                       5 |
+| 03   |             31,753 |    5,565 |            26,162 |                  26 |                       5 |
+| 05   |            490,875 |  373,277 |           111,140 |               6,458 |                       3 |
+| 13   |            400,852 |  342,155 |            57,418 |               1,279 |                       5 |
+
+Small (0.1 to 2.5 % of the gains), and below zero in the winter months, where the sky takes more than the sun
+gives. Proposed: one new calculated row in S10 for it, under Monthly only, summed into `e_80`, and one Sankey link
+(a gain where it is above zero, a loss where below, the cooling table's sign rule). Under Hourly it reads 0: the
+hourly year's gains are the internal gains and the sun through the glass, and it carries the opaque sun and the sky
+inside its losses. Netting it into the opaque loss rows instead does not balance (the utilisation applies to gains).
 
 ## 5. Tranches
 
@@ -219,7 +274,8 @@ does read them, and so moves with them:
 
 ## Revision history
 
-| Date       | Change                                                                                  |
-| ---------- | --------------------------------------------------------------------------------------- |
-| 2026-12-17 | T0: the measurement, the design, question                                               |
-| 2026-12-17 | The ruling (the rows follow the engine); T1 built: the link table and its witness; §4.2 |
+| Date       | Change                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| 2026-12-17 | T0: the measurement, the design, question                                                               |
+| 2026-12-17 | The ruling (the rows follow the engine); T1 built: the link table and its witness; §4.2                 |
+| 2026-12-17 | §4.2 confirmed in the code: S18's costs, the PHPP line, S12's and S13's own cells; the gain with no row |
