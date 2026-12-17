@@ -64,6 +64,41 @@
     return isNaN(num) ? defaultVal : num;
   }
 
+  // ==========================================================================================================
+  // S05 E.3.8 Partitions + Demising (d_42b, Andy 2026-12-17): the interior walls, as m² of wall face (ONE face)
+  // per m² of conditioned floor. One source for the nodes, Section 05 and the file import (window.TEUI.Partitions).
+  // ==========================================================================================================
+  // The hourly balance takes the walls inside the envelope as surface the room's air and sun meet (HourlyBalance
+  // opts.partitionArea, #313): both faces, so 2 x ratio x floor area. Surface only: the building's capacity stays
+  // S05's class total (or its stated mass), spread over more surface; the walls' own capacity, from ABCD's
+  // assemblies, is later (Andy: "mass can wait until we have more buildings fully dressed in the case studies").
+  // 0 is the default and what a file without the field reads, so no figure moves. Traced so far (Take Off, dressed
+  // in ABCD): a four-storey MURB 1.5 (partitions 0.8, demising 0.7); ASHRAE 140's test house states 0.67.
+  // A value that is not a number from 0 to MAX is refused by name where it is read, never read as 0.
+  const PARTITIONS = Object.freeze({
+    DEFAULT: 0,
+    MAX: 3,
+    STEP: 0.01,
+    // the field as typed or filed -> { ratio } or { why } naming the field and its unit
+    read(raw) {
+      const text = String(raw ?? "").trim().replace(/,/g, "");
+      const said = `S05's Partitions + Demising (d_42b) is "${raw ?? ""}"`;
+      const ratio = text === "" ? NaN : Number(text);
+      if (!Number.isFinite(ratio)) return { why: `${said}: m² of wall face per m² of floor, 0 to ${this.MAX}` };
+      if (ratio < 0) return { why: `${said}: 0 or more (m² of wall face per m² of floor)` };
+      if (ratio > this.MAX) {
+        return { why: `${said}: at most ${this.MAX} m² of wall face per m² of floor (is it the walls' area? d_42b is a ratio)` };
+      }
+      return { ratio };
+    },
+    // the surface the hourly balance takes, m²: both faces of every wall
+    surface(ratio, floorArea) {
+      return 2 * ratio * floorArea;
+    },
+  });
+  window.TEUI = window.TEUI || {};
+  window.TEUI.Partitions = PARTITIONS;
+
   /**
    * Register all Building Info nodes with the computation graph
    * @param {ComputationGraph} graph
@@ -179,6 +214,15 @@
         classification: "A", // Model-specific, as the typology
         label: "Thermal Mass, Modelled Value (kJ/m²K)",
         defaultValue: 165,
+      },
+      // S05 E.3.8 Partitions + Demising (window.TEUI.Partitions, above): read by S10's hourly method only
+      {
+        id: "building.partitionRatio",
+        legacyId: "d_42b",
+        section: "S05",
+        classification: "C", // the model's own, as its method (d_80) is
+        label: "Partitions + Demising (m² of wall face per m² of floor)",
+        defaultValue: PARTITIONS.DEFAULT,
       },
       // S02 metadata/text inputs
       {
@@ -304,6 +348,22 @@
         // the balances' own check (CoolingISO52016.statedMass): a number of kJ/m²K above 10 and at most 1000
         const mass = ISO.statedMass(inputs["building.statedThermalMass"]);
         return mass.why ? "Unavailable" : mass.cm / 1000;
+      },
+    });
+
+    // S05 E.3.9: the interior surface the hourly balance takes for E.3.8's walls, m² (both faces x the floor area);
+    // "Unavailable" where E.3.8 is no ratio (the hourly heating refuses it by name, CoolingNodes)
+    graph.registerNode({
+      id: "building.partitionSurface",
+      legacyId: "i_42b",
+      section: "S05",
+      classification: "C",
+      dependencies: ["building.partitionRatio", "building.conditionedFloorArea"],
+      label: "Partitions + Demising: Interior Surface (m², both faces)",
+      compute: (inputs) => {
+        const said = PARTITIONS.read(inputs["building.partitionRatio"]);
+        if (said.why) return "Unavailable";
+        return PARTITIONS.surface(said.ratio, parseNum(inputs["building.conditionedFloorArea"]));
       },
     });
 

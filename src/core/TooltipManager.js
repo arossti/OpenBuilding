@@ -732,6 +732,12 @@
       message:
         "The building's heat capacity per m² of conditioned floor, kJ/(m²K), read by the ISO 52016-1 balances (monthly and hourly) when the Typology is Modelled Value, in place of a class_x000a_The classes: Very Light Framing 80, Pt.9 Res. Stick Frame 110, Medium 165, Pt.3 Concrete 260_x000a_From ABCD: the sum, layer by layer, of the materials on the room side of the insulation, plus the interior partitions and floors, over the floor area_x000a_Accepted: above 10 (the air and furnishings alone) and at most 1000; ISO 13790's Very Heavy class is 370. A figure in J/m²K is refused",
     },
+    d_42b: {
+      cell: "D42b",
+      title: "Partitions + Demising",
+      message:
+        "The walls inside the envelope: m² of partition and demising wall face (one face of each wall) per m² of conditioned floor, read by the ISO 52016-1 Hourly method only. The hourly balance adds their surface, both faces (E.3.9), to the room, where the air and the sun through the glass meet it. Surface only: the building's heat capacity stays the Typology's class or the Modelled Value above._x000a_0 (the default): no interior walls, as every hourly year before this input_x000a_A traced four-storey apartment building: 1.5 (partitions 0.8, demising 0.7)_x000a_ASHRAE 140's test house: 0.67_x000a_From Take Off: the partition and demising runs' length x height, less their openings, over the floor area",
+    },
     d_82: {
       cell: "J82",
       title: "Opaque Solar Absorptance",

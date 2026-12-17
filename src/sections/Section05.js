@@ -325,6 +325,46 @@ window.TEUI.SectionModules.sect05 = (function () {
         },
       },
     },
+
+    // Row 42b: the interior walls (Andy 2026-12-17: 'S05 gets a "Partitions + Demising" slider'). E.3.8 (d_42b):
+    // m² of partition and demising wall face, one face, per m² of conditioned floor; E.3.9 (i_42b): the surface the
+    // hourly balance takes, both faces x the floor area. Read by S10's "ISO 52016-1 Hourly" only (CoolingNodes
+    // heating.hourly), greyed under any other method (updatePartitionsUI). Surface only: the capacity stays row
+    // 42's. The one check and the range: window.TEUI.Partitions (BuildingInfoNodes).
+    "42b": {
+      id: "E.3.8",
+      rowId: "E.3.8",
+      label: "Partitions + Demising",
+      cells: {
+        c: { content: "Partitions + Demising", type: "label" },
+        d: {
+          fieldId: "d_42b",
+          semanticPath: "building.partitionRatio",
+          type: "coefficient_slider",
+          value: String(window.TEUI.Partitions.DEFAULT),
+          min: 0,
+          max: window.TEUI.Partitions.MAX,
+          step: window.TEUI.Partitions.STEP,
+          section: "emissions",
+          classes: ["slider-container"],
+          tooltip: true,
+          label: "Partitions + Demising: m² of wall face per m² of floor",
+        },
+        e: { content: "m²/m² floor" },
+        f: { content: "E.3.9", classes: ["label-prefix"] },
+        g: { content: "Interior Wall Surface, m²", classes: ["label-main"] },
+        h: { content: "", classes: ["spacer"] },
+        i: {
+          fieldId: "i_42b",
+          semanticPath: "building.partitionSurface",
+          type: "calculated",
+          value: "0.00",
+          section: "emissions",
+          dependencies: ["d_42b", "h_15"],
+          label: "Partitions + Demising: Interior Surface, m² (both faces)",
+        },
+      },
+    },
   };
 
   //==========================================================================
@@ -601,6 +641,43 @@ window.TEUI.SectionModules.sect05 = (function () {
     // console.log("S05: Pattern A initialization complete.");
   }
 
+  // E.3.8 Partitions + Demising (d_42b) shows the model on screen's own value, else what the engine reads for it;
+  // greyed, with E.3.9, unless that model's method is the hourly one, the only one that reads it (CoolingNodes
+  // heating.hourly). A value that is no ratio (a hand-edited file's) is named on the cell, where the slider can show
+  // only a number; the reason is on the cell, not the slider: a disabled control shows no hover in Firefox.
+  function updatePartitionsUI() {
+    const P = window.TEUI.Partitions;
+    const own = getModeValue("d_42b");
+    const CI = window.TEUI.ComputationIntegration;
+    const said =
+      own !== undefined && own !== null && own !== ""
+        ? own
+        : (CI?.getState?.()?.getValueForModel(CI.getOnScreenModelId(), "building.partitionRatio") ?? "");
+    const read = P.read(said);
+    const cell = document.querySelector('td[data-field-id="d_42b"]');
+    const slider = cell?.querySelector('input[type="range"]');
+    const shown = cell?.querySelector(".slider-value");
+    if (slider && shown) {
+      if (read.why) {
+        shown.textContent = `"${said}" ✗`;
+      } else {
+        if (parseFloat(slider.value) !== read.ratio) slider.value = read.ratio;
+        // the stored ratio, to the slider's two places (a file's 0.665 stays 0.665 in the model and in E.3.9)
+        shown.textContent = window.TEUI.formatNumber(read.ratio, "number-2dp");
+      }
+    }
+    const hourly = !!window.TEUI.HourlyMethod?.onScreen();
+    window.TEUI.DOMBridge?.ghostField("d_42b", !hourly);
+    window.TEUI.DOMBridge?.ghostField("i_42b", !hourly);
+    if (cell) {
+      cell.title = read.why
+        ? `${read.why} (the hourly method refuses it)`
+        : hourly
+          ? ""
+          : "Read by the ISO 52016-1 Hourly method only: the other methods have no room surfaces hour by hour";
+    }
+  }
+
   //==========================================================================
   // PUBLIC API
   //==========================================================================
@@ -615,9 +692,11 @@ window.TEUI.SectionModules.sect05 = (function () {
     initializeEventHandlers: initializeEventHandlers,
     onSectionRendered: onSectionRendered,
     // d_42 is greyed unless the model's typology is "Modelled Value" (DOMBridge.runPostStamp, after a recompute
-    // or a mode switch)
-    postStamp: () =>
-      window.TEUI.DOMBridge?.ghostField("d_42", getModeValue("d_39") !== "Modelled Value"),
+    // or a mode switch); E.3.8 and E.3.9 unless its method is the hourly one
+    postStamp: () => {
+      window.TEUI.DOMBridge?.ghostField("d_42", getModeValue("d_39") !== "Modelled Value");
+      updatePartitionsUI();
+    },
 
   };
 })();

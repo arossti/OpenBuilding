@@ -770,6 +770,9 @@
         // S13 M.1.7 Heat Delivery (2026-12-17): a file without it is Radiant Slab (half to the room air, every
         // hourly year's before it), never the previous project's choice
         d_113b: window.TEUI.HeatDelivery.DEFAULT,
+        // S05 E.3.8 Partitions + Demising (2026-12-17): a file without it states none (0, every hourly year's
+        // before it), never the previous project's walls
+        d_42b: String(window.TEUI.Partitions.DEFAULT),
         // Wombat's own settings (S19 19.1 / 19.RT / 19.W): a file without them takes Wombat's defaults,
         // never the previous project's - the aspect sets the footprint perimeter BASESIMP takes when
         // G.4.6 is blank, so a case's F280 figures hung on what was loaded before it (2026-11-20)
@@ -1377,6 +1380,7 @@
         "d_39",
         "i_41",
         "d_42", // the stated thermal mass, read under "Modelled Value" (Andy 2026-12-14)
+        "d_42b", // E.3.8 Partitions + Demising (2026-12-17), read by S10's hourly method only
 
         // Section 06: Renewable Energy
         "d_44",
