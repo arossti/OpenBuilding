@@ -309,6 +309,8 @@
 
     const ventLs = opts.ventilation === false ? 0 : b.ventLs;
     const H_ve = rhoC(b) * (ventLs * (1 - b.hrvPercent / 100) + (b.heatLeakLs ?? b.leakLs));
+    // the same with the heat recovery bypassed (opts.bypass, O5-V9): the ventilation at its whole flow
+    const H_ve_bypass = rhoC(b) * (ventLs + (b.heatLeakLs ?? b.leakLs));
     // By hour where S09 gives its schedule (internalHourly, S09-SCHEDULES tranche 2): each kind on its profile,
     // the DHW losses flat. Else flat within a month where S09 gives months (internalMonthsKWh), else flat all year.
     const monthsInt = Array.isArray(b.internalMonthsKWh) ? b.internalMonthsKWh : null;
@@ -411,6 +413,7 @@
         theta_e: station.hourly.t[k],
         theta_sup: station.hourly.t[k],
         H_ve,
+        H_ve_bypass,
         phi_int: phiIntAt(k),
         phi_sol_extra: phiSol, // the sun through the glass that reaches the room
         phi_sol_out: phiOut, // the sun that left by the glass again (reported only)
@@ -430,7 +433,9 @@
    * through the glass that reaches the room), solarOut (the glass's SOL_OUT share that left by it again) }]
    * x 12, hoursAboveLimit (operative above the venting limit, the warm-up excluded) }.
    * opts: { venting (default true), ventilation (default true), cooling (default false: mechanical
-   * cooling to b.setpoint), heating (default true), control ("operative", the default, V14 | "air", ASHRAE 140
+   * cooling to b.setpoint), bypass (default false: the heat recovery bypassed in an hour when the room is above
+   * b.setpoint and the outdoor air below it, O5-V9; the year then carries `bypassed`, kWh, and each month
+   * `bypass`), heating (default true), control ("operative", the default, V14 | "air", ASHRAE 140
    * §12.2.1.13), heatingConvective (0 to 1, default 0.5: f_H_c), partitionArea (m2 of interior partition
    * surface, both faces; default none) }.
    */
@@ -455,7 +460,13 @@
         { ...built, hours: built.hours.map((h) => ({ ...h, phi_int: 0, phi_sol_extra: 0, phi_sol_out: 0 })) },
         opts
       ),
-      envelope: runYear({ ...built, hours: built.hours.map((h) => ({ ...h, H_ve: built.H_veNoVentilation })) }, opts)
+      envelope: runYear(
+        {
+          ...built,
+          hours: built.hours.map((h) => ({ ...h, H_ve: built.H_veNoVentilation, H_ve_bypass: built.H_veNoVentilation }))
+        },
+        opts
+      )
     };
   }
 
@@ -465,16 +476,26 @@
     const cooling = opts.cooling === true;
     const heating = opts.heating !== false;
     const { model, hours, filmsYield } = built;
-    const months = DAYS.map(() => ({ heat: 0, vent: 0, cool: 0, gainsInternal: 0, gainsSolar: 0, solarOut: 0 }));
+    const bypass = opts.bypass === true;
+    const months = DAYS.map(() => ({
+      heat: 0,
+      vent: 0,
+      cool: 0,
+      ...(bypass ? { bypass: 0 } : {}),
+      gainsInternal: 0,
+      gainsSolar: 0,
+      solarOut: 0
+    }));
     let hoursAboveLimit = 0;
     const control = opts.control || "operative";
-    root.TEUI.HourlyISO52016.runIdeal(model, hours, { venting, cooling, heating, control }, (i, r) => {
+    root.TEUI.HourlyISO52016.runIdeal(model, hours, { venting, cooling, heating, control, bypass }, (i, r) => {
       if (i < WARM) return;
       const h = hours[i];
       const mo = months[h.month - 1];
       mo.heat += r.heat / 1000;
       mo.vent += r.vent / 1000;
       mo.cool += r.cool / 1000;
+      if (bypass) mo.bypass += r.bypass / 1000;
       mo.gainsInternal += h.phi_int / 1000;
       mo.gainsSolar += h.phi_sol_extra / 1000; // what reaches the room
       mo.solarOut += h.phi_sol_out / 1000;
@@ -485,6 +506,7 @@
       ted: sum("heat"),
       vented: sum("vent"),
       cooling: sum("cool"),
+      ...(bypass ? { bypassed: sum("bypass") } : {}),
       months,
       hoursAboveLimit,
       nodes: model.n,

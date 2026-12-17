@@ -277,7 +277,13 @@
    * opts.heating === false skips step 1 (ASHRAE 140's cooling run, HEAT = OFF, §12.2.1.14).
    * opts.control "air" holds the AIR temperature at each set point instead of the operative (ASHRAE 140
    * §12.2.1.13: "The thermostat senses only the air temperature"); the default is the operative (V14).
-   * Returns per hour through onHour(i, { theta, air, mrt, op, heat, vent, cool }) (W, all >= 0).
+   * opts.bypass (O5-V9, Andy 2026-12-17): the heat recovery is bypassed in an hour when the room is above the
+   * cooling set point and the outdoor air is below it, the monthly balance's rule (CoolingISO52016: recovery on the
+   * hot hours only). The hour carries H_ve_bypass, its ventilation conductance with no recovery (HourlyBalance.build);
+   * the extra conductance, H_ve_bypass - H_ve, takes heat from the air node, at most what the whole of it would at
+   * the temperature the air then has, and no more than brings the room to the set point (a unit that modulates). At
+   * the cap the hour's temperatures are those of the same hour solved on H_ve_bypass. Before venting and cooling.
+   * Returns per hour through onHour(i, { theta, air, mrt, op, heat, vent, cool, bypass }) (W, all >= 0).
    */
   function runIdeal(m, hours, opts = {}, onHour) {
     const z = m.zone;
@@ -315,12 +321,24 @@
       let heat = 0;
       let vent = 0;
       let cool = 0;
+      let bypass = 0;
       const s0 = sensed(theta, t0);
       if (opts.heating !== false && s0 < h.theta_H_set) {
         heat = (h.theta_H_set - s0) / f.sH;
         for (let j = 0; j < m.n; j++) theta[j] += heat * f.xH[j];
       } else {
         let op = s0;
+        if (opts.bypass && op > h.theta_C_set + 1e-9 && h.theta_e < h.theta_C_set) {
+          const dH = h.H_ve_bypass - h.H_ve;
+          if (!(dH >= 0)) throw new Error("HourlyISO52016: bypass needs each hour's H_ve_bypass, at least its H_ve");
+          // the whole extra flow's heat, at the air temperature it leaves behind: q = dH (air - q xV[0] - theta_e)
+          const most = (dH * (theta[0] - h.theta_e)) / (1 + dH * f.xV[0]);
+          if (most > 0) {
+            bypass = Math.min(most, (op - h.theta_C_set) / f.sV);
+            for (let j = 0; j < m.n; j++) theta[j] -= bypass * f.xV[j];
+            op = sensed(theta, temps(m, theta));
+          }
+        }
         if (opts.venting && op > h.theta_V && h.theta_e < h.theta_V) {
           vent = (op - h.theta_V) / f.sV;
           for (let j = 0; j < m.n; j++) theta[j] -= vent * f.xV[j];
@@ -332,7 +350,7 @@
         }
       }
       old = theta;
-      if (onHour) onHour(i, { theta, ...temps(m, theta), heat, vent, cool });
+      if (onHour) onHour(i, { theta, ...temps(m, theta), heat, vent, cool, bypass });
     });
   }
 
