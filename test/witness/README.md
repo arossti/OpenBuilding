@@ -41,6 +41,7 @@ Run from this repo's root; `<out>` is any folder for screenshots:
     node test/witness/partitions.cjs               # S05 E.3.8 Partitions + Demising (d_42b): hourly only, per model, its surface, refusal, the CSV
     node test/witness/static-overhang.cjs          # a window's overhang under Static: the cooling days' shade from its geometry, Annex A kept for F280, refusals, the CSV
     node test/witness/version.cjs                  # node only: OBJECTIVE's version is one number on every page (js/shared/version.mjs), no old name left
+    node test/witness/sankey-links.cjs [--record]  # S16's Sankeys (~10 min): every node and link, heating / cooling / emissions, 14 cases x 3 engines x both models, against sankey-links/baseline.json
 
 The printed report (2026-11-29): `print/` prints the page, every section expanded and every diagram activated,
 through Chrome and through the system WebKit (Safari's engine and print path, by `wkprint.swift`: Playwright's

@@ -304,6 +304,13 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   Export; one the list cannot place is read from its rectangle on the whole mm and named) and `reference-data.mjs` (S23 Glossary), and `ashrae140-notes.mjs` (S22 ASHRAE 140: notes, and links that open a field in its own section, Andy 2026-12-11).
 - `js/objective-builders.mjs` — the Builders inside OBJECTIVE: S11's row IDs open the Assembly Builder in a popup;
   Apply Selected writes the row's RSI (roadmap §10).
+- `src/core/SankeyLinks.js` — S16's Sankeys as one table (Andy 2026-12-17, docs/workplans/O5-SANKEY-ENGINES.md):
+  each diagram's nodes and links (heating, cooling, the emissions links), every link keyed by the GRAPH ID its
+  value is read from, the rows after the first of each kind as one rule each (`Openings.js`). `Section16.js` and
+  `Section16C.js` draw what `SankeyLinks.onScreen` returns for the model on screen; the Sankey holds no arithmetic,
+  so a diagram that does not balance is the rows' to fix, never the drawing's. `build` makes every node and link
+  new on each call (d3-sankey turns a drawn link's indices into node objects). ABCD's port reads the same table.
+  `node test/witness/sankey-links.cjs` holds every node and link to its record; a link moved on purpose re-records it.
 - `src/core/F280Summary.js` + `js/f280-summary.mjs` — the F280 calculation summary sheet (CSA F280-12 Annex D,
   Table E.1): S21's button builds it for the model on screen and `f280-summary.html` draws it; the browser prints it.
 - S01 Key Values is the masthead's dashboard, always on screen and not a section card: V3's own `#keyValues`,
