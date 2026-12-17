@@ -1230,6 +1230,7 @@ window.TEUI.SectionModules.sect10 = (function () {
         // G.3.1 Venting (O4-VENTING V7, Andy 2026-12-11: "in S10 beside d_80, greyed unless the hourly method is
         // chosen, Target and Reference independent"): the occupant who opens the windows above S03's cooling set
         // point (h_24). Off is ASHRAE 140's test building. Greyed by updateVentingUI, the engine's own test.
+        // It acts on the heating year, and on the cooling year of a model with no cooling system (O5-V9 ruling 1).
         k: {
           fieldId: "d_80b",
           type: "dropdown",

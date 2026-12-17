@@ -1,8 +1,8 @@
 // The Engine menu, between Edit and View (Andy 2026-12-15, docs/workplans/O4-CROSSROADS.md): which methods the
 // model on screen runs, so they are never mixed. Static (O3's: S10's NRC or PH Method on the degree days, F280
-// Mode allowed), Monthly (ISO 52016-1's monthly heating) or Hourly (ISO 52016-1's hourly heating). Named for what
-// each does, never for a standard (Andy 2026-12-14). One per model, as every input (Andy 2026-12-15: "yes per
-// model"): the menu acts on the model on screen and says which.
+// Mode allowed), Monthly (ISO 52016-1's monthly balances) or Hourly (ISO 52016-1's hourly heating and, since O5-V9,
+// hourly cooling). Named for what each does, never for a standard (Andy 2026-12-14). One per model, as every input
+// (Andy 2026-12-15: "yes per model"): the menu acts on the model on screen and says which.
 //
 // Choosing sets the model's switches with it, F280 Mode (S21) and S10's method (d_80), then its engine, each
 // through the StateManager as a section's dropdown does (the engine recomputes and restamps; S10 and S21 then

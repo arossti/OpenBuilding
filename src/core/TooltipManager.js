@@ -136,7 +136,7 @@
       cell: "M19",
       title: "Cooling Days are Increasing",
       message:
-        "120 is Typical in Canada, but with warming climate, this can add 20-40 days. This will affect both cooling setpoints and occupant schedules. _x000a__x000a_Read by the Static engine (its heating and cooling seasons) and the Hourly engine (S10's summer shading %). Greyed when both models run the Monthly engine, whose balances go month by month",
+        "120 is Typical in Canada, but with warming climate, this can add 20-40 days. This will affect both cooling setpoints and occupant schedules. _x000a__x000a_Read by the Static engine (its heating and cooling seasons) and the Hourly engine's heating year (the days it takes S10's summer shading % on; its cooling year takes the summer % every day, as the monthly cooling balance does). Greyed when both models run the Monthly engine, whose balances go month by month",
     },
     h_20: {
       cell: "H20",
@@ -318,7 +318,7 @@
       cell: "L23",
       title: "Thermostat Senses",
       message:
-        "What the thermostat holds at the heating set point, and what venting holds at the venting limit (S03 h_24), read by S10's ISO 52016-1 Hourly method only. Operative (the default; ASHRAE 55's operative temperature at still air): the mean of the room air and its surfaces' mean radiant temperature (MRT), what a person feels; a cold window or wall asks for warmer air, a sunlit one for cooler. Air: the air alone, as ASHRAE 140's Class II cases specify. On the case studies operative sits nearer the utility bills.",
+        "What the thermostat holds at the heating set point and at the Cooling Setpoint (S03 h_24), which is also the limit venting holds, read by S10's ISO 52016-1 Hourly method only. Operative (the default; ASHRAE 55's operative temperature at still air): the mean of the room air and its surfaces' mean radiant temperature (MRT), what a person feels; a cold window or wall asks for warmer air, a sunlit one for cooler. Air: the air alone, as ASHRAE 140's Class II cases specify. On the case studies operative sits nearer the utility bills.",
     },
     m_23: {
       cell: "M23",
@@ -712,13 +712,13 @@
       cell: "D80",
       title: "A Note on Methods:",
       message:
-        "ISO 52016-1: TED is the monthly ISO 52016-1 heating need on the location's climate station; the gains' utilisation follows each month's gain-to-loss ratio and the building's mass (S05 typology)_x000a_ISO 52016-1 Hourly: TED is the hourly heating need, the station's year hour by hour, the building's mass storing the sun or the house floating warm, vented when the outdoor air is cooler than the Cooling Setpoint (S03) and Venting (beside it) is On; cooling stays the monthly method_x000a_NRC: 0% = Intermittent Occupancies_x000a_NRC: 40% = Light-Wood Framed Buildings_x000a_NRC: 50% = Light-Wood Buildings + Transfer Strategies_x000a_NRC: 60% = Massive Buildings + Transfer Strategies_x000a_PH Method: Approximation of PHPP",
+        "ISO 52016-1: TED is the monthly ISO 52016-1 heating need on the location's climate station; the gains' utilisation follows each month's gain-to-loss ratio and the building's mass (S05 typology)_x000a_ISO 52016-1 Hourly: TED is the hourly heating need, the station's year hour by hour, the building's mass storing the sun or the house floating warm, vented when the outdoor air is cooler than the Cooling Setpoint (S03) and Venting (beside it) is On; the cooling need is hour by hour too, its own year, run with the windows closed where S13 has a cooling system_x000a_NRC: 0% = Intermittent Occupancies_x000a_NRC: 40% = Light-Wood Framed Buildings_x000a_NRC: 50% = Light-Wood Buildings + Transfer Strategies_x000a_NRC: 60% = Massive Buildings + Transfer Strategies_x000a_PH Method: Approximation of PHPP",
     },
     d_80b: {
       cell: "K80",
       title: "Venting",
       message:
-        "The occupant who opens the windows, read by the ISO 52016-1 Hourly method only. On (the default): above the Cooling Setpoint (S03 h_24), when the outdoor air is cooler, the windows open and the surplus heat is lost, not stored, as in real buildings; the utility bills test it. Off: no window opens, as ASHRAE 140's test building, whose heating runs have no window opening; the sun's surplus stays in the house and its mass.",
+        "The occupant who opens the windows, read by the ISO 52016-1 Hourly method only. On (the default): above the Cooling Setpoint (S03 h_24), when the outdoor air is cooler, the windows open and the surplus heat is lost, not stored, as in real buildings; the utility bills test it. Off: no window opens, as ASHRAE 140's test building, whose heating runs have no window opening; the sun's surplus stays in the house and its mass._x000a__x000a_It acts on the heating year, and on the cooling year of a model with no cooling system (S13 M.3.0, No Cooling). A model with a cooling system runs its cooling year with the windows closed, whatever is chosen here.",
     },
     g_80: {
       cell: "G80",
@@ -860,7 +860,7 @@
       cell: "D116",
       title: "Select Cooling System",
       message:
-        "Heatpump Heats & Cools: the M.1.0 heat pump also cools, at M.1.3 COPcool derived from its HSPF (offered only when M.1.0 is Heatpump)._x000a_Separate Cooling: a cooling unit of its own, at M.3.3 COPcool - beside any heating system, including a heat pump that only heats. M.3.3 starts at the Reference Standard's minimum; enter the unit's nameplate COPcool._x000a_No Cooling: no cooling provided - the cooling load stands, unmet.",
+        "Heatpump Heats & Cools: the M.1.0 heat pump also cools, at M.1.3 COPcool derived from its HSPF (offered only when M.1.0 is Heatpump)._x000a_Separate Cooling: a cooling unit of its own, at M.3.3 COPcool - beside any heating system, including a heat pump that only heats. M.3.3 starts at the Reference Standard's minimum; enter the unit's nameplate COPcool._x000a_No Cooling: no cooling provided - the cooling load stands, unmet._x000a__x000a_Under the Hourly engine a model with a cooling system runs its cooling year with the windows closed; No Cooling vents as S10's Venting (G.3.1) says, and the load that remains stands.",
     },
     d_118: {
       cell: "D118",
@@ -919,7 +919,7 @@
       cell: "L119",
       title: "Summer Boost",
       message:
-        'Multiplies the mechanical ventilation rate in the cooling season, on the hours when outdoor air is cooler and drier than indoors, as an automated economiser would. This is free cooling: it reduces the cooling need and never adds load. It has no effect on heating. "None" means no free cooling beyond ordinary ventilation. Passive and stack venting, whether controlled by users or Building Automation Systems (BAS) such as clerestory-window exhaust, is not modelled here.',
+        'Multiplies the mechanical ventilation rate in the cooling season, on the hours when outdoor air is cooler and drier than indoors, as an automated economiser would. This is free cooling: it reduces the cooling need and never adds load. It has no effect on heating. "None" means no free cooling beyond ordinary ventilation. Passive and stack venting, whether controlled by users or Building Automation Systems (BAS) such as clerestory-window exhaust, is not modelled here._x000a__x000a_Under the Hourly engine it acts hour by hour: where the room is above the Cooling Setpoint (S03 h_24) and the outdoor air is cooler and drier than inside, the heat recovery is bypassed first, then the extra flow of the boost runs, and the cooling takes what remains.',
     },
     k_120: {
       cell: "K120",
