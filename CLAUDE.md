@@ -18,7 +18,7 @@ handoff. New workplans start from `docs/workplans/WORKPLAN-TEMPLATE.md`.
 
 - **The tool is OBJECTIVE 5 (O5, V5) from 2026-12-17** (Andy; `docs/workplans/O5-VERSION.md`). O4 and V4 are the
   development cycle's names: anything written before that date keeps them and means the same tool. The number is
-  `js/shared/version.mjs` (5.000, three decimals so a minor build carries 5.001); the pages' static text states it
+  `js/shared/version.mjs` (5.001 from 2026-12-17, the build after #322 and #323; three decimals so a minor build carries on); the pages' static text states it
   too, and `node test/witness/version.cjs` holds them together. New text, branches and workplans say O5.
 - **A push to `main` redeploys Pages.** Work on a branch; merge only on Andy's word in the session.
 - Serve locally: `npm run stage:data` once (copies runtime data into the gitignored `data/`), then
