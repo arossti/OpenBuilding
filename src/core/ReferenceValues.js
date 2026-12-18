@@ -318,7 +318,7 @@ TEUI.ReferenceValues = {
     d_58: "150", // Max. CO2 per Health Canada ppm
     d_59: "45", // Ideal RH% averaged annually
     g_67: "Regular", // Default Eppt Efficienct Spec.
-    d_65: "7.0", // Reference Plug Load (W/m²)
+    d_65: "5.0", // Reference Plug Load (W/m²): NECB 2020 Table A-8.4.3.2.(2)-B, "Dwelling units – general", peak receptacle load on Schedule G (major appliances included, per NECB)
     d_66: "2.0", // Reference Lighting Load (W/m²) - OBC baseline
     f_73: "0.50", // SHGC of Glazing Max.
     f_74: "0.50", // SHGC of Glazing Max.
@@ -338,10 +338,10 @@ TEUI.ReferenceValues = {
     g_93: "1.730", // Min. Permissible U-Value
     f_94: "3.52", // Min. Permissible RSI
     f_95: "1.32", // Min. Permissible RSI Slab
-    d_97: "50", // Default Thermal Bridge Penatly (Not Defined in Codes)
+    d_97: "0", // No penalty on NECB's Reference (Andy 2026-12-18): NECB 2020 3.1.1.7 counts the bridging inside the overall U its Tables state
     j_115: "0.90", // Min. AFUE if Gas or Oil
     j_116: "3.3", // Min. COPc if Dedicated Cooling
-    f_113: "6.4", // Min. HSPF if Heatpump
+    f_113: "7.4", // Min. HSPF if Heatpump: NECB 2020 Table 5.2.12.1.-A, split and single-package (6.4 is its space-constrained row)
     d_118: "65", // Min. Permissible ERV/HRV SRE Efficiency%
     l_118: "3.50", // Min. Volumetric Ventilation Rate if by Volume Method
     d_119: "8.33", // Min. Permissible Vent. Rate Per Person in l/sec

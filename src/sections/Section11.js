@@ -1252,7 +1252,7 @@ window.TEUI.SectionModules.sect11 = (function () {
           semanticPath: "envelope.thermalBridge.penaltyFactor",
           type: "percentage", // Changed from editable to percentage
           value: "20", // Default value 20%
-          min: 5, // **** CHANGED: Set min to 5 ****
+          min: 0, // 0 since 2026-12-18: NECB's Reference carries no penalty (ReferenceValues.js, NECB 2020 3.1.1.7); it was 5
           max: 100, // Max 100%
           step: 5, // Step 5%
           label: "Thermal Bridge Penalty: Factor %",
