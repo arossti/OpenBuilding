@@ -1,6 +1,6 @@
 // S17 Dependency Graph in fullscreen (docs/workplans/O5-LIGHT-MODE.md T4), dark and light. A browser without a
 // window refuses fullscreen, so this opens the machine's Chrome ON SCREEN and brings it to the front: leave the
-// machine alone while it runs (about 3 minutes; Hierarchical alone takes some 36 s a time over 1,839 nodes).
+// machine alone while it runs (about a minute and a half).
 //   node test/witness/s17-fullscreen.cjs [out dir for pictures] [dark|light|dark,light]
 // The button enters fullscreen and the frame and its viewBox take the screen; the controls (five buttons, no
 // Refresh), the info panel and the legend float over the graph; the exit icon is an icon's size; Force Layout,
@@ -80,6 +80,18 @@ const check = (ok, what) => {
             return [Math.round(r.width), Math.round(r.height)];
           })(),
           zoom: w.querySelector("g.graph-content").getAttribute("transform"),
+          // Hierarchical's columns: how many are named, where the highest name starts, where the floating panels end
+          columns: (() => {
+            const names = [...w.querySelectorAll("text.dg-column")].map((n) => n.getBoundingClientRect());
+            const panels = [
+              ...w.querySelectorAll(".dependency-graph-floating-controls, .dependency-graph-floating-info")
+            ].map((e) => e.getBoundingClientRect());
+            return {
+              count: names.length,
+              top: Math.round(Math.min(...names.map((r) => r.top))),
+              panels: Math.round(Math.max(0, ...panels.map((r) => r.bottom)))
+            };
+          })(),
           nodes: nodes.join("|"),
           infoText: (w.querySelector(".dependency-graph-floating-info")?.innerText || "").slice(0, 200)
         };
@@ -148,17 +160,21 @@ const check = (ok, what) => {
       if (OUT) await p.screenshot({ path: `${OUT}/s17-full-${theme}-3-node.png` });
     } else check(false, `${theme}: no node in the clear to click`);
 
-    await p.click(`${fc} button:nth-child(2)`, { timeout: 120000 }); // Hierarchical (about 36 s on main too)
+    await p.click(`${fc} button:nth-child(2)`); // Hierarchical (its own witness: s17-hierarchical.cjs)
     await p.waitForTimeout(3000);
-    const dagre = await state();
-    check(dagre.nodes !== force.nodes, `${theme}: floating Hierarchical moves the nodes`);
+    const hier = await state();
+    check(hier.nodes !== force.nodes, `${theme}: floating Hierarchical moves the nodes`);
+    check(
+      hier.columns.count === 16 && hier.columns.top >= hier.columns.panels,
+      `${theme}: its ${hier.columns.count} columns' names start under the floating panels (${hier.columns.top} px, panels to ${hier.columns.panels} px)`
+    );
 
     // zoom by the wheel, then Re-Centre
     await p.mouse.move(full.box[0] / 2, full.box[1] / 2);
     await p.mouse.wheel(0, -600);
     await p.waitForTimeout(800);
     const zoomed = await state();
-    check(zoomed.zoom !== dagre.zoom, `${theme}: the wheel zooms in fullscreen`);
+    check(zoomed.zoom !== hier.zoom, `${theme}: the wheel zooms in fullscreen`);
     await p.click(`${fc} button:nth-child(3)`); // Re-Centre
     await p.waitForTimeout(1500);
     const centred = await state();

@@ -164,7 +164,9 @@
                   2026-12-01). The drift detector (§0) notes it and will say so once code calls it. dagre-d3, jsPDF and
                   html2canvas, which V3 also loads, were removed from <code>objectivepro.html</code> on 2026-12-01:
                   nothing called them (jsPDF only in <code>src/core/init.js</code>, which OBJECTIVE does not load). PDF
-                  writers are not to come back; print is the browser's own (<code>obstyles.css</code> §8d).
+                  writers are not to come back; print is the browser's own (<code>obstyles.css</code> §8d). dagre left
+                  on 2026-12-18: S17's Hierarchical lays itself out (<code>src/core/Dependency.js</code>
+                  <code>layers</code>), where dagre held the page for half a minute.
                 </td>
               </tr>
               <tr>
@@ -318,16 +320,6 @@
           usedBy: ["OBJECTIVE"],
           globals: "d3.sankey",
           calledAs: /\bd3\.sankey/
-        },
-        {
-          name: "dagre",
-          version: "0.8.5",
-          url: "https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js",
-          kind: "script",
-          purpose: "Graph layout for the Dependency graph (Dependency.js); idle until the user clicks Activate.",
-          usedBy: ["OBJECTIVE"],
-          globals: "window.dagre",
-          calledAs: /\bdagre\./
         },
         {
           name: "SheetJS (xlsx)",

@@ -24,7 +24,9 @@
   (Section01's mode words, Section08's ✓), the stylesheet overrides it through a `--th-*` variable whose dark
   value is V3's own. `theme.cjs` step 9 holds the ones found.
 - **Dev loop notes**: a CSS change is now guarded in both themes (§6, T5). Fullscreen cannot be tested without a
-  window: `s17-fullscreen.cjs` opens Chrome on screen and needs the machine left alone for about three minutes.
+  window: `s17-fullscreen.cjs` opens Chrome on screen and needs the machine left alone for about a minute and a half.
+- **2026-12-18, branch `O5-s17-hierarchical` (its own PR)**: S17's Hierarchical lays itself out (§7, the first
+  answered question; T7). Dagre is no longer loaded. `s17-hierarchical.cjs` is its witness.
 
 ### What O5-LIGHT-MODE is
 
@@ -87,6 +89,13 @@ at 18 px and over), measured by `css-guard.cjs legibility`. S17's colours on whi
   a `ResizeObserver` re-centres the forces and re-fits the graph (`resized`). Fullscreen is the frame alone; its
   controls and info panel are copies floating over the graph, cleared by `leftFullscreen` however it is left.
   A label is `12px / min(zoom, 1)`: 12 px on screen while the graph is zoomed out, growing with it past 1.
+- **S17's Hierarchical** (2026-12-18, `Dependency.js` `layers`, pure): down the drawing a node's band is its
+  depth, the longest chain of dependencies under it, so the fields nothing feeds are the top band and every link
+  runs down (one link closes a loop, `j_50 > h_49`, and runs up); across it each section keeps a column, named
+  over it on a slant. A band's nodes of one section fill their column line by line in the sheet's order. The
+  columns' widths are chosen for the frame's shape, so a frame that changes size (the window, fullscreen) is laid
+  out anew; the fit keeps the names clear of the frame's edges and of fullscreen's floating panels (`fitInset`).
+  The forces stay stopped while it shows: a dragged node moves alone.
 
 ## 6. Phase breakdown
 
@@ -97,6 +106,7 @@ at 18 px and over), measured by `css-guard.cjs legibility`. S17's colours on whi
 | T3   | S17 in dark: its own style block (O5 never loaded V3's: legend swatches, fullscreen panels, frame), inks as variables.                                        | Done.                                                                                                                                                                            |
 | T4   | S17 by the window: frame height, viewBox, re-fit; fullscreen; labels.                                                                                         | Done. `theme.cjs` (resize, labels), `s17-fullscreen.cjs`.                                                                                                                        |
 | T5   | The guards: `css-guard.cjs snap --theme light`, `chrome-print.cjs … light`, the two witnesses.                                                                | Done.                                                                                                                                                                            |
+| T7   | S17's Hierarchical: the page's own layout, by section; Dagre leaves.                                                                                          | Done, 2026-12-18, its own PR. `s17-hierarchical.cjs`.                                                                                                                            |
 | T6   | The Builders in light.                                                                                                                                        | ABCD.EARTH's (§10). Not started.                                                                                                                                                 |
 
 **Guarding a CSS change from here on**: snap `main` and the branch in each theme and diff like with like.
@@ -111,12 +121,21 @@ at 18 px and over), measured by `css-guard.cjs legibility`. S17's colours on whi
 
 ### Still open
 
-- ❓ S17's Hierarchical layout holds the page for about 36 s (1,839 nodes; V3 has 599) and then draws the graph as
-  one row too wide to read. It does so on `main` as well; nothing here changed it. Recommendation: yes to a
-  separate small PR that either lays the hierarchy out by section or removes the button.
 - ❓ S17's labels show for the node under the pointer and for a chosen node and its neighbours, as V3's do.
   Recommendation: yes to also showing every label once the graph is zoomed in far enough for them to clear each
-  other, in the same later PR.
+  other, in a later PR.
+
+### Answered (Andy, 2026-12-18)
+
+- **S17's Hierarchical**: _"Safari crashed on the desktop when I entered Dependency Graph fullscreen and pressed
+  hierarchical, please note as a bug to fix"_, then _"Can you try to fix the S17 Safari Crash?"_. The layout was
+  Dagre's: over O5's 1,839 nodes and 3,078 links (V3 has 599 nodes) it held the page for 27 s in Safari, 34 s in
+  Chrome and 39 s in WebKit, then returned a drawing 106,601 px wide and 2,087 tall, shown unfitted. On the
+  laptop Safari sat through it, in a window and in fullscreen; the desktop's crash was not reproduced there. The
+  hierarchy is now laid out by the page, by section (§0, "S17's Hierarchical"), in 26 to 61 ms, and fitted. Smoked in
+  the laptop's Safari 27.2 with real clicks: Hierarchical in the window, into fullscreen, Hierarchical there, out
+  by Escape. Andy on seeing it: _"your new hierarchical display is vastly superior to what we had, BRAVO!"_
+  Still his to confirm: the same on the desktop, where it crashed.
 
 ### Answered (Andy, 2026-12-17)
 
@@ -142,3 +161,4 @@ at 18 px and over), measured by `css-guard.cjs legibility`. S17's colours on whi
 | 2026-12-17 | `21cdbfe` | T1 to T4, the guard's `--theme`.                                                                                                                                                                                                                                                                     |
 | 2026-12-17 | session 2 | Fullscreen's three faults, labels readable at the fitted zoom, the two witnesses, this workplan.                                                                                                                                                                                                     |
 | 2026-12-17 | review    | The code review of #325, seven findings, all light's: inks a script or V3 writes itself (Take Off's scale label, scale dialog heading, panel rows and schedule chip; S01's mode words and percentages; the sections' ✓ and ✗) take a theme variable; a page from Back / Forward reads the key again. |
+| 2026-12-18 | T7        | S17's Hierarchical laid out by the page, by section (`layers`); Dagre no longer loaded; a drag in it moves one node; fullscreen's buttons show the active layout; `s17-hierarchical.cjs`.                                                                                                            |
