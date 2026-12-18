@@ -247,8 +247,9 @@
         // DUAL-WRITE: Write to MultiModelState (synchronous)
         if (isRef) {
           // ref_* fields need writes to BOTH models:
-          // 1. Target model under reference.* path (compliance comparison input)
-          if (refPrefixedPath) {
+          // 1. Target model under reference.* path (compliance comparison input) - unless the cross-model sync
+          //    copies something other than this cell there (ComputationIntegration.syncOwnsReferenceInput)
+          if (refPrefixedPath && !options.syncOwnsReferenceInput?.(refPrefixedPath, fieldId)) {
             const targetModelId = getTargetModelId();
             if (targetModelId) {
               state.setValueForModel(targetModelId, refPrefixedPath, value);

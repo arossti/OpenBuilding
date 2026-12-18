@@ -465,7 +465,7 @@
     }
 
     try {
-      adapter = LegacyAdapter.create({ state, engine, graph });
+      adapter = LegacyAdapter.create({ state, engine, graph, syncOwnsReferenceInput });
       adapter.install();
       log("LegacyAdapter installed - intercepting StateManager");
       return true;
@@ -957,27 +957,42 @@
       return { synced: 0, recomputed: [] };
     }
 
-    // Step 1: Copy Reference outputs to Target's reference.* inputs
+    // The crossing (2026-12-18, docs/workplans/O5-RECORDER.md §3.4, §3.5): each mapped Reference output is written
+    // to the reference.* input of BOTH models, the Reference's first, and each model's readers recompute. Before,
+    // only the Target's input was written here: the Reference's own took its cell from the StateManager at the
+    // next populateReferenceModel(), so its compliance and key-value rows were one recalculation behind, and
+    // where the cell is not the mapped output (S11's type RSI) the two models were held to different values.
     const refMapping = getMergedRefOutputMapping();
-    const changedInputs = {};
-    let syncedCount = 0;
+    const pairs = Object.entries(refMapping)
+      .map(([refPath, inputPath]) => [refPath, inputPath, state.getValueForModel(refModelId, refPath)])
+      .filter(([, , refValue]) => refValue !== undefined && refValue !== null);
+    const changedFor = (modelId) => {
+      const changed = {};
+      for (const [, inputPath, refValue] of pairs) {
+        if (state.getValueForModel(modelId, inputPath) !== refValue) changed[inputPath] = refValue;
+      }
+      return changed;
+    };
 
-    for (const [refPath, targetInputPath] of Object.entries(refMapping)) {
-      const refValue = state.getValueForModel(refModelId, refPath);
-      const currentValue = state.getValueForModel(targetId, targetInputPath);
-
-      // Only update if value changed
-      if (refValue !== undefined && refValue !== null && refValue !== currentValue) {
-        changedInputs[targetInputPath] = refValue;
-        syncedCount++;
+    let duration = 0;
+    const refChanged = changedFor(refModelId);
+    if (Object.keys(refChanged).length > 0) {
+      duration += engine.onBatchChange(refChanged, refModelId)?.duration || 0;
+      // One crossing settles only while no mapped output reads a reference.* input. Said, never iterated quietly.
+      for (const [refPath, , refValue] of pairs) {
+        if (state.getValueForModel(refModelId, refPath) !== refValue) {
+          error(`Cross-model sync: the Reference's ${refPath} moved when its own reference.* inputs were written; one crossing no longer settles it`);
+        }
       }
     }
 
+    const changedInputs = changedFor(targetId);
+    const syncedCount = Object.keys(changedInputs).length;
     if (syncedCount === 0) {
-      return { synced: 0, recomputed: [] };
+      return { synced: 0, recomputed: [], duration };
     }
 
-    // Step 2: Use batch change to update and recompute affected nodes
+    // Use batch change to update and recompute affected nodes
     const result = engine.onBatchChange(changedInputs, targetId);
 
     log(`Cross-model sync: ${syncedCount} values synced, ${result.computedNodes.length} nodes recomputed`);
@@ -985,8 +1000,26 @@
     return {
       synced: syncedCount,
       recomputed: result.computedNodes,
-      duration: result.duration
+      duration: duration + (result.duration || 0)
     };
+  }
+
+  /**
+   * Whether the cross-model sync owns a reference.* input that a ref_ cell also names: true when the sync copies
+   * something OTHER than that cell there (S11's type RSI: the cell is one row's RSI, ref_f_86; the mapped output is
+   * the type's yardstick). The LegacyAdapter then leaves the input to the sync; mirroring the cell into it after
+   * the sync had run left the Target's input holding a value its readers had not used.
+   */
+  function syncOwnsReferenceInput(inputPath, legacyFieldId) {
+    if (!graph) return false;
+    for (const [refPath, mappedInput] of Object.entries(getMergedRefOutputMapping())) {
+      if (mappedInput !== inputPath) continue;
+      const source = graph.getNode(refPath) || graph.getInput(refPath);
+      const sourceCell = source?.legacyId;
+      const own = sourceCell ? (sourceCell.startsWith("ref_") ? sourceCell : "ref_" + sourceCell) : null;
+      return own !== legacyFieldId;
+    }
+    return false;
   }
 
   /**

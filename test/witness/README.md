@@ -46,6 +46,8 @@ Run from this repo's root; `<out>` is any folder for screenshots:
     node test/witness/theme.cjs                    # light and dark: every page opens dark, View > Light Mode, a reload and every other page stay light, another tab and a page from Back / Forward follow, print is the same from either, light's inks read where a script writes the colour; S17's viewBox follows the window, its labels read
     node test/witness/s17-hierarchical.cjs [out]   # S17's Hierarchical, WebKit and Chrome: no Dagre, laid out within a second, no overlaps, every link down but a loop's, a named column per section inside the frame, a drag moves one node, Force Layout and Refresh
     node test/witness/s17-fullscreen.cjs [out]     # S17 in fullscreen, both themes (~1.5 min): opens Chrome ON SCREEN (a browser without a window refuses fullscreen), so leave the machine alone while it runs
+    node test/witness/o5-answers.cjs [--record]    # node only, no server (~25 s): every graph id's value, both models, 18 cases x 3 engines, against o5-answers/; a value moved on purpose is re-recorded in the same PR
+    node test/witness/o5-answers.cjs --page [--browser chrome] [--list]  # that record against the served page (~10 min): equal but for the last digits of what passes through Math.log / exp / pow / sin
 
 The look of every page is `css-guard.cjs`'s (its header says how): a CSS change is snapped and diffed against
 `main` in dark, and snapped with `--theme light` and read by `legibility` in light (docs/workplans/O5-LIGHT-MODE.md).
@@ -67,6 +69,15 @@ landscape`, then `node print/analyse.cjs out.pdf -v` lists the sections on paper
 
 What each must show:
 
+- `o5-answers.cjs`: `ALL AS RECORDED`, 54 lines above it (18 cases x 3 engines), each `2613 ids … as recorded`.
+  It runs O5's graph in Node with no page (docs/workplans/O5-RECORDER.md) and compares every graph id's value,
+  Target and Reference, with `o5-answers/<case>.<engine>.json`: the answers ABCD.EARTH's Rust port is checked
+  against. `N MOVED` lists what a change to `src/` moved: a fault, or an intended change, which is re-recorded in
+  the same PR (commit the change first: `--record` writes the commit it ran at and refuses a tree that differs
+  from it). `--page` must read `THE PAGE AGREES`: the record equals the served page's graph on every run, but for
+  the ids it counts as "the last digits" (Node, Chrome and Safari round `Math.log`, `exp`, `pow` and the
+  trigonometric functions differently; `--list` names them). `--moved` lists what each further recalculation
+  moved before the run settled; `--only <regex>` limits the runs.
 - `parity.cjs`: `2146 / 2146` on each of V3's 16 Load Sample cases (a case born in O4, `O4_ONLY` in the script, has no V3 answer and is not read: the Montréal MURB), then `ALL MATCH` (about a minute). It compares
   every `[data-field-id]` on this page with V3's answers, frozen in `v3-answers/` (one file per case;
   `source.json` says where and when they were read: andy-rnd `main` `645784e`, 2026-12-05). `+18 only here` are

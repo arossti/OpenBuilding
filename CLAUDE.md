@@ -35,6 +35,9 @@ handoff. New workplans start from `docs/workplans/WORKPLAN-TEMPLATE.md`.
   self sufficient"_). A change that moves a calculated value is Andy's to rule first. After any change to `src/`,
   `node test/witness/parity.cjs` must read `ALL MATCH` against V3's frozen answers (`test/witness/v3-answers/`);
   an intended difference changes the fixture in the same PR, saying why. Playwright is this repo's (`npm install`).
+  `node test/witness/o5-answers.cjs` (Node only, 24 s) must read `ALL AS RECORDED`: every graph id's value on every
+  case and engine, the answers ABCD.EARTH's port is checked against (`docs/workplans/O5-RECORDER.md`); a value
+  moved on purpose is re-recorded in the same PR (`--record`, after committing the change).
 - The Builders (`builders/`) are build output from ABCD.EARTH: `npm run builders:check` / `npm run builders:publish`.
   Never edit them here.
 
