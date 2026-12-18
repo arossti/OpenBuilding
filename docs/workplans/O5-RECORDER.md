@@ -179,7 +179,7 @@ cell while the compliance rows that read it were computed from the type's aggreg
 
 | Case 13, any engine | Value |
 |---|---|
-| The Reference's row B.5 RSI (`ref_f_86`, `transmissionLoss.opaque86.rsi`) | "4.166" |
+| The Reference's row 86 RSI, B.5 Wall above grade (`ref_f_86`, `transmissionLoss.opaque86.rsi`) | "4.166" |
 | The Reference's walls, all rows by area (`transmissionLoss.walls.rsi`) | 3.2381… |
 | The Target's `reference.transmissionLoss.walls.rsi`, as recorded | "4.166" |
 | The Target's `compliance.envelope.opaque86.ratio` | "101%" = 3.26 ÷ 3.2381 (against the cell it would be 78 %) |
@@ -229,6 +229,6 @@ their own (they read the `transmissionLoss` row), and `transmissionLoss.window<r
   `LegacyAdapter` not mirroring a `ref_` cell into an input the cross-model sync owns), which moves no figure on
   the page but changes nine recorded inputs. A second question sits under it and is a calculation's: in the
   Reference model itself S11's compliance rows compare each row with ROW B.5's cell, not with the type's aggregate
-  (case 13's Reference rows B.6.1 to B.6.3 read 71 %). Nothing is changed in this PR.
+  (case 13's Reference rows 87a to 87c, added walls, read 71 %). Nothing is changed in this PR.
 - ❓ **The pin (W4)**: a release tag after this merges, so the desktop's extractor and this record name one
   commit. His to cut and to number.
