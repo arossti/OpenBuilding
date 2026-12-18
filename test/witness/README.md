@@ -46,6 +46,8 @@ Run from this repo's root; `<out>` is any folder for screenshots:
     node test/witness/theme.cjs                    # light and dark: every page opens dark, View > Light Mode, a reload and every other page stay light, another tab and a page from Back / Forward follow, print is the same from either, light's inks read where a script writes the colour; S17's viewBox follows the window, its labels read
     node test/witness/s17-hierarchical.cjs [out]   # S17's Hierarchical, WebKit and Chrome: no Dagre, laid out within a second, no overlaps, every link down but a loop's, a named column per section inside the frame, a drag moves one node, Force Layout and Refresh
     node test/witness/s17-fullscreen.cjs [out]     # S17 in fullscreen, both themes (~1.5 min): opens Chrome ON SCREEN (a browser without a window refuses fullscreen), so leave the machine alone while it runs
+    node test/witness/o5-answers.cjs [--record]    # node only, no server (~25 s): every graph id's value, both models, 18 cases x 3 engines, against o5-answers/; a value moved on purpose is re-recorded in the same PR
+    node test/witness/o5-answers.cjs --page [--browser chrome] [--list]  # that record against the served page (~10 min): equal but for the last digits of what passes through Math.log / exp / pow / sin
 
 The look of every page is `css-guard.cjs`'s (its header says how): a CSS change is snapped and diffed against
 `main` in dark, and snapped with `--theme light` and read by `legibility` in light (docs/workplans/O5-LIGHT-MODE.md).

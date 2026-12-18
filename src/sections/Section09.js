@@ -1043,7 +1043,9 @@ window.TEUI.SectionModules.sect09 = (function () {
       window.TEUI.StateManager.setValue("ref_d_63", "126", "default");
       window.TEUI.StateManager.setValue("ref_d_64", "Normal", "default");
       window.TEUI.StateManager.setValue("j_63", "8760", "calculated");
-      window.TEUI.StateManager.setValue("ref_j_63", "8760", "calculated");
+      // no ref_j_63 here: the graph's input holds 8760 for both models (OccupancyNodes occupancy.totalHours). Set
+      // here as text, the Reference took the text "8760" where the Target and a run without the page hold the
+      // number (test/witness/o5-answers.cjs --page, docs/workplans/O5-RECORDER.md §3)
     }
 
     // Initialize event handlers
