@@ -250,8 +250,8 @@
     // S11: Envelope Compliance — RSI components (higher is better)
     // ========================================================================
     // Per opaque ROW (Openings.js, Andy 2026-11-20): the row's RSI against the Reference's for the TYPE
-    // the row holds (reference.transmissionLoss.<type>.rsi, the Reference model's type sum) - a wall
-    // row turned to Roof is held to the roof's.
+    // the row holds (reference.transmissionLoss.<type>.rsi: the Reference model's area-weighted U for the
+    // type, inverted, in both models, Andy 2026-12-18) - a wall row turned to Roof is held to the roof's.
     ...window.TEUI.Openings.OPAQUE.flatMap((o) => {
       const TYPES = window.TEUI.Openings.TYPES;
       // held to the type it is summed as: an attic ceiling to the roof's (Openings.sumType)
@@ -530,12 +530,14 @@
     "internal.lightingDensity":  "reference.internal.lightingDensity", // as entered: m_66 compares the specs
     "internal.equipmentDensity": "reference.internal.equipmentDensity",
 
-    // S11: Envelope RSI (for RSI components)
-    "transmissionLoss.roof.rsi":           "reference.transmissionLoss.roof.rsi",
-    "transmissionLoss.walls.rsi":          "reference.transmissionLoss.walls.rsi",
-    "transmissionLoss.exposedFloor.rsi":   "reference.transmissionLoss.exposedFloor.rsi",
-    "transmissionLoss.wallsBelowGrade.rsi":"reference.transmissionLoss.wallsBelowGrade.rsi",
-    "transmissionLoss.slabOnGrade.rsi":    "reference.transmissionLoss.slabOnGrade.rsi",
+    // S11: Envelope RSI (for RSI components). The yardstick is the Reference's area-weighted U for the type,
+    // inverted (transmissionLoss.<type>.rsiOfU, Andy 2026-12-18), not one row's cell and not the area-weighted RSI:
+    // it agrees with the rows' summed heat loss, and both models' rows are held to it.
+    "transmissionLoss.roof.rsiOfU":           "reference.transmissionLoss.roof.rsi",
+    "transmissionLoss.walls.rsiOfU":          "reference.transmissionLoss.walls.rsi",
+    "transmissionLoss.exposedFloor.rsiOfU":   "reference.transmissionLoss.exposedFloor.rsi",
+    "transmissionLoss.wallsBelowGrade.rsiOfU":"reference.transmissionLoss.wallsBelowGrade.rsi",
+    "transmissionLoss.slabOnGrade.rsiOfU":    "reference.transmissionLoss.slabOnGrade.rsi",
 
     // S11: Envelope U-values (for U-value components)
     "transmissionLoss.doors.uValue":       "reference.transmissionLoss.doors.uValue",

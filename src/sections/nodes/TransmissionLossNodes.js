@@ -501,6 +501,36 @@
         label: `${t.label}: RSI, area-weighted input (m²K/W)`,
         compute: (inputs) => weighted(inputs, c => parseNum(inputs[`transmissionLoss.${c.id}.rsi`]))
       });
+      // The type's RSI as its rows lose heat: the area-weighted U, inverted (Andy 2026-12-18: "yes to area-weighted
+      // U inverted"). S11's compliance columns hold every row of the type to the Reference's, in both models
+      // (SectionComplianceNodes REF_OUTPUT_TO_TARGET_INPUT). Where the rows differ it is lower than the
+      // area-weighted RSI above, as the heat loss is. Where they share one U it is that row's own RSI, exactly, not
+      // 1 / (1 / RSI): the pass mark compares without a tolerance, and a last digit would fail a row against
+      // itself. BASESIMP keeps the area-weighted input RSI above: this is the yardstick only.
+      graph.registerNode({
+        id: `transmissionLoss.${type}.rsiOfU`,
+        section: "S11",
+        classification: "C",
+        dependencies: deps(["area", "uValue", "rsi"]),
+        label: `${t.label}: RSI of the area-weighted U (m²K/W)`,
+        compute: (inputs) => {
+          const all = rowsOf(inputs);
+          const withArea = all.filter(c => parseNum(inputs[`transmissionLoss.${c.id}.area`]) > 0);
+          // with no area the first row of the type's, as the type's U and RSI above
+          const rows = withArea.length ? withArea : all.slice(0, 1);
+          if (!rows.length) return 0;
+          const uOf = c => parseNum(inputs[`transmissionLoss.${c.id}.uValue`]);
+          const u0 = uOf(rows[0]);
+          if (rows.every(c => uOf(c) === u0)) {
+            const rsi = parseNum(inputs[`transmissionLoss.${rows[0].id}.rsi`]);
+            // the row's own RSI where its U was made from it; else (an RSI under the surface film) the U's
+            if (rsi > 0 && 1 / rsi === u0) return rsi;
+            return u0 > 0 ? 1 / u0 : 0;
+          }
+          const u = weighted(inputs, uOf);
+          return u > 0 ? 1 / u : 0;
+        }
+      });
       graph.registerNode({
         id: `transmissionLoss.${type}.heatLoss`,
         section: "S11",
