@@ -179,6 +179,11 @@ html.theme-light {
   --th-air-ink: #bae6fd; /* S11: a row facing air, a row facing ground */
   --th-ground-ink: #d09a63;
   --th-diagram-ink: #e2e8f0; /* a diagram's labels */
+  --th-on-gold: #1a1a1e; /* ink on a gold ground */
+  --th-check: #28a745; /* V3's ✓ and ✗ in the sections, as Section08.js writes them */
+  --th-cross: #dc3545;
+  --th-hud-dim: 0.5; /* S01's mode words and percentages: how far they stand back */
+  --th-hud-mode-mix: 100%; /* a mode word is its gauge's colour, this much of it over black */
 }
 
 html.theme-dark,
@@ -268,6 +273,18 @@ html.theme-light body {
     --th-air-ink: #0369a1;
     --th-ground-ink: #8a4b14;
     --th-diagram-ink: #18181b;
+    --th-on-gold: #ffffff;
+    --th-check: #15803d;
+    --th-cross: #b91c1c;
+    --th-hud-dim: 1;
+    --th-hud-mode-mix: 60%;
+    /* Take Off's panel rows are inked in the canvas's colours (--to-win …, set from js/config.mjs for a dark
+       panel): on a light panel each takes a deeper ink of the same hue. The canvas keeps its own. */
+    --to-win-ink: #7a580b;
+    --to-door-ink: #a34a07;
+    --to-stair-ink: #5b34b0;
+    --to-stair-refused-ink: #b91c1c;
+    --to-polyline-ink: #bd2636;
   }
 }
 
@@ -571,7 +588,7 @@ button.sheet-class-chip.by-hand {
 }
 .tag-schedule {
   background: var(--gold);
-  color: #1a1a1e;
+  color: var(--th-on-gold);
 }
 
 #thumb-strip {
@@ -857,7 +874,7 @@ button.sheet-class-chip.by-hand {
 .pdf-sched-missing {
   margin-top: 4px;
   font-size: 10px;
-  color: var(--to-stair-refused);
+  color: var(--to-stair-refused-ink, var(--to-stair-refused));
 }
 .measure-header {
   font-size: 10px;
@@ -930,16 +947,16 @@ button.sheet-class-chip.by-hand {
 }
 /* The panels' kinds in the canvas's colours: js/app.mjs sets --to-win … from js/config.mjs, one source */
 .to-win {
-  color: var(--to-win);
+  color: var(--to-win-ink, var(--to-win));
 }
 .to-door {
-  color: var(--to-door);
+  color: var(--to-door-ink, var(--to-door));
 }
 .to-stair {
-  color: var(--to-stair);
+  color: var(--to-stair-ink, var(--to-stair));
 }
 .to-polyline {
-  color: var(--to-polyline);
+  color: var(--to-polyline-ink, var(--to-polyline));
 }
 #measure-panel table + .measure-header {
   margin-top: 8px;
@@ -962,19 +979,19 @@ button.sheet-class-chip.by-hand {
 .stair-fit {
   white-space: normal;
   font-size: 10px;
-  color: var(--to-stair);
+  color: var(--to-stair-ink, var(--to-stair));
 }
 .stair-fit-refused {
-  color: var(--to-stair-refused);
+  color: var(--to-stair-refused-ink, var(--to-stair-refused));
 }
 /* a plan window's row in the window schedule (or why it cannot be written), under its row */
 .win-check {
   white-space: normal;
   font-size: 10px;
-  color: var(--to-win);
+  color: var(--to-win-ink, var(--to-win));
 }
 .win-check-refused {
-  color: var(--to-stair-refused);
+  color: var(--to-stair-refused-ink, var(--to-stair-refused));
 }
 /* a dim hint beside a value (Press S, C to verify) */
 .to-hint {
@@ -2567,6 +2584,17 @@ input.op-pill:checked::before {
   .op-hud .key-values-percent-cell .percent-value {
     padding-right: 0;
   }
+  /* The mode word beside each title ("Actual", "Targeted") and the percentages stand back: Section01.js writes
+     the word's ink inline, its gauge's colour at half strength, which reads on the dark masthead and is 1.4:1
+     on a white one. The colour comes as --mode-ink too; a theme says how deep (§4, §4b). Dark's values are
+     V3's own, so dark is as it was. */
+  .op-hud .key-title-mode-text {
+    color: color-mix(in srgb, var(--mode-ink) var(--th-hud-mode-mix), #000) !important;
+    opacity: var(--th-hud-dim) !important;
+  }
+  .op-hud .key-values-percent-cell .percent-value {
+    opacity: var(--th-hud-dim);
+  }
   /* The Reference's captions and tier in the Sankey's two reds, which read on the dark ground (Andy
      2026-11-29: "the two tones of red in the sankey diagram for wastewater/exhaust ... perhaps we can use those
      same two shades for reference-related texts"): S16's node red (#BE343D), and its links' shade, the same red
@@ -3307,6 +3335,14 @@ body {
 .op-v3 .warning,
 .op-v3 [data-status="fail"] {
   color: var(--th-bad-ink);
+}
+/* V3's ✓ and ✗: Section08.js injects .checkmark and .warning with literal colours and !important, which no rule
+   above reaches. The same colours in dark and on paper; light deepens them. */
+.op-v3 .checkmark {
+  color: var(--th-check) !important;
+}
+.op-v3 .warning {
+  color: var(--th-cross) !important;
 }
 .op-v3 .card,
 .op-v3 .bg-light,

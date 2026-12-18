@@ -599,8 +599,12 @@ window.TEUI.SectionModules.sect01 = (function () {
             }
           }
           textElement.style.color = determinedColor;
+          // the same colour as a variable, for a theme to deepen (obstyles.css, S01 Key Values: on white the
+          // gauge's colour at half strength was 1.4:1)
+          textElement.style.setProperty("--mode-ink", determinedColor);
         } else {
           textElement.style.color = "inherit";
+          textElement.style.removeProperty("--mode-ink");
         }
       }
     });

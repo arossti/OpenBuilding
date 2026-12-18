@@ -43,7 +43,7 @@ Run from this repo's root; `<out>` is any folder for screenshots:
     node test/witness/version.cjs                  # node only: OBJECTIVE's version is one number on every page (js/shared/version.mjs), no old name left
     node test/witness/sankey-links.cjs [--record]  # S16's Sankeys (~10 min): every node and link, heating / cooling / emissions, 14 cases x 3 engines x both models, against sankey-links/baseline.json
     node test/witness/heating-rows.cjs             # the heating rows follow the engine (~10 min): S09-S13's rows sum to the engine's losses and gains and S16's heating Sankey closes, 14 cases x 3 engines x both models
-    node test/witness/theme.cjs                    # light and dark: every page opens dark, View > Light Mode, a reload and every other page stay light, another tab follows, print is the same from either; S17's viewBox follows the window, its labels read
+    node test/witness/theme.cjs                    # light and dark: every page opens dark, View > Light Mode, a reload and every other page stay light, another tab and a page from Back / Forward follow, print is the same from either, light's inks read where a script writes the colour; S17's viewBox follows the window, its labels read
     node test/witness/s17-fullscreen.cjs [out]     # S17 in fullscreen, both themes (~3 min): opens Chrome ON SCREEN (a browser without a window refuses fullscreen), so leave the machine alone while it runs
 
 The look of every page is `css-guard.cjs`'s (its header says how): a CSS change is snapped and diffed against

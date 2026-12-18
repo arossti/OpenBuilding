@@ -19,6 +19,10 @@
 - **Architectural touches**: `js/shared/theme-boot.js` (new), `obstyles.css` §4 / §4b and S17's block,
   `js/ob-apps.mjs` (`themeItem`), every page's `<head>`, `src/core/Dependency.js`, `graphics/icons` (sun, moon),
   `test/witness/css-guard.cjs` (`--theme`), `test/witness/print/chrome-print.cjs` (`light`).
+- **A colour written by script is the theme's too**: an inline `style.color` or an injected `!important` rule is
+  out of §4b's reach unless it names a variable. Write `var(--gold)`, never `#e9c46a`; where V3 writes a literal
+  (Section01's mode words, Section08's ✓), the stylesheet overrides it through a `--th-*` variable whose dark
+  value is V3's own. `theme.cjs` step 9 holds the ones found.
 - **Dev loop notes**: a CSS change is now guarded in both themes (§6, T5). Fullscreen cannot be tested without a
   window: `s17-fullscreen.cjs` opens Chrome on screen and needs the machine left alone for about three minutes.
 
@@ -133,7 +137,8 @@ at 18 px and over), measured by `css-guard.cjs legibility`. S17's colours on whi
 
 ## Appendix — Changelog
 
-| Date       | Commit    | Change                                                                                           |
-| ---------- | --------- | ------------------------------------------------------------------------------------------------ |
-| 2026-12-17 | `21cdbfe` | T1 to T4, the guard's `--theme`.                                                                 |
-| 2026-12-17 | session 2 | Fullscreen's three faults, labels readable at the fitted zoom, the two witnesses, this workplan. |
+| Date       | Commit    | Change                                                                                                                                                                                                                                                                                               |
+| ---------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-17 | `21cdbfe` | T1 to T4, the guard's `--theme`.                                                                                                                                                                                                                                                                     |
+| 2026-12-17 | session 2 | Fullscreen's three faults, labels readable at the fitted zoom, the two witnesses, this workplan.                                                                                                                                                                                                     |
+| 2026-12-17 | review    | The code review of #325, seven findings, all light's: inks a script or V3 writes itself (Take Off's scale label, scale dialog heading, panel rows and schedule chip; S01's mode words and percentages; the sections' ✓ and ✗) take a theme variable; a page from Back / Forward reads the key again. |

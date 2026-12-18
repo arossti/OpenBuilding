@@ -69,6 +69,10 @@
   window.addEventListener("storage", function (e) {
     if (e.key === KEY || e.key === null) apply(stored());
   });
+  // A page brought back by Back or Forward was kept as it was left, and a kept page is sent no storage event
+  window.addEventListener("pageshow", function (e) {
+    if (e.persisted) apply(stored());
+  });
   document.addEventListener("click", function (e) {
     var t = e.target && e.target.closest && e.target.closest("[data-ob-theme-toggle]");
     if (t) set(current() === "light" ? "dark" : "light");

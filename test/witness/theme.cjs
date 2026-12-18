@@ -11,6 +11,9 @@
 //  7. back to dark removes the key;
 //  8. S17: the drawing's viewBox is its frame's size, and follows the window made narrower and wider; a chosen
 //     node's label is a readable size on screen at the fitted zoom, in the theme's ink.
+//  9. in light, the inks a script or V3 writes itself read (4.5:1): the dashboard's mode words and percentages,
+//     the sections' pass marks, Take Off's panel rows in the canvas's kinds, a schedule's chip, the scale label;
+// 10. a page shown again from the Back / Forward cache takes the theme the key now says.
 // S17's fullscreen needs a window on screen: test/witness/s17-fullscreen.cjs.
 const path = require("path");
 const { webkit } = require(path.join(__dirname, "../../node_modules/playwright"));
@@ -103,6 +106,55 @@ async function ready(p, page) {
   });
   check(ink < 0.3, `OBJECTIVE: its text is dark on the light ground (${ink})`);
 
+  // 9. light's inks where a script or V3 writes the colour itself (the code review of #325)
+  const inks = await p.evaluate(() => {
+    const rgb = (c) => {
+      const m = c.match(/color\(srgb ([\d.]+) ([\d.]+) ([\d.]+)/);
+      return m ? m.slice(1, 4).map(Number) : (c.match(/[\d.]+/g) || []).slice(0, 3).map((v) => v / 255);
+    };
+    const L = (c) => {
+      const [r, g, b] = rgb(c).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ground = (e) => {
+      for (let n = e; n; n = n.parentElement) {
+        const bg = getComputedStyle(n).backgroundColor;
+        if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) return bg;
+      }
+      return "rgb(255, 255, 255)";
+    };
+    const ratio = (e) => {
+      const cs = getComputedStyle(e);
+      const a = L(cs.color);
+      const b = L(ground(e));
+      return {
+        cr: Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100,
+        opacity: Number(cs.opacity)
+      };
+    };
+    const least = (sel) => {
+      const all = [...document.querySelectorAll(sel)].map(ratio);
+      return { n: all.length, cr: Math.min(...all.map((x) => x.cr)), opacity: Math.min(...all.map((x) => x.opacity)) };
+    };
+    return {
+      mode: least(".op-hud .key-title-mode-text"),
+      pct: least(".op-hud .percent-value[data-status='pass']"),
+      check: least(".op-v3 .checkmark")
+    };
+  });
+  check(
+    inks.mode.n === 3 && inks.mode.cr >= 4.5 && inks.mode.opacity === 1,
+    `OBJECTIVE light: the dashboard's mode words read (${inks.mode.cr}:1 at the least, opacity ${inks.mode.opacity})`
+  );
+  check(
+    inks.pct.n >= 1 && inks.pct.cr >= 4.5 && inks.pct.opacity === 1,
+    `OBJECTIVE light: its percentages read (${inks.pct.cr}:1)`
+  );
+  check(
+    inks.check.n > 20 && inks.check.cr >= 4.5,
+    `OBJECTIVE light: the sections' ${inks.check.n} pass marks read (${inks.check.cr}:1)`
+  );
+
   // 3. a reload stays light, from before the stylesheet
   await ready(p, "objectivepro.html");
   l = await look(p);
@@ -122,6 +174,69 @@ async function ready(p, page) {
       `${page}: opens light, offers Dark Mode (ground ${l.ground})`
     );
   }
+
+  await ready(p, "takeoffeh.html");
+  // 9. Take Off in light: the panel's rows in the canvas's kinds, a schedule's chip, the scale label's gold
+  const panel = await p.evaluate(() => {
+    const rgb = (c) => (c.match(/[\d.]+/g) || []).slice(0, 3).map((v) => v / 255);
+    const L = (c) => {
+      const [r, g, b] = rgb(c).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const ground = (e) => {
+      for (let n = e; n; n = n.parentElement) {
+        const bg = getComputedStyle(n).backgroundColor;
+        if (bg && !/rgba\(0, 0, 0, 0\)|transparent/.test(bg)) return bg;
+      }
+    };
+    const probe = (host, set) => {
+      const d = document.createElement("span");
+      set(d);
+      d.textContent = "x";
+      host.appendChild(d);
+      const a = L(getComputedStyle(d).color);
+      const b = L(ground(d));
+      d.remove();
+      return Math.round(((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)) * 100) / 100;
+    };
+    const side = document.querySelector("#measure-panel") || document.querySelector("#sidebar");
+    const out = {};
+    for (const cls of [
+      "to-win",
+      "to-door",
+      "to-stair",
+      "to-polyline",
+      "win-check",
+      "stair-fit",
+      "stair-fit-refused",
+      "tag-schedule"
+    ])
+      out[cls] = probe(side, (d) => (d.className = cls));
+    for (const ink of ["var(--gold)", "var(--text-dim)"])
+      out[ink] = probe(document.querySelector("#status-bar"), (d) => (d.style.color = ink));
+    return out;
+  });
+  const low = Object.entries(panel).filter(([, cr]) => !(cr >= 4.5));
+  check(
+    low.length === 0,
+    `Take Off light: the panel's kinds, the schedule chip and the scale label read (least ${Math.min(...Object.values(panel))}:1${low.length ? "; under 4.5: " + low.map(([k, v]) => `${k} ${v}`).join(", ") : ""})`
+  );
+  // 10. a page brought back by Back or Forward is sent no storage event: it reads the key again when shown
+  const back = await p.evaluate(() => {
+    localStorage.removeItem("obTheme");
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    const dark =
+      document.documentElement.classList.contains("theme-dark") &&
+      !document.documentElement.classList.contains("theme-light");
+    localStorage.setItem("obTheme", "light");
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    return (
+      dark &&
+      document.documentElement.classList.contains("theme-light") &&
+      document.querySelector("[data-ob-theme-label]").textContent === "Dark Mode"
+    );
+  });
+  check(back, "a page shown again from the browser's Back / Forward cache takes the theme the key now says");
 
   // 6. print is the same from either theme: every element's ink, ground and line under print, light then dark
   const printed = async () => {
