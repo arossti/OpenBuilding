@@ -10,10 +10,15 @@
 //
 //   python3 schema/scripts/nocache-serve.py 8831
 //   node test/witness/css-guard.cjs snap <dir> [--browser chrome|webkit|both|firefox|chromium|a,b…] [--base …]
+//                                              [--theme dark|light]
 //   node test/witness/css-guard.cjs diff <dirA> <dirB>
 //   node test/witness/css-guard.cjs legibility <dir>
 //   node test/witness/css-guard.cjs wraps <macDir> <pcDir>
 //   node test/witness/css-guard.cjs cross <dir> [--against chromium] [--browser firefox]
+//
+// The pages have two themes (obstyles.css §4b, docs/workplans/O5-LIGHT-MODE.md): a snap is of one, dark unless
+// --theme light. A CSS change is guarded in both (snap and diff each against main's of the same theme), and
+// legibility <dir> on the light snap is how light's inks are held to their contrast.
 //
 // snap writes <dir>/<browser>/<state>@<width>.json and a full-page .png beside each; diff reports, per file, how
 // many elements changed and the first of them, property by property. Options: --only state,… --width 1512,…
@@ -156,7 +161,7 @@ const LAUNCH = {
   firefox: (pw) => pw.firefox.launch()
 };
 
-async function snap(dir, browsers, base, only, widths, pc, dpr) {
+async function snap(dir, browsers, base, only, widths, pc, dpr, theme) {
   const pw = require("playwright");
   const W = [...(widths || WIDTHS)];
   const states = STATES.filter((s) => !only || only.includes(s.name));
@@ -167,16 +172,18 @@ async function snap(dir, browsers, base, only, widths, pc, dpr) {
       fs.mkdirSync(out, { recursive: true });
       const queue = [...states];
       const worker = async () => {
-        for (let st; (st = queue.shift()); ) await snapState(b, which, out, st, base, W, pc, dpr);
+        for (let st; (st = queue.shift()); ) await snapState(b, which, out, st, base, W, pc, dpr, theme);
       };
       await Promise.all(Array.from({ length: Math.min(4, states.length) }, worker));
       await b.close();
     })
   );
 }
-async function snapState(b, which, out, st, base, W, pc, dpr) {
+async function snapState(b, which, out, st, base, W, pc, dpr, theme) {
   const ctx = await b.newContext({ viewport: { width: W[0], height: 900 }, deviceScaleFactor: pc ? dpr : 2 }); // fresh: no cache, no storage
   await ctx.addInitScript(() => localStorage.setItem("objective5DisclaimerSeen", "true"));
+  // --theme light: the browser's own choice, as the View menu's switch leaves it (js/shared/theme-boot.js)
+  if (theme === "light") await ctx.addInitScript(() => localStorage.setItem("obTheme", "light"));
   const p = await ctx.newPage();
   await p.goto(base + st.url, { waitUntil: "load" });
   if (pc) await p.addStyleTag({ content: PC_FONTS });
@@ -401,7 +408,12 @@ if (cmd === "snap") {
     console.log(`unknown browser ${unknown.join(", ")}: one of ${Object.keys(LAUNCH).join(", ")}, or both`);
     process.exit(2);
   }
-  snap(d1, browsers, opt("--base", "http://localhost:8831"), only, widths, pc, dpr).catch((e) => {
+  const theme = opt("--theme", "dark");
+  if (theme !== "dark" && theme !== "light") {
+    console.log(`unknown theme ${theme}: dark or light`);
+    process.exit(2);
+  }
+  snap(d1, browsers, opt("--base", "http://localhost:8831"), only, widths, pc, dpr, theme).catch((e) => {
     console.error(e);
     process.exit(2);
   });

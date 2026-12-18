@@ -3,7 +3,8 @@
    OpenBuilding.ca Design System — single-file style source for the whole app ecosystem
 
    ## Activation
-   Set html classes to opt in to theme + app scope:
+   Set html classes to opt in to theme + app scope (theme-dark is each page's own; js/shared/theme-boot.js swaps
+   it for theme-light when the browser holds that choice: §4b):
      <html class="theme-dark app-takeoffeh">   TakeOffEh
      <html class="theme-dark app-objective">     OBJECTIVE 4.0 (and the OBC Matrix: + app-obc)
      <html class="theme-dark app-deps">        Dependencies manifest
@@ -13,7 +14,7 @@
      §1  Reset
      §2  Shared tokens — always applied (brand, typography, status palette)
      §3  Shared header — dark-chrome bar used by every app
-     §4  Theme: dark — dark-theme variables + body baseline
+     §4  Theme: dark — the theme's variables + body baseline; §4b Theme: light — the same names on white
      §5  APP: Take Off, Eh! (area and volume takeoff)
      §6  Shared controls — what more than one page draws the same way
      §7  (the Database's, retired 2026-12-15 with its page)
@@ -85,9 +86,9 @@
 /* Used by both TakeOffEh toolbar and Matrix site-header  */
 .site-header,
 #toolbar {
-  background: #232328;
-  color: #e0e0e4;
-  border-bottom: 1px solid #3a3a42;
+  background: var(--th-chrome);
+  color: var(--th-chrome-ink);
+  border-bottom: 1px solid var(--th-chrome-line);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -97,7 +98,7 @@
 .header-logo {
   height: 42px;
   margin-right: 10px;
-  filter: brightness(0) invert(1);
+  filter: var(--th-logo);
   opacity: 0.85;
 }
 
@@ -105,20 +106,20 @@
   width: 200px;
   max-width: 60%;
   margin-bottom: 20px;
-  filter: brightness(0) invert(1);
+  filter: var(--th-logo);
   opacity: 0.8;
 }
 
 /* ── Key Hint Badges ──────────────────────────────────── */
 .key-hint {
   display: inline-block;
-  background: #2a2a30;
-  border: 1px solid #3a3a42;
+  background: var(--th-key);
+  border: 1px solid var(--th-chrome-line);
   border-radius: 3px;
   padding: 0 4px;
   font-size: 10px;
   font-family: var(--font-mono);
-  color: #888890;
+  color: var(--th-key-ink);
   margin-left: 4px;
 }
 
@@ -126,8 +127,9 @@
    §4  THEME: dark  +  baseline (used by TakeOffEh / OBJECTIVE / Deps / Landing)
    ═════════════════════════════════════════════════════════════ */
 
-/* ── Dark Theme Tokens ────────────────────────────────── */
-html.theme-dark {
+/* ── Theme Tokens: the names every page's rules use, dark's values (light re-points them in §4b) ── */
+html.theme-dark,
+html.theme-light {
   --bg: var(--ob-win);
   --bg-surface: var(--ob-panel);
   --bg-panel: var(--ob-panel-2);
@@ -144,16 +146,146 @@ html.theme-dark {
      accent-color tints checkboxes/radios/progress/range cyan. */
   color-scheme: dark;
   accent-color: var(--accent);
+
+  /* Theme inks: what a rule once wrote out as a dark colour, named, with exactly the value it had. Light's are §4b's.
+     --th-shadow scales every shadow's black; --th-lift and --th-float are "r, g, b" for a tint over the ground
+     and a label floating over a drawing; --th-accent-rgb the accent as a wash or a glow. */
+  --th-chrome: #232328; /* the bar every page opens with */
+  --th-chrome-ink: #e0e0e4;
+  --th-chrome-line: #3a3a42;
+  --th-chrome-title: #fff;
+  --th-key: #2a2a30; /* a key hint */
+  --th-key-ink: #888890;
+  --th-logo: brightness(0) invert(1); /* the marks are drawn black */
+  --th-invert: invert(1);
+  --th-desk: #111114; /* behind a sheet of paper */
+  --th-float: 10, 14, 20;
+  --th-lift: 255, 255, 255;
+  --th-shadow: 1;
+  --th-accent-rgb: 34, 211, 238;
+  --th-well: #14181d; /* a switch's or a slider's sunken track */
+  --th-well-lift: rgba(255, 255, 255, 0.07);
+  --th-knob-on: linear-gradient(145deg, #555c67, #454b54);
+  --th-knob-off: linear-gradient(145deg, #505762, #40464f);
+  --th-thumb: linear-gradient(145deg, #3a3f46, #2a2e34);
+  --th-thumb-hover: linear-gradient(145deg, #444a52, #32373e);
+  --th-ref-ink: #ff8a8a; /* the Reference model's red, as text */
+  --th-ref-rgb: 255, 138, 138;
+  --th-input-rgb: 226, 232, 240;
+  --th-ok-ink: #4ade80;
+  --th-bad-ink: #f87171;
+  --th-warn-ink: #facc15;
+  --th-warn-ink-2: #fbbf24;
+  --th-air-ink: #bae6fd; /* S11: a row facing air, a row facing ground */
+  --th-ground-ink: #d09a63;
+  --th-diagram-ink: #e2e8f0; /* a diagram's labels */
+  --th-on-gold: #1a1a1e; /* ink on a gold ground */
+  --th-check: #28a745; /* V3's ✓ and ✗ in the sections, as Section08.js writes them */
+  --th-cross: #dc3545;
+  --th-hud-dim: 0.5; /* S01's mode words and percentages: how far they stand back */
+  --th-hud-mode-mix: 100%; /* a mode word is its gauge's colour, this much of it over black */
 }
 
 html.theme-dark,
-html.theme-dark body {
+html.theme-dark body,
+html.theme-light,
+html.theme-light body {
   height: 100%;
   font-family: var(--font);
   font-size: 13px;
   color: var(--text);
   background: var(--bg);
   overflow: hidden;
+}
+
+/* ═════════════════════════════════════════════════════════════
+   §4b  THEME: light — the same pages on white (Andy 2026-12-17; docs/workplans/O5-LIGHT-MODE.md)
+   ═════════════════════════════════════════════════════════════
+   One switch for every page (a View menu's Light Mode / Dark Mode; js/shared/theme-boot.js sets `theme-light`
+   or `theme-dark` on <html> before the page is drawn, from the key `obTheme` in the browser).
+   HOW IT IS MADE: every rule in this file takes its neutrals, its accent and its status colours from variables,
+   so light is this one block of values and no second set of rules. The --ob-* names are ABCD's tokens
+   (builders/tokens.css, dark only): light re-points them here, as print does (§8d), until ABCD publishes its own.
+   A colour a rule once wrote out (the chrome bar, a well, a shadow, a tint over the ground) is a --th-* variable:
+   dark's value under "Theme inks" below, exactly as it was written, light's here.
+   SCREEN ONLY: print is ink on white from either theme (§8d re-points the neutrals itself), so the same sheet
+   comes out whichever is on screen. A NEW RULE takes a variable for anything that is ground, ink or line; a
+   literal colour is right only for data (a category's swatch, a material) and for paper (the F280 sheet, a PDF). */
+@media screen {
+  html.theme-light {
+    /* neutrals: the numbers on white as V3's, zinc inks. As dark lifts a card off its page by a lighter grey,
+       light sets a white card on a page a little greyer. */
+    --ob-ground: #e4e4e7;
+    --ob-win: #f1f1f3;
+    --ob-panel: #ffffff;
+    --ob-panel-2: #e9e9ec;
+    --ob-input: #ffffff;
+    --ob-line: #c4c4cb;
+    --ob-line-soft: #e0e0e4;
+    --ob-text: #18181b;
+    --ob-dim: #52525b;
+    --ob-faint: #8e8e97;
+    /* accent: cyan, deep enough to read on white (the lit cyan is 1.8:1 there) */
+    --ob-accent: #0b647d;
+    --ob-accent-deep: #0891b2;
+    --ob-sel: #0e7490;
+    --ob-sel-soft: rgba(8, 145, 178, 0.12);
+    /* status, as inks */
+    --ob-ref: #b4232a;
+    --ob-ok: #3d7a26;
+    --ob-warn: #8a6410;
+    --text-dim: #52525b;
+    --bg-sunken: rgba(0, 0, 0, 0.06);
+    color-scheme: light;
+
+    /* the shared semantic colours that are used as ink */
+    --red: #bd2636;
+    --gold: #7a580b;
+    --amber: #a34a07;
+
+    /* theme inks */
+    --th-chrome: #ffffff;
+    --th-chrome-ink: #18181b;
+    --th-chrome-line: #c4c4cb;
+    --th-chrome-title: #18181b;
+    --th-key: #e4e4e7;
+    --th-key-ink: #52525b;
+    --th-logo: brightness(0);
+    --th-invert: none;
+    --th-desk: #d4d4d8;
+    --th-float: 255, 255, 255;
+    --th-lift: 0, 0, 0;
+    --th-shadow: 0.38;
+    --th-accent-rgb: 8, 145, 178;
+    --th-well: #d9d9de;
+    --th-well-lift: rgba(255, 255, 255, 0.9);
+    --th-knob-on: linear-gradient(145deg, #ffffff, #e8e8ec);
+    --th-knob-off: linear-gradient(145deg, #ffffff, #ececef);
+    --th-thumb: linear-gradient(145deg, #ffffff, #e8e8ec);
+    --th-thumb-hover: linear-gradient(145deg, #ffffff, #f4f4f5);
+    --th-ref-ink: #b4232a;
+    --th-ref-rgb: 180, 35, 42;
+    --th-input-rgb: 24, 24, 27;
+    --th-ok-ink: #15803d;
+    --th-bad-ink: #b91c1c;
+    --th-warn-ink: #854d0e;
+    --th-warn-ink-2: #92400e;
+    --th-air-ink: #0369a1;
+    --th-ground-ink: #8a4b14;
+    --th-diagram-ink: #18181b;
+    --th-on-gold: #ffffff;
+    --th-check: #15803d;
+    --th-cross: #b91c1c;
+    --th-hud-dim: 1;
+    --th-hud-mode-mix: 60%;
+    /* Take Off's panel rows are inked in the canvas's colours (--to-win …, set from js/config.mjs for a dark
+       panel): on a light panel each takes a deeper ink of the same hue. The canvas keeps its own. */
+    --to-win-ink: #7a580b;
+    --to-door-ink: #a34a07;
+    --to-stair-ink: #5b34b0;
+    --to-stair-refused-ink: #b91c1c;
+    --to-polyline-ink: #bd2636;
+  }
 }
 
 /* ═════════════════════════════════════════════════════════════
@@ -259,7 +391,7 @@ html.theme-dark body {
   pointer-events: none;
   transition: opacity 0.15s;
   z-index: 200;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, calc(0.4 * var(--th-shadow)));
 }
 [data-tip]:hover::after {
   opacity: 1;
@@ -315,7 +447,7 @@ html.theme-dark body {
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, calc(0.45 * var(--th-shadow)));
   font-size: 12px;
   font-family: var(--font);
 }
@@ -456,7 +588,7 @@ button.sheet-class-chip.by-hand {
 }
 .tag-schedule {
   background: var(--gold);
-  color: #1a1a1e;
+  color: var(--th-on-gold);
 }
 
 #thumb-strip {
@@ -742,7 +874,7 @@ button.sheet-class-chip.by-hand {
 .pdf-sched-missing {
   margin-top: 4px;
   font-size: 10px;
-  color: var(--to-stair-refused);
+  color: var(--to-stair-refused-ink, var(--to-stair-refused));
 }
 .measure-header {
   font-size: 10px;
@@ -815,16 +947,16 @@ button.sheet-class-chip.by-hand {
 }
 /* The panels' kinds in the canvas's colours: js/app.mjs sets --to-win … from js/config.mjs, one source */
 .to-win {
-  color: var(--to-win);
+  color: var(--to-win-ink, var(--to-win));
 }
 .to-door {
-  color: var(--to-door);
+  color: var(--to-door-ink, var(--to-door));
 }
 .to-stair {
-  color: var(--to-stair);
+  color: var(--to-stair-ink, var(--to-stair));
 }
 .to-polyline {
-  color: var(--to-polyline);
+  color: var(--to-polyline-ink, var(--to-polyline));
 }
 #measure-panel table + .measure-header {
   margin-top: 8px;
@@ -847,19 +979,19 @@ button.sheet-class-chip.by-hand {
 .stair-fit {
   white-space: normal;
   font-size: 10px;
-  color: var(--to-stair);
+  color: var(--to-stair-ink, var(--to-stair));
 }
 .stair-fit-refused {
-  color: var(--to-stair-refused);
+  color: var(--to-stair-refused-ink, var(--to-stair-refused));
 }
 /* a plan window's row in the window schedule (or why it cannot be written), under its row */
 .win-check {
   white-space: normal;
   font-size: 10px;
-  color: var(--to-win);
+  color: var(--to-win-ink, var(--to-win));
 }
 .win-check-refused {
-  color: var(--to-stair-refused);
+  color: var(--to-stair-refused-ink, var(--to-stair-refused));
 }
 /* a dim hint beside a value (Press S, C to verify) */
 .to-hint {
@@ -881,7 +1013,7 @@ button.sheet-class-chip.by-hand {
   flex: 1;
   overflow: hidden;
   position: relative;
-  background: #111114;
+  background: var(--th-desk);
   cursor: default;
 }
 
@@ -895,7 +1027,7 @@ button.sheet-class-chip.by-hand {
 
 #pdf-canvas {
   display: block;
-  box-shadow: 0 2px 20px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 2px 20px rgba(0, 0, 0, calc(0.5 * var(--th-shadow)));
 }
 
 #overlay-canvas {
@@ -954,7 +1086,7 @@ button.sheet-class-chip.by-hand {
   padding: 1px 6px;
   font-size: 10px;
   color: var(--text);
-  background: rgba(10, 14, 20, 0.8);
+  background: rgba(var(--th-float), 0.8);
   border: 1px solid var(--accent-lit);
   border-radius: 3px;
   cursor: pointer;
@@ -985,7 +1117,7 @@ button.sheet-class-chip.by-hand {
   padding: 6px 8px;
   font-size: 11px;
   color: var(--text);
-  background: rgba(10, 14, 20, 0.92);
+  background: rgba(var(--th-float), 0.92);
   border: 1px solid var(--accent-lit);
   border-radius: 4px;
 }
@@ -1009,7 +1141,7 @@ button.sheet-class-chip.by-hand {
   padding: 1px 4px;
   font: inherit;
   color: var(--text);
-  background: rgba(10, 14, 20, 0.92);
+  background: rgba(var(--th-float), 0.92);
   border: 1px dashed var(--border);
   border-radius: 3px;
 }
@@ -1029,7 +1161,7 @@ button.sheet-class-chip.by-hand {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #111114;
+  background: var(--th-desk);
 }
 .loading-content {
   text-align: center;
@@ -1129,7 +1261,7 @@ button.sheet-class-chip.by-hand {
 .eco-logo {
   flex-shrink: 0;
   height: 64px;
-  filter: brightness(0) invert(1);
+  filter: var(--th-logo);
   opacity: 0.85;
 }
 .eco-scale {
@@ -1280,7 +1412,7 @@ button.sheet-class-chip.by-hand {
   stroke-linejoin: round;
 }
 .eco-hull-path {
-  fill: rgba(34, 211, 238, 0.035);
+  fill: rgba(var(--th-accent-rgb), 0.035);
   stroke: var(--ob-dim);
   stroke-width: 0.75;
   stroke-dasharray: 5 3;
@@ -1384,7 +1516,7 @@ button.sheet-class-chip.by-hand {
   fill: var(--text);
 }
 .eco-hull.is-lit .eco-hull-path {
-  fill: rgba(34, 211, 238, 0.07);
+  fill: rgba(var(--th-accent-rgb), 0.07);
   stroke: var(--ob-accent);
 }
 .eco-node.is-lit .eco-ring,
@@ -1593,7 +1725,7 @@ a.eco-note-name:hover,
   padding: 20px 24px;
   min-width: 320px;
   max-width: 400px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, calc(0.5 * var(--th-shadow)));
   z-index: 100;
 }
 #scale-panel.visible {
@@ -1774,7 +1906,7 @@ a.eco-note-name:hover,
   padding: 24px 28px;
   min-width: 340px;
   max-width: 420px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, calc(0.5 * var(--th-shadow)));
   z-index: 102;
   text-align: center;
 }
@@ -1866,7 +1998,7 @@ a.eco-note-name:hover,
   background: var(--bg-panel);
   border: 1px solid var(--accent);
   border-radius: 8px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, calc(0.6 * var(--th-shadow)));
   z-index: 104;
   display: none;
   flex-direction: column;
@@ -2044,7 +2176,7 @@ a.eco-note-name:hover,
   font-weight: 700;
   letter-spacing: 0.01em;
   line-height: 1.3;
-  color: #fff;
+  color: var(--th-chrome-title);
 }
 .site-header h1 span {
   display: block;
@@ -2313,11 +2445,11 @@ input.op-pill {
   width: 36px;
   height: 18px;
   border-radius: 9px;
-  background: #14181d;
+  background: var(--th-well);
   box-shadow:
-    inset 2px 2px 4px rgba(0, 0, 0, 0.5),
-    inset -1px -1px 3px rgba(255, 255, 255, 0.07),
-    0 0 0 1px rgba(34, 211, 238, 0.3);
+    inset 2px 2px 4px rgba(0, 0, 0, calc(0.5 * var(--th-shadow))),
+    inset -1px -1px 3px var(--th-well-lift),
+    0 0 0 1px rgba(var(--th-accent-rgb), 0.3);
   cursor: pointer;
   flex-shrink: 0;
   margin: 0;
@@ -2332,26 +2464,25 @@ input.op-pill::before {
   height: 14px;
   border-radius: 50%;
   background:
-    radial-gradient(circle at center, var(--ob-accent) 0, var(--ob-accent) 2.5px, transparent 2.5px),
-    linear-gradient(145deg, #555c67, #454b54);
+    radial-gradient(circle at center, var(--ob-accent) 0, var(--ob-accent) 2.5px, transparent 2.5px), var(--th-knob-on);
   box-shadow:
-    2px 2px 4px rgba(0, 0, 0, 0.5),
-    0 0 6px rgba(34, 211, 238, 0.5);
+    2px 2px 4px rgba(0, 0, 0, calc(0.5 * var(--th-shadow))),
+    0 0 6px rgba(var(--th-accent-rgb), 0.5);
   transition: all 0.2s ease-out;
 }
 input.op-pill:checked {
   box-shadow:
-    inset 2px 2px 4px rgba(0, 0, 0, 0.5),
-    inset -1px -1px 3px rgba(255, 255, 255, 0.07),
+    inset 2px 2px 4px rgba(0, 0, 0, calc(0.5 * var(--th-shadow))),
+    inset -1px -1px 3px var(--th-well-lift),
     0 0 0 1px rgba(255, 107, 107, 0.45);
 }
 input.op-pill:checked::before {
   left: 20px;
   background:
-    radial-gradient(circle at center, #ff8a8a 0, #ff8a8a 2.5px, transparent 2.5px),
-    linear-gradient(145deg, #555c67, #454b54);
+    radial-gradient(circle at center, var(--th-ref-ink) 0, var(--th-ref-ink) 2.5px, transparent 2.5px),
+    var(--th-knob-on);
   box-shadow:
-    2px 2px 4px rgba(0, 0, 0, 0.5),
+    2px 2px 4px rgba(0, 0, 0, calc(0.5 * var(--th-shadow))),
     0 0 6px rgba(255, 107, 107, 0.6);
 }
 
@@ -2453,6 +2584,17 @@ input.op-pill:checked::before {
   .op-hud .key-values-percent-cell .percent-value {
     padding-right: 0;
   }
+  /* The mode word beside each title ("Actual", "Targeted") and the percentages stand back: Section01.js writes
+     the word's ink inline, its gauge's colour at half strength, which reads on the dark masthead and is 1.4:1
+     on a white one. The colour comes as --mode-ink too; a theme says how deep (§4, §4b). Dark's values are
+     V3's own, so dark is as it was. */
+  .op-hud .key-title-mode-text {
+    color: color-mix(in srgb, var(--mode-ink) var(--th-hud-mode-mix), #000) !important;
+    opacity: var(--th-hud-dim) !important;
+  }
+  .op-hud .key-values-percent-cell .percent-value {
+    opacity: var(--th-hud-dim);
+  }
   /* The Reference's captions and tier in the Sankey's two reds, which read on the dark ground (Andy
      2026-11-29: "the two tones of red in the sankey diagram for wastewater/exhaust ... perhaps we can use those
      same two shades for reference-related texts"): S16's node red (#BE343D), and its links' shade, the same red
@@ -2505,11 +2647,11 @@ body {
   --hover-bg: transparent;
   --table-header-bg: transparent;
   --user-input-color: var(--text);
-  --user-input-color-rgb: 226, 232, 240;
+  --user-input-color-rgb: var(--th-input-rgb);
   --calculated-value-color: var(--text);
   --derived-value-color: var(--text);
-  --reference-value-color: #ff8a8a;
-  --reference-value-color-rgb: 255, 138, 138;
+  --reference-value-color: var(--th-ref-ink);
+  --reference-value-color-rgb: var(--th-ref-rgb);
   --target-value-color: var(--accent-lit);
   --actual-value-color: var(--text);
   --link-color: var(--accent-lit);
@@ -2821,12 +2963,12 @@ body {
   appearance: none;
   height: 6px;
   border-radius: 3px;
-  background: #14181d !important; /* the box rule above paints every input */
+  background: var(--th-well) !important; /* the box rule above paints every input */
   border: 0 !important;
   padding: 0 !important;
   box-shadow:
-    inset 2px 2px 4px rgba(0, 0, 0, 0.5),
-    inset -1px -1px 3px rgba(255, 255, 255, 0.07);
+    inset 2px 2px 4px rgba(0, 0, 0, calc(0.5 * var(--th-shadow))),
+    inset -1px -1px 3px var(--th-well-lift);
   cursor: pointer;
   outline: none;
   margin: 6px 4px;
@@ -2918,25 +3060,22 @@ body {
   border-radius: 50%;
   border: none;
   background:
-    radial-gradient(circle at center, var(--accent-lit) 0, var(--accent-lit) 3px, transparent 3px),
-    linear-gradient(145deg, #3a3f46, #2a2e34);
+    radial-gradient(circle at center, var(--accent-lit) 0, var(--accent-lit) 3px, transparent 3px), var(--th-thumb);
   box-shadow:
-    2px 2px 5px rgba(0, 0, 0, 0.5),
-    -1px -1px 2px rgba(255, 255, 255, 0.03),
-    inset 0 0 6px rgba(34, 211, 238, 0.3);
+    2px 2px 5px rgba(0, 0, 0, calc(0.5 * var(--th-shadow))),
+    -1px -1px 2px rgba(var(--th-lift), 0.03),
+    inset 0 0 6px rgba(var(--th-accent-rgb), 0.3);
   cursor: pointer;
   transition: all 0.15s ease-out;
   margin-top: -5px; /* centred on the 6 px track */
 }
 .op-v3 input[type="range"]::-webkit-slider-thumb:hover {
-  background:
-    radial-gradient(circle at center, #67e8f9 0, #67e8f9 3px, transparent 3px),
-    linear-gradient(145deg, #444a52, #32373e);
+  background: radial-gradient(circle at center, #67e8f9 0, #67e8f9 3px, transparent 3px), var(--th-thumb-hover);
 }
 .op-v3 input[type="range"]::-webkit-slider-thumb:active {
-  background: radial-gradient(circle at center, #a5f3fc 0, #a5f3fc 3px, transparent 3px), #14181d;
+  background: radial-gradient(circle at center, #a5f3fc 0, #a5f3fc 3px, transparent 3px), var(--th-well);
   box-shadow:
-    inset 1px 1px 3px rgba(0, 0, 0, 0.5),
+    inset 1px 1px 3px rgba(0, 0, 0, calc(0.5 * var(--th-shadow))),
     0 0 8px rgba(103, 232, 249, 0.5);
 }
 .op-v3 input[type="range"]::-moz-range-thumb {
@@ -2945,11 +3084,10 @@ body {
   border-radius: 50%;
   border: none;
   background:
-    radial-gradient(circle at center, var(--accent-lit) 0, var(--accent-lit) 3px, transparent 3px),
-    linear-gradient(145deg, #3a3f46, #2a2e34);
+    radial-gradient(circle at center, var(--accent-lit) 0, var(--accent-lit) 3px, transparent 3px), var(--th-thumb);
   box-shadow:
-    2px 2px 5px rgba(0, 0, 0, 0.5),
-    inset 0 0 6px rgba(34, 211, 238, 0.3);
+    2px 2px 5px rgba(0, 0, 0, calc(0.5 * var(--th-shadow))),
+    inset 0 0 6px rgba(var(--th-accent-rgb), 0.3);
   cursor: pointer;
 }
 /* a slider the model sets (a window's overhang): the dot goes dark */
@@ -2957,12 +3095,12 @@ body {
   cursor: default;
 }
 .op-v3 input[type="range"]:disabled::-webkit-slider-thumb {
-  background: linear-gradient(145deg, #3a3f46, #2a2e34);
-  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5);
+  background: var(--th-thumb);
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, calc(0.5 * var(--th-shadow)));
   cursor: default;
 }
 .op-v3 input[type="range"]:disabled::-moz-range-thumb {
-  background: linear-gradient(145deg, #3a3f46, #2a2e34);
+  background: var(--th-thumb);
 }
 .op-v3 input[type="checkbox"] {
   -webkit-appearance: none;
@@ -2971,10 +3109,10 @@ body {
   width: 32px;
   height: 16px;
   border-radius: 8px;
-  background: #14181d;
+  background: var(--th-well);
   box-shadow:
-    inset 2px 2px 4px rgba(0, 0, 0, 0.5),
-    inset -1px -1px 3px rgba(255, 255, 255, 0.07);
+    inset 2px 2px 4px rgba(0, 0, 0, calc(0.5 * var(--th-shadow))),
+    inset -1px -1px 3px var(--th-well-lift);
   cursor: pointer;
   flex-shrink: 0;
   vertical-align: middle;
@@ -2989,24 +3127,23 @@ body {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #505762, #40464f);
-  box-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+  background: var(--th-knob-off);
+  box-shadow: 2px 2px 4px rgba(0, 0, 0, calc(0.5 * var(--th-shadow)));
   transition: all 0.2s ease-out;
 }
 .op-v3 input[type="checkbox"]:checked {
   box-shadow:
-    inset 2px 2px 4px rgba(0, 0, 0, 0.5),
-    inset -1px -1px 3px rgba(255, 255, 255, 0.07),
-    0 0 0 1px rgba(34, 211, 238, 0.3);
+    inset 2px 2px 4px rgba(0, 0, 0, calc(0.5 * var(--th-shadow))),
+    inset -1px -1px 3px var(--th-well-lift),
+    0 0 0 1px rgba(var(--th-accent-rgb), 0.3);
 }
 .op-v3 input[type="checkbox"]:checked::before {
   left: 18px;
   background:
-    radial-gradient(circle at center, var(--accent-lit) 0, var(--accent-lit) 2px, transparent 2px),
-    linear-gradient(145deg, #555c67, #454b54);
+    radial-gradient(circle at center, var(--accent-lit) 0, var(--accent-lit) 2px, transparent 2px), var(--th-knob-on);
   box-shadow:
-    2px 2px 4px rgba(0, 0, 0, 0.5),
-    0 0 6px rgba(34, 211, 238, 0.5);
+    2px 2px 4px rgba(0, 0, 0, calc(0.5 * var(--th-shadow))),
+    0 0 6px rgba(var(--th-accent-rgb), 0.5);
 }
 
 /* Light panels V3's scripts inject with inline styles (S16's controls and
@@ -3071,7 +3208,7 @@ body {
   border-color: var(--border);
 }
 #disclaimerModal .btn-close {
-  filter: invert(1);
+  filter: var(--th-invert);
 }
 /* Wide, so the whole text shows without scrolling on most windows (Andy 2026-11-26) */
 #disclaimerModal .op-disclaimer-dialog {
@@ -3135,7 +3272,7 @@ body {
 /* V3 hard-codes Reference values dark red; on dark, V4's light red. */
 .op-v3 .ref-value,
 .op-v3 .reference-value {
-  color: #ff8a8a !important;
+  color: var(--th-ref-ink) !important;
 }
 
 /* V3 behaviour (from V3's styles.css): what it hides, and its overlays' frames,
@@ -3161,7 +3298,7 @@ body {
   border-radius: 4px;
   padding: 10px;
   max-width: 350px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, calc(0.4 * var(--th-shadow)));
   font-size: 12px;
   pointer-events: none;
 }
@@ -3176,21 +3313,6 @@ body {
   padding: 20px;
   box-sizing: border-box;
   display: none;
-}
-.op-v3 .dependency-graph-container {
-  position: relative;
-}
-.op-v3 .dependency-graph-legend {
-  position: absolute;
-  bottom: 40px;
-  right: 50px;
-  background: var(--bg-panel);
-  color: var(--text);
-  padding: 12px 36px;
-  border-radius: 8px;
-  max-width: 390px;
-  max-height: calc(100% - 80px);
-  overflow-y: auto;
 }
 .op-v3 .parallel-coordinates-container {
   min-height: 150px;
@@ -3208,11 +3330,19 @@ body {
 }
 .op-v3 .checkmark,
 .op-v3 [data-status="pass"] {
-  color: #4ade80;
+  color: var(--th-ok-ink);
 }
 .op-v3 .warning,
 .op-v3 [data-status="fail"] {
-  color: #f87171;
+  color: var(--th-bad-ink);
+}
+/* V3's ✓ and ✗: Section08.js injects .checkmark and .warning with literal colours and !important, which no rule
+   above reaches. The same colours in dark and on paper; light deepens them. */
+.op-v3 .checkmark {
+  color: var(--th-check) !important;
+}
+.op-v3 .warning {
+  color: var(--th-cross) !important;
 }
 .op-v3 .card,
 .op-v3 .bg-light,
@@ -3272,7 +3402,7 @@ body {
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 6px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, calc(0.45 * var(--th-shadow)));
   font-size: 12px;
   font-family: var(--font);
 }
@@ -3294,12 +3424,12 @@ body {
 .op-menu .dropdown-item:hover,
 .op-menu .dropdown-item:focus,
 .op-menu .op-submenu-host.open > .dropdown-item {
-  background: rgba(34, 211, 238, 0.1);
+  background: rgba(var(--th-accent-rgb), 0.1);
   color: var(--ob-accent);
   outline: none;
 }
 .op-menu .dropdown-item:active {
-  background: rgba(34, 211, 238, 0.2);
+  background: rgba(var(--th-accent-rgb), 0.2);
   color: var(--ob-accent);
 }
 .op-menu .dropdown-item:hover > .ob-icon-em,
@@ -3349,7 +3479,7 @@ body {
   border-radius: 10px;
   overflow: hidden;
   background: var(--bg);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, calc(0.55 * var(--th-shadow)));
 }
 .ob-popup.ob-popup-page {
   width: min(1200px, calc(100vw - 48px));
@@ -3416,7 +3546,7 @@ body {
 }
 #sample-project-list .list-group-item:hover,
 #sample-project-list .list-group-item:focus {
-  background: rgba(34, 211, 238, 0.1);
+  background: rgba(var(--th-accent-rgb), 0.1);
   color: var(--ob-accent);
   outline: none;
 }
@@ -3448,7 +3578,7 @@ body {
    writes to #feedback-area (FileHandler.showStatus). A long message wraps and the row grows while it shows (Andy:
    "many messages are ephemeral and so size can restore when they fade away"); never narrower than 200 px, so on a
    narrow row it takes a line of its own. Empty, it takes no room. Coloured by kind as V3's were, in O4's tones:
-   cyan info, green success, yellow warning, red error (#ff8a8a, the Reference's red for text: 4.5:1 and over on
+   cyan info, green success, yellow warning, red error (var(--th-ref-ink), the Reference's red for text: 4.5:1 and over on
    the row; --ob-ref is 4.4:1). */
 .op-feedback {
   flex: 1 1 200px;
@@ -3472,7 +3602,7 @@ body {
   color: var(--ob-warn);
 }
 .op-feedback[data-kind="error"] {
-  color: #ff8a8a;
+  color: var(--th-ref-ink);
 }
 /* The project's name, at the right of the row: an input, S02's B.2 (js/objective5.mjs wireProjectName) */
 .op-project-name {
@@ -3519,11 +3649,11 @@ body {
   transition: all 0.1s;
 }
 .op-tab-button:hover {
-  background: rgba(34, 211, 238, 0.1);
+  background: rgba(var(--th-accent-rgb), 0.1);
   color: var(--text);
 }
 .op-tab-button.active {
-  background: rgba(34, 211, 238, 0.18);
+  background: rgba(var(--th-accent-rgb), 0.18);
   border-left-color: var(--accent-lit);
   color: var(--accent-lit);
   font-weight: 600;
@@ -3701,7 +3831,7 @@ table.op-ref-table tbody tr {
   border-bottom: 1px solid rgba(80, 80, 90, 0.18);
 }
 table.op-ref-table tbody tr:hover {
-  background: rgba(34, 211, 238, 0.06);
+  background: rgba(var(--th-accent-rgb), 0.06);
 }
 table.op-ref-table td {
   padding: 6px 10px;
@@ -3833,7 +3963,7 @@ a.op-field-link:hover {
   margin: 0 auto 20px auto;
   width: 240px;
   height: auto;
-  filter: brightness(0) invert(1);
+  filter: var(--th-logo);
   opacity: 0.85;
 }
 .bw-intro-tagline {
@@ -3888,7 +4018,7 @@ a.op-field-link:hover {
   background: var(--bg-panel, #1a1a1a);
   border: 1px solid var(--accent, #2a5c3f);
   border-radius: 8px;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, calc(0.6 * var(--th-shadow)));
   z-index: 1001;
   flex-direction: column;
   overflow: hidden;
@@ -3972,7 +4102,7 @@ a.op-field-link:hover {
   background: rgba(234, 179, 8, 0.12);
   border-left: 3px solid #eab308;
   font-size: 12px;
-  color: #facc15;
+  color: var(--th-warn-ink);
 }
 .bw-pdf-import-empty {
   padding: 24px;
@@ -4000,7 +4130,7 @@ table.bw-pdf-import-table th {
 }
 table.bw-pdf-import-table td {
   padding: 6px 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(var(--th-lift), 0.04);
   vertical-align: top;
 }
 table.bw-pdf-import-table tr.skipped td {
@@ -4011,10 +4141,10 @@ table.bw-pdf-import-table .num {
   font-variant-numeric: tabular-nums;
 }
 table.bw-pdf-import-table .delta {
-  color: #4ade80;
+  color: var(--th-ok-ink);
 }
 table.bw-pdf-import-table .delta.overwrite {
-  color: #fbbf24;
+  color: var(--th-warn-ink-2);
 }
 .bw-pdf-import-dim {
   font-family: var(--font-mono, ui-monospace);
@@ -4047,7 +4177,7 @@ table.bw-pdf-import-table .delta.overwrite {
    ambient detail the user can glance at. */
 .bw-pdf-import-warn-inline {
   font-size: 10px;
-  color: #facc15;
+  color: var(--th-warn-ink);
   margin-top: 2px;
 }
 /* S11's opening rows (V4-7): a question per size group, the coarser grouping */
@@ -4059,7 +4189,7 @@ table.bw-pdf-import-table .delta.overwrite {
 .bw-pdf-import-group {
   display: block;
   padding: 6px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid rgba(var(--th-lift), 0.08);
 }
 .bw-pdf-import-group label {
   margin-right: 14px;
@@ -4068,31 +4198,87 @@ table.bw-pdf-import-table .delta.overwrite {
   margin-right: 4px;
 }
 
-/* ── S17 Dependency Graph: V3's Dependency.js draws it; its class names are V3's ── */
-
-.dependency-graph-controls-wrapper,
-.dependency-graph-info-wrapper {
-  padding: 12px 16px;
-  background: var(--bg-panel, #1a1a1a);
+/* ── S17 Dependency Graph: V3's Dependency.js draws it; its class names are V3's ──
+   (Andy 2026-12-17, docs/workplans/O5-LIGHT-MODE.md T3 and T4.) V3 drew the graph for a white page and kept its
+   look in its own stylesheet, which O5 never loaded: so the legend had no swatches, the fullscreen panels no
+   place, and on dark the labels, the links and the info panel were dark on dark.
+   INKS: Dependency.js writes each ink as var(--dg-…, V3's colour). Nothing sets them in light or in print, so
+   there the graph is V3's on white; dark sets them below, on screen only.
+   SIZE: the frame is as tall as the window allows under the dashboard and the controls, and as wide as its card;
+   the drawing has no viewBox and takes the frame's size in pixels (Dependency.js `resized`), so a window made
+   wider or narrower re-fits the graph and never crops or letterboxes it. The controls are three groups (the
+   button, the two filters, the layout buttons) that wrap as wholes. */
+@media screen {
+  html.theme-dark .dependency-graph-container,
+  html.theme-dark .dependency-graph-svg-wrapper {
+    --dg-ink: #ececf0;
+    --dg-halo: var(--bg);
+    --dg-link: #a1a1aa;
+    --dg-arrow: #a1a1aa;
+    --dg-node-line: var(--bg);
+    --dg-select: #ffffff;
+    --dg-out: #ff7b7b;
+    --dg-in: #5cc8ff;
+  }
+}
+.dependency-graph-controls-wrapper {
+  padding: 10px 12px;
+  background: var(--bg-panel);
   border-radius: 4px;
 }
-
+/* The info panel's wrapper has no look of its own: empty until a node is chosen, it takes no room */
+.dependency-graph-info-wrapper.mb-3 {
+  margin-bottom: 0 !important;
+}
 .dependency-graph-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px 10px;
   align-items: center;
+}
+.dependency-graph-controls #s17ActivateBtn {
+  flex: 0 0 auto;
+}
+.dependency-graph-search-container {
+  flex: 1 1 180px;
+  min-width: 150px;
+  max-width: 280px;
+}
+.dependency-graph-group-filter {
+  flex: 1 1 200px;
+  min-width: 170px;
+  max-width: 340px;
+}
+.dependency-graph-search-container .form-control,
+.dependency-graph-group-filter .form-select {
+  width: 100%;
+}
+.dependency-graph-layout-container {
+  display: flex;
+  flex: 0 0 auto;
+  gap: 5px;
+  align-items: center;
+  margin-left: auto;
+}
+.dependency-graph-controls input:disabled,
+.dependency-graph-controls select:disabled,
+.dependency-graph-controls button:disabled:not(#s17ActivateBtn) {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .dependency-info-panel {
-  background: var(--bg-panel, #1a1a1a);
-  border-left: 3px solid var(--accent-lit, #4ade80);
-  border-radius: 4px;
+  margin: 0 0 12px;
   padding: 10px 14px;
   min-height: 40px;
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 0;
+  border-left: 3px solid var(--accent-lit);
+  border-radius: 4px;
 }
 .dependency-info-panel .info-title {
-  color: var(--accent-lit, #4ade80);
+  color: var(--accent-lit);
   margin: 0 0 6px;
   font-size: 13px;
   font-weight: 600;
@@ -4101,6 +4287,205 @@ table.bw-pdf-import-table .delta.overwrite {
   margin: 0 0 4px;
   font-size: 12px;
   line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.dependency-info-panel strong {
+  font-weight: 600;
+  color: var(--text-dim);
+}
+
+/* The frame: before Activate it holds the placeholder alone */
+.op-v3 .dependency-graph-container {
+  position: relative;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.op-v3 .dependency-graph-container.activated {
+  height: clamp(380px, calc(100vh - 410px), 1100px);
+}
+.dependency-graph-svg-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--dg-ground, var(--bg-surface));
+}
+/* the graph's own drawing, never an icon in fullscreen's floating buttons (it took the frame's size too) */
+.dependency-graph-svg-wrapper > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.dependency-graph-svg-wrapper .link {
+  transition:
+    stroke 0.3s,
+    stroke-width 0.3s;
+}
+/* The three architectural layers' rings, in the legend's colours */
+.dependency-graph-svg-wrapper .node circle.arch-foundation,
+.dependency-graph-svg-wrapper .node circle.arch-coordination,
+.dependency-graph-svg-wrapper .node circle.arch-application {
+  stroke-width: 4px;
+  filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.6));
+}
+.dependency-graph-svg-wrapper .node circle.arch-foundation {
+  stroke: #2e7d32;
+}
+.dependency-graph-svg-wrapper .node circle.arch-coordination {
+  stroke: #1565c0;
+}
+.dependency-graph-svg-wrapper .node circle.arch-application {
+  stroke: #c62828;
+}
+
+/* The legend, over the graph's lower right corner; it scrolls if the frame is shorter than it */
+.dependency-graph-legend {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 100;
+  width: max-content;
+  max-width: min(400px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  padding: 10px 14px;
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.dependency-graph-legend-title,
+.dependency-graph-legend-arch-title {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.dependency-graph-legend-arch-title {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.dependency-graph-legend-items {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 14px;
+}
+.dependency-graph-legend-item,
+.dependency-graph-legend-arch-item {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.dependency-graph-legend-arch-item {
+  margin-bottom: 4px;
+}
+.dependency-graph-legend-color-box {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  background: var(--dg-swatch);
+  margin-right: 6px;
+  border-radius: 3px;
+}
+.dependency-graph-legend-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dependency-graph-legend-arch-indicator {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+/* Fullscreen: the frame alone fills the screen, its controls and its info panel floating over the graph */
+.dependency-graph-svg-wrapper:fullscreen {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--dg-ground, var(--bg-surface));
+}
+.dependency-graph-floating-controls,
+.dependency-graph-floating-info {
+  position: absolute;
+  top: 16px;
+  z-index: 9999;
+  padding: 12px;
+  background: var(--bg-panel);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, calc(0.5 * var(--th-shadow)));
+  transition: box-shadow 0.3s ease-in-out;
+}
+.dependency-graph-floating-info.is-updated {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, calc(0.7 * var(--th-shadow)));
+}
+.dependency-graph-floating-controls {
+  right: 16px;
+  max-width: min(640px, calc(100% - 32px));
+}
+.dependency-graph-floating-controls .dependency-graph-layout-container {
+  margin-left: 0;
+}
+.dependency-graph-floating-info {
+  left: 16px;
+  z-index: 10000;
+  width: 340px;
+  max-width: calc(100% - 32px);
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+}
+.dependency-graph-floating-info .dependency-info-panel {
+  margin: 0;
+  padding: 0 0 0 12px;
+  background: transparent;
+}
+.dependency-graph-floating-info .info-title {
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.dependency-graph-floating-info .dependency-info-panel p {
+  margin-bottom: 8px;
+}
+.dependency-graph-floating-info .info-note {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+  font-style: italic;
+  color: var(--text-dim);
+}
+.dependency-chips {
+  margin-top: 4px;
+}
+.dependency-chip {
+  display: inline-block;
+  margin: 2px;
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+}
+.dependency-chip-in {
+  border-color: var(--dg-in, #0077cc);
+}
+.dependency-chip-out {
+  border-color: var(--dg-out, #cc0000);
+}
+.dependency-influence {
+  display: inline-block;
+  margin-top: 5px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(255, 82, 82, 0.12);
+  color: var(--th-ref-ink) !important;
 }
 
 /* S18's and S19's control rows: one line, as V3's (its .parallel-coordinates-controls and .wombat-controls
@@ -4227,7 +4612,7 @@ table.bw-pdf-import-table .delta.overwrite {
 /* The Sankey's labels read on the dark ground (V3 draws them black for its white page). */
 .op-v3 #sankeyDiagram svg text,
 #sankeyDiagram svg text {
-  fill: #e2e8f0 !important;
+  fill: var(--th-diagram-ink) !important;
 }
 
 /* ── §8c The model on screen: Target is cyan, Reference is red ──────────────
@@ -4262,7 +4647,7 @@ table.bw-pdf-import-table .delta.overwrite {
   font-weight: 600;
 }
 .op-model-label.active[data-model="reference"] {
-  color: #ff8a8a;
+  color: var(--th-ref-ink);
   font-weight: 600;
 }
 
@@ -4510,10 +4895,10 @@ html.op-targeted-use #teuiSummary tr[data-id="T.7.1"] > td:is(.col-j, .col-k, .c
    the cells V3's own code marks in S12 (the Ae and Ag areas and U-values) and S19. The blue is paler than
    sky blue so it does not read as the cyan of an input (Andy 2026-11-27: "too close to our cyan"). */
 .op-v3 .data-table td.text-air-facing {
-  color: #bae6fd !important;
+  color: var(--th-air-ink) !important;
 }
 .op-v3 .data-table td.text-ground-facing {
-  color: #d09a63 !important;
+  color: var(--th-ground-ink) !important;
 }
 
 /* 3. High, medium, low at a glance: a dot before each share of loss or gain (S09, S10, S11). A high LOSS is
@@ -4571,7 +4956,7 @@ html.op-targeted-use #teuiSummary tr[data-id="T.7.1"] > td:is(.col-j, .col-k, .c
   right: 1px;
 }
 .op-v3 .data-table > tbody > tr > td[class] {
-  box-shadow: 0 1px 0 0 rgba(255, 255, 255, 0.07) !important;
+  box-shadow: 0 1px 0 0 rgba(var(--th-lift), 0.07) !important;
 }
 @media print {
   .op-v3 .data-table > tbody > tr > td[class] {
@@ -4581,24 +4966,23 @@ html.op-targeted-use #teuiSummary tr[data-id="T.7.1"] > td:is(.col-j, .col-k, .c
 
 input.op-view-pill:checked {
   box-shadow:
-    inset 2px 2px 4px rgba(0, 0, 0, 0.5),
-    inset -1px -1px 3px rgba(255, 255, 255, 0.07),
-    0 0 0 1px rgba(34, 211, 238, 0.3);
+    inset 2px 2px 4px rgba(0, 0, 0, calc(0.5 * var(--th-shadow))),
+    inset -1px -1px 3px var(--th-well-lift),
+    0 0 0 1px rgba(var(--th-accent-rgb), 0.3);
 }
 input.op-view-pill:checked::before {
   background:
-    radial-gradient(circle at center, var(--ob-accent) 0, var(--ob-accent) 2.5px, transparent 2.5px),
-    linear-gradient(145deg, #555c67, #454b54);
+    radial-gradient(circle at center, var(--ob-accent) 0, var(--ob-accent) 2.5px, transparent 2.5px), var(--th-knob-on);
   box-shadow:
-    2px 2px 4px rgba(0, 0, 0, 0.5),
-    0 0 6px rgba(34, 211, 238, 0.5);
+    2px 2px 4px rgba(0, 0, 0, calc(0.5 * var(--th-shadow))),
+    0 0 6px rgba(var(--th-accent-rgb), 0.5);
 }
 
 body.reference-mode #op-main {
   --accent: #dc2626;
-  --accent-lit: #ff8a8a;
+  --accent-lit: var(--th-ref-ink);
   --accent-lt: rgba(255, 138, 138, 0.25);
-  --target-value-color: #ff8a8a;
+  --target-value-color: var(--th-ref-ink);
 }
 body.reference-mode #op-sidebar {
   border-right-color: rgba(255, 107, 107, 0.45);
@@ -4618,7 +5002,7 @@ body.reference-mode #op-content .bw-asm-group-header {
 }
 body.reference-mode .op-v3 input[type="range"]::-webkit-slider-thumb {
   box-shadow:
-    2px 2px 5px rgba(0, 0, 0, 0.5),
+    2px 2px 5px rgba(0, 0, 0, calc(0.5 * var(--th-shadow))),
     inset 0 0 6px rgba(255, 107, 107, 0.35);
 }
 /* the band that says so, pinned to the top of the section pane */
@@ -4725,7 +5109,7 @@ body.reference-mode .op-v3 input:disabled {
   border-radius: 10px;
   overflow: hidden;
   background: var(--bg);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, calc(0.55 * var(--th-shadow)));
 }
 .op-builder-frame iframe {
   width: 100%;
@@ -4971,6 +5355,11 @@ html.app-obc .stamp-preview {
      little wider than the column: on paper it takes the column's width, shared evenly. */
   .app-objective .op-v3 .parallel-coordinates-container.activated {
     height: auto;
+  }
+  /* S17: on screen its frame is as tall as the window allows; on paper it is the 600 px it always was, and the
+     drawing's viewBox fits the view last on screen to it. */
+  .app-objective .op-v3 .dependency-graph-container.activated {
+    height: 600px;
   }
   .app-objective .pc-data-table table {
     width: 100%;
@@ -5349,7 +5738,7 @@ table.dep-table tr.dep-group td {
   font-size: 14px;
 }
 .dep-status-ok {
-  color: #4ade80;
+  color: var(--th-ok-ink);
 }
 .dep-status-fail {
   color: var(--red);
@@ -5424,7 +5813,7 @@ details.dep-details pre {
   color: var(--red);
 }
 .dep-drift li.ok {
-  color: #4ade80;
+  color: var(--th-ok-ink);
 }
 
 /* ═════════════════════════════════════════════════════════════
@@ -5481,7 +5870,7 @@ html.app-f280sheet body {
   font-family: var(--font-body);
   font-size: 9.5pt;
   line-height: 1.35;
-  box-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 18px rgba(0, 0, 0, calc(0.45 * var(--th-shadow)));
 }
 .fs-empty {
   margin: 0;

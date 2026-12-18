@@ -743,7 +743,7 @@ function acceptScale() {
     "Scale 1:" +
       ratio +
       " is set for this page. Area measurements will work, but for highest accuracy you can verify by calibrating against a known dimension.<br><br>Press <b>C</b> at any time to calibrate.",
-    "#e9c46a", // gold title colour
+    "var(--gold)", // gold title colour, the theme's
     false // no "don't show again" for accept
   );
 }
@@ -3780,10 +3780,10 @@ function _updateScaleLabel() {
     els.scaleLabel.style.color = "var(--accent-lit)";
   } else if (state === "accepted") {
     els.scaleLabel.textContent = label + " \u2713";
-    els.scaleLabel.style.color = "#e9c46a";
+    els.scaleLabel.style.color = "var(--gold)"; // the theme's gold: the literal was 1.7:1 on light's bar
   } else if (state === "pending") {
     els.scaleLabel.textContent = label + " ?";
-    els.scaleLabel.style.color = "#888";
+    els.scaleLabel.style.color = "var(--text-dim)";
   } else {
     els.scaleLabel.textContent = "No scale";
     els.scaleLabel.style.color = "";
@@ -4668,7 +4668,7 @@ function autoCalibrate() {
               "</b> dimension strings were parsed from the text, but none matched a segment length within the scale-agreement tolerance. The drawing may use curved leaders or the declared scale may be wildly off.<br><br>"
             : "No dimension strings were found in the page text.<br><br>") +
           "Press <b>C</b> to calibrate manually by clicking two points on a known dimension.",
-        "#e9c46a",
+        "var(--gold)",
         false
       );
       return;

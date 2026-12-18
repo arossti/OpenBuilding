@@ -6,8 +6,10 @@
     <title>OpenBuilding.ca — Dependency Manifest</title>
     <link rel="icon" type="image/svg+xml" href="graphics/ob-favicon.svg" />
     <link rel="icon" type="image/png" href="graphics/ob-logo-sm.png" />
+    <!-- Light or dark, before anything is drawn (js/shared/theme-boot.js) -->
+    <script src="js/shared/theme-boot.js"></script>
     <meta name="robots" content="noindex,nofollow" />
-    <link rel="stylesheet" href="obstyles.css?v=2026-12-05i" />
+    <link rel="stylesheet" href="obstyles.css?v=2026-12-17j" />
   </head>
   <body>
     <div class="dep-app">
@@ -22,6 +24,10 @@
           >
         </div>
         <div style="flex: 1"></div>
+        <button type="button" class="ob-btn" data-ob-theme-toggle>
+          <svg class="ob-icon" aria-hidden="true"><use data-ob-theme-icon href="graphics/icons.svg#lucide-sun" /></svg>
+          <span data-ob-theme-label>Light Mode</span>
+        </button>
         <a href="takeoffeh.html" class="nav-btn" target="_blank" rel="noopener">Home</a>
         <a href="objectivepro.html" class="nav-btn" target="_blank" rel="noopener">OBJECTIVE</a>
         <a href="takeoffeh.html" class="nav-btn" target="_blank" rel="noopener">Take Off, Eh!</a>
@@ -461,7 +467,13 @@
         {
           path: "obstyles.css",
           purpose:
-            "Every deployed page's styles in one file, scoped by html class: app-objective (OBJECTIVE), app-f280sheet, app-takeoffeh, app-deps, under §N APP: banners; §6 the controls they share.",
+            "Every deployed page's styles in one file, scoped by html class: app-objective (OBJECTIVE), app-f280sheet, app-takeoffeh, app-deps, under §N APP: banners; §6 the controls they share; §4 and §4b the two themes, dark and light, as one set of variables.",
+          usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Deps"]
+        },
+        {
+          path: "js/shared/theme-boot.js",
+          purpose:
+            "Light or dark for every page: a classic script first in each <head>, ahead of the stylesheet. It sets theme-light or theme-dark on <html> from the key obTheme in this browser, wires any element marked data-ob-theme-toggle (each View menu's Light Mode / Dark Mode; this page's and the F280 sheet's button) and follows a change made in another tab. obstyles.css §4b holds light's values.",
           usedBy: ["OBJECTIVE", "F280 sheet", "Take Off, Eh!", "Deps"]
         },
         {
