@@ -16,8 +16,13 @@
 - **What it adds**: `test/witness/o5-answers.cjs` (the recorder, its check and its page witness) and
   `test/witness/o5-answers/` (54 files, 22.4 MB: 18 cases × 3 engines), and the page witness's measurement in
   `test/witness/o5-answers-page/` (one file a browser).
-- **One change to `src/`**: `Section09.js` no longer writes the Reference's total hours as text (§3.3). No
-  calculated value moves: `parity.cjs` reads `ALL MATCH`.
+- **Two changes to `src/`**, both found by the record. `Section09.js` no longer writes the Reference's total
+  hours as text (§3.3): no value moves. And S11's opaque rows are held to ONE yardstick in both models, the
+  Reference's area-weighted U for the row's type, inverted (§3.4, §3.5; Andy 2026-12-18: _"yes to area-weighted U
+  inverted, start the web change"_): the compliance percentages on case 13's wall rows move, no pass mark does,
+  and one recalculation now settles every run. `parity.cjs` reads `ALL MATCH`.
+- **One change to a case file**, after it: case 13's Reference rows 87a to 87c hold NECB 2020's wall RSI (§3.6).
+  The record is at `c6594d0`.
 - **Dev loop**: `node test/witness/o5-answers.cjs` (24 s, Node only, no server) must read `ALL AS RECORDED`. A
   change to `src/` that moves a value on purpose re-records in the same PR: commit the change, then
   `node test/witness/o5-answers.cjs --record`, then commit the record (the file names the commit it was run at, so
@@ -73,8 +78,8 @@ read:
 "case": "01-assembly-obc-sb10.csv",
 "engine": "static" | "monthly" | "hourly",
 "station": "702fqlf",
-"ids": 2608,
-"passes": 1,
+"ids": 2613,
+"passes": 0,
 "set": {"target": {"d_80": [was, now], "engine": [was, now]}, "reference": {…}},
 "hourly": [],
 "target": { "<graph id>": value, … },
@@ -82,7 +87,8 @@ read:
 }
 ```
 
-- **Every graph id is in both maps**: 2,608 at `main` `e459175` (1,557 computed + 1,051 inputs; 5.000 had 2,605).
+- **Every graph id is in both maps**: 2,613 on this branch (1,562 computed + 1,051 inputs; `main` `e459175` had
+  2,608, before the five `transmissionLoss.<type>.rsiOfU` of §3.5; 5.000 had 2,605).
   The Rust side loads the inputs from the same file it checks the computed values against.
 - **A value is held as the graph holds it**: a number as JavaScript prints it (the shortest text that reads back
   to the same double; nothing rounded); text as text, which is how most inputs arrive from a CSV (`"345.82"`); a
@@ -156,47 +162,100 @@ number 8760. Every reader passes it through `parseNum`, so no figure differed; i
 that differed in kind. The line is removed (this PR); the graph's input is the one source. `parity.cjs`: `ALL
 MATCH`.
 
-### 3.4 One recalculation is not always the settled state
+### 3.4 One recalculation was not the settled state, and now is
 
-After a case is opened and its engine set, one more `Calculator.calculateAll()` moves 12 to 27 values in 52 of
-the 54 runs, and a further one moves nothing. All of them are in the REFERENCE model, and all are its own copies
-of the cross-model inputs (`reference.energy.total`, `reference.emissions.subtotal`,
+**Found.** After a case was opened and its engine set, one more `Calculator.calculateAll()` moved 12 to 27 values
+in 52 of the 54 runs, and a further one moved nothing. All of them were in the REFERENCE model: its own copies of
+the cross-model inputs (`reference.energy.total`, `reference.emissions.subtotal`,
 `reference.mechanical.cooling.*` …) and what reads them there (`keyValues.reference.teui`,
-`compliance.operational.ratio` …): `populateReferenceModel` copies them from the Target before the Reference is
-recomputed, so inside one pass the Reference model compares itself with the pass before. The Target's are synced
-in the same pass and do not lag. The record is the settled state, and `passes` says how many recalculations it
-took after the last station file landed (`--moved` lists what each moved). The page reaches the same state.
+`compliance.operational.ratio` …). `syncCrossModelValues` wrote each Reference output to the TARGET's `reference.*`
+input only; the Reference's own took it from the StateManager at the next `populateReferenceModel`, one
+recalculation late, so inside one pass the Reference model compared itself with the pass before.
 
-**For the Rust graph (E3):** either recompute to the fixed point, or order the cross-model sync so the Reference
-model's `reference.*` inputs are written before its readers run. Checked against a single pass, those ids would
-not match the record.
+**Ruled.** Andy, 2026-12-18, relayed by the desktop: _"This sounds like 'goosing' the model to get it to finish,
+which seems like an engineering problem."_
 
-### 3.5 Nine cross-model inputs hold a value their readers did not use
+**Fixed** (this PR, `ComputationIntegration.js` `syncCrossModelValues`): the crossing writes each mapped Reference
+output to the `reference.*` input of BOTH models, the Reference's first, and each model's readers recompute. No
+mapped output reads a `reference.*` input, so one crossing settles; if one ever does, the sync says so as an error
+and does not iterate. Every run of the record now reads `"passes": 0`: the first recalculation after the last
+station file is the settled state, and `--moved` lists nothing. On the record, all 85 bridged inputs equal the
+Reference's source in both models on all 54 runs (9,180 of 9,180).
 
-Found by the desktop on the record (2026-12-18) and traced here on case 13. Where the Reference has more than
-one row of a type with different RSI, the Target's input `reference.transmissionLoss.<type>.rsi` holds one row's
-cell while the compliance rows that read it were computed from the type's aggregate:
+One input changed in kind with it: the Reference model's own `reference.mechanical.cooling.effectiveCop` has no
+cell, so it stood at its default 0 (45 runs) and now holds the Reference's COP. Its one reader,
+`compliance.copc.ratio`, read 100 % at 0 and reads 100 % of itself now.
 
-| Case 13, any engine | Value |
-|---|---|
-| The Reference's row 86 RSI, B.5 Wall above grade (`ref_f_86`, `transmissionLoss.opaque86.rsi`) | "4.166" |
-| The Reference's walls, all rows by area (`transmissionLoss.walls.rsi`) | 3.2381… |
-| The Target's `reference.transmissionLoss.walls.rsi`, as recorded | "4.166" |
-| The Target's `compliance.envelope.opaque86.ratio` | "101%" = 3.26 ÷ 3.2381 (against the cell it would be 78 %) |
-| The Reference's own `compliance.envelope.opaque86.ratio` | "100%" = 4.166 ÷ 4.166: there the readers do use the cell |
+**For the Rust graph (E3):** one pass, in this order: Target, Reference, then the crossing into the Reference
+(recompute its readers), then into the Target (recompute its readers).
 
-The order inside one `calculateAll()`: `syncCrossModelValues` writes the aggregate into the Target's input and
-recomputes its readers; then `syncReferenceToStateManager` writes the Reference's row cell (`ref_f_86`) to the
-StateManager, and the `LegacyAdapter` mirrors any `ref_` cell into the Target's `reference.*` input of the same
-cell (`LegacyAdapter.js` `setValue`, "Target model under reference.* path"), with no recompute. So the input is
-left holding the cell, and its readers the aggregate's result. One edit and a full recalculation give the same
-ratio (tried on `f_86`), so no figure on the page was seen to move; it is the stored input that is stale.
+### 3.5 S11's yardstick: one row's cell in one model, the type's average in the other; now one, in both
 
-It shows on 9 of the record's 4,590 bridged pairs: case 08's roof (the text "7.246" against 7.246000000000001,
-the same number) and case 13's walls and walls below grade (different numbers), under all three engines.
+**Found** by the desktop on the record (2026-12-18) and traced here on case 13, the one case whose Reference
+holds rows of one type at different RSI (walls: row 86 at 4.166 over 567 m², rows 87a to 87c at 2.97 over
+1,961 m²). The compliance rows read `reference.transmissionLoss.<type>.rsi`, and:
 
-**For the Rust side:** the Target's compliance rows read the aggregate, the bridge's value. Its value of these
-inputs will not equal the record's on those nine. ❓ for Andy in §6.
+- in the TARGET model the bridge filled it with the type's area-weighted RSI (3.2381), then the `LegacyAdapter`
+  mirrored the cell `ref_f_86` ("4.166") over it with no recompute: the stored input held one value and its
+  readers had used another;
+- in the REFERENCE model it was the cell itself, so every wall row was compared with row B.5's 4.166.
+
+**Ruled.** Andy, 2026-12-18: _"yes to one yardstick"_ (relayed by the desktop), and in the laptop's session _"yes
+to area-weighted U inverted, start the web change"_.
+
+**Changed** (this PR):
+
+- `TransmissionLossNodes.js`: a new node per opaque type, `transmissionLoss.<type>.rsiOfU`, the RSI of the type's
+  area-weighted U (1 ÷ `transmissionLoss.<type>.uValue`), so the yardstick agrees with the rows' summed heat loss.
+  Where every row of the type that has area shares one U it returns that row's own RSI, exactly, and not
+  1 ÷ (1 ÷ RSI): the pass mark compares without a tolerance, and 4.880000000000001 failed a 4.88 row against
+  itself (case 14, row 86, on the first attempt). The Rust node must do the same.
+- `transmissionLoss.<type>.rsi`, the area-weighted INPUT RSI, is unchanged, and so is BASESIMP's reading of it for
+  walls below grade and the slab. Energy and the ground calculation do not move.
+- `SectionComplianceNodes.js`: the bridge's five S11 sources are `rsiOfU` (roof, walls, exposedFloor,
+  wallsBelowGrade, slabOnGrade → `reference.transmissionLoss.<type>.rsi`). The table stays id to id.
+- `LegacyAdapter.js`: a `ref_` cell is no longer mirrored into a `reference.*` input the bridge fills from
+  something other than that cell (`ComputationIntegration.syncOwnsReferenceInput`).
+
+**What moved**, the record at `387100a` against the record at `8fa0144`, all 54 runs: the five new ids; the five yardstick inputs are numbers where
+they were the cell's text (the same number, but case 13's walls); and on case 13, under all three engines, the
+compliance percentage of the ten wall rows in each model. No pass mark, no energy, no key value.
+
+Case 13 as it stood at `8fa0144`, before §3.6 changed its Reference:
+
+| Case 13, walls | Before | Now |
+|---|---|---|
+| The yardstick, `reference.transmissionLoss.walls.rsi`, both models | "4.166" (the cell) | 3.1743 (U 0.31503 inverted) |
+| The area-weighted input RSI, `transmissionLoss.walls.rsi` (Reference) | 3.2381 | 3.2381 |
+| Target, row 86 and 87a to 87c (RSI 3.26) | 101 % ✓ | 103 % ✓ |
+| Target, rows 87d to 87i (RSI 6.69, no area) | 207 % ✓ | 211 % ✓ |
+| Reference, row 86 (RSI 4.166) | 100 % ✓ | 131 % ✓ |
+| Reference, rows 87a to 87c (RSI 2.97) | 71 % ✗ | 94 % ✗ |
+| Reference, rows 87d to 87i (RSI 6.69, no area) | 161 % ✓ | 211 % ✓ |
+
+### 3.6 Case 13's Reference walls were not NECB's, and now are
+
+The 2.97 that made case 13 the one case with unequal rows was not NECB's. Its Reference rows 87a to 87c held
+the wall RSI that `NBC T1` (Part 9) gives (the file was `13-murb-nbc-montreal.csv` until 2026-12-11); the case's
+Reference Standard is `NECB T1 (Z6)`, whose wall value is 4.166, which row B.5 held. Andy, 2026-12-18: _"set case 13's
+Reference rows 87a–c to whatever NECB would require for a part 3 building like this"_. NECB 2020 Table 3.2.2.2,
+Zone 6 (Montréal City Hall, 4,200 HDD): walls 0.240 W/(m²·K), RSI 4.167; the toggle writes it as 4.166, and the
+rows take the toggle's figure so the type is one value.
+
+What moved, case 13 only (the Target's own energy does not: TEUI 188.5, TEDI 64.59 under Static):
+
+| Case 13 | Static | Monthly | Hourly |
+|---|---|---|---|
+| Reference TEUI, kWh/m²·yr | 215.2 → 208.6 | 196.8 → 189.8 | 200.9 → 193.1 |
+| Reference TEDI, kWh/m²·yr | 80.37 → 73.81 | 61.95 → 54.97 | 66.04 → 58.26 |
+| Reference walls, heat loss kWh/yr | 80,290 → 61,178 | 97,794 → 74,515 | 102,256 → 78,070 |
+| The walls' yardstick, both models | 3.1743 → 4.166 | the same | the same |
+| Target, rows 86 and 87a to 87c (RSI 3.26) | 103 % ✓ → 78 % ✗ | the same | the same |
+| TEUI reduction (S01) | 12 % → 10 % | | |
+
+**For the Rust side:** after this no case in the record has a type whose Reference rows with area differ in U, so
+the record no longer exercises `rsiOfU`'s averaged branch (§3.5); the record at `8fa0144` does, on case 13
+(3.1743134479442516), and is in the branch's history. A unit test on the Rust node should hold that figure.
 
 ## 4. Witnesses
 
@@ -205,7 +264,7 @@ inputs will not equal the record's on those nine. ❓ for Andy in §6.
 | `node test/witness/o5-answers.cjs` | `ALL AS RECORDED` (24 s; Node only) |
 | `node test/witness/o5-answers.cjs --page` | `THE PAGE AGREES` in WebKit (9 min; needs the server on 8831); `--report <file>` keeps the measurement |
 | `node test/witness/o5-answers.cjs --page --browser chrome` | the same in Chrome |
-| `node test/witness/parity.cjs` | `ALL MATCH` (the `Section09.js` line) |
+| `node test/witness/parity.cjs` | `ALL MATCH` (the `Section09.js` line, the yardstick and the crossing) |
 
 `--only <regex>` limits any of them to the runs whose `<case>.<engine>` matches.
 
@@ -225,10 +284,6 @@ their own (they read the `transmissionLoss` row), and `transmissionLoss.window<r
   his acceptance on 2026-12-18: all 54 files stay here, where they are the page's own witness, and ABCD.EARTH
   copies only the cases a test reads.
 - ❓ **The comparison rule for the Rust side** (ABCD-O5 §7 ②), from §3.2's figures.
-- ❓ **§3.5, before the pin or after?** The stored input can be made to keep the aggregate its readers used (the
-  `LegacyAdapter` not mirroring a `ref_` cell into an input the cross-model sync owns), which moves no figure on
-  the page but changes nine recorded inputs. A second question sits under it and is a calculation's: in the
-  Reference model itself S11's compliance rows compare each row with ROW B.5's cell, not with the type's aggregate
-  (case 13's Reference rows 87a to 87c, added walls, read 71 %). Nothing is changed in this PR.
+- ✅ **§3.4 and §3.5**: ruled and changed in this PR (2026-12-18).
 - ❓ **The pin (W4)**: a release tag after this merges, so the desktop's extractor and this record name one
   commit. His to cut and to number.

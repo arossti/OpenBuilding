@@ -69,7 +69,7 @@ landscape`, then `node print/analyse.cjs out.pdf -v` lists the sections on paper
 
 What each must show:
 
-- `o5-answers.cjs`: `ALL AS RECORDED`, 54 lines above it (18 cases x 3 engines), each `2608 ids … as recorded`.
+- `o5-answers.cjs`: `ALL AS RECORDED`, 54 lines above it (18 cases x 3 engines), each `2613 ids … as recorded`.
   It runs O5's graph in Node with no page (docs/workplans/O5-RECORDER.md) and compares every graph id's value,
   Target and Reference, with `o5-answers/<case>.<engine>.json`: the answers ABCD.EARTH's Rust port is checked
   against. `N MOVED` lists what a change to `src/` moved: a fault, or an intended change, which is re-recorded in
