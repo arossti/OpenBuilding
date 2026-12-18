@@ -712,6 +712,18 @@ Andy ruled it yes on 2026-12-17, with four rulings on how the cooling year runs 
   SE, SW, NW and NE, up to 22.5° off. _"Exact orientation should be considered for proper analysis"_: the solar gains
   (ISO 52010-1 already takes any azimuth) and S21's F280 Annex A would read a wall's bearing in degrees, carried
   from Take Off's North Arrow. Not started; the eight bins stay until it is.
+- **One North, kept in O5 and in Take-Off, Eh!** (Andy 2026-12-18, said in the ABCD.EARTH session and relayed here:
+  _"We need to set a North in O5, and Take-Off, Eh! - I thought we did but it's probably in a feature list
+  ssomewhere, then we have a single source of truth in both apps."_). What exists: Take Off's **North Arrow**
+  parameter (`param_north_arrow_deg`, 2026-12-07; shown as CAD measures an angle, kept clockwise from the sheet's
+  up), carried in the building description. OBJECTIVE's Trust import reads it once (`compassFacing` in
+  `js/objective/pdf-bridge-import.mjs`), turns each drawn facing to the nearest of S10's eight, and does not keep
+  it. So O5 has no North of its own: after the import only the eight words remain, a file made without Take Off
+  has nowhere to state one, and the two apps can disagree without either showing it. The stub: O5 holds the North
+  it was given as one stored value, saved with the file and shown, and it is the same value Take Off holds; with
+  "Exact orientation" above, a row's bearing is then its drawn facing turned by that North. For reference,
+  ABCD.EARTH holds one stored True North for a project, read by its sun and by every facing. Where the field sits
+  in O5 (S02 or S03), and how the Reference reads it, are Andy's to rule. Not started.
 - **A CO2 Sensor-Driven ventilation method** (Andy 2026-12-16: _"Occupancy based ventilation is meant to be driven
   by CO2 sensors, we should note that, I think right now it defaults to occupied hours. We could add a CO2
   Sensor-Driven method in the dropdown?"_). Today "Occupant by Schedule" is the per-person rate × occupants at the
