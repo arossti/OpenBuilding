@@ -4,7 +4,7 @@
 //
 //   node test/witness/o5-answers.cjs [--only <regex on "case.engine">]   a fresh run must equal the record, exactly
 //   node test/witness/o5-answers.cjs --record [--only …] [--dirty]       write the record
-//   node test/witness/o5-answers.cjs --page [--browser chrome] [--only …] [page URL]
+//   node test/witness/o5-answers.cjs --page [--browser chrome] [--list] [--report <file>] [--only …] [page URL]
 //                                    the record against the served page (python3 schema/scripts/nocache-serve.py 8831)
 //
 // A change to src/ that moves a value re-records it in the same PR, saying why. --record refuses a working tree
@@ -43,7 +43,8 @@ const valueOf = (f) => (args.includes(f) ? args[args.indexOf(f) + 1] : null);
 const ONLY = valueOf("--only") ? new RegExp(valueOf("--only")) : null;
 const BROWSER = valueOf("--browser") || "webkit";
 const URL_ =
-  args.find((a, i) => /^https?:/.test(a) && args[i - 1] !== "--only") || "http://localhost:8831/objectivepro.html";
+  args.find((a, i) => /^https?:/.test(a) && !["--only", "--report"].includes(args[i - 1])) ||
+  "http://localhost:8831/objectivepro.html";
 
 // ---------------------------------------------------------------------------------------------------------------
 // A value as the record holds it. Runs in Node and, as text, in the page: it must name nothing outside itself.
@@ -525,7 +526,14 @@ async function page() {
   const byCase = new Map();
   for (const [file, engine] of runsWanted()) byCase.set(file, [...(byCase.get(file) || []), engine]);
   let bad = 0;
-  const lastDigits = new Map(); // id -> the largest relative difference seen
+  const lastDigits = new Map(); // graph id -> the times it moved (a run and a model), the largest relative difference
+  const report = {
+    what: "the record (Node) against the served page: per run, the values (graph id and model) equal exactly, equal but for the last digits, and different; per id, the times it moved (a run and a model) and the largest relative difference",
+    browser: `${BROWSER} ${version}`,
+    node: `${process.versions.node} (V8 ${process.versions.v8})`,
+    runs: {},
+    ids: {}
+  };
   const t0 = Date.now();
   for (const [file, engines] of byCase) {
     const ctx = await b.newContext({ viewport: { width: 1440, height: 900 } });
@@ -559,28 +567,47 @@ async function page() {
       await click();
       await p.evaluate(() => window.TEUI.ReferenceToggle.toggleReferenceDisplay());
       const got = await settled(p);
-      const diff = [
-        ...leaves(was.target, got.target, "target", []),
-        ...leaves(was.reference, got.reference, "reference", [])
-      ];
+      // by graph id and model: equal, in the last digits only, or different
       const real = [];
-      let small = 0;
-      for (const d of diff) {
-        const r = rel(d[1], d[2]);
-        if (r <= LAST_DIGITS || (Number.isFinite(r) && Math.abs(d[1] - d[2]) <= LAST_DIGITS_OUTRIGHT)) {
-          small++;
-          const id = d[0].replace(/^(target|reference)\./, "");
-          lastDigits.set(id, Math.max(lastDigits.get(id) || 0, r));
-        } else real.push(d);
+      const count = { equal: 0, lastDigits: 0, differ: 0 };
+      let largest = 0;
+      for (const model of ["target", "reference"]) {
+        for (const id of new Set([...Object.keys(was[model]), ...Object.keys(got[model])])) {
+          const diff = leaves(was[model][id] ?? null, got[model][id] ?? null, "", []);
+          if (!diff.length) {
+            count.equal++;
+            continue;
+          }
+          let worst = 0;
+          let failed = false;
+          for (const [at, x, y] of diff) {
+            const r = rel(x, y);
+            if (r <= LAST_DIGITS || (Number.isFinite(r) && Math.abs(x - y) <= LAST_DIGITS_OUTRIGHT))
+              worst = Math.max(worst, r);
+            else {
+              failed = true;
+              real.push([`${model} ${id}${at ? ` .${at}` : ""}`, x, y]);
+            }
+          }
+          if (failed) {
+            count.differ++;
+            continue;
+          }
+          count.lastDigits++;
+          largest = Math.max(largest, worst);
+          const seen = lastDigits.get(id) || { times: 0, largest: 0 };
+          lastDigits.set(id, { times: seen.times + 1, largest: Math.max(seen.largest, worst) });
+        }
       }
-      const total = 2 * was.ids;
+      report.runs[nameOf(file, engine)] = { ...count, largest };
       console.log(
         `${nameOf(file, engine).padEnd(48)} ${got.ids === was.ids ? "" : `IDS ${got.ids} vs ${was.ids}  `}` +
-          `${real.length ? `${real.length} DIFFER` : "equal"}${small ? `, ${small} leaves in the last digits` : ""} (of ${total} values)`
+          `${count.differ ? `${count.differ} DIFFER` : "equal"}: ${count.equal} exactly` +
+          `${count.lastDigits ? `, ${count.lastDigits} in the last digits (largest ${largest.toExponential(1)})` : ""}`
       );
-      for (const [at, a, c] of real.slice(0, 15)) console.log(`    ${at}: recorded ${show(a)}, page ${show(c)}`);
+      for (const [at, x, y] of real.slice(0, 15)) console.log(`    ${at}: recorded ${show(x)}, page ${show(y)}`);
       if (real.length > 15) console.log(`    … and ${real.length - 15} more`);
-      if (real.length || got.ids !== was.ids) bad++;
+      if (count.differ || got.ids !== was.ids) bad++;
     }
     if (errors.length) {
       console.log(`    page errors: ${errors.slice(0, 3).join(" | ")}`);
@@ -589,12 +616,28 @@ async function page() {
     await ctx.close();
   }
   await b.close();
-  if (lastDigits.size) {
-    const worst = [...lastDigits.entries()].sort((x, y) => y[1] - x[1]);
+  const worst = [...lastDigits.entries()].sort((x, y) => y[1].largest - x[1].largest || (x[0] < y[0] ? -1 : 1));
+  if (worst.length) {
     console.log(
-      `${lastDigits.size} ids differ from ${BROWSER} ${version} in the last digits only (largest ${worst[0][1].toExponential(1)}, ${worst[0][0]})`
+      `${worst.length} ids differ from ${BROWSER} ${version} in the last digits only (largest ${worst[0][1].largest.toExponential(1)}, ${worst[0][0]})`
     );
-    if (flag("--list")) for (const [id, r] of worst) console.log(`    ${r.toExponential(1)}  ${id}`);
+    if (flag("--list"))
+      for (const [id, w] of worst)
+        console.log(`    ${w.largest.toExponential(1)}  ${String(w.times).padStart(3)} times  ${id}`);
+  }
+  // the measurement, kept: per run how many of its values (graph id and model) equal the record exactly and how
+  // many in the last digits only, and per id the largest relative difference over the runs it moved in
+  if (valueOf("--report")) {
+    report.ids = Object.fromEntries(worst.map(([id, w]) => [id, w]));
+    const lines = (o) =>
+      Object.keys(o)
+        .map((k) => `${one(k)}: ${one(o[k])}`)
+        .join(",\n");
+    fs.writeFileSync(
+      valueOf("--report"),
+      `{\n"what": ${one(report.what)},\n"browser": ${one(report.browser)},\n"node": ${one(report.node)},\n` +
+        `"runs": {\n${lines(report.runs)}\n},\n"ids": {\n${lines(report.ids)}\n}\n}\n`
+    );
   }
   console.log(
     bad

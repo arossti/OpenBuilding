@@ -69,6 +69,15 @@ landscape`, then `node print/analyse.cjs out.pdf -v` lists the sections on paper
 
 What each must show:
 
+- `o5-answers.cjs`: `ALL AS RECORDED`, 54 lines above it (18 cases x 3 engines), each `2608 ids … as recorded`.
+  It runs O5's graph in Node with no page (docs/workplans/O5-RECORDER.md) and compares every graph id's value,
+  Target and Reference, with `o5-answers/<case>.<engine>.json`: the answers ABCD.EARTH's Rust port is checked
+  against. `N MOVED` lists what a change to `src/` moved: a fault, or an intended change, which is re-recorded in
+  the same PR (commit the change first: `--record` writes the commit it ran at and refuses a tree that differs
+  from it). `--page` must read `THE PAGE AGREES`: the record equals the served page's graph on every run, but for
+  the ids it counts as "the last digits" (Node, Chrome and Safari round `Math.log`, `exp`, `pow` and the
+  trigonometric functions differently; `--list` names them). `--moved` lists what each further recalculation
+  moved before the run settled; `--only <regex>` limits the runs.
 - `parity.cjs`: `2146 / 2146` on each of V3's 16 Load Sample cases (a case born in O4, `O4_ONLY` in the script, has no V3 answer and is not read: the Montréal MURB), then `ALL MATCH` (about a minute). It compares
   every `[data-field-id]` on this page with V3's answers, frozen in `v3-answers/` (one file per case;
   `source.json` says where and when they were read: andy-rnd `main` `645784e`, 2026-12-05). `+18 only here` are

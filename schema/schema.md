@@ -38,6 +38,10 @@ under each engine as it does under Static (`docs/workplans/O5-SANKEY-ENGINES.md`
 (`i_82b`), the sun on the opaque envelope less the sky, which the Monthly engine counts among the gains. PHPP's PER
 (S04 `l_35`) is a convenience field: no method is to be built for it (Andy 2026-12-17).
 
+2026-12-18: O5's answers are recorded with no page (`docs/workplans/O5-RECORDER.md`): every graph id's value, both
+models, each case study under each engine, in `test/witness/o5-answers/`, which ABCD.EARTH's Rust port is checked
+against. `node test/witness/o5-answers.cjs` must read `ALL AS RECORDED` after any change to `src/`.
+
 ### ▶ START HERE (2026-12-04, the laptop `M2max`): the trace-to-description tool, PR 1 of 2
 
 **Built on branch `TakeOff-Description`.**
