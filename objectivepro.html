@@ -19,12 +19,9 @@
 
     <!-- Vendor JS — classic script tags. 4.0's own code (js/) is ES modules. -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
-    <!-- Dependency-graph stack — deferred + dormant. Only the Dependency Graph
-         tab reaches for these, and even there they sit idle until the user
-         clicks Activate. Kept here so the URLs match OBJECTIVE's pin-points
-         and we're not chasing version drift when the full graph ports. -->
+    <!-- D3: the Sankeys (S16) and the Dependency Graph (S17), which sits idle until the user clicks Activate.
+         Dagre left on 2026-12-18: S17's Hierarchical lays itself out (src/core/Dependency.js `layers`). -->
     <script src="https://d3js.org/d3.v7.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/dagre/0.8.5/dagre.min.js"></script>
   </head>
   <body>
     <div id="op-app">

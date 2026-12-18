@@ -80,8 +80,10 @@ window.TEUI.DependencyGraph = class DependencyGraph {
       },
       labelFontSize: 12, // Increased font size for better readability
       tooltipDelay: 500,
-      defaultLayout: "dagre", // Set hierarchical layout as default
     };
+
+    // "force" (as activated) or "hierarchical": the layout on screen
+    this.layout = "force";
 
     // TODO: Consider moving colorScheme to a shared config?
   }
@@ -455,6 +457,11 @@ window.TEUI.DependencyGraph = class DependencyGraph {
     const w = this.width;
     const h = this.height;
     if (!this.measure() || (w === this.width && h === this.height)) return;
+    // Hierarchical is laid out for its frame's shape, its columns' names spaced for the fitted zoom: lay it out anew
+    if (this.layout === "hierarchical") {
+      this.applyLayers();
+      return;
+    }
     if (this.simulation) {
       this.simulation
         .force("center", d3.forceCenter(this.width / 2, this.height / 2))
@@ -522,13 +529,13 @@ window.TEUI.DependencyGraph = class DependencyGraph {
     forceButton.onclick = () => this.switchLayout("force");
     this.forceButton = forceButton; // Store ref
 
-    // Dagre (hierarchical) button - active by default
-    const dagreButton = document.createElement("button");
-    dagreButton.textContent = "Hierarchical";
-    dagreButton.className =
-      "btn btn-outline-secondary btn-sm layout-button active"; // Activate by default
-    dagreButton.onclick = () => this.switchLayout("dagre");
-    this.dagreButton = dagreButton; // Store ref
+    // Hierarchical button (activation sets Force Layout as the active one)
+    const hierarchicalButton = document.createElement("button");
+    hierarchicalButton.textContent = "Hierarchical";
+    hierarchicalButton.className =
+      "btn btn-outline-secondary btn-sm layout-button active";
+    hierarchicalButton.onclick = () => this.switchLayout("hierarchical");
+    this.hierarchicalButton = hierarchicalButton; // Store ref
 
     // Reset View button - centers and fits graph to viewport
     const resetButton = document.createElement("button");
@@ -555,7 +562,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
     this.legendToggleButton = legendToggleButton; // Store ref
 
     layoutContainer.appendChild(forceButton);
-    layoutContainer.appendChild(dagreButton);
+    layoutContainer.appendChild(hierarchicalButton);
     layoutContainer.appendChild(resetButton); // Button visible but non-functional
     layoutContainer.appendChild(legendToggleButton);
     layoutContainer.appendChild(fullscreenButton);
@@ -977,18 +984,27 @@ window.TEUI.DependencyGraph = class DependencyGraph {
     this.nodeGroups.attr("transform", d => `translate(${d.x}, ${d.y})`);
   }
 
+  // In Hierarchical the forces are stopped and stay stopped: a dragged node moves alone, its links following
   dragstarted(event, d) {
+    if (this.layout === "hierarchical") return;
     if (!event.active) this.simulation.alphaTarget(0.3).restart();
     d.fx = d.x;
     d.fy = d.y;
   }
 
   dragged(event, d) {
+    if (this.layout === "hierarchical") {
+      d.x = event.x;
+      d.y = event.y;
+      this.ticked();
+      return;
+    }
     d.fx = event.x;
     d.fy = event.y;
   }
 
   dragended(event, _d) {
+    if (this.layout === "hierarchical") return;
     if (!event.active) this.simulation.alphaTarget(0);
     // Keep node fixed after dragging? Optional.
     // d.fx = null;
@@ -1034,20 +1050,24 @@ window.TEUI.DependencyGraph = class DependencyGraph {
     return matchesSearch && matchesGroup;
   }
 
-  // TODO: Implement switchLayout and applyDagreLayout if hierarchical view is desired.
+  /** Force Layout or Hierarchical: the buttons' state, the nodes' places, and the graph fitted to its frame */
   switchLayout(layout) {
-    // Update button states
+    // The buttons' state: the page's two, and fullscreen's copies of them
+    const pressed = layout === "force" ? "Force Layout" : "Hierarchical";
     document
       .querySelectorAll(".layout-button")
-      .forEach(button => button.classList.remove("active"));
-    if (layout === "force" && this.forceButton)
-      this.forceButton.classList.add("active");
-    if (layout === "dagre" && this.dagreButton)
-      this.dagreButton.classList.add("active");
+      .forEach(button =>
+        button.classList.toggle(
+          "active",
+          button.textContent.trim() === pressed
+        )
+      );
 
     if (layout === "force") {
       // Restore forces and restart simulation
       if (!this.simulation) return; // Should not happen if rendered
+      this.layout = "force";
+      this.drawColumns([]);
       this.simulation
         .force(
           "link",
@@ -1070,88 +1090,326 @@ window.TEUI.DependencyGraph = class DependencyGraph {
         .force("y", d3.forceY(this.height / 2).strength(0.05))
         .alpha(1) // Reheat the simulation
         .restart();
+      // The view was fitted to the hierarchy: fit it to the forces' graph once it has settled, as activation does
+      clearTimeout(this.settleTimer);
+      this.settleTimer = setTimeout(() => this.fitGraphToContainer(), 1500);
       console.log("[DependencyGraph] Switched to Force layout.");
-    } else if (layout === "dagre") {
-      // Stop force simulation before applying Dagre
+    } else if (layout === "hierarchical") {
+      // The forces stop: the hierarchy sets every node's place itself
+      clearTimeout(this.settleTimer);
       if (this.simulation) this.simulation.stop();
-
-      // Check if dagre library is loaded
-      if (typeof dagre === "undefined") {
-        console.error(
-          "Dagre library not loaded. Cannot apply hierarchical layout."
-        );
-        alert(
-          "Hierarchical layout library (Dagre) is not loaded. Please ensure it is included."
-        );
-        this.switchLayout("force"); // Revert to force layout
-        return;
-      }
-      this.applyDagreLayout();
-      console.log("[DependencyGraph] Switched to Dagre layout.");
+      this.layout = "hierarchical";
+      this.applyLayers();
+      console.log("[DependencyGraph] Switched to Hierarchical layout.");
     }
   }
 
-  /** Apply dagre hierarchical layout */
-  applyDagreLayout(callback) {
+  /**
+   * The hierarchy, by section: where each node stands (pure: it reads the nodes and links, and draws nothing).
+   *
+   * Down the drawing a node's band is its DEPTH, the longest chain of dependencies under it: the fields nothing
+   * feeds are the top band, and every link runs downward (a link that closes a loop is the one exception: it is
+   * left out of the depths and runs up). Across the drawing each SECTION keeps one column, in the sections' order;
+   * a band's nodes of one section fill their column line by line in the sheet's order (row, then column letter).
+   * The columns' widths are chosen so the whole drawing takes the frame's shape (`aspect`, width over height), and no
+   * column's left edge is nearer the next one's than `pitch`, so that their names can be told apart.
+   *
+   * It is a count over the nodes and links, a few milliseconds for O5's 1,839 nodes and 3,078 links. The layout
+   * library it replaces (Dagre, 2026-12-18) held the page for 27 to 39 s on them and returned a drawing 106,601 px
+   * wide and 2,087 tall; Safari crashed on it in fullscreen on Andy's desktop (docs/workplans/O5-LIGHT-MODE.md §7).
+   *
+   * @returns {{ at: Map<string, {x: number, y: number, depth: number}>,
+   *             columns: {group: string, x: number, width: number}[],
+   *             width: number, height: number, depths: number, loops: number }}
+   */
+  static layers(nodes, links, aspect, pitch = 0) {
+    const GAP = 16; // between two nodes of a line, and between two lines
+    const BAND = 70; // more, between two depths
+    const COLUMN = 80; // between two sections
+    const count = nodes.length;
+    const idOf = end => (end !== null && typeof end === "object" ? end.id : end);
+    const index = new Map(nodes.map((node, i) => [node.id, i]));
+
+    const out = nodes.map(() => []);
+    const fed = new Uint8Array(count);
+    links.forEach(link => {
+      const from = index.get(idOf(link.source));
+      const to = index.get(idOf(link.target));
+      if (from === undefined || to === undefined || from === to) return;
+      out[from].push(to);
+      fed[to] = 1;
+    });
+
+    // The links less any that closes a loop: a walk from the fields nothing feeds, then from whatever is left
+    const dag = nodes.map(() => []);
+    const waits = new Int32Array(count);
+    const state = new Uint8Array(count); // 0 not reached, 1 on the walk's path, 2 done
+    let loops = 0;
+    const walk = root => {
+      if (state[root]) return;
+      state[root] = 1;
+      const path = [root];
+      const next = [0];
+      while (path.length) {
+        const here = path[path.length - 1];
+        const i = next[next.length - 1]++;
+        if (i >= out[here].length) {
+          state[here] = 2;
+          path.pop();
+          next.pop();
+          continue;
+        }
+        const to = out[here][i];
+        if (state[to] === 1) {
+          loops++;
+          continue;
+        }
+        dag[here].push(to);
+        waits[to]++;
+        if (state[to] === 0) {
+          state[to] = 1;
+          path.push(to);
+          next.push(0);
+        }
+      }
+    };
+    for (let i = 0; i < count; i++) if (!fed[i]) walk(i);
+    for (let i = 0; i < count; i++) walk(i);
+
+    // Depth: the longest chain of links above a node
+    const depth = new Int32Array(count);
+    const queue = [];
+    for (let i = 0; i < count; i++) if (waits[i] === 0) queue.push(i);
+    for (let q = 0; q < queue.length; q++) {
+      const here = queue[q];
+      dag[here].forEach(to => {
+        if (depth[to] < depth[here] + 1) depth[to] = depth[here] + 1;
+        if (--waits[to] === 0) queue.push(to);
+      });
+    }
+    let depths = 0;
+    for (let i = 0; i < count; i++) if (depth[i] + 1 > depths) depths = depth[i] + 1;
+
+    // A column per section
+    const groups = window.TEUI.DependencyGraph.sections(nodes);
+    const column = new Map(groups.map((group, i) => [group, i]));
+    const foot = node => 2 * (node.size || 15) + GAP;
+    const row = nodes.map(node => {
+      const found = /\d+/.exec(node.id);
+      return found ? Number(found[0]) : Infinity;
+    });
+
+    // cells[section][depth]: its nodes, in the sheet's order
+    const cells = groups.map(() => Array.from({ length: depths }, () => []));
+    nodes.forEach((node, i) => {
+      cells[column.get(node.group || "Other")][depth[i]].push(i);
+    });
+    const widest = groups.map(() => 0); // a section's widest node
+    const fullest = groups.map(() => 0); // its fullest cell, laid end to end
+    cells.forEach((ofGroup, g) =>
+      ofGroup.forEach(cell => {
+        cell.sort(
+          (a, b) =>
+            row[a] - row[b] ||
+            nodes[a].id.localeCompare(nodes[b].id, undefined, { numeric: true })
+        );
+        let length = 0;
+        cell.forEach(i => {
+          const f = foot(nodes[i]);
+          length += f;
+          if (f > widest[g]) widest[g] = f;
+        });
+        if (length > fullest[g]) fullest[g] = length;
+      })
+    );
+
+    // With each section's fullest cell folded into `lines` lines: every column's width, every band's height
+    const plan = lines => {
+      const widths = groups.map((_, g) =>
+        Math.max(widest[g], Math.ceil(fullest[g] / lines), pitch - COLUMN)
+      );
+      const bands = new Array(depths).fill(0);
+      const flowed = cells.map((ofGroup, g) =>
+        ofGroup.map((cell, d) => {
+          const made = [];
+          let line = null;
+          let run = 0;
+          let tall = 0;
+          cell.forEach(i => {
+            const f = foot(nodes[i]);
+            if (!line || run + f > widths[g]) {
+              line = { nodes: [], height: 0 };
+              made.push(line);
+              run = 0;
+            }
+            line.nodes.push(i);
+            run += f;
+            if (f > line.height) {
+              tall += f - line.height;
+              line.height = f;
+            }
+          });
+          if (tall > bands[d]) bands[d] = tall;
+          return made;
+        })
+      );
+      const width =
+        widths.reduce((sum, w) => sum + w, 0) + COLUMN * (groups.length - 1);
+      const height =
+        bands.reduce((sum, h) => sum + h, 0) + BAND * Math.max(depths - 1, 0);
+      return { widths, bands, flowed, width, height };
+    };
+    const shape = aspect > 0 && isFinite(aspect) ? aspect : 1.6;
+    let best = null;
+    for (let lines = 1; lines <= 60; lines++) {
+      const tried = plan(lines);
+      tried.off = Math.abs(Math.log(tried.width / tried.height / shape));
+      if (!best || tried.off < best.off) best = tried;
+    }
+
+    const at = new Map();
+    const columns = [];
+    let left = 0;
+    groups.forEach((group, g) => {
+      columns.push({ group, x: left, width: best.widths[g] });
+      let top = 0;
+      best.flowed[g].forEach((made, d) => {
+        let y = top;
+        made.forEach(line => {
+          let x = left;
+          line.nodes.forEach(i => {
+            const f = foot(nodes[i]);
+            at.set(nodes[i].id, {
+              x: x + f / 2,
+              y: y + line.height / 2,
+              depth: depth[i],
+            });
+            x += f;
+          });
+          y += line.height;
+        });
+        top += best.bands[d] + BAND;
+      });
+      left += best.widths[g] + COLUMN;
+    });
+    return {
+      at,
+      columns,
+      width: best.width,
+      height: best.height,
+      depths,
+      loops,
+    };
+  }
+
+  /** The nodes' sections, in the order of their columns: the numbered sections first and in their order */
+  static sections(nodes) {
+    const numbered = name => /^\d/.test(name);
+    return [...new Set(nodes.map(node => node.group || "Other"))].sort(
+      (a, b) =>
+        numbered(b) - numbered(a) ||
+        a.localeCompare(b, undefined, { numeric: true })
+    );
+  }
+
+  /** Hierarchical: every node to its place in the hierarchy, each section's name over its column, the view fitted */
+  applyLayers() {
     if (!this.data || !this.nodeGroups || !this.links) {
       console.warn(
-        "[DependencyGraph] Cannot apply Dagre layout - missing data/elements"
+        "[DependencyGraph] Cannot apply the Hierarchical layout - missing data/elements"
       );
       return;
     }
-
-    // Create a new directed graph
-    const g = new dagre.graphlib.Graph();
-
-    // Set an object for the graph label
-    g.setGraph({});
-
-    // Default to assigning a new object as a label for each edge.
-    g.setDefaultEdgeLabel(function () {
-      return {};
-    });
-
-    // Add nodes to the graph. The first argument is the node id.
-    // We link the node object from our data to the graph node.
-    this.data.nodes.forEach(node => {
-      // Use node-specific sizes for layout calculation
-      const nodeSize = node.size || this.settings.nodeRadius;
-      g.setNode(node.id, {
-        label: node.id,
-        width: nodeSize * 2,
-        height: nodeSize * 2,
-      });
-    });
-
-    // Add edges to the graph.
-    this.data.links.forEach(link => {
-      // Ensure source and target are IDs
-      const sourceId = link.source.id || link.source;
-      const targetId = link.target.id || link.target;
-      g.setEdge(sourceId, targetId);
-    });
-
-    // Run the layout algorithm
-    dagre.layout(g);
-
-    // Apply the calculated positions immediately (no transition on initial load)
-    this.nodeGroups.attr("transform", d => {
-      const nodeInfo = g.node(d.id);
-      if (nodeInfo) {
-        d.x = nodeInfo.x; // Update data positions immediately
-        d.y = nodeInfo.y;
-        return `translate(${nodeInfo.x}, ${nodeInfo.y})`;
-      }
-      return `translate(${d.x || 0}, ${d.y || 0})`; // Fallback
-    });
-
-    // Update link positions immediately
-    this.ticked(); // This will update our curved paths
-
-    // Call callback if provided
-    if (callback && typeof callback === "function") {
-      callback();
+    // The shape to fill is the frame less what the fit keeps clear for the columns' names
+    const clear = this.fitInset(
+      window.TEUI.DependencyGraph.sections(this.data.nodes)
+    );
+    const wide = this.width - clear.left - clear.right;
+    const high = this.height - clear.top;
+    const framed = wide > 0 && high > 0;
+    const lay = pitch =>
+      window.TEUI.DependencyGraph.layers(
+        this.data.nodes,
+        this.data.links,
+        framed ? wide / high : 0,
+        pitch
+      );
+    // Laid out once to learn the zoom it will be fitted at, then again with the columns far enough apart at that
+    // zoom for their slanted names to clear each other (22 px on screen; a little more, as the drawing widens)
+    let laid = lay(0);
+    if (framed) {
+      const zoom = Math.min(wide / laid.width, high / laid.height, 1.5);
+      laid = lay((22 / zoom) * 1.15);
     }
+    this.data.nodes.forEach(node => {
+      const place = laid.at.get(node.id);
+      if (!place) return;
+      node.x = place.x;
+      node.y = place.y;
+    });
+    this.drawColumns(laid.columns);
+    this.ticked(); // the links and the nodes, to their new places
+    this.fitGraphToContainer(400);
+  }
+
+  /** Each section's name over its column (Hierarchical; none in Force Layout), slanted so narrow columns' names clear */
+  drawColumns(columns) {
+    if (!this.svg) return;
+    const content = this.svg.select("g.graph-content");
+    if (content.empty()) return;
+    this.columns = columns;
+    content
+      .selectAll("text.dg-column")
+      .data(columns, d => d.group)
+      .join("text")
+      .attr("class", "dg-column")
+      .attr("transform", d => `translate(${d.x + 20}, ${-30}) rotate(-45)`)
+      // as a node's label: its size held on screen while the graph is zoomed out
+      .style(
+        "font-size",
+        `calc(${this.settings.labelFontSize}px / var(--dg-k, 1))`
+      )
+      .style("font-weight", "600")
+      .style("fill", "var(--dg-ink, #000)")
+      .style("pointer-events", "none")
+      .text(d => d.group);
+  }
+
+  /**
+   * What the fit keeps clear of the graph, in pixels of the frame: in Hierarchical the columns' slanted names, over
+   * the graph and past its left and right edges, and in fullscreen the panels floating over the top of the frame.
+   */
+  fitInset(names) {
+    const groups = names || (this.columns || []).map(d => d.group);
+    if (this.layout !== "hierarchical" || !groups.length)
+      return { top: 0, left: 0, right: 0 };
+    const size = this.settings.labelFontSize;
+    // a name's length at 45 degrees; one further left has the columns to its right to run over (22 px apiece)
+    const reaches = groups.map(
+      name => Math.ceil(String(name).length * size * 0.58 * Math.SQRT1_2) + 16
+    );
+    const reach = Math.max(...reaches);
+    const past = Math.max(
+      ...reaches.map((r, i) => r - 22 * (groups.length - 1 - i))
+    );
+    let panels = 0;
+    if (this.wrapper && document.fullscreenElement === this.wrapper) {
+      const frame = this.wrapper.getBoundingClientRect();
+      this.wrapper
+        .querySelectorAll(
+          ".dependency-graph-floating-controls, .dependency-graph-floating-info"
+        )
+        .forEach(panel => {
+          const box = panel.getBoundingClientRect();
+          if (box.height > 0 && box.top - frame.top < frame.height / 3)
+            panels = Math.max(panels, box.bottom - frame.top);
+        });
+    }
+    return {
+      top: reach + panels,
+      left: size,
+      right: Math.max(Math.min(past, this.width / 6), 0),
+    };
   }
 
   resetView() {
@@ -1466,11 +1724,12 @@ window.TEUI.DependencyGraph = class DependencyGraph {
                   forceButton.onclick = () => this.switchLayout("force");
                 }
 
-                const dagreButton = floatingControls.querySelector(
+                const hierarchicalButton = floatingControls.querySelector(
                   ".dependency-graph-layout-container button:nth-child(2)"
                 );
-                if (dagreButton) {
-                  dagreButton.onclick = () => this.switchLayout("dagre");
+                if (hierarchicalButton) {
+                  hierarchicalButton.onclick = () =>
+                    this.switchLayout("hierarchical");
                 }
 
                 // Reset button in fullscreen
@@ -1740,8 +1999,10 @@ window.TEUI.DependencyGraph = class DependencyGraph {
             // Calculate the scale needed to fit the graph
             const graphWidth = maxX - minX;
             const graphHeight = maxY - minY;
-            const containerWidth = this.width;
-            const containerHeight = this.height;
+            // less what is kept clear of the graph (Hierarchical: the columns' names; fullscreen: its panels)
+            const clear = this.fitInset();
+            const containerWidth = this.width - clear.left - clear.right;
+            const containerHeight = this.height - clear.top;
 
             if (
               graphWidth <= 0 ||
@@ -1767,8 +2028,10 @@ window.TEUI.DependencyGraph = class DependencyGraph {
             const centerX = (minX + maxX) / 2;
             const centerY = (minY + maxY) / 2;
 
-            const translateX = containerWidth / 2 - centerX * scale;
-            const translateY = containerHeight / 2 - centerY * scale;
+            const translateX =
+              clear.left + containerWidth / 2 - centerX * scale;
+            const translateY =
+              clear.top + containerHeight / 2 - centerY * scale;
 
             // Step 3: Apply transform in third frame (allows D3 to optimize)
             requestAnimationFrame(() => {
@@ -1962,11 +2225,11 @@ function createInitialControlsRow(controlsWrapper) {
   forceButton.className = "btn btn-outline-secondary btn-sm layout-button";
   forceButton.disabled = true;
 
-  const dagreButton = document.createElement("button");
-  dagreButton.textContent = "Hierarchical";
-  dagreButton.className =
+  const hierarchicalButton = document.createElement("button");
+  hierarchicalButton.textContent = "Hierarchical";
+  hierarchicalButton.className =
     "btn btn-outline-secondary btn-sm layout-button active";
-  dagreButton.disabled = true;
+  hierarchicalButton.disabled = true;
 
   const resetButton = document.createElement("button");
   resetButton.textContent = "Re-Centre";
@@ -1987,7 +2250,7 @@ function createInitialControlsRow(controlsWrapper) {
   fullscreenButton.disabled = true;
 
   layoutContainer.appendChild(forceButton);
-  layoutContainer.appendChild(dagreButton);
+  layoutContainer.appendChild(hierarchicalButton);
   layoutContainer.appendChild(resetButton);
   layoutContainer.appendChild(legendToggleButton);
   layoutContainer.appendChild(fullscreenButton);
@@ -2083,8 +2346,10 @@ function activateDependencyGraph() {
         // Set force button as active by default
         if (teuiDependencyGraphInstance.forceButton)
           teuiDependencyGraphInstance.forceButton.classList.add("active");
-        if (teuiDependencyGraphInstance.dagreButton)
-          teuiDependencyGraphInstance.dagreButton.classList.remove("active");
+        if (teuiDependencyGraphInstance.hierarchicalButton)
+          teuiDependencyGraphInstance.hierarchicalButton.classList.remove(
+            "active"
+          );
 
         // Fit graph after animation settles
         setTimeout(() => {
@@ -2099,11 +2364,16 @@ function activateDependencyGraph() {
       }
     }
   } else {
-    // Graph already exists, just refresh it
+    // Graph already exists, just refresh it. render() starts the forces again: in Hierarchical they stop at once
+    // and the hierarchy is laid out anew, which fits the view itself
     teuiDependencyGraphInstance.render();
-    setTimeout(() => {
-      teuiDependencyGraphInstance.fitGraphToContainer();
-    }, 1500);
+    if (teuiDependencyGraphInstance.layout === "hierarchical") {
+      teuiDependencyGraphInstance.switchLayout("hierarchical");
+    } else {
+      setTimeout(() => {
+        teuiDependencyGraphInstance.fitGraphToContainer();
+      }, 1500);
+    }
   }
 }
 
