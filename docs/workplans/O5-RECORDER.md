@@ -119,12 +119,12 @@ ABCD-O5 §7 ① asked whether O5's graph run headless reaches the page's values.
 in both models, but for the one in §3.3.
 
 Measured, the record against the served page (`--page`), 54 runs, 5,226 values a run (a graph id in a model),
-282,204 in all (the record at `c6594d0`). The measurement is kept, by run and by id, in `test/witness/o5-answers-page/<browser>.json`:
+282,204 in all (the record at `1a4ef2e`). The measurement is kept, by run and by id, in `test/witness/o5-answers-page/<browser>.json`:
 
 | Browser | Runs that agree | Values that differ | Equal exactly | Equal but for the last digits | Graph ids ever in the last digits |
 |---|---|---|---|---|---|
-| WebKit 26.0 (Playwright 1.56.1) | 54 of 54 | 0 | 279,159 | 3,045 (20 to 131 a run) | 181 of 2,613 |
-| Chrome 159 | 54 of 54 | 0 | 279,333 | 2,871 (12 to 126 a run) | 165 of 2,613 |
+| WebKit 26.0 (Playwright 1.56.1) | 54 of 54 | 0 | 279,247 | 2,957 (20 to 131 a run) | 181 of 2,613 |
+| Chrome 159 | 54 of 54 | 0 | 279,369 | 2,835 (12 to 126 a run) | 165 of 2,613 |
 
 ### 3.2 JavaScript's engines do not round `log`, `exp`, `pow` and the trigonometric functions alike
 
