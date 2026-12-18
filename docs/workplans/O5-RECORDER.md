@@ -22,7 +22,9 @@
   inverted, start the web change"_): the compliance percentages on case 13's wall rows move, no pass mark does,
   and one recalculation now settles every run. `parity.cjs` reads `ALL MATCH`.
 - **One change to a case file**, after it: case 13's Reference rows 87a to 87c hold NECB 2020's wall RSI (§3.6).
-  The record is at `c6594d0`.
+- **The `NECB T1 (Z6)` set corrected against NECB 2020** (§3.7; Andy 2026-12-18: _"yes to the NECB corrections, in
+  before the pin"_): no thermal bridge penalty on the Reference, HSPF 7.4, plug load 5.0; S11's penalty slider goes
+  down to 0; case 13's Reference row follows the set. Only case 13 moves. The record is at `1a4ef2e`.
 - **Dev loop**: `node test/witness/o5-answers.cjs` (24 s, Node only, no server) must read `ALL AS RECORDED`. A
   change to `src/` that moves a value on purpose re-records in the same PR: commit the change, then
   `node test/witness/o5-answers.cjs --record`, then commit the record (the file names the commit it was run at, so
@@ -257,6 +259,46 @@ What moved, case 13 only (the Target's own energy does not: TEUI 188.5, TEDI 64.
 the record no longer exercises `rsiOfU`'s averaged branch (§3.5); the record at `8fa0144` does, on case 13
 (3.1743134479442516), and is in the branch's history. A unit test on the Rust node should hold that figure.
 
+### 3.7 The `NECB T1 (Z6)` set against NECB 2020: three values corrected
+
+Andy asked for the set to be checked against NECB 2020 (2026-12-18). Its envelope values are Zone 6's exactly
+(Tables 3.2.2.2 to 3.2.2.4 and 3.2.3.1). Three others were not the code's, and he ruled them the same day (_"yes to
+the NECB corrections, in before the pin"_):
+
+| Field | Was | Now | NECB 2020 |
+|---|---|---|---|
+| `d_97` thermal bridge penalty, % | 50 | 0 | 3.1.1.7: the overall U its Tables state already counts the bridging at structural members, penetrations, parapets, corners and glazing junctions |
+| `f_113` HSPF | 6.4 | 7.4 | Table 5.2.12.1.-A: split and single-package heat pumps; 6.4 is the space-constrained row |
+| `d_65` plug load, W/m² | 7.0 | 5.0 | Table A-8.4.3.2.(2)-B, "Dwelling units, general", as the file's other sets cite it |
+
+`d_65` moves no value: the engine computes the plug load from the occupancy (`InternalGainsNodes.js`: 5 for
+residential and care, 7 otherwise), in both models. S11's penalty slider (`d_97`) took 5 as its least value; it
+takes 0 now, in either model, or the page could not show the Reference's own figure (checked in WebKit and
+Chrome: 0 % in the Reference, 50 % in the Target, and the slider moves to 5 and back to 0). Andy, 2026-12-18:
+_"slider floor at 0 is fine, leave case 14 alone (the reason we had it at 5 was to account for fasteners, not
+modelled in our assemblies)"_.
+
+Case 13's Reference row takes the set's two changed figures, as its other fields already were the set's. What
+moved, case 13 only (the Target's own energy does not: TEUI 188.5 under Static):
+
+| Case 13 | Static | Monthly | Hourly |
+|---|---|---|---|
+| Reference TEUI, kWh/m²·yr | 208.6 → 183.6 | 189.8 → 163.8 | 193.1 → 164.0 |
+| Reference TEDI, kWh/m²·yr | 73.81 → 48.76 | 54.97 → 29.00 | 58.26 → 29.16 |
+| Reference, the penalty's heat loss kWh/yr | 109,600 → 0 | 143,044 → 0 | 144,452 → 0 |
+| TEUI reduction (S01) | 10 % → −3 % | 3 % → −12 % | 2 % → −16 % |
+| Target, the penalty's row (50 % against 0 %) | ✓ → ✗ | the same | the same |
+| Target, HSPF 7.1 against the Reference's (not a heat pump: the row is greyed) | 111 % ✓ → 96 % ✗ | the same | the same |
+
+So case 13's Target, which keeps its own 50 % penalty, now uses more energy than its NECB Reference under every
+engine. Nothing in the Target was changed.
+
+**Not changed, and still open with Andy** (the same check): the set's SRE 65 % (5.2.10.4 exempts Zones 4 to 6 for a
+self-contained system serving one dwelling unit), its SHGC 0.50 (NECB's reference building takes the proposed
+building's, 8.4.4.3.(8)), and that the set is Zone 6 only. Case 14 names the same standard, but its Reference is
+the other design of a comparison (`c38d3de`: the architect's model against the engineer's optimization), not the
+code: untouched.
+
 ## 4. Witnesses
 
 | Run | Must show |
@@ -264,7 +306,7 @@ the record no longer exercises `rsiOfU`'s averaged branch (§3.5); the record at
 | `node test/witness/o5-answers.cjs` | `ALL AS RECORDED` (24 s; Node only) |
 | `node test/witness/o5-answers.cjs --page` | `THE PAGE AGREES` in WebKit (9 min; needs the server on 8831); `--report <file>` keeps the measurement |
 | `node test/witness/o5-answers.cjs --page --browser chrome` | the same in Chrome |
-| `node test/witness/parity.cjs` | `ALL MATCH` (the `Section09.js` line, the yardstick and the crossing) |
+| `node test/witness/parity.cjs` | `ALL MATCH` (the `Section09.js` line, the yardstick and the crossing, the NECB set) |
 
 `--only <regex>` limits any of them to the runs whose `<case>.<engine>` matches.
 

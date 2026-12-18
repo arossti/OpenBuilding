@@ -1,5 +1,5 @@
 {
-"source": {"repo":"arossti/OpenBuilding","commit":"c6594d070cf346b442abe99d3aaa7148f404554b","recorded":"2026-12-18","node":"22.14.0","v8":"12.4.254.21-node.22"},
+"source": {"repo":"arossti/OpenBuilding","commit":"1a4ef2e8bf123000c510ae040ca4dbfe957a2782","recorded":"2026-12-18","node":"22.14.0","v8":"12.4.254.21-node.22"},
 "case": "04-apartment-necb-small.csv",
 "engine": "hourly",
 "station": "6153301",
