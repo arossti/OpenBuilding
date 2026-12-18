@@ -4276,7 +4276,8 @@ table.bw-pdf-import-table .delta.overwrite {
   overflow: hidden;
   background: var(--dg-ground, var(--bg-surface));
 }
-.dependency-graph-svg-wrapper svg {
+/* the graph's own drawing, never an icon in fullscreen's floating buttons (it took the frame's size too) */
+.dependency-graph-svg-wrapper > svg {
   display: block;
   width: 100%;
   height: 100%;

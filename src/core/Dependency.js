@@ -380,6 +380,9 @@ window.TEUI.DependencyGraph = class DependencyGraph {
         this.svg
           .select("g.graph-content") // Target the correct group
           .attr("transform", event.transform);
+        // A label holds its size on screen while the graph is zoomed out (the whole graph fits at about a
+        // twentieth: a 12 px label drawn in the graph's units was 1 px tall); zoomed in past 1 it grows with it
+        this.svg.style("--dg-k", Math.min(event.transform.k, 1));
       });
 
     // Apply zoom behavior immediately (activation button replaces overlay pattern)
@@ -404,8 +407,36 @@ window.TEUI.DependencyGraph = class DependencyGraph {
         // Re-enable zoom in fullscreen mode without overlay
         this.svg.on(".zoom", null); // Remove existing zoom first
         this.svg.call(this.zoom).style("cursor", "grab");
+      } else if (!document.fullscreenElement) {
+        // Left by Escape as well as by the button: the floating panels are fullscreen's alone
+        this.leftFullscreen();
       }
     });
+  }
+
+  /** Out of fullscreen, however it was left: the floating controls, info panel and legend go, the button's icon returns */
+  leftFullscreen() {
+    const w = this.wrapper;
+    if (!w) return;
+    if (this.fullscreenButton)
+      this.fullscreenButton.innerHTML =
+        '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-maximize"></use></svg>';
+    const controls = w.querySelector(".dependency-graph-floating-controls");
+    const info = w.querySelector(".dependency-graph-floating-info");
+    if (controls) controls.style.display = "none";
+    if (info) info.style.display = "none";
+    this.floatingLegendButton = null;
+    this.showLegend(false);
+    this.floatingInfoPanel = null;
+  }
+
+  /** The legend shown or hidden, and each of its buttons (the page's, fullscreen's copy) saying what a click will do */
+  showLegend(visible) {
+    if (!this.legendElement) return;
+    this.legendElement.style.display = visible ? "block" : "none";
+    const label = visible ? "Hide Legend" : "Show Legend";
+    if (this.legendToggleButton) this.legendToggleButton.textContent = label;
+    if (this.floatingLegendButton) this.floatingLegendButton.textContent = label;
   }
 
   /** The frame's size on screen, kept as the drawing's; false while it has none (its section is closed) */
@@ -776,8 +807,13 @@ window.TEUI.DependencyGraph = class DependencyGraph {
           g.append("text")
             .attr("dx", d => d.size + 5) // Dynamic offset based on node size
             .attr("dy", ".35em")
-            .style("font-size", `${this.settings.labelFontSize}px`)
+            .style("font-size", `calc(${this.settings.labelFontSize}px / var(--dg-k, 1))`)
             .style("fill", "var(--dg-ink, #000)") // Black text for better contrast
+            // its halo, drawn under the letters at the label's own scale
+            .style("paint-order", "stroke")
+            .style("stroke", "var(--dg-halo, white)")
+            .style("stroke-width", "calc(3px / var(--dg-k, 1))")
+            .style("stroke-linejoin", "round")
             .style("font-weight", "500") // Semi-bold text
             .style("pointer-events", "none") // Labels don't block clicks on circle
             .style("display", "none"); // Hide labels initially
@@ -1450,6 +1486,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
                 );
                 if (legendButton) {
                   legendButton.onclick = () => this.toggleLegend();
+                  this.floatingLegendButton = legendButton;
                 }
 
                 // Replace fullscreen button with exit button
@@ -1489,9 +1526,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
             }
 
             // Show legend in fullscreen too
-            if (this.legendElement) {
-              this.legendElement.style.display = "block";
-            }
+            this.showLegend(true);
           }
         },
         { once: true }
@@ -1511,17 +1546,8 @@ window.TEUI.DependencyGraph = class DependencyGraph {
         document.msExitFullscreen();
       }
 
-      // Change icon back
-      if (this.fullscreenButton)
-        this.fullscreenButton.innerHTML =
-          '<svg class="ob-icon ob-icon-em" aria-hidden="true"><use href="graphics/icons.svg#lucide-maximize"></use></svg>';
-
-      // Hide floating elements
-      if (floatingControls) floatingControls.style.display = "none";
-      if (floatingInfoPanel) floatingInfoPanel.style.display = "none";
-      if (this.legendElement) this.legendElement.style.display = "none";
-
-      this.floatingInfoPanel = null;
+      // The icon, the floating panels and the legend: leftFullscreen(), on the fullscreenchange that follows
+      // (the same for Escape)
     }
   }
 
@@ -1666,15 +1692,7 @@ window.TEUI.DependencyGraph = class DependencyGraph {
     }
 
     if (this.legendElement) {
-      const isVisible = this.legendElement.style.display !== "none";
-      this.legendElement.style.display = isVisible ? "none" : "block";
-
-      // Update button text
-      if (this.legendToggleButton) {
-        this.legendToggleButton.textContent = isVisible
-          ? "Show Legend"
-          : "Hide Legend";
-      }
+      this.showLegend(this.legendElement.style.display === "none");
     }
   }
 

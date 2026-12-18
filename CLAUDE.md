@@ -63,6 +63,15 @@ banners, in the order its file map lists; §6 holds the controls more than one p
 `.css` files. The consolidation run is
 `docs/workplans/CSS-CONSOLIDATION.md`; `test/witness/css-guard.cjs` proves a change looks the same.
 
+Two themes, dark and light (Andy 2026-12-17, `docs/workplans/O5-LIGHT-MODE.md`): the class `theme-dark` or
+`theme-light` on `<html>`, set by `js/shared/theme-boot.js` (a classic script, first in every page's `<head>`)
+from the key `obTheme` in the browser; dark is the default. The switch is View ▸ Light Mode / Dark Mode
+(`js/ob-apps.mjs`), or a header button on a page without menus; any element marked `data-ob-theme-toggle` is one.
+Light is one block of values (`obstyles.css` §4b, screen only: print is the same from either theme), so a new rule
+takes a variable (`--th-*`, `--ob-*`, `--bg`, `--text` …) for anything that is ground, ink or line, never a literal
+colour, and a CSS change is guarded in both themes (`css-guard.cjs snap --theme light`, then `legibility`).
+`node test/witness/theme.cjs` holds the switch; the Builders stay dark until ABCD publishes light values.
+
 Take Off's sidebar panels write no inline styles: their kinds take the canvas's colours through CSS variables
 (`--to-win`, `--to-door`, `--to-stair`, `--to-polyline`), which `js/app.mjs` sets once from `js/config.mjs`. Project
 Data folds under its header with OBJECTIVE's chevron (`.bw-asm-toggle`), its state kept in the browser.
