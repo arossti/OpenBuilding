@@ -171,6 +171,33 @@ took after the last station file landed (`--moved` lists what each moved). The p
 model's `reference.*` inputs are written before its readers run. Checked against a single pass, those ids would
 not match the record.
 
+### 3.5 Nine cross-model inputs hold a value their readers did not use
+
+Found by the desktop on the record (2026-12-18) and traced here on case 13. Where the Reference has more than
+one row of a type with different RSI, the Target's input `reference.transmissionLoss.<type>.rsi` holds one row's
+cell while the compliance rows that read it were computed from the type's aggregate:
+
+| Case 13, any engine | Value |
+|---|---|
+| The Reference's row B.5 RSI (`ref_f_86`, `transmissionLoss.opaque86.rsi`) | "4.166" |
+| The Reference's walls, all rows by area (`transmissionLoss.walls.rsi`) | 3.2381… |
+| The Target's `reference.transmissionLoss.walls.rsi`, as recorded | "4.166" |
+| The Target's `compliance.envelope.opaque86.ratio` | "101%" = 3.26 ÷ 3.2381 (against the cell it would be 78 %) |
+| The Reference's own `compliance.envelope.opaque86.ratio` | "100%" = 4.166 ÷ 4.166: there the readers do use the cell |
+
+The order inside one `calculateAll()`: `syncCrossModelValues` writes the aggregate into the Target's input and
+recomputes its readers; then `syncReferenceToStateManager` writes the Reference's row cell (`ref_f_86`) to the
+StateManager, and the `LegacyAdapter` mirrors any `ref_` cell into the Target's `reference.*` input of the same
+cell (`LegacyAdapter.js` `setValue`, "Target model under reference.* path"), with no recompute. So the input is
+left holding the cell, and its readers the aggregate's result. One edit and a full recalculation give the same
+ratio (tried on `f_86`), so no figure on the page was seen to move; it is the stored input that is stale.
+
+It shows on 9 of the record's 4,590 bridged pairs: case 08's roof (the text "7.246" against 7.246000000000001,
+the same number) and case 13's walls and walls below grade (different numbers), under all three engines.
+
+**For the Rust side:** the Target's compliance rows read the aggregate, the bridge's value. Its value of these
+inputs will not equal the record's on those nine. ❓ for Andy in §6.
+
 ## 4. Witnesses
 
 | Run | Must show |
@@ -198,5 +225,10 @@ their own (they read the `transmissionLoss` row), and `transmissionLoss.window<r
   his acceptance on 2026-12-18: all 54 files stay here, where they are the page's own witness, and ABCD.EARTH
   copies only the cases a test reads.
 - ❓ **The comparison rule for the Rust side** (ABCD-O5 §7 ②), from §3.2's figures.
+- ❓ **§3.5, before the pin or after?** The stored input can be made to keep the aggregate its readers used (the
+  `LegacyAdapter` not mirroring a `ref_` cell into an input the cross-model sync owns), which moves no figure on
+  the page but changes nine recorded inputs. A second question sits under it and is a calculation's: in the
+  Reference model itself S11's compliance rows compare each row with ROW B.5's cell, not with the type's aggregate
+  (case 13's Reference rows B.6.1 to B.6.3 read 71 %). Nothing is changed in this PR.
 - ❓ **The pin (W4)**: a release tag after this merges, so the desktop's extractor and this record name one
   commit. His to cut and to number.
