@@ -9,7 +9,8 @@
   "gas-single-source": "One natural gas energy content, S04's Actual row's (Andy 2026-12-16: 'The Actual row value should be a single source of truth'): 0.0373 GJ/m3 x 277.7778 = 10.3611 kWh/m3 (src/core/Fuels.js; the Canada Energy Regulator's conversion table, 1000 Btu/cf). S13's gas consumption h_115 took 10.36 and S06's green gas and the fuel tables 10.3321 (Bullfrog Energy's); h_115 and what reads it (h_28, the gas carbon and energy totals) move by 0.01 % on case 11, the gas-heated case. Green gas (k_45) offsets the gas rows' carbon only (g_28, k_28), no more than the gas burned; no case study carries green gas",
   "gas-statcan": "Natural gas energy content is Statistics Canada's, as ENERGY STAR Portfolio Manager gives it for Canadian properties: 36.425 kBtu/m3 = 10.6751 kWh/m3 (Andy 2026-12-16: 'yes switch gas to StatCan's value'; src/core/Fuels.js), in place of the workbook's 0.0373 GJ/m3 = 10.3611 (the CER's 1000 Btu/cf convention). The bills' gas (S04 d_28 m3) is 3.0 % more energy, so the Actual TEUI rises where gas is billed (06, 07, 08, 11); the model's gas energy is unchanged and its m3 (h_115, e_51, h_28) 2.9 % fewer, so the Target's gas carbon falls by as much; the Target TEUI does not move",
   "l141-model": "S15 l_141 prices the model's own fuel volumes h_28-h_31, not the bills D28-D31 (Andy 2026-12-16: \"yes l_141 prices the model\"); the bills are S01's Actual column only",
-  "lbl-n0-station": "S12's N-factor is Sherman 1986's N0 (Eq. 11) from the nearest airport station's hourly year x his height and shielding corrections, in place of V3's climate-zone bands on LBL's map (Andy 2026-12-16: \"yes to the LBL zone by location ... can we 'roll our own' table\"; \"perfect, keep going\")"
+  "lbl-n0-station": "S12's N-factor is Sherman 1986's N0 (Eq. 11) from the nearest airport station's hourly year x his height and shielding corrections, in place of V3's climate-zone bands on LBL's map (Andy 2026-12-16: \"yes to the LBL zone by location ... can we 'roll our own' table\"; \"perfect, keep going\")",
+  "hot-water-fuel-once": "S07's gas and oil volumes (e_51, k_54) divide by the heater's efficiency once (Andy 2026-12-19). j_51 is the demand over the efficiency, so j_52 is the fuel bought; the workbook's E51 and K54 divided it by the efficiency again. The gas, its carbon, its cost and the TEUI follow on the cases with gas hot water"
  },
  "cases": {
   "01-assembly-obc-sb10.csv": {
@@ -3544,13 +3545,18 @@
    },
    "d_143": {
     "v3": "236.7",
-    "o4": "233.7",
-    "ruling": "lbl-n0-station"
+    "o4": "220.9",
+    "ruling": "hot-water-fuel-once"
    },
    "d_144": {
     "v3": "55%",
-    "o4": "56%",
-    "ruling": "occupant-sensible"
+    "o4": "54%",
+    "ruling": "hot-water-fuel-once"
+   },
+   "d_145": {
+    "v3": "0.58",
+    "o4": "0.55",
+    "ruling": "hot-water-fuel-once"
    },
    "d_33": {
     "v3": "655.62",
@@ -3564,33 +3570,33 @@
    },
    "d_38": {
     "v3": "31.36",
-    "o4": "30.33",
-    "ruling": "lbl-n0-station"
+    "o4": "29.89",
+    "ruling": "hot-water-fuel-once"
    },
    "d_41": {
     "v3": "2,134.84",
-    "o4": "2,079.53",
-    "ruling": "lbl-n0-station"
+    "o4": "1,826.24",
+    "ruling": "hot-water-fuel-once"
    },
    "e_10": {
     "v3": "236.7",
-    "o4": "233.7",
-    "ruling": "lbl-n0-station"
+    "o4": "220.9",
+    "ruling": "hot-water-fuel-once"
    },
    "e_51": {
     "v3": "11,771.22",
-    "o4": "11,424.97",
-    "ruling": "gas-statcan"
+    "o4": "11,196.48",
+    "ruling": "hot-water-fuel-once"
    },
    "e_6": {
     "v3": "42.0",
-    "o4": "41.1",
-    "ruling": "lbl-n0-station"
+    "o4": "38.8",
+    "ruling": "hot-water-fuel-once"
    },
    "e_8": {
     "v3": "31.0",
-    "o4": "30.1",
-    "ruling": "lbl-n0-station"
+    "o4": "27.8",
+    "ruling": "hot-water-fuel-once"
    },
    "e_80": {
     "v3": "154,562.06",
@@ -3639,8 +3645,8 @@
    },
    "g_38": {
     "v3": "13.14",
-    "o4": "12.71",
-    "ruling": "lbl-n0-station"
+    "o4": "12.53",
+    "ruling": "hot-water-fuel-once"
    },
    "g_81": {
     "v3": "65.28%",
@@ -3649,8 +3655,8 @@
    },
    "h_10": {
     "v3": "105.8",
-    "o4": "103.5",
-    "ruling": "lbl-n0-station"
+    "o4": "102.5",
+    "ruling": "hot-water-fuel-once"
    },
    "h_127": {
     "v3": "18.81",
@@ -3709,13 +3715,13 @@
    },
    "h_143": {
     "v3": "105.8",
-    "o4": "103.5",
-    "ruling": "lbl-n0-station"
+    "o4": "102.5",
+    "ruling": "hot-water-fuel-once"
    },
    "h_144": {
     "v3": "103%",
-    "o4": "99%",
-    "ruling": "gas-statcan"
+    "o4": "98%",
+    "ruling": "hot-water-fuel-once"
    },
    "h_21": {
     "v3": "Static",
@@ -3734,28 +3740,28 @@
    },
    "h_28": {
     "v3": "11,771.22",
-    "o4": "11,424.97",
-    "ruling": "gas-statcan"
+    "o4": "11,196.48",
+    "ruling": "hot-water-fuel-once"
    },
    "h_33": {
     "v3": "678.34",
-    "o4": "658.77",
-    "ruling": "lbl-n0-station"
+    "o4": "649.99",
+    "ruling": "hot-water-fuel-once"
    },
    "h_34": {
     "v3": "2,139.45",
-    "o4": "2,093.38",
-    "ruling": "lbl-n0-station"
+    "o4": "2,072.71",
+    "ruling": "hot-water-fuel-once"
    },
    "h_6": {
     "v3": "21.1",
-    "o4": "20.7",
-    "ruling": "gas-statcan"
+    "o4": "20.5",
+    "ruling": "hot-water-fuel-once"
    },
    "h_8": {
     "v3": "13.1",
-    "o4": "12.7",
-    "ruling": "gas-statcan"
+    "o4": "12.5",
+    "ruling": "hot-water-fuel-once"
    },
    "i_103": {
     "v3": "7,297.79",
@@ -3774,8 +3780,8 @@
    },
    "i_38": {
     "v3": "657.07",
-    "o4": "635.50",
-    "ruling": "lbl-n0-station"
+    "o4": "626.30",
+    "ruling": "hot-water-fuel-once"
    },
    "i_66": {
     "v3": "21,044.52",
@@ -3817,25 +3823,30 @@
     "o4": "125,055.87",
     "ruling": "lbl-n0-station"
    },
+   "j_28": {
+    "v3": "121,962.90",
+    "o4": "119,523.64",
+    "ruling": "hot-water-fuel-once"
+   },
    "j_32": {
     "v3": "252,455.11",
-    "o4": "247,018.77",
-    "ruling": "lbl-n0-station"
+    "o4": "244,579.51",
+    "ruling": "hot-water-fuel-once"
    },
    "j_34": {
     "v3": "5.75",
-    "o4": "5.58",
-    "ruling": "lbl-n0-station"
+    "o4": "5.51",
+    "ruling": "hot-water-fuel-once"
    },
    "j_35": {
     "v3": "105.81",
-    "o4": "103.53",
-    "ruling": "lbl-n0-station"
+    "o4": "102.51",
+    "ruling": "hot-water-fuel-once"
    },
    "j_36": {
     "v3": "105.81",
-    "o4": "103.53",
-    "ruling": "lbl-n0-station"
+    "o4": "102.51",
+    "ruling": "hot-water-fuel-once"
    },
    "j_64": {
     "v3": "27.72%",
@@ -3889,18 +3900,18 @@
    },
    "k_28": {
     "v3": "22,612.51",
-    "o4": "21,947.38",
-    "ruling": "gas-statcan"
+    "o4": "21,508.43",
+    "ruling": "hot-water-fuel-once"
    },
    "k_32": {
     "v3": "31,355.49",
-    "o4": "30,326.12",
-    "ruling": "lbl-n0-station"
+    "o4": "29,887.17",
+    "ruling": "hot-water-fuel-once"
    },
    "k_49": {
     "v3": "22,613",
-    "o4": "21,947",
-    "ruling": "gas-statcan"
+    "o4": "21,508",
+    "ruling": "hot-water-fuel-once"
    },
    "k_64": {
     "v3": "39,017.46",
@@ -3999,8 +4010,8 @@
    },
    "l_141": {
     "v3": "$5805.66",
-    "o4": "$5792.46",
-    "ruling": "l141-model"
+    "o4": "$5676.61",
+    "ruling": "hot-water-fuel-once"
    },
    "l_143": {
     "v3": "103.2",
@@ -4009,8 +4020,8 @@
    },
    "l_144": {
     "v3": "98%",
-    "o4": "101%",
-    "ruling": "gas-statcan"
+    "o4": "102%",
+    "ruling": "hot-water-fuel-once"
    },
    "l_64": {
     "v3": "55.34%",
@@ -4049,8 +4060,8 @@
    },
    "m_10": {
     "v3": "44%",
-    "o4": "45%",
-    "ruling": "gas-statcan"
+    "o4": "47%",
+    "ruling": "hot-water-fuel-once"
    },
    "m_117": {
     "v3": "54%",
@@ -4072,10 +4083,15 @@
     "o4": "1.97",
     "ruling": "lbl-n0-station"
    },
+   "m_38": {
+    "v3": "42%",
+    "o4": "45%",
+    "ruling": "hot-water-fuel-once"
+   },
    "m_8": {
     "v3": "41%",
-    "o4": "43%",
-    "ruling": "lbl-n0-station"
+    "o4": "46%",
+    "ruling": "hot-water-fuel-once"
    }
   },
   "07-murb-necb-low-rise.csv": {
@@ -4151,8 +4167,18 @@
    },
    "d_143": {
     "v3": "219.5",
-    "o4": "216.0",
-    "ruling": "lbl-n0-station"
+    "o4": "207.9",
+    "ruling": "hot-water-fuel-once"
+   },
+   "d_144": {
+    "v3": "51%",
+    "o4": "50%",
+    "ruling": "hot-water-fuel-once"
+   },
+   "d_145": {
+    "v3": "0.62",
+    "o4": "0.60",
+    "ruling": "hot-water-fuel-once"
    },
    "d_33": {
     "v3": "1,010.68",
@@ -4166,33 +4192,33 @@
    },
    "d_38": {
     "v3": "30.47",
-    "o4": "29.40",
-    "ruling": "lbl-n0-station"
+    "o4": "29.20",
+    "ruling": "hot-water-fuel-once"
    },
    "d_41": {
     "v3": "2,444.06",
-    "o4": "2,386.99",
-    "ruling": "lbl-n0-station"
+    "o4": "2,159.29",
+    "ruling": "hot-water-fuel-once"
    },
    "e_10": {
     "v3": "219.5",
-    "o4": "216.0",
-    "ruling": "lbl-n0-station"
+    "o4": "207.9",
+    "ruling": "hot-water-fuel-once"
    },
    "e_51": {
     "v3": "5,478.91",
-    "o4": "5,317.75",
-    "ruling": "gas-statcan"
+    "o4": "5,211.40",
+    "ruling": "hot-water-fuel-once"
    },
    "e_6": {
     "v3": "35.3",
-    "o4": "34.6",
-    "ruling": "lbl-n0-station"
+    "o4": "33.2",
+    "ruling": "hot-water-fuel-once"
    },
    "e_8": {
     "v3": "24.3",
-    "o4": "23.6",
-    "ruling": "lbl-n0-station"
+    "o4": "22.2",
+    "ruling": "hot-water-fuel-once"
    },
    "e_80": {
     "v3": "223,486.33",
@@ -4241,8 +4267,8 @@
    },
    "g_38": {
     "v3": "9.33",
-    "o4": "9.00",
-    "ruling": "lbl-n0-station"
+    "o4": "8.94",
+    "ruling": "hot-water-fuel-once"
    },
    "g_81": {
     "v3": "85.06%",
@@ -4251,8 +4277,8 @@
    },
    "h_10": {
     "v3": "108.5",
-    "o4": "105.0",
-    "ruling": "lbl-n0-station"
+    "o4": "104.7",
+    "ruling": "hot-water-fuel-once"
    },
    "h_127": {
     "v3": "44.03",
@@ -4311,8 +4337,8 @@
    },
    "h_143": {
     "v3": "108.5",
-    "o4": "105.0",
-    "ruling": "lbl-n0-station"
+    "o4": "104.7",
+    "ruling": "hot-water-fuel-once"
    },
    "h_144": {
     "v3": "104%",
@@ -4336,28 +4362,28 @@
    },
    "h_28": {
     "v3": "5,478.91",
-    "o4": "5,317.75",
-    "ruling": "gas-statcan"
+    "o4": "5,211.40",
+    "ruling": "hot-water-fuel-once"
    },
    "h_33": {
     "v3": "1,056.38",
-    "o4": "1,015.58",
-    "ruling": "lbl-n0-station"
+    "o4": "1,011.49",
+    "ruling": "hot-water-fuel-once"
    },
    "h_34": {
     "v3": "3,474.79",
-    "o4": "3,363.69",
-    "ruling": "lbl-n0-station"
+    "o4": "3,352.56",
+    "ruling": "hot-water-fuel-once"
    },
    "h_6": {
     "v3": "16.3",
-    "o4": "16.0",
-    "ruling": "gas-statcan"
+    "o4": "15.9",
+    "ruling": "hot-water-fuel-once"
    },
    "h_8": {
     "v3": "9.3",
-    "o4": "9.0",
-    "ruling": "gas-statcan"
+    "o4": "8.9",
+    "ruling": "hot-water-fuel-once"
    },
    "i_103": {
     "v3": "40,499.63",
@@ -4376,8 +4402,8 @@
    },
    "i_38": {
     "v3": "466.30",
-    "o4": "449.95",
-    "ruling": "lbl-n0-station"
+    "o4": "446.82",
+    "ruling": "hot-water-fuel-once"
    },
    "i_66": {
     "v3": "19,209.96",
@@ -4419,25 +4445,30 @@
     "o4": "286,329.23",
     "ruling": "lbl-n0-station"
    },
+   "j_28": {
+    "v3": "56,767.61",
+    "o4": "55,632.26",
+    "ruling": "hot-water-fuel-once"
+   },
    "j_32": {
     "v3": "354,428.71",
-    "o4": "343,096.84",
-    "ruling": "lbl-n0-station"
+    "o4": "341,961.49",
+    "ruling": "hot-water-fuel-once"
    },
    "j_34": {
     "v3": "10.36",
-    "o4": "9.96",
-    "ruling": "lbl-n0-station"
+    "o4": "9.92",
+    "ruling": "hot-water-fuel-once"
    },
    "j_35": {
     "v3": "108.49",
-    "o4": "105.02",
-    "ruling": "lbl-n0-station"
+    "o4": "104.67",
+    "ruling": "hot-water-fuel-once"
    },
    "j_36": {
     "v3": "108.49",
-    "o4": "105.02",
-    "ruling": "lbl-n0-station"
+    "o4": "104.67",
+    "ruling": "hot-water-fuel-once"
    },
    "j_64": {
     "v3": "22.26%",
@@ -4491,18 +4522,18 @@
    },
    "k_28": {
     "v3": "10,524.99",
-    "o4": "10,215.40",
-    "ruling": "gas-statcan"
+    "o4": "10,011.09",
+    "ruling": "hot-water-fuel-once"
    },
    "k_32": {
     "v3": "30,468.28",
-    "o4": "29,399.46",
-    "ruling": "lbl-n0-station"
+    "o4": "29,195.15",
+    "ruling": "hot-water-fuel-once"
    },
    "k_49": {
     "v3": "10,525",
-    "o4": "10,215",
-    "ruling": "gas-statcan"
+    "o4": "10,011",
+    "ruling": "hot-water-fuel-once"
    },
    "k_64": {
     "v3": "36,700.09",
@@ -4601,8 +4632,8 @@
    },
    "l_141": {
     "v3": "$2821.96",
-    "o4": "$2696.10",
-    "ruling": "l141-model"
+    "o4": "$2642.18",
+    "ruling": "hot-water-fuel-once"
    },
    "l_143": {
     "v3": "104.6",
@@ -4651,8 +4682,8 @@
    },
    "m_10": {
     "v3": "48%",
-    "o4": "49%",
-    "ruling": "lbl-n0-station"
+    "o4": "51%",
+    "ruling": "hot-water-fuel-once"
    },
    "m_117": {
     "v3": "39%",
@@ -4674,10 +4705,15 @@
     "o4": "1.55",
     "ruling": "lbl-n0-station"
    },
+   "m_38": {
+    "v3": "38%",
+    "o4": "40%",
+    "ruling": "hot-water-fuel-once"
+   },
    "m_8": {
     "v3": "37%",
-    "o4": "39%",
-    "ruling": "lbl-n0-station"
+    "o4": "41%",
+    "ruling": "hot-water-fuel-once"
    }
   },
   "08-murb-necb-mid-rise.csv": {
@@ -4748,8 +4784,8 @@
    },
    "d_143": {
     "v3": "229.8",
-    "o4": "226.7",
-    "ruling": "lbl-n0-station"
+    "o4": "215.7",
+    "ruling": "hot-water-fuel-once"
    },
    "d_144": {
     "v3": "43%",
@@ -4773,33 +4809,33 @@
    },
    "d_38": {
     "v3": "63.68",
-    "o4": "61.10",
-    "ruling": "lbl-n0-station"
+    "o4": "56.43",
+    "ruling": "hot-water-fuel-once"
    },
    "d_41": {
     "v3": "3,662.79",
-    "o4": "3,596.87",
-    "ruling": "lbl-n0-station"
+    "o4": "3,354.60",
+    "ruling": "hot-water-fuel-once"
    },
    "e_10": {
     "v3": "229.8",
-    "o4": "226.7",
-    "ruling": "lbl-n0-station"
+    "o4": "215.7",
+    "ruling": "hot-water-fuel-once"
    },
    "e_51": {
     "v3": "22,776.11",
-    "o4": "22,106.17",
-    "ruling": "gas-statcan"
+    "o4": "19,674.49",
+    "ruling": "hot-water-fuel-once"
    },
    "e_6": {
     "v3": "39.4",
-    "o4": "38.6",
-    "ruling": "lbl-n0-station"
+    "o4": "36.6",
+    "ruling": "hot-water-fuel-once"
    },
    "e_8": {
     "v3": "28.4",
-    "o4": "27.6",
-    "ruling": "lbl-n0-station"
+    "o4": "25.6",
+    "ruling": "hot-water-fuel-once"
    },
    "e_80": {
     "v3": "281,789.49",
@@ -4848,8 +4884,8 @@
    },
    "g_38": {
     "v3": "13.20",
-    "o4": "12.66",
-    "ruling": "lbl-n0-station"
+    "o4": "11.69",
+    "ruling": "hot-water-fuel-once"
    },
    "g_81": {
     "v3": "80.69%",
@@ -4858,8 +4894,8 @@
    },
    "h_10": {
     "v3": "129.9",
-    "o4": "124.6",
-    "ruling": "lbl-n0-station"
+    "o4": "119.2",
+    "ruling": "hot-water-fuel-once"
    },
    "h_127": {
     "v3": "19.90",
@@ -4918,13 +4954,13 @@
    },
    "h_143": {
     "v3": "129.9",
-    "o4": "124.6",
-    "ruling": "lbl-n0-station"
+    "o4": "119.2",
+    "ruling": "hot-water-fuel-once"
    },
    "h_144": {
     "v3": "108%",
-    "o4": "102%",
-    "ruling": "gas-statcan"
+    "o4": "98%",
+    "ruling": "hot-water-fuel-once"
    },
    "h_27": {
     "v3": "483,099.52",
@@ -4933,28 +4969,28 @@
    },
    "h_28": {
     "v3": "22,776.11",
-    "o4": "22,106.17",
-    "ruling": "gas-statcan"
+    "o4": "19,674.49",
+    "ruling": "hot-water-fuel-once"
    },
    "h_33": {
     "v3": "1,923.71",
-    "o4": "1,832.24",
-    "ruling": "lbl-n0-station"
+    "o4": "1,738.79",
+    "ruling": "hot-water-fuel-once"
    },
    "h_34": {
     "v3": "3,072.18",
-    "o4": "2,947.63",
-    "ruling": "lbl-n0-station"
+    "o4": "2,820.38",
+    "ruling": "hot-water-fuel-once"
    },
    "h_6": {
     "v3": "21.2",
-    "o4": "20.7",
-    "ruling": "gas-statcan"
+    "o4": "19.7",
+    "ruling": "hot-water-fuel-once"
    },
    "h_8": {
     "v3": "13.2",
-    "o4": "12.7",
-    "ruling": "gas-statcan"
+    "o4": "11.7",
+    "ruling": "hot-water-fuel-once"
    },
    "i_103": {
     "v3": "37,945.60",
@@ -4973,8 +5009,8 @@
    },
    "i_38": {
     "v3": "659.77",
-    "o4": "633.01",
-    "ruling": "lbl-n0-station"
+    "o4": "584.61",
+    "ruling": "hot-water-fuel-once"
    },
    "i_66": {
     "v3": "21,282.66",
@@ -5016,25 +5052,30 @@
     "o4": "365,330.47",
     "ruling": "lbl-n0-station"
    },
+   "j_28": {
+    "v3": "235,985.84",
+    "o4": "210,027.40",
+    "ruling": "hot-water-fuel-once"
+   },
    "j_32": {
     "v3": "626,725.23",
-    "o4": "601,316.31",
-    "ruling": "lbl-n0-station"
+    "o4": "575,357.86",
+    "ruling": "hot-water-fuel-once"
    },
    "j_34": {
     "v3": "9.43",
-    "o4": "8.98",
-    "ruling": "lbl-n0-station"
+    "o4": "8.52",
+    "ruling": "hot-water-fuel-once"
    },
    "j_35": {
     "v3": "129.86",
-    "o4": "124.60",
-    "ruling": "lbl-n0-station"
+    "o4": "119.22",
+    "ruling": "hot-water-fuel-once"
    },
    "j_36": {
     "v3": "129.86",
-    "o4": "124.60",
-    "ruling": "lbl-n0-station"
+    "o4": "119.22",
+    "ruling": "hot-water-fuel-once"
    },
    "j_64": {
     "v3": "27.02%",
@@ -5088,18 +5129,18 @@
    },
    "k_28": {
     "v3": "43,752.91",
-    "o4": "42,465.95",
-    "ruling": "gas-statcan"
+    "o4": "37,794.69",
+    "ruling": "hot-water-fuel-once"
    },
    "k_32": {
     "v3": "63,680.62",
-    "o4": "61,097.80",
-    "ruling": "lbl-n0-station"
+    "o4": "56,426.55",
+    "ruling": "hot-water-fuel-once"
    },
    "k_49": {
     "v3": "43,753",
-    "o4": "42,466",
-    "ruling": "gas-statcan"
+    "o4": "37,795",
+    "ruling": "hot-water-fuel-once"
    },
    "k_64": {
     "v3": "58,080.08",
@@ -5198,8 +5239,8 @@
    },
    "l_141": {
     "v3": "$11503.32",
-    "o4": "$11207.83",
-    "ruling": "l141-model"
+    "o4": "$9974.97",
+    "ruling": "hot-water-fuel-once"
    },
    "l_143": {
     "v3": "120.7",
@@ -5208,8 +5249,8 @@
    },
    "l_144": {
     "v3": "93%",
-    "o4": "98%",
-    "ruling": "gas-statcan"
+    "o4": "103%",
+    "ruling": "hot-water-fuel-once"
    },
    "l_64": {
     "v3": "50.72%",
@@ -5248,8 +5289,8 @@
    },
    "m_10": {
     "v3": "53%",
-    "o4": "54%",
-    "ruling": "lbl-n0-station"
+    "o4": "57%",
+    "ruling": "hot-water-fuel-once"
    },
    "m_117": {
     "v3": "18%",
@@ -5278,8 +5319,8 @@
    },
    "m_8": {
     "v3": "45%",
-    "o4": "46%",
-    "ruling": "gas-statcan"
+    "o4": "50%",
+    "ruling": "hot-water-fuel-once"
    }
   },
   "09-assembly-necb-recreation.csv": {
@@ -6891,13 +6932,8 @@
    },
    "d_143": {
     "v3": "850.7",
-    "o4": "834.8",
-    "ruling": "lbl-n0-station"
-   },
-   "d_144": {
-    "v3": "39%",
-    "o4": "40%",
-    "ruling": "occupant-sensible"
+    "o4": "826.7",
+    "ruling": "hot-water-fuel-once"
    },
    "d_33": {
     "v3": "20,443.07",
@@ -6911,33 +6947,33 @@
    },
    "d_38": {
     "v3": "856.02",
-    "o4": "819.55",
-    "ruling": "lbl-n0-station"
+    "o4": "816.19",
+    "ruling": "hot-water-fuel-once"
    },
    "d_41": {
     "v3": "33,477.66",
-    "o4": "32,602.46",
-    "ruling": "lbl-n0-station"
+    "o4": "31,956.15",
+    "ruling": "hot-water-fuel-once"
    },
    "e_10": {
     "v3": "850.7",
-    "o4": "834.8",
-    "ruling": "lbl-n0-station"
+    "o4": "826.7",
+    "ruling": "hot-water-fuel-once"
    },
    "e_51": {
     "v3": "30,025.83",
-    "o4": "29,142.64",
-    "ruling": "gas-statcan"
+    "o4": "27,394.08",
+    "ruling": "hot-water-fuel-once"
    },
    "e_6": {
     "v3": "149.6",
-    "o4": "144.8",
-    "ruling": "lbl-n0-station"
+    "o4": "143.3",
+    "ruling": "hot-water-fuel-once"
    },
    "e_8": {
     "v3": "136.6",
-    "o4": "131.8",
-    "ruling": "lbl-n0-station"
+    "o4": "130.3",
+    "ruling": "hot-water-fuel-once"
    },
    "f_114": {
     "v3": "671,817.42",
@@ -6981,13 +7017,13 @@
    },
    "g_38": {
     "v3": "76.66",
-    "o4": "73.39",
-    "ruling": "lbl-n0-station"
+    "o4": "73.09",
+    "ruling": "hot-water-fuel-once"
    },
    "h_10": {
     "v3": "521.5",
-    "o4": "502.8",
-    "ruling": "lbl-n0-station"
+    "o4": "501.2",
+    "ruling": "hot-water-fuel-once"
    },
    "h_115": {
     "v3": "349,722.76",
@@ -7046,8 +7082,8 @@
    },
    "h_143": {
     "v3": "521.5",
-    "o4": "502.8",
-    "ruling": "lbl-n0-station"
+    "o4": "501.2",
+    "ruling": "hot-water-fuel-once"
    },
    "h_144": {
     "v3": "103%",
@@ -7061,28 +7097,28 @@
    },
    "h_28": {
     "v3": "379,748.59",
-    "o4": "367,673.63",
-    "ruling": "lbl-n0-station"
+    "o4": "365,925.07",
+    "ruling": "hot-water-fuel-once"
    },
    "h_33": {
     "v3": "20,962.96",
-    "o4": "20,214.76",
-    "ruling": "lbl-n0-station"
+    "o4": "20,147.56",
+    "ruling": "hot-water-fuel-once"
    },
    "h_34": {
     "v3": "2,426.27",
-    "o4": "2,339.67",
-    "ruling": "lbl-n0-station"
+    "o4": "2,331.89",
+    "ruling": "hot-water-fuel-once"
    },
    "h_6": {
     "v3": "89.7",
-    "o4": "86.4",
-    "ruling": "lbl-n0-station"
+    "o4": "86.1",
+    "ruling": "hot-water-fuel-once"
    },
    "h_8": {
     "v3": "76.7",
-    "o4": "73.4",
-    "ruling": "lbl-n0-station"
+    "o4": "73.1",
+    "ruling": "hot-water-fuel-once"
    },
    "i_103": {
     "v3": "608,564.04",
@@ -7101,8 +7137,8 @@
    },
    "i_38": {
     "v3": "3,832.82",
-    "o4": "3,669.51",
-    "ruling": "lbl-n0-station"
+    "o4": "3,654.47",
+    "ruling": "hot-water-fuel-once"
    },
    "i_80": {
     "v3": "1,739,344.91",
@@ -7131,28 +7167,28 @@
    },
    "j_28": {
     "v3": "3,934,617.61",
-    "o4": "3,924,957.77",
-    "ruling": "lbl-n0-station"
+    "o4": "3,906,291.71",
+    "ruling": "hot-water-fuel-once"
    },
    "j_32": {
     "v3": "5,823,041.78",
-    "o4": "5,615,208.56",
-    "ruling": "lbl-n0-station"
+    "o4": "5,596,542.51",
+    "ruling": "hot-water-fuel-once"
    },
    "j_34": {
     "v3": "8.73",
-    "o4": "8.42",
-    "ruling": "lbl-n0-station"
+    "o4": "8.39",
+    "ruling": "hot-water-fuel-once"
    },
    "j_35": {
     "v3": "521.45",
-    "o4": "502.84",
-    "ruling": "lbl-n0-station"
+    "o4": "501.17",
+    "ruling": "hot-water-fuel-once"
    },
    "j_36": {
     "v3": "521.45",
-    "o4": "502.84",
-    "ruling": "lbl-n0-station"
+    "o4": "501.17",
+    "ruling": "hot-water-fuel-once"
    },
    "k_10": {
     "v3": "508.5",
@@ -7186,18 +7222,18 @@
    },
    "k_28": {
     "v3": "729,497.03",
-    "o4": "706,301.04",
-    "ruling": "lbl-n0-station"
+    "o4": "702,942.05",
+    "ruling": "hot-water-fuel-once"
    },
    "k_32": {
     "v3": "856,021.45",
-    "o4": "819,547.84",
-    "ruling": "lbl-n0-station"
+    "o4": "816,188.86",
+    "ruling": "hot-water-fuel-once"
    },
    "k_49": {
     "v3": "57,680",
-    "o4": "55,983",
-    "ruling": "gas-statcan"
+    "o4": "52,624",
+    "ruling": "hot-water-fuel-once"
    },
    "k_64": {
     "v3": "709,403.06",
@@ -7306,8 +7342,8 @@
    },
    "l_141": {
     "v3": "$179991.59",
-    "o4": "$186410.53",
-    "ruling": "lbl-n0-station"
+    "o4": "$185524.01",
+    "ruling": "hot-water-fuel-once"
    },
    "l_143": {
     "v3": "508.5",
@@ -7376,8 +7412,8 @@
    },
    "m_10": {
     "v3": "60%",
-    "o4": "62%",
-    "ruling": "gas-statcan"
+    "o4": "63%",
+    "ruling": "hot-water-fuel-once"
    },
    "m_117": {
     "v3": "100%",
@@ -7396,8 +7432,8 @@
    },
    "m_8": {
     "v3": "54%",
-    "o4": "55%",
-    "ruling": "gas-statcan"
+    "o4": "56%",
+    "ruling": "hot-water-fuel-once"
    }
   },
   "12-residence-phi-low-energy-f280.csv": {

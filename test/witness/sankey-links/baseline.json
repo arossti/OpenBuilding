@@ -4336,8 +4336,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,8378743.2431,1],
-     ["SHWEmissionsToBuilding",3,0,21947376.170559566,1],
-     ["BuildingToScope1Emissions",0,29,21947376.170559566,1]
+     ["SHWEmissionsToBuilding",3,0,21508428.64714837,1],
+     ["BuildingToScope1Emissions",0,29,21508428.64714837,1]
     ]
    }
   },
@@ -4479,8 +4479,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,7511077.277,1],
-     ["SHWEmissionsToBuilding",3,0,21947376.170559566,1],
-     ["BuildingToScope1Emissions",0,29,21947376.170559566,1]
+     ["SHWEmissionsToBuilding",3,0,21508428.64714837,1],
+     ["BuildingToScope1Emissions",0,29,21508428.64714837,1]
     ]
    }
   },
@@ -4620,8 +4620,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,7363835.4774,1],
-     ["SHWEmissionsToBuilding",3,0,21947376.170559566,1],
-     ["BuildingToScope1Emissions",0,29,21947376.170559566,1]
+     ["SHWEmissionsToBuilding",3,0,21508428.64714837,1],
+     ["BuildingToScope1Emissions",0,29,21508428.64714837,1]
     ]
    }
   },
@@ -4761,8 +4761,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,16869118.2548,1],
-     ["SHWEmissionsToBuilding",3,0,55047687.75314801,1],
-     ["BuildingToScope1Emissions",0,29,55047687.75314801,1]
+     ["SHWEmissionsToBuilding",3,0,49542918.97783321,1],
+     ["BuildingToScope1Emissions",0,29,49542918.97783321,1]
     ]
    }
   },
@@ -4904,8 +4904,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,15004665.7986,1],
-     ["SHWEmissionsToBuilding",3,0,55047687.75314801,1],
-     ["BuildingToScope1Emissions",0,29,55047687.75314801,1]
+     ["SHWEmissionsToBuilding",3,0,49542918.97783321,1],
+     ["BuildingToScope1Emissions",0,29,49542918.97783321,1]
     ]
    }
   },
@@ -5045,8 +5045,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,15137855.018199999,1],
-     ["SHWEmissionsToBuilding",3,0,55047687.75314801,1],
-     ["BuildingToScope1Emissions",0,29,55047687.75314801,1]
+     ["SHWEmissionsToBuilding",3,0,49542918.97783321,1],
+     ["BuildingToScope1Emissions",0,29,49542918.97783321,1]
     ]
    }
   }
@@ -5188,8 +5188,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,19184058.6378,1],
-     ["SHWEmissionsToBuilding",3,0,10215401.946401259,1],
-     ["BuildingToScope1Emissions",0,29,10215401.946401259,1]
+     ["SHWEmissionsToBuilding",3,0,10011093.907473233,1],
+     ["BuildingToScope1Emissions",0,29,10011093.907473233,1]
     ]
    }
   },
@@ -5331,8 +5331,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,17348560.8078,1],
-     ["SHWEmissionsToBuilding",3,0,10215401.946401259,1],
-     ["BuildingToScope1Emissions",0,29,10215401.946401259,1]
+     ["SHWEmissionsToBuilding",3,0,10011093.907473233,1],
+     ["BuildingToScope1Emissions",0,29,10011093.907473233,1]
     ]
    }
   },
@@ -5472,8 +5472,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,16622655.873799998,1],
-     ["SHWEmissionsToBuilding",3,0,10215401.946401259,1],
-     ["BuildingToScope1Emissions",0,29,10215401.946401259,1]
+     ["SHWEmissionsToBuilding",3,0,10011093.907473233,1],
+     ["BuildingToScope1Emissions",0,29,10011093.907473233,1]
     ]
    }
   },
@@ -5613,8 +5613,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,29555750.682400003,1],
-     ["SHWEmissionsToBuilding",3,0,47583594.498483874,1],
-     ["BuildingToScope1Emissions",0,29,47583594.498483874,1]
+     ["SHWEmissionsToBuilding",3,0,42825235.04863548,1],
+     ["BuildingToScope1Emissions",0,29,42825235.04863548,1]
     ]
    }
   },
@@ -5756,8 +5756,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,27212490.927,1],
-     ["SHWEmissionsToBuilding",3,0,47583594.498483874,1],
-     ["BuildingToScope1Emissions",0,29,47583594.498483874,1]
+     ["SHWEmissionsToBuilding",3,0,42825235.04863548,1],
+     ["BuildingToScope1Emissions",0,29,42825235.04863548,1]
     ]
    }
   },
@@ -5897,8 +5897,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,27399843.703700002,1],
-     ["SHWEmissionsToBuilding",3,0,47583594.498483874,1],
-     ["BuildingToScope1Emissions",0,29,47583594.498483874,1]
+     ["SHWEmissionsToBuilding",3,0,42825235.04863548,1],
+     ["BuildingToScope1Emissions",0,29,42825235.04863548,1]
     ]
    }
   }
@@ -6040,8 +6040,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,18631853.7966,1],
-     ["SHWEmissionsToBuilding",3,0,42465945.6244288,1],
-     ["BuildingToScope1Emissions",0,29,42465945.6244288,1]
+     ["SHWEmissionsToBuilding",3,0,37794691.605741635,1],
+     ["BuildingToScope1Emissions",0,29,37794691.605741635,1]
     ]
    }
   },
@@ -6183,8 +6183,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,17046833.9205,1],
-     ["SHWEmissionsToBuilding",3,0,42465945.6244288,1],
-     ["BuildingToScope1Emissions",0,29,42465945.6244288,1]
+     ["SHWEmissionsToBuilding",3,0,37794691.605741635,1],
+     ["BuildingToScope1Emissions",0,29,37794691.605741635,1]
     ]
    }
   },
@@ -6324,8 +6324,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,17545029.276899997,1],
-     ["SHWEmissionsToBuilding",3,0,42465945.6244288,1],
-     ["BuildingToScope1Emissions",0,29,42465945.6244288,1]
+     ["SHWEmissionsToBuilding",3,0,37794691.605741635,1],
+     ["BuildingToScope1Emissions",0,29,37794691.605741635,1]
     ]
    }
   },
@@ -6465,8 +6465,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,37868026.5152,1],
-     ["SHWEmissionsToBuilding",3,0,95167188.99696775,1],
-     ["BuildingToScope1Emissions",0,29,95167188.99696775,1]
+     ["SHWEmissionsToBuilding",3,0,85650470.09727097,1],
+     ["BuildingToScope1Emissions",0,29,85650470.09727097,1]
     ]
    }
   },
@@ -6608,8 +6608,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,34576248.7849,1],
-     ["SHWEmissionsToBuilding",3,0,95167188.99696775,1],
-     ["BuildingToScope1Emissions",0,29,95167188.99696775,1]
+     ["SHWEmissionsToBuilding",3,0,85650470.09727097,1],
+     ["BuildingToScope1Emissions",0,29,85650470.09727097,1]
     ]
    }
   },
@@ -6749,8 +6749,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,35151089.180700004,1],
-     ["SHWEmissionsToBuilding",3,0,95167188.99696775,1],
-     ["BuildingToScope1Emissions",0,29,95167188.99696775,1]
+     ["SHWEmissionsToBuilding",3,0,85650470.09727097,1],
+     ["BuildingToScope1Emissions",0,29,85650470.09727097,1]
     ]
    }
   }
@@ -8571,8 +8571,8 @@
     "links": [
      ["ElectricityToScope2Emissions",10,30,113246803.28510001,1],
      ["TEDEmissionsToBuilding",11,0,650318030,1],
-     ["SHWEmissionsToBuilding",3,0,55983003.23727474,1],
-     ["BuildingToScope1Emissions",0,29,706301033.2372748,1]
+     ["SHWEmissionsToBuilding",3,0,52624023.04303826,1],
+     ["BuildingToScope1Emissions",0,29,702942053.0430382,1]
     ]
    }
   },
@@ -8715,8 +8715,8 @@
     "links": [
      ["ElectricityToScope2Emissions",10,30,112691681.1702,1],
      ["TEDEmissionsToBuilding",11,0,700276900,1],
-     ["SHWEmissionsToBuilding",3,0,55983003.23727474,1],
-     ["BuildingToScope1Emissions",0,29,756259903.2372748,1]
+     ["SHWEmissionsToBuilding",3,0,52624023.04303826,1],
+     ["BuildingToScope1Emissions",0,29,752900923.0430382,1]
     ]
    }
   },
@@ -8857,8 +8857,8 @@
     "links": [
      ["ElectricityToScope2Emissions",10,30,109672005.07270001,1],
      ["TEDEmissionsToBuilding",11,0,689676230,1],
-     ["SHWEmissionsToBuilding",3,0,55983003.23727474,1],
-     ["BuildingToScope1Emissions",0,29,745659233.2372748,1]
+     ["SHWEmissionsToBuilding",3,0,52624023.04303826,1],
+     ["BuildingToScope1Emissions",0,29,742300253.0430382,1]
     ]
    }
   },
@@ -8999,8 +8999,8 @@
     "links": [
      ["ElectricityToScope2Emissions",10,30,122180474.3632,1],
      ["TEDEmissionsToBuilding",11,0,1186563640,1],
-     ["SHWEmissionsToBuilding",3,0,162852943.73812664,1],
-     ["BuildingToScope1Emissions",0,29,1349416583.7381268,1]
+     ["SHWEmissionsToBuilding",3,0,146567649.36431396,1],
+     ["BuildingToScope1Emissions",0,29,1333131289.364314,1]
     ]
    }
   },
@@ -9143,8 +9143,8 @@
     "links": [
      ["ElectricityToScope2Emissions",10,30,121185112.1055,1],
      ["TEDEmissionsToBuilding",11,0,948203640,1],
-     ["SHWEmissionsToBuilding",3,0,162852943.73812664,1],
-     ["BuildingToScope1Emissions",0,29,1111056583.7381268,1]
+     ["SHWEmissionsToBuilding",3,0,146567649.36431396,1],
+     ["BuildingToScope1Emissions",0,29,1094771289.364314,1]
     ]
    }
   },
@@ -9285,8 +9285,8 @@
     "links": [
      ["ElectricityToScope2Emissions",10,30,118852441.1708,1],
      ["TEDEmissionsToBuilding",11,0,918437320,1],
-     ["SHWEmissionsToBuilding",3,0,162852943.73812664,1],
-     ["BuildingToScope1Emissions",0,29,1081290263.7381268,1]
+     ["SHWEmissionsToBuilding",3,0,146567649.36431396,1],
+     ["BuildingToScope1Emissions",0,29,1065004969.364314,1]
     ]
    }
   }
@@ -10448,8 +10448,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,550697.6345,1],
-     ["SHWEmissionsToBuilding",3,0,49287354.91530937,1],
-     ["BuildingToScope1Emissions",0,29,49287354.91530937,1]
+     ["SHWEmissionsToBuilding",3,0,45344366.52208463,1],
+     ["BuildingToScope1Emissions",0,29,45344366.52208463,1]
     ]
    }
   },
@@ -10771,8 +10771,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,529746.9743,1],
-     ["SHWEmissionsToBuilding",3,0,49287354.91530937,1],
-     ["BuildingToScope1Emissions",0,29,49287354.91530937,1]
+     ["SHWEmissionsToBuilding",3,0,45344366.52208463,1],
+     ["BuildingToScope1Emissions",0,29,45344366.52208463,1]
     ]
    }
   },
@@ -11092,8 +11092,8 @@
     "nodes": "as heating",
     "links": [
      ["ElectricityToScope2Emissions",10,30,555889.7543,1],
-     ["SHWEmissionsToBuilding",3,0,49287354.91530937,1],
-     ["BuildingToScope1Emissions",0,29,49287354.91530937,1]
+     ["SHWEmissionsToBuilding",3,0,45344366.52208463,1],
+     ["BuildingToScope1Emissions",0,29,45344366.52208463,1]
     ]
    }
   },
@@ -13947,8 +13947,8 @@
     "links": [
      ["ElectricityToScope2Emissions",10,30,363617.4918,1],
      ["TEDEmissionsToBuilding",11,0,2980680,1],
-     ["SHWEmissionsToBuilding",3,0,933011.6568330172,1],
-     ["BuildingToScope1Emissions",0,29,3913691.6568330172,1]
+     ["SHWEmissionsToBuilding",3,0,839710.4911497156,1],
+     ["BuildingToScope1Emissions",0,29,3820390.4911497156,1]
     ]
    }
   },
@@ -14113,8 +14113,8 @@
     "links": [
      ["ElectricityToScope2Emissions",10,30,478887.5415,1],
      ["TEDEmissionsToBuilding",11,0,7121300,1],
-     ["SHWEmissionsToBuilding",3,0,541146.76096315,1],
-     ["BuildingToScope1Emissions",0,29,7662446.76096315,1]
+     ["SHWEmissionsToBuilding",3,0,487032.084866835,1],
+     ["BuildingToScope1Emissions",0,29,7608332.084866835,1]
     ]
    }
   }

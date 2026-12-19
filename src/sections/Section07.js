@@ -221,8 +221,8 @@ window.TEUI.SectionModules.sect07 = (function () {
           semanticPath: "waterHeating.gasVolume",
           type: "calculated",
           value: "0.00",
-          dependencies: ["d_51", "j_52", "d_53", "e_52"],
-          conditionalDeps: ["j_52", "d_53", "e_52"], // Only used when d_51="Gas"
+          dependencies: ["d_51", "j_52"],
+          conditionalDeps: ["j_52"], // Only used when d_51="Gas"
           label: "Gas Volume: m³/yr",
         },
         f: { content: "Gas m³/yr", classes: ["text-left"] },
@@ -393,8 +393,8 @@ window.TEUI.SectionModules.sect07 = (function () {
           semanticPath: "waterHeating.netOilDemand",
           type: "calculated",
           value: "0.00",
-          dependencies: ["d_51", "j_52", "d_53", "e_52"],
-          conditionalDeps: ["j_52", "d_53", "e_52"], // Only used when d_51="Oil"
+          dependencies: ["d_51", "j_52"],
+          conditionalDeps: ["j_52"], // Only used when d_51="Oil"
           label: "Net Oil Demand: litres",
         },
         l: { content: "W.3.4 Net Oil Demand Ltrs", classes: ["text-left"] },
