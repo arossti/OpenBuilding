@@ -546,6 +546,7 @@ function goToPage(pageNum) {
   _currentPage = pageNum;
   _stairDraw = null; // a stair in hand stays on the page it was started on
   _stairCursor = null;
+  _stairRefusal = null;
 
   Viewer.showPage(pageNum).then(function (result) {
     if (!result) return;
@@ -2135,6 +2136,8 @@ function _handleDoorClick(pt) {
 // The stair in hand: { anchor, k (mm to a page unit), f2f (mm), sheet, axis, st, pins, was, shown }
 var _stairDraw = null;
 var _stairCursor = null;
+// Why the last click started no stair, and where: said at the click, as a stair in hand says its refusal
+var _stairRefusal = null;
 
 // A stair hole's sheet, as its row will say it: its own regime, else its Part's,
 // else ABCD's built-in (Private); its run and width, else the built-in sheet's.
@@ -2266,26 +2269,33 @@ function _sentence(text) {
 function _handleStairClick(pt) {
   var d = _stairDraw;
   if (!d) {
+    // a click that starts no stair says why where it was made, as well as in the status bar
+    var refuse = function (msg) {
+      setStatus(msg, "error");
+      _stairRefusal = { at: pt, text: msg };
+      Viewer.requestRedraw();
+    };
+    _stairRefusal = null;
     if (!ScaleManager.isCalibrated(_currentPage)) {
-      setStatus("No confirmed scale. Press S to set scale first: a stair is lengths on the plan.", "error");
+      refuse("No confirmed scale. Press S to set scale first: a stair is lengths on the plan.");
       return;
     }
     var upm = ScaleManager.pdfToMetres(_currentPage, 1);
     var floor = floorUnder(PolygonTool.getPolygons(_currentPage), pt, upm ? 0.05 / upm : 0);
     if (!floor) {
-      setStatus("A stair stands in a traced floor: click inside a floor slab on this plan", "error");
+      refuse("A stair stands in a traced floor: click inside a floor slab on this plan");
       return;
     }
     ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
     var refusal = stairHoleRefusal(ProjectStore.getProject(), floor);
     if (refusal) {
-      setStatus(refusal, "error");
+      refuse(refusal);
       _openProjectData("param_wall_height_m");
       return;
     }
     var storey = _stairStorey(_currentPage, pt);
     if (!storey || storey.error) {
-      setStatus(storey ? _sentence(storey.error) : "No confirmed scale. Press S to set scale first.", "error");
+      refuse(storey ? _sentence(storey.error) : "No confirmed scale. Press S to set scale first.");
       return;
     }
     _stairDraw = {
@@ -2390,6 +2400,7 @@ function _stairBack() {
   } else {
     _stairDraw = null;
     _stairCursor = null;
+    _stairRefusal = null;
     setStatus("Stair cancelled", "ready");
   }
   Viewer.requestRedraw();
@@ -2398,6 +2409,14 @@ function _stairBack() {
 // The stair in hand, under the cursor
 function _drawStairPreview(ctx) {
   var d = _stairDraw;
+  if (!d && _stairRefusal && _currentTool === "stair") {
+    PolygonTool.drawDrawnStair(ctx, _stairRefusal.at, null, {
+      preview: true,
+      nodes: true,
+      fit: { error: _stairRefusal.text }
+    });
+    return;
+  }
   if (!d || !_stairCursor || _currentTool !== "stair") return;
   var fit;
   if (!d.axis) {
@@ -3399,6 +3418,7 @@ function setTool(tool) {
   if (tool !== "stair") {
     _stairDraw = null;
     _stairCursor = null;
+    _stairRefusal = null;
   }
   if (tool === "stair")
     setStatus(

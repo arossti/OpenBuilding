@@ -386,7 +386,12 @@ html.theme-light body {
   padding: 4px 8px;
   font-size: 12px;
   font-family: var(--font);
-  white-space: nowrap;
+  /* a short tip keeps to one line; a long one wraps at 340px */
+  width: max-content;
+  max-width: 340px;
+  white-space: normal;
+  line-height: 1.35;
+  text-align: left;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.15s;
@@ -1963,13 +1968,17 @@ a.eco-note-name:hover,
 }
 
 /* ── Status bar variants ──────────────────────────────── */
-.status-ready {
+/* Take Off's bar is styled by its id, which outranks a class: each variant is said on the id too */
+.status-ready,
+#status-bar.status-ready {
   color: var(--text-dim);
 }
-.status-busy {
+.status-busy,
+#status-bar.status-busy {
   color: var(--gold);
 }
-.status-error {
+.status-error,
+#status-bar.status-error {
   color: var(--red);
 }
 

@@ -800,6 +800,10 @@ export function drawDrawnStair(ctx, start, far, o) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     var tw = ctx.measureText(text).width;
+    // kept whole on the sheet: a refusal said at a click near its edge is still read
+    var cw = ctx.canvas.width / (ctx.getTransform().a || 1);
+    mx = Math.max(tw / 2 + 8, Math.min(cw - tw / 2 - 8, mx));
+    my = Math.max(14, my);
     ctx.fillStyle = "rgba(0,0,0,0.75)";
     ctx.fillRect(mx - tw / 2 - 6, my - 12, tw + 12, 24);
     ctx.fillStyle = fit && fit.error ? STAIR_REFUSED : STAIR_EDGE;
