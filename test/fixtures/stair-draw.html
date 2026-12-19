@@ -9,7 +9,8 @@
       serve the repo (python3 schema/scripts/nocache-serve.py 8000) and open /test/fixtures/stair-draw.html.
       Click 1 the FOOT, an end of the first riser; the cursor's reach from it says the way the stair climbs and
       the side its width is taken to, pulls treads out and carries the next landing, and the start landing falls
-      behind the foot; a click pins an intermediate landing or finishes at the top.
+      behind the foot; Tab steps the start landing to the next of its four corners about the click; a click pins
+      an intermediate landing or finishes at the top.
     -->
     <style>
       html,
@@ -144,7 +145,17 @@
     <footer id="hint"></footer>
 
     <script type="module">
-      import { begin, route, pin, aim, footIn, spreadOf, toFrame, fromFrame } from "../../js/shared/stair-draw.mjs";
+      import {
+        begin,
+        route,
+        pin,
+        aim,
+        nextCorner,
+        footIn,
+        spreadOf,
+        toFrame,
+        fromFrame
+      } from "../../js/shared/stair-draw.mjs";
       import { STAIR_EDGE, STAIR_FILL, STAIR_REFUSED } from "../../js/config.mjs";
 
       var cv = document.getElementById("c");
@@ -310,7 +321,20 @@
         if (phase >= 1 && aimed) {
           rows.push([
             "Start landing",
-            w + " × " + w + " mm, behind the foot, the stair's width to its " + aimed.body.toLowerCase()
+            w +
+              " × " +
+              w +
+              " mm, " +
+              (aimed.back
+                ? "ahead of the click (it is the landing's back corner)"
+                : "behind the click (it is the first riser's end)") +
+              ", the stair's width to its " +
+              aimed.body.toLowerCase() +
+              (aimed.said ? "; set by Tab" : "; following the cursor")
+          ]);
+          rows.push([
+            "Way",
+            aimed.held ? "held (back within a tread of the click it aims again)" : "following the cursor"
           ]);
           rows.push(["Frame", "x axis (" + axis.join(", ") + "), spread " + spreadText(axis)]);
         }
@@ -400,31 +424,42 @@
             aimed = aim(st.sheet, [mouse[0] - foot[0], mouse[1] - foot[1]], aimed, el("diag").checked);
             if (aimed) {
               axis = aimed.axis;
-              var back = fromFrame(axis, footIn(st.sheet, aimed.start, aimed.body));
-              anchor = [foot[0] - back[0], foot[1] - back[1]];
+              var off = fromFrame(axis, footIn(st.sheet, aimed.start, aimed.body, aimed.back));
+              anchor = [foot[0] - off[0], foot[1] - off[1]];
               st.heading = aimed.start;
             }
           }
           if (!aimed) live = { none: "move the way the stair climbs: the treads pull out of the first riser" };
-          else if (!aimed.held && !st.pivot)
-            live = { none: "pull further: a tread is " + st.sheet.run + " mm, and the start landing falls behind" };
           else live = route(st, inFrame(mouse, anchor, axis));
           if (live.none && !aimed) hint(live.none.charAt(0).toUpperCase() + live.none.slice(1) + ".");
           else if (live.none) {
             // the pinned part of the stair, and the start square
             if (st.pivot) drawStair(pinned(), anchor, axis, { f2f: _f2f });
             else clearance(sq, anchor, axis, "0", STAIR_EDGE);
-            hint(live.none.charAt(0).toUpperCase() + live.none.slice(1) + ".", /cannot/.test(live.none));
+            hint(
+              live.none.charAt(0).toUpperCase() +
+                live.none.slice(1) +
+                "." +
+                (st.pivot ? "" : " Tab steps the start landing to the next corner."),
+              /cannot/.test(live.none)
+            );
           } else {
             drawStair(live, anchor, axis, { preview: true, f2f: _f2f });
             if (live.refused) hint(live.refused.charAt(0).toUpperCase() + live.refused.slice(1) + ".", true);
             else if (live.hint) hint(live.hint.charAt(0).toUpperCase() + live.hint.slice(1) + ".");
-            else if (live.complete) hint("The top landing has dropped: " + live.name + " stair. Click to finish it.");
+            else if (live.complete)
+              hint(
+                "The top landing has dropped: " +
+                  live.name +
+                  " stair. Click to finish it." +
+                  (st.pivot ? "" : " Tab steps the start landing to the next corner.")
+              );
             else
               hint(
                 "Click to pin this landing (" +
                   live.left +
-                  " risers to go) and turn the rest of the stair about it, or pull further."
+                  " risers to go) and turn the rest of the stair about it, or pull further." +
+                  (st.pivot ? "" : " Tab steps the start landing to the next corner.")
               );
           }
         }
@@ -513,6 +548,12 @@
       );
       window.addEventListener("keydown", function (ev) {
         if (ev.key === "Escape") back();
+        // Tab steps the start landing to the next corner of it the first click stands on (before a landing is pinned)
+        if (ev.key === "Tab" && phase === 1 && aimed && !st.pivot) {
+          ev.preventDefault();
+          aimed = nextCorner(aimed);
+          draw();
+        }
       });
       window.addEventListener("resize", draw);
       ["f2f", "width", "run", "regime"].forEach(function (id) {

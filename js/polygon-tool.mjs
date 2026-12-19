@@ -685,7 +685,7 @@ export function addStairHole(pageNum, foot, far) {
 /**
  * Add a stair drawn landing to landing (Andy 2026-12-19; js/shared/stair-draw.mjs):
  * [foot, far], the end of its first riser and its last click, with what was
- * clicked between in `drawn` = { axis, start, body, pins, sheet } (one stored before
+ * clicked between in `drawn` = { axis, start, body, back, pins, sheet } (one stored before
  * the foot was the first click has no `body`, and its first point is its start
  * landing's corner). It is a stair_hole that says its own stair: every rule of
  * a hole's row holds for it (`said` = { run_m, width_m }; a width unsaid is the

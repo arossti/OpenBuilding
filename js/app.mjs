@@ -53,6 +53,7 @@ import {
   route as routeStair,
   pin as pinStair,
   aim as stairAim,
+  nextCorner as stairNextCorner,
   footIn,
   footOf,
   replay as replayStair,
@@ -2307,14 +2308,13 @@ function _stairRoute(pt, d) {
     d.aim = a;
     if (a) {
       d.axis = a.axis;
-      d.anchor = _stairOrigin(d, footIn(d.sheet, a.start, a.body));
+      d.anchor = _stairOrigin(d, footIn(d.sheet, a.start, a.body, a.back));
       d.st.heading = a.start;
     }
   }
   if (!d.aim) return { none: "move the way the stair climbs: the treads pull out of the first riser" };
-  if (!d.aim.held && !d.st.pivot) return { none: "pull further: a tread is " + d.sheet.run + " mm" };
   var c = _fromStairFoot(d, pt);
-  var foot = footIn(d.sheet, d.aim.start, d.aim.body);
+  var foot = footIn(d.sheet, d.aim.start, d.aim.body, d.aim.back);
   return routeStair(d.st, [c[0] + foot[0], c[1] + foot[1]]);
 }
 
@@ -2419,7 +2419,7 @@ function _handleStairClick(pt) {
     setStatus(
       "The first riser starts here. Pull the treads out the way the stair climbs: its " +
         sheet.width +
-        " mm start landing falls behind, and the top landing drops where the risers run out",
+        " mm start landing falls behind (Tab steps it to another corner), and the top landing drops where the risers run out",
       "busy"
     );
   } else {
@@ -2454,6 +2454,7 @@ function _handleStairClick(pt) {
           axis: d.axis,
           start: r.chain.start,
           body: d.aim.body,
+          back: !!d.aim.back,
           pins: d.pins,
           sheet: { run: d.sheet.run, width: d.sheet.width } // as drawn: its clicks are read on these
         },
@@ -2481,6 +2482,26 @@ function _handleStairClick(pt) {
     }
   }
   Viewer.requestRedraw();
+}
+
+// Tab on a stair in hand, before a landing is pinned: its start landing steps to the next of its four
+// places about the first click (Andy 2026-12-19: "tab through all 4 corners"), and stays there
+function _stairTab() {
+  var d = _stairDraw;
+  if (!d || !d.aim || d.st.pivot) return false;
+  d.aim = stairNextCorner(d.aim);
+  setStatus(
+    "Start landing " +
+      (d.aim.back
+        ? "ahead of the click (the click is its back corner)"
+        : "behind the click (the click is the first riser's end)") +
+      ", the stair's width to its " +
+      d.aim.body.toLowerCase() +
+      ". Tab: the next corner",
+    "busy"
+  );
+  Viewer.requestRedraw();
+  return true;
 }
 
 // Esc on a stair in hand steps back one click: the last pinned landing, then the stair
@@ -3702,6 +3723,12 @@ function _bindKeyboard() {
       e.preventDefault();
       if (e.shiftKey) redo();
       else undo();
+      return;
+    }
+
+    // Tab on a stair in hand steps its start landing round the first click
+    if (e.key === "Tab" && _currentTool === "stair" && _stairTab()) {
+      e.preventDefault();
       return;
     }
 
