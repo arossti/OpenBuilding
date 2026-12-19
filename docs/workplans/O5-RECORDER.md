@@ -10,9 +10,12 @@
 
 ## 0. Cold-start handoff (read this first)
 
-### Status as of 2026-12-18 (built; PR open, not merged)
+### Status as of 2026-12-18 (merged; the pin is cut)
 
-- **Branch / PR**: `O5-recorder`, from `main` `e459175`. Not merged, not tagged: both are Andy's word.
+- **Branch / PR**: `O5-recorder`, #327, merged to `main` at `918f8f1` on Andy's word (2026-12-18). The pin for the
+  port is the tag `o5-port-2026-12-18` on that commit. It carries no version number: the page still reads 5.001 and
+  the tag `objective-5.001` stays `fa08a16`. A change to `src/` that moves a value after the pin re-records and
+  needs a new pin.
 - **What it adds**: `test/witness/o5-answers.cjs` (the recorder, its check and its page witness) and
   `test/witness/o5-answers/` (54 files, 22.4 MB: 18 cases × 3 engines), and the page witness's measurement in
   `test/witness/o5-answers-page/` (one file a browser).
@@ -121,10 +124,10 @@ in both models, but for the one in §3.3.
 Measured, the record against the served page (`--page`), 54 runs, 5,226 values a run (a graph id in a model),
 282,204 in all (the record at `1a4ef2e`). The measurement is kept, by run and by id, in `test/witness/o5-answers-page/<browser>.json`:
 
-| Browser | Runs that agree | Values that differ | Equal exactly | Equal but for the last digits | Graph ids ever in the last digits |
-|---|---|---|---|---|---|
-| WebKit 26.0 (Playwright 1.56.1) | 54 of 54 | 0 | 279,247 | 2,957 (20 to 131 a run) | 181 of 2,613 |
-| Chrome 159 | 54 of 54 | 0 | 279,369 | 2,835 (12 to 126 a run) | 165 of 2,613 |
+| Browser                         | Runs that agree | Values that differ | Equal exactly | Equal but for the last digits | Graph ids ever in the last digits |
+| ------------------------------- | --------------- | ------------------ | ------------- | ----------------------------- | --------------------------------- |
+| WebKit 26.0 (Playwright 1.56.1) | 54 of 54        | 0                  | 279,247       | 2,957 (20 to 131 a run)       | 181 of 2,613                      |
+| Chrome 159                      | 54 of 54        | 0                  | 279,369       | 2,835 (12 to 126 a run)       | 165 of 2,613                      |
 
 ### 3.2 JavaScript's engines do not round `log`, `exp`, `pow` and the trigonometric functions alike
 
@@ -133,10 +136,10 @@ transcendental function. The first one traced: `airTightness.aim2`'s flow expone
 `Math.log10`, is `0.7027999999999999` in Node and `0.7028` in the page. Measured on 2,000 arguments each, the
 number whose result differs from Node 22.14 (V8 12.4):
 
-| | `log10` | `log` | `exp` | `pow` | `sin` | `cos` | `tan` | `atan` | `sqrt` |
-|---|---|---|---|---|---|---|---|---|---|
-| Chrome 159 | 206 | 113 | 180 | 213 | 63 | 59 | 56 | 112 | 0 |
-| WebKit 26.0 | 205 | 113 | 181 | 213 | 91 | 89 | 810 | 120 | 0 |
+|             | `log10` | `log` | `exp` | `pow` | `sin` | `cos` | `tan` | `atan` | `sqrt` |
+| ----------- | ------- | ----- | ----- | ----- | ----- | ----- | ----- | ------ | ------ |
+| Chrome 159  | 206     | 113   | 180   | 213   | 63    | 59    | 56    | 112    | 0      |
+| WebKit 26.0 | 205     | 113   | 181   | 213   | 91    | 89    | 810   | 120    | 0      |
 
 So the record is ONE runtime's answer, and each file says which (`source.node`, `source.v8`). Two things follow:
 
@@ -225,15 +228,15 @@ compliance percentage of the ten wall rows in each model. No pass mark, no energ
 
 Case 13 as it stood at `8fa0144`, before §3.6 changed its Reference:
 
-| Case 13, walls | Before | Now |
-|---|---|---|
-| The yardstick, `reference.transmissionLoss.walls.rsi`, both models | "4.166" (the cell) | 3.1743 (U 0.31503 inverted) |
-| The area-weighted input RSI, `transmissionLoss.walls.rsi` (Reference) | 3.2381 | 3.2381 |
-| Target, row 86 and 87a to 87c (RSI 3.26) | 101 % ✓ | 103 % ✓ |
-| Target, rows 87d to 87i (RSI 6.69, no area) | 207 % ✓ | 211 % ✓ |
-| Reference, row 86 (RSI 4.166) | 100 % ✓ | 131 % ✓ |
-| Reference, rows 87a to 87c (RSI 2.97) | 71 % ✗ | 94 % ✗ |
-| Reference, rows 87d to 87i (RSI 6.69, no area) | 161 % ✓ | 211 % ✓ |
+| Case 13, walls                                                        | Before             | Now                         |
+| --------------------------------------------------------------------- | ------------------ | --------------------------- |
+| The yardstick, `reference.transmissionLoss.walls.rsi`, both models    | "4.166" (the cell) | 3.1743 (U 0.31503 inverted) |
+| The area-weighted input RSI, `transmissionLoss.walls.rsi` (Reference) | 3.2381             | 3.2381                      |
+| Target, row 86 and 87a to 87c (RSI 3.26)                              | 101 % ✓            | 103 % ✓                     |
+| Target, rows 87d to 87i (RSI 6.69, no area)                           | 207 % ✓            | 211 % ✓                     |
+| Reference, row 86 (RSI 4.166)                                         | 100 % ✓            | 131 % ✓                     |
+| Reference, rows 87a to 87c (RSI 2.97)                                 | 71 % ✗             | 94 % ✗                      |
+| Reference, rows 87d to 87i (RSI 6.69, no area)                        | 161 % ✓            | 211 % ✓                     |
 
 ### 3.6 Case 13's Reference walls were not NECB's, and now are
 
@@ -246,14 +249,14 @@ rows take the toggle's figure so the type is one value.
 
 What moved, case 13 only (the Target's own energy does not: TEUI 188.5, TEDI 64.59 under Static):
 
-| Case 13 | Static | Monthly | Hourly |
-|---|---|---|---|
-| Reference TEUI, kWh/m²·yr | 215.2 → 208.6 | 196.8 → 189.8 | 200.9 → 193.1 |
-| Reference TEDI, kWh/m²·yr | 80.37 → 73.81 | 61.95 → 54.97 | 66.04 → 58.26 |
-| Reference walls, heat loss kWh/yr | 80,290 → 61,178 | 97,794 → 74,515 | 102,256 → 78,070 |
-| The walls' yardstick, both models | 3.1743 → 4.166 | the same | the same |
-| Target, rows 86 and 87a to 87c (RSI 3.26) | 103 % ✓ → 78 % ✗ | the same | the same |
-| TEUI reduction (S01) | 12 % → 10 % | | |
+| Case 13                                   | Static           | Monthly         | Hourly           |
+| ----------------------------------------- | ---------------- | --------------- | ---------------- |
+| Reference TEUI, kWh/m²·yr                 | 215.2 → 208.6    | 196.8 → 189.8   | 200.9 → 193.1    |
+| Reference TEDI, kWh/m²·yr                 | 80.37 → 73.81    | 61.95 → 54.97   | 66.04 → 58.26    |
+| Reference walls, heat loss kWh/yr         | 80,290 → 61,178  | 97,794 → 74,515 | 102,256 → 78,070 |
+| The walls' yardstick, both models         | 3.1743 → 4.166   | the same        | the same         |
+| Target, rows 86 and 87a to 87c (RSI 3.26) | 103 % ✓ → 78 % ✗ | the same        | the same         |
+| TEUI reduction (S01)                      | 12 % → 10 %      |                 |                  |
 
 **For the Rust side:** after this no case in the record has a type whose Reference rows with area differ in U, so
 the record no longer exercises `rsiOfU`'s averaged branch (§3.5); the record at `8fa0144` does, on case 13
@@ -265,11 +268,11 @@ Andy asked for the set to be checked against NECB 2020 (2026-12-18). Its envelop
 (Tables 3.2.2.2 to 3.2.2.4 and 3.2.3.1). Three others were not the code's, and he ruled them the same day (_"yes to
 the NECB corrections, in before the pin"_):
 
-| Field | Was | Now | NECB 2020 |
-|---|---|---|---|
-| `d_97` thermal bridge penalty, % | 50 | 0 | 3.1.1.7: the overall U its Tables state already counts the bridging at structural members, penetrations, parapets, corners and glazing junctions |
-| `f_113` HSPF | 6.4 | 7.4 | Table 5.2.12.1.-A: split and single-package heat pumps; 6.4 is the space-constrained row |
-| `d_65` plug load, W/m² | 7.0 | 5.0 | Table A-8.4.3.2.(2)-B, "Dwelling units, general", as the file's other sets cite it |
+| Field                            | Was | Now | NECB 2020                                                                                                                                        |
+| -------------------------------- | --- | --- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `d_97` thermal bridge penalty, % | 50  | 0   | 3.1.1.7: the overall U its Tables state already counts the bridging at structural members, penetrations, parapets, corners and glazing junctions |
+| `f_113` HSPF                     | 6.4 | 7.4 | Table 5.2.12.1.-A: split and single-package heat pumps; 6.4 is the space-constrained row                                                         |
+| `d_65` plug load, W/m²           | 7.0 | 5.0 | Table A-8.4.3.2.(2)-B, "Dwelling units, general", as the file's other sets cite it                                                               |
 
 `d_65` moves no value: the engine computes the plug load from the occupancy (`InternalGainsNodes.js`: 5 for
 residential and care, 7 otherwise), in both models. S11's penalty slider (`d_97`) took 5 as its least value; it
@@ -281,14 +284,14 @@ modelled in our assemblies)"_.
 Case 13's Reference row takes the set's two changed figures, as its other fields already were the set's. What
 moved, case 13 only (the Target's own energy does not: TEUI 188.5 under Static):
 
-| Case 13 | Static | Monthly | Hourly |
-|---|---|---|---|
-| Reference TEUI, kWh/m²·yr | 208.6 → 183.6 | 189.8 → 163.8 | 193.1 → 164.0 |
-| Reference TEDI, kWh/m²·yr | 73.81 → 48.76 | 54.97 → 29.00 | 58.26 → 29.16 |
-| Reference, the penalty's heat loss kWh/yr | 109,600 → 0 | 143,044 → 0 | 144,452 → 0 |
-| TEUI reduction (S01) | 10 % → −3 % | 3 % → −12 % | 2 % → −16 % |
-| Target, the penalty's row (50 % against 0 %) | ✓ → ✗ | the same | the same |
-| Target, HSPF 7.1 against the Reference's (not a heat pump: the row is greyed) | 111 % ✓ → 96 % ✗ | the same | the same |
+| Case 13                                                                       | Static           | Monthly       | Hourly        |
+| ----------------------------------------------------------------------------- | ---------------- | ------------- | ------------- |
+| Reference TEUI, kWh/m²·yr                                                     | 208.6 → 183.6    | 189.8 → 163.8 | 193.1 → 164.0 |
+| Reference TEDI, kWh/m²·yr                                                     | 73.81 → 48.76    | 54.97 → 29.00 | 58.26 → 29.16 |
+| Reference, the penalty's heat loss kWh/yr                                     | 109,600 → 0      | 143,044 → 0   | 144,452 → 0   |
+| TEUI reduction (S01)                                                          | 10 % → −3 %      | 3 % → −12 %   | 2 % → −16 %   |
+| Target, the penalty's row (50 % against 0 %)                                  | ✓ → ✗            | the same      | the same      |
+| Target, HSPF 7.1 against the Reference's (not a heat pump: the row is greyed) | 111 % ✓ → 96 % ✗ | the same      | the same      |
 
 So case 13's Target, which keeps its own 50 % penalty, now uses more energy than its NECB Reference under every
 engine. Nothing in the Target was changed.
@@ -301,12 +304,12 @@ code: untouched.
 
 ## 4. Witnesses
 
-| Run | Must show |
-|---|---|
-| `node test/witness/o5-answers.cjs` | `ALL AS RECORDED` (24 s; Node only) |
-| `node test/witness/o5-answers.cjs --page` | `THE PAGE AGREES` in WebKit (9 min; needs the server on 8831); `--report <file>` keeps the measurement |
-| `node test/witness/o5-answers.cjs --page --browser chrome` | the same in Chrome |
-| `node test/witness/parity.cjs` | `ALL MATCH` (the `Section09.js` line, the yardstick and the crossing, the NECB set) |
+| Run                                                        | Must show                                                                                              |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `node test/witness/o5-answers.cjs`                         | `ALL AS RECORDED` (24 s; Node only)                                                                    |
+| `node test/witness/o5-answers.cjs --page`                  | `THE PAGE AGREES` in WebKit (9 min; needs the server on 8831); `--report <file>` keeps the measurement |
+| `node test/witness/o5-answers.cjs --page --browser chrome` | the same in Chrome                                                                                     |
+| `node test/witness/parity.cjs`                             | `ALL MATCH` (the `Section09.js` line, the yardstick and the crossing, the NECB set)                    |
 
 `--only <regex>` limits any of them to the runs whose `<case>.<engine>` matches.
 
