@@ -263,8 +263,13 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   `replay` READS the clicks on the run and width they were made on (`drawn.sheet`) and BUILDS the stair they say on
   the sheet it has now, so a changed run or width keeps its turns and each flight's risers. The description always
   says its run and width.
-  The description writes it as `trace`, the clicks ABCD's Stair tool reads (`traceClicks`; checked against ABCD's
-  `stair::trace` for straight, U, L, C, Z and a straight landing), so ABCD builds it as drawn.
+  The description writes it AS IT WAS DRAWN: `foot` (its first click), `way` ("+x", "-x", "+y", "-y": the way its
+  first flight climbs), `body` ("left", "right": the side its width is taken to), `back`, `pull` (each pinned
+  landing's click, then the last) and `drawn_on` (the run and width its clicks were made on, where its row now says
+  another), each read in the description's own frame; ABCD's port of the rule set (`stair::draw`, its
+  BUILDING-GENERATION §9.21) reads the row and keeps the stair a drawn one. One stored before the foot was the
+  first click, or on a frame turned off the description's axes, is still written as `trace`, the clicks ABCD's
+  Stair tool reads (`traceClicks`).
   A stair said by the HOLE it fits in (Andy 2026-12-09, ABCD BUILDING-GENERATION §9.13) is no longer drawn by the
   tool, and a project's holes are still read, drawn and written: the rest of this entry is theirs and holds for a
   drawn stair where it does not say hole. A hole is a `stair_hole` polygon [foot, far], the FIRST corner the foot of
