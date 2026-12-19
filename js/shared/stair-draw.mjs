@@ -175,18 +175,38 @@ function laneOf(v, w) {
 }
 
 /**
- * Where the FOOT stands in the stair's frame: the end of the first riser the
- * stair's body is NOT on. `start` the first flight's way, `body` the side of it
- * ("Left" or "Right", as the flight climbs) the stair's width is taken to.
+ * Where the first click stands in the stair's frame: a corner of the start
+ * landing. `start` the first flight's way, `body` the side of it ("Left" or
+ * "Right", as the flight climbs) the stair's width is taken to. It is the FOOT,
+ * the end of the first riser the body is not on; `back`: the landing's back
+ * corner on that side instead, the landing lying between the click and the
+ * first riser.
  */
-export function footIn(sheet, start, body) {
-  var o = leave(startSquare(sheet.width, start), STRAIGHT, sheet).origin;
-  return body === "Right" ? o : at(o, 0, start, sheet.width, right(start));
+export function footIn(sheet, start, body, back) {
+  var w = sheet.width;
+  var o = leave(startSquare(w, start), STRAIGHT, sheet).origin;
+  var p = body === "Right" ? o : at(o, 0, start, w, right(start));
+  return back ? at(p, -w, start, 0, right(start)) : p;
 }
 
-/** A drawn stair's foot in its frame; one stored before the foot was the first click ([0, 0]: its start corner). */
+/** A drawn stair's first click in its frame; one stored before the foot was the first click ([0, 0]: its start corner). */
 export function footOf(sheet, drawn) {
-  return drawn && drawn.body ? footIn(sheet, drawn.start, drawn.body) : [0, 0];
+  return drawn && drawn.body ? footIn(sheet, drawn.start, drawn.body, drawn.back) : [0, 0];
+}
+
+/**
+ * The start landing stepped to the next corner of it the first click can stand
+ * on (Andy 2026-12-19: "tab through all 4 corners"): the landing revolves about
+ * the click a quarter at a time, behind the first riser to its right, behind to
+ * its left, ahead to its left, ahead to its right. A corner said this way is
+ * kept: it no longer follows the side the cursor is on.
+ */
+export function nextCorner(a) {
+  if (!a) return a;
+  // behind right, behind left, ahead left, ahead right: the landing's four places about the click, in turn
+  var body = a.back ? "Right" : "Left";
+  var back = a.back ? a.body === "Left" : a.body === "Left";
+  return Object.assign({}, a, { body: body, back: back, said: true, sure: true });
 }
 
 // The way a reach points: a plan axis, or (when `diagonals`) the eighth between
@@ -209,38 +229,43 @@ function toward(dx, dy, diagonals, keep) {
 }
 
 /**
- * ⭐ The stair's AIM from the cursor's reach: `v` the cursor from the foot, plan
- * mm (y up); `prev` the aim so far (null: none). → { axis (the frame's x, the
- * first flight's way, a whole-number pair), start ("P1"), body, held, sure },
- * or null with the cursor on the foot.
+ * ⭐ The stair's AIM from the cursor's reach: `v` the cursor from the first
+ * click, plan mm (y up); `prev` the aim so far (null: none). → { axis (the
+ * frame's x, the first flight's way, a whole-number pair), start ("P1"), body,
+ * back, said, held, sure }, or null with the cursor on the click.
  *
  * The first flight runs the way the cursor reaches furthest, and the stair's
- * body lies on the side of that way the cursor is on. Once the reach is a tread
- * long the way is HELD, so that a cursor carried beside the flight folds the
- * stair into a U and does not start another stair; once the cursor is a quarter
- * of the width to one side the body is SURE and stays there. Both are let go
- * when the cursor is back within a tread of the foot: there it aims again. A
- * cursor exactly on the flight's line (a tie) keeps the body it had, the right
- * to begin with.
+ * body lies on the side of that way the cursor is on, the start landing behind
+ * the click. The way is HELD once the reach is the stair's width long (a
+ * landing's length: Andy's first try held it at one tread, and a first move a
+ * little off the stair's line set it wrong), so that a cursor carried beside
+ * the flight folds the stair into a U and does not start another stair; once
+ * the cursor is a quarter of the width to one side the body is SURE and stays
+ * there. Both are let go when the cursor is back within a tread of the click:
+ * there it aims again. A corner SAID (nextCorner) is kept through all of it.
+ * A cursor exactly on the flight's line (a tie) keeps the body it had, the
+ * right to begin with.
  */
 export function aim(sheet, v, prev, diagonals) {
   var w = sheet.width;
-  var run = sheet.run;
-  if (prev && prev.held && Math.max(Math.abs(v[0]), Math.abs(v[1])) >= run) {
+  var said = !!(prev && prev.said);
+  if (prev && prev.held && Math.max(Math.abs(v[0]), Math.abs(v[1])) >= sheet.run) {
     if (prev.sure) return prev;
     var y = toFrame(prev.axis, v)[1];
     if (4 * Math.abs(y) < w) return prev;
     return Object.assign({}, prev, { body: y > 0 ? "Left" : "Right", sure: true });
   }
   var axis = toward(v[0], v[1], diagonals, prev && prev.axis);
-  if (!axis) return prev ? Object.assign({}, prev, { held: false, sure: false }) : null;
+  if (!axis) return prev ? Object.assign({}, prev, { held: false, sure: said }) : null;
   var q = toFrame(axis, v);
   return {
     axis: axis,
     start: "P1",
-    body: q[1] > 0 ? "Left" : q[1] < 0 ? "Right" : prev ? prev.body : "Right",
-    held: q[0] >= run,
-    sure: 4 * Math.abs(q[1]) >= w
+    body: said ? prev.body : q[1] > 0 ? "Left" : q[1] < 0 ? "Right" : prev ? prev.body : "Right",
+    back: said ? prev.back : false,
+    said: said,
+    held: q[0] >= w,
+    sure: said || 4 * Math.abs(q[1]) >= w
   };
 }
 

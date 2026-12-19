@@ -2307,14 +2307,13 @@ function _stairRoute(pt, d) {
     d.aim = a;
     if (a) {
       d.axis = a.axis;
-      d.anchor = _stairOrigin(d, footIn(d.sheet, a.start, a.body));
+      d.anchor = _stairOrigin(d, footIn(d.sheet, a.start, a.body, a.back));
       d.st.heading = a.start;
     }
   }
   if (!d.aim) return { none: "move the way the stair climbs: the treads pull out of the first riser" };
-  if (!d.aim.held && !d.st.pivot) return { none: "pull further: a tread is " + d.sheet.run + " mm" };
   var c = _fromStairFoot(d, pt);
-  var foot = footIn(d.sheet, d.aim.start, d.aim.body);
+  var foot = footIn(d.sheet, d.aim.start, d.aim.body, d.aim.back);
   return routeStair(d.st, [c[0] + foot[0], c[1] + foot[1]]);
 }
 
@@ -2454,6 +2453,7 @@ function _handleStairClick(pt) {
           axis: d.axis,
           start: r.chain.start,
           body: d.aim.body,
+          back: !!d.aim.back,
           pins: d.pins,
           sheet: { run: d.sheet.run, width: d.sheet.width } // as drawn: its clicks are read on these
         },
