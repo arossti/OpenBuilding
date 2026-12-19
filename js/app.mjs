@@ -52,11 +52,14 @@ import {
   begin as beginStair,
   route as routeStair,
   pin as pinStair,
-  heading as stairHeading,
+  aim as stairAim,
+  footIn,
+  footOf,
   replay as replayStair,
   said as stairSaid,
   drawnSheet,
-  frameToward,
+  widthOf as stairWidthOf,
+  WIDTH_MIN as STAIR_WIDTH_MIN,
   toFrame,
   fromFrame
 } from "./shared/stair-draw.mjs";
@@ -1102,6 +1105,15 @@ var GEOMETRY_PARAMS = [
     kind: "north",
     tip: "The north arrow as drawn, counter-clockwise from the sheet's right, as CAD measures it: 90\u00b0 is north straight up the sheet (the default), 45\u00b0 up and to the right"
   },
+  // Andy 2026-12-19: a drawn stair's width where its own row says none (the Stair tool's 915 mm at the least)
+  {
+    id: "param_stair_width_m",
+    label: "Stair Width",
+    unit: "m",
+    step: 0.005,
+    length: true,
+    tip: 'The width of a stair drawn with the Stair tool, where its own row in Stairs says none: 0.915 m (36") at the least, and the width with none said. Each landing is a square this wide'
+  },
   { id: "param_footing_height_m", label: "Footing Height", unit: "m", step: 0.01, length: true },
   { id: "param_footing_width_m", label: "Footing Width", unit: "m", step: 0.01, length: true }
 ];
@@ -1481,6 +1493,7 @@ function _renderParamsPanel() {
       (len ? "text" : "number") +
       '" step="' +
       p.step +
+      (p.id === "param_stair_width_m" ? '" placeholder="' + _esc(_sayLength(STAIR_WIDTH_MIN / 1000, imp)) : "") +
       '" value="' +
       _esc(len ? _sayLength(val, imp) : val) +
       '" data-param-key="' +
@@ -1535,6 +1548,22 @@ function _renderParamsPanel() {
           return;
         }
         this.classList.remove("pdf-params-bad");
+        if (key === "param_stair_width_m") {
+          // a drawn stair is 915 mm wide at the least: a narrower width said is kept as that least
+          var least = STAIR_WIDTH_MIN / 1000;
+          if (m !== null && m < least) {
+            setStatus(
+              "A stair drawn here is " + STAIR_WIDTH_MIN + " mm wide at the least: Stair Width set to that",
+              "busy"
+            );
+            m = least;
+          } else setStatus(m === null ? "Stair Width cleared: " + STAIR_WIDTH_MIN + " mm" : "Stair Width set", "ready");
+          ProjectStore.setParam(key, m);
+          this.value = _sayLength(m, _panelImperial());
+          _refreshMeasurements();
+          Viewer.requestRedraw();
+          return;
+        }
         ProjectStore.setParam(key, m);
         this.value = _sayLength(m, _panelImperial());
         return;
@@ -2125,11 +2154,11 @@ function _handleDoorClick(pt) {
 }
 
 // The Stair tool. A stair is DRAWN landing to landing (Andy 2026-12-19;
-// js/shared/stair-draw.mjs): click the corner of its start landing, a square the
-// stair's width a side at the storey's floor; the square revolves about that
-// corner by quarter turns and a click sets it; then the cursor pulls treads out
-// and carries the next landing, and the top landing drops where the storey's
-// risers run out. A click on a landing with risers to go pins it, and the rest
+// js/shared/stair-draw.mjs): click its FOOT, an end of the first riser; the
+// cursor's reach from it says the way the stair climbs and the side its width is
+// taken to, pulls the treads out and carries the next landing, and the start
+// landing (a square the stair's width a side, at the storey's floor) falls behind
+// the foot. The top landing drops where the storey's risers run out. A click on a landing with risers to go pins it, and the rest
 // of the stair turns about it. The stair stands in a traced floor, and is
 // refused while that storey has no height.
 // A stair said by the HOLE it fits in (Andy 2026-12-09, ABCD BUILDING-GENERATION
@@ -2150,10 +2179,15 @@ function _stairSheetOf(poly) {
   return sheet;
 }
 
-// A drawn stair's whole sheet: its regime as a hole's, its run and width said or the drawn stair's own
+// A drawn stair's whole sheet: its regime as a hole's, its run said or its regime's, its width said or the
+// project's Stair Width (Project Data), 915 mm at the least
 function _drawnSheetOf(poly) {
   var st = (poly && poly.stair) || {};
-  return drawnSheet(st, st.regime || regimeOfPart(ProjectStore.getParam("param_obc_part")));
+  return drawnSheet(
+    st,
+    st.regime || regimeOfPart(ProjectStore.getParam("param_obc_part")),
+    ProjectStore.getParam("param_stair_width_m")
+  );
 }
 
 // The storey a stair climbs from a point of its page: { k (mm to a page unit),
@@ -2168,9 +2202,16 @@ function _stairStorey(pageNum, at) {
   return { k: 1000 * mPer, f2f: Math.round(hgt * 1000) };
 }
 
-// A page point as a drawn stair's frame reads it (the frame's y runs up the sheet, the page's down)
-function _toStairFrame(d, pt) {
-  return toFrame(d.axis, [(pt.x - d.anchor.x) * d.k, -(pt.y - d.anchor.y) * d.k]);
+// A page point from a drawn stair's foot, in its frame's axes (the frame's y runs up the sheet, the page's down)
+function _fromStairFoot(d, pt) {
+  return toFrame(d.axis, [(pt.x - d.foot.x) * d.k, -(pt.y - d.foot.y) * d.k]);
+}
+
+// Where a drawn stair's frame begins on the page: its foot stays where it was clicked, and the
+// start landing (the frame's [0, w] square) falls behind it
+function _stairOrigin(d, foot) {
+  var o = fromFrame(d.axis, foot);
+  return { x: d.foot.x - o[0] / d.k, y: d.foot.y + o[1] / d.k };
 }
 
 // A drawn stair's route as page points for the drawing (PolygonTool.drawDrawnStair): each
@@ -2208,8 +2249,9 @@ function _drawnFit(poly, pageNum, start, far) {
   if (!s) return null;
   if (s.error) return { error: s.error };
   var drawn = poly.stair.drawn;
-  var d = { anchor: start, k: s.k, f2f: s.f2f, axis: drawn.axis, sheet: _drawnSheetOf(poly) };
-  var rp = replayStair(d.sheet, d.f2f, drawn, _toStairFrame(d, far));
+  var d = { foot: start, k: s.k, f2f: s.f2f, axis: drawn.axis, sheet: _drawnSheetOf(poly) };
+  d.anchor = _stairOrigin(d, footOf(d.sheet, drawn));
+  var rp = replayStair(d.sheet, d.f2f, drawn, _fromStairFoot(d, far));
   return rp.route ? _stairParts(rp.route, d, rp.error) : { error: rp.error };
 }
 
@@ -2255,12 +2297,25 @@ function _stairFit(poly, pageNum, foot, far) {
   };
 }
 
-// the stair the cursor asks for, the first flight's way held while the cursor is out of the start square
-function _stairRoute(pt) {
-  var d = _stairDraw;
-  var c = _toStairFrame(d, pt);
-  if (!d.st.pivot) d.st.heading = stairHeading(d.st, c, d.st.heading);
-  return routeStair(d.st, c);
+// The stair the cursor asks for, on the stair in hand `d` (or a copy of it, to try a point). Until a
+// landing is pinned the cursor's reach from the foot aims it (stair-draw.mjs aim): the way the first
+// flight climbs and the side its width is taken to, so the start landing falls behind the foot.
+function _stairRoute(pt, d) {
+  d = d || _stairDraw;
+  if (!d.st.pivot) {
+    var a = stairAim(d.sheet, [(pt.x - d.foot.x) * d.k, -(pt.y - d.foot.y) * d.k], d.aim, false);
+    d.aim = a;
+    if (a) {
+      d.axis = a.axis;
+      d.anchor = _stairOrigin(d, footIn(d.sheet, a.start, a.body));
+      d.st.heading = a.start;
+    }
+  }
+  if (!d.aim) return { none: "move the way the stair climbs: the treads pull out of the first riser" };
+  if (!d.aim.held && !d.st.pivot) return { none: "pull further: a tread is " + d.sheet.run + " mm" };
+  var c = _fromStairFoot(d, pt);
+  var foot = footIn(d.sheet, d.aim.start, d.aim.body);
+  return routeStair(d.st, [c[0] + foot[0], c[1] + foot[1]]);
 }
 
 function _sentence(text) {
@@ -2341,36 +2396,30 @@ function _handleStairClick(pt) {
       refuse(storey ? _sentence(storey.error) : "No confirmed scale. Press S to set scale first.");
       return;
     }
+    var sheet = _drawnSheetOf(null);
+    var st = beginStair(sheet, storey.f2f);
+    if (st.error) {
+      refuse(st.error);
+      return;
+    }
     _stairDraw = {
-      anchor: pt,
+      foot: pt, // the first riser's end: the first click
       k: storey.k,
       f2f: storey.f2f,
-      sheet: _drawnSheetOf(null),
+      sheet: sheet,
+      st: st,
+      aim: null, // the way it climbs and the side of its width, from the cursor's reach
       axis: null,
-      st: null,
+      anchor: null, // its frame's corner on the page, behind the foot
       pins: [],
       was: [],
       shown: null
     };
     _stairCursor = pt;
     setStatus(
-      "The start landing (" +
-        _stairDraw.sheet.width +
-        " mm square, at the floor) revolves about its corner: move to turn it, click to set it",
-      "busy"
-    );
-  } else if (!d.axis) {
-    var axis = frameToward(pt.x - d.anchor.x, -(pt.y - d.anchor.y), false);
-    if (!axis) return;
-    var st = beginStair(d.sheet, d.f2f);
-    if (st.error) {
-      setStatus(st.error, "error");
-      return;
-    }
-    d.axis = axis;
-    d.st = st;
-    setStatus(
-      "Pull the treads out of the landing: the top landing drops where the risers run out. Beside the flight folds it into a U; further out, an L",
+      "The first riser starts here. Pull the treads out the way the stair climbs: its " +
+        sheet.width +
+        " mm start landing falls behind, and the top landing drops where the risers run out",
       "busy"
     );
   } else {
@@ -2391,17 +2440,24 @@ function _handleStairClick(pt) {
       ].some(function (o) {
         var mid = fromFrame(d.axis, [(top.min[0] + top.max[0]) / 2 + o[0], (top.min[1] + top.max[1]) / 2 + o[1]]);
         var rest = { x: d.anchor.x + mid[0] / d.k, y: d.anchor.y - mid[1] / d.k };
-        var same = _stairRoute(rest);
+        var same = _stairRoute(rest, Object.assign({}, d, { st: Object.assign({}, d.st) }));
         if (same.none || !same.complete || JSON.stringify(same.chain) !== made) return false;
         pt = rest;
         return true;
       });
+      // its width is left unsaid: it is the project's Stair Width until its own row says one
       PolygonTool.addDrawnStair(
         _currentPage,
-        d.anchor,
+        d.foot,
         pt,
-        { axis: d.axis, start: r.chain.start, pins: d.pins },
-        { run_m: d.sheet.run / 1000, width_m: d.sheet.width / 1000 }
+        {
+          axis: d.axis,
+          start: r.chain.start,
+          body: d.aim.body,
+          pins: d.pins,
+          sheet: { run: d.sheet.run, width: d.sheet.width } // as drawn: its clicks are read on these
+        },
+        { run_m: d.sheet.run / 1000, width_m: null }
       );
       _stairDraw = null;
       _stairCursor = null;
@@ -2415,7 +2471,7 @@ function _handleStairClick(pt) {
       );
     } else {
       d.was.push({ st: d.st, shown: d.shown });
-      d.pins.push(_toStairFrame(d, pt));
+      d.pins.push(_fromStairFoot(d, pt));
       d.st = pinStair(d.st, r);
       d.shown = r;
       setStatus(
@@ -2427,7 +2483,7 @@ function _handleStairClick(pt) {
   Viewer.requestRedraw();
 }
 
-// Esc on a stair in hand steps back one click: the last pinned landing, the start landing's turn, the stair
+// Esc on a stair in hand steps back one click: the last pinned landing, then the stair
 function _stairBack() {
   var d = _stairDraw;
   if (d.was.length) {
@@ -2436,10 +2492,6 @@ function _stairBack() {
     d.st = was.st;
     d.shown = was.shown;
     setStatus("Landing unpinned", "busy");
-  } else if (d.axis) {
-    d.axis = null;
-    d.st = null;
-    setStatus("The start landing revolves about its corner again: click to set it", "busy");
   } else {
     _stairDraw = null;
     _stairCursor = null;
@@ -2461,20 +2513,17 @@ function _drawStairPreview(ctx) {
     return;
   }
   if (!d || !_stairCursor || _currentTool !== "stair") return;
-  var fit;
-  if (!d.axis) {
-    var axis = frameToward(_stairCursor.x - d.anchor.x, -(_stairCursor.y - d.anchor.y), false) || [1, 0];
-    fit = _stairParts(null, { anchor: d.anchor, k: d.k, axis: axis, sheet: d.sheet }, null);
-  } else {
-    var r = _stairRoute(_stairCursor);
-    if (r.none) fit = _stairParts(d.shown, d, null);
-    else {
-      fit = _stairParts(r, d, r.refused);
-      if (!r.refused && !r.complete) fit.note = r.hint || "landing: " + r.left + " risers to go";
-    }
-    if (r.none && d.shown) fit.whole = false;
+  var fit = null;
+  var r = _stairRoute(_stairCursor);
+  if (!r.none) {
+    fit = _stairParts(r, d, r.refused);
+    if (!r.refused && !r.complete) fit.note = r.hint || "landing: " + r.left + " risers to go";
+  } else if (d.aim) {
+    // no tread yet: the start landing alone, behind the foot (or the stair as far as its last pinned landing)
+    fit = _stairParts(d.shown, d, null);
+    if (d.shown) fit.whole = false;
   }
-  PolygonTool.drawDrawnStair(ctx, d.anchor, d.axis ? _stairCursor : null, { preview: true, nodes: true, fit: fit });
+  PolygonTool.drawDrawnStair(ctx, d.foot, d.aim ? _stairCursor : null, { preview: true, nodes: true, fit: fit });
 }
 
 function _handlePolylineClick(pt) {
@@ -3465,7 +3514,7 @@ function setTool(tool) {
   }
   if (tool === "stair")
     setStatus(
-      "Stair: click the corner of its START landing (inside a traced floor), turn it, then pull the treads out to the top landing",
+      "Stair: click the end of its FIRST riser (inside a traced floor), then pull the treads out the way it climbs, to the top landing",
       "busy"
     );
   _doorCursor = null;
@@ -4377,12 +4426,16 @@ function _updateMeasurements() {
       });
       html += "</select></td>";
       ["run_m", "width_m"].forEach(function (k) {
+        // a drawn stair with no width of its own shows the one it takes (Project Data's Stair Width, 915 at the least)
+        var takes = st.drawn && k === "width_m" ? String(_drawnSheetOf(d.poly).width) : "\u2014";
         html +=
           "<td><input class='stair-cell' data-key='" +
           k +
           "' data-poly-idx='" +
           d.polyIdx +
-          "' size='5' placeholder='\u2014' value='" +
+          "' size='5' placeholder='" +
+          takes +
+          "' value='" +
           (st[k] > 0 ? Math.round(st[k] * 1000) : "") +
           "'></td>";
       });
@@ -4494,6 +4547,8 @@ function _updateMeasurements() {
             return;
           }
           set[key] = parsed.levels[0];
+          var drawnRow = (PolygonTool.getPolygons(_currentPage)[idx] || {}).stair;
+          if (key === "width_m" && drawnRow && drawnRow.drawn) set[key] = stairWidthOf(set[key]) / 1000;
         }
       }
       PolygonTool.setStairHole(_currentPage, idx, set);

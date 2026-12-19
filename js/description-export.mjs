@@ -31,7 +31,7 @@ import { productOf } from "./door-plan.mjs";
 import { pitchOf, pitchLabel, degreesRefusal } from "./shared/pitch.mjs";
 import { storeyLevels, viewLevels } from "./shared/level-lines.mjs";
 import { tidySchedule, checkWindow, rowOf } from "./shared/window-schedule.mjs";
-import { drawnSheet, replay as replayStair, traceClicks, toFrame, fromFrame } from "./shared/stair-draw.mjs";
+import { drawnSheet, replay as replayStair, traceClicks, footOf, toFrame, fromFrame } from "./shared/stair-draw.mjs";
 
 var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var INCH = 0.0254;
@@ -1111,17 +1111,18 @@ function zonesDescription(c) {
           return;
         }
         var own = st.regime === "Private" || st.regime === "Public" ? st.regime : regimeOfPart(params.param_obc_part);
-        sheet = drawnSheet(st, own);
+        sheet = drawnSheet(st, own, params.param_stair_width_m);
         var mm = 1000 / upm; // mm to a page unit
-        var v0 = p.vertices[0];
+        var v0 = p.vertices[0]; // its foot: the first riser's end
         var last = toFrame(st.drawn.axis, [(p.vertices[1].x - v0.x) * mm, -(p.vertices[1].y - v0.y) * mm]);
         var made = replayStair(sheet, Math.round(hgt * 1000), st.drawn, last);
         if (made.error || !made.route) {
           warn(what + ": " + made.error + ": not written");
           return;
         }
+        var foot = footOf(sheet, st.drawn); // the foot in the stair's frame: its clicks are frame points
         pts = traceClicks(sheet, made.route.chain, made.risers).map(function (q) {
-          var o = fromFrame(st.drawn.axis, q);
+          var o = fromFrame(st.drawn.axis, [q[0] - foot[0], q[1] - foot[1]]);
           var g = f.toF({ x: v0.x + o[0] / mm, y: v0.y - o[1] / mm });
           return [snapN(g.x, what), snapN(g.y, what)];
         });

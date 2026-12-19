@@ -736,12 +736,11 @@ button.sheet-class-chip.by-hand {
   gap: 4px;
 }
 .pdf-params-input {
-  text-align: right;
-  width: 96px; /* a length: 13'-9 1/2" */
+  width: 76px; /* a length: 13'-9 1/2" */
 }
 /* a count, a storey number, an angle, a rise */
 .pdf-params-input.pdf-params-short {
-  width: 56px;
+  width: 48px;
 }
 .pdf-params-unit {
   font-size: 10px;
@@ -803,7 +802,7 @@ button.sheet-class-chip.by-hand {
 }
 .pdf-params-row-wide .pdf-params-input {
   text-align: left;
-  width: 126px; /* the input, the gap and the unit */
+  width: 106px; /* the input, the gap and the unit */
 }
 .pdf-params-row-wide .pdf-params-unit {
   display: none;
@@ -836,17 +835,7 @@ button.sheet-class-chip.by-hand {
   padding: 1px 2px;
 }
 .pdf-sched-input {
-  box-sizing: border-box;
   width: 100%;
-  height: 20px;
-  padding: 2px 4px;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  background-color: var(--ob-input);
-  color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  text-align: right;
 }
 .pdf-sched-input.pdf-sched-tag {
   font-family: var(--font);
@@ -2368,7 +2357,6 @@ button.btn-danger:active {
 .op-v3 .form-select,
 .op-v3 input:not([type="range"]):not([type="checkbox"]):not([type="radio"]),
 .op-project-name,
-.pdf-params-input,
 #measure-method,
 #window-mode,
 #db-search,
@@ -2388,7 +2376,6 @@ button.btn-danger:active {
 .ob-select,
 .op-v3 select,
 .op-v3 .form-select,
-select.pdf-params-input,
 #measure-method,
 #window-mode {
   -webkit-appearance: none;
@@ -2400,9 +2387,51 @@ select.pdf-params-input,
   background-size: 10px 6px;
   cursor: pointer;
 }
-/* Numbers in the mono face */
-.pdf-params-input {
+/* The compact numeric field (Andy 2026-12-19: "make all numeric entry fields the same as" the window schedule's):
+   one box, 20 px, 10 px mono text set right, padding 2 / 4. Take Off's Project Data, its window schedule and its
+   stair rows; a new one takes .ob-num. Its select is the same box, its arrow 16 px on the right. */
+.ob-num,
+.pdf-params-input,
+.pdf-sched-input,
+.stair-cell {
+  box-sizing: border-box;
+  height: 20px;
+  min-height: 20px;
+  padding: 2px 4px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background-color: var(--ob-input);
+  color: var(--text);
   font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 14px;
+  text-align: right;
+}
+select.ob-num,
+select.pdf-params-input,
+select.stair-cell {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 16px;
+  text-align: left;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M0 0l5 6 5-6z' fill='%2394a3b8'/></svg>");
+  background-repeat: no-repeat;
+  background-position: right 5px center;
+  background-size: 8px 5px;
+  cursor: pointer;
+}
+/* a stair row's run and width (four digits of mm), and its regime in the text face so the row fits its panel */
+input.stair-cell {
+  width: 40px;
+}
+select.stair-cell {
+  max-width: 88px;
+  font-family: var(--font);
+}
+.ob-num:disabled,
+.pdf-params-input:disabled,
+.stair-cell:disabled {
+  opacity: 0.4;
 }
 /* O4: the same, over the inline styles V3's scripts write */
 .op-v3 select,
@@ -2427,7 +2456,10 @@ select.pdf-params-input,
 .op-v3 select:focus,
 .op-v3 .form-select:focus,
 .op-project-name:focus,
+.ob-num:focus,
 .pdf-params-input:focus,
+.pdf-sched-input:focus,
+.stair-cell:focus,
 #measure-method:focus,
 #window-mode:focus,
 #db-search:focus,
