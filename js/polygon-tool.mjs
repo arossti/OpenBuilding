@@ -355,6 +355,7 @@ export function getMeasurement(pageNum, polyIdx) {
       label: poly.label,
       type: "stair_hole",
       mode: "net",
+      drawn: !!(poly.stair && poly.stair.drawn),
       xM: ScaleManager.pdfToMetres(pageNum, Math.abs(pb.x - pa.x)),
       yM: ScaleManager.pdfToMetres(pageNum, Math.abs(pb.y - pa.y)),
       calibrated: calibrated,
@@ -468,12 +469,11 @@ function _drawPoly(ctx, poly) {
     return;
   }
   if (poly.type === "stair_hole") {
-    drawStairHole(ctx, verts[0], verts[1], {
-      label: poly.label,
-      size: _stairSize(poly),
-      nodes: true,
-      fit: _stairFitter ? _stairFitter(poly, poly._pageNum, verts[0], verts[1]) : null
-    });
+    var fit = _stairFitter ? _stairFitter(poly, poly._pageNum, verts[0], verts[1]) : null;
+    // a stair drawn landing to landing draws itself; a hole draws its rectangle and the stair fitted to it
+    if (poly.stair && poly.stair.drawn)
+      drawDrawnStair(ctx, verts[0], verts[1], { label: poly.label, nodes: true, fit: fit });
+    else drawStairHole(ctx, verts[0], verts[1], { label: poly.label, size: _stairSize(poly), nodes: true, fit: fit });
     return;
   }
 
@@ -682,6 +682,132 @@ export function addStairHole(pageNum, foot, far) {
   return _polygons[pageNum].length - 1;
 }
 
+/**
+ * Add a stair drawn landing to landing (Andy 2026-12-19; js/shared/stair-draw.mjs):
+ * [start, far], the corner of its start landing and its last click, with what
+ * was clicked between in `drawn` = { axis, start, pins }. It is a stair_hole
+ * that says its own stair: every rule of a hole's row holds for it, and its
+ * run and width are always said (`said` = { run_m, width_m }). Returns its index.
+ */
+export function addDrawnStair(pageNum, start, far, drawn, said) {
+  var idx = addStairHole(pageNum, start, far);
+  var p = _polygons[pageNum][idx];
+  p.stair = { regime: null, run_m: said.run_m, width_m: said.width_m, drawn: drawn };
+  return idx;
+}
+
+/**
+ * A stair drawn landing to landing, as its fit gives it in page points
+ * (`o.fit` = { start, top, landings, treads (each four corners), walk, text,
+ * error, whole, note (said of a stair in hand) }): the clearance squares at its foot and its top dashed, its
+ * landings filled, its treads, the walking line. `o` = { label, nodes, preview }.
+ */
+export function drawDrawnStair(ctx, start, far, o) {
+  o = o || {};
+  if (!start) return;
+  var fit = o.fit || null;
+  var edge = fit && fit.error ? STAIR_REFUSED : STAIR_EDGE;
+  var quad = function (q) {
+    ctx.beginPath();
+    q.forEach(function (pt, i) {
+      var c = Viewer.pdfToCanvas(pt);
+      if (i) ctx.lineTo(c.x, c.y);
+      else ctx.moveTo(c.x, c.y);
+    });
+    ctx.closePath();
+  };
+  ctx.save();
+  ctx.globalAlpha = o.preview ? 0.8 : 1;
+  ctx.strokeStyle = edge;
+  var box = null; // the stair's extent on the canvas, for its label
+  var grow = function (q) {
+    q.forEach(function (pt) {
+      var c = Viewer.pdfToCanvas(pt);
+      box = box
+        ? [Math.min(box[0], c.x), Math.min(box[1], c.y), Math.max(box[2], c.x), Math.max(box[3], c.y)]
+        : [c.x, c.y, c.x, c.y];
+    });
+  };
+  if (fit && fit.start) {
+    [fit.start, fit.top].forEach(function (q) {
+      if (!q) return;
+      ctx.setLineDash([7, 5]);
+      ctx.lineWidth = 2;
+      quad(q);
+      ctx.stroke();
+      grow(q);
+    });
+    ctx.setLineDash([]);
+    ctx.lineWidth = 1.5;
+    (fit.landings || []).forEach(function (q) {
+      ctx.fillStyle = STAIR_FILL;
+      quad(q);
+      ctx.fill();
+      ctx.stroke();
+      grow(q);
+    });
+    (fit.treads || []).forEach(function (q) {
+      quad(q);
+      ctx.stroke();
+      grow(q);
+    });
+    var wk = (fit.walk || []).map(function (pt) {
+      return Viewer.pdfToCanvas(pt);
+    });
+    if (wk.length > 1) {
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(wk[0].x, wk[0].y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = edge;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(wk[0].x, wk[0].y);
+      for (var wi = 1; wi < wk.length; wi++) ctx.lineTo(wk[wi].x, wk[wi].y);
+      if (fit.whole) {
+        // the way up ends in an arrow at the top of a whole stair
+        var we = wk[wk.length - 1];
+        var wp = wk[wk.length - 2];
+        var wa = Math.atan2(we.y - wp.y, we.x - wp.x);
+        ctx.moveTo(we.x - 14 * Math.cos(wa - 0.45), we.y - 14 * Math.sin(wa - 0.45));
+        ctx.lineTo(we.x, we.y);
+        ctx.lineTo(we.x - 14 * Math.cos(wa + 0.45), we.y - 14 * Math.sin(wa + 0.45));
+      }
+      ctx.stroke();
+    }
+  }
+  if (o.nodes) {
+    // the start corner's node filled, the last click's white (as a door's hinge and strike)
+    [start, far].forEach(function (pt, i) {
+      if (!pt) return;
+      var c = Viewer.pdfToCanvas(pt);
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 7, 0, Math.PI * 2);
+      ctx.fillStyle = i === 0 ? STAIR_EDGE : "#fff";
+      ctx.fill();
+      ctx.strokeStyle = "#000";
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+    });
+  }
+  var said = fit ? fit.error || fit.note || fit.text : null;
+  var text = [o.label, said].filter(Boolean).join(" \u00B7 ");
+  if (text) {
+    var a = Viewer.pdfToCanvas(start);
+    var mx = box ? (box[0] + box[2]) / 2 : a.x;
+    var my = box ? box[1] - 18 : a.y - 18;
+    ctx.globalAlpha = 1;
+    ctx.font = "bold 16px Helvetica Neue, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    var tw = ctx.measureText(text).width;
+    ctx.fillStyle = "rgba(0,0,0,0.75)";
+    ctx.fillRect(mx - tw / 2 - 6, my - 12, tw + 12, 24);
+    ctx.fillStyle = fit && fit.error ? STAIR_REFUSED : STAIR_EDGE;
+    ctx.fillText(text, mx, my);
+  }
+  ctx.restore();
+}
+
 /** A stair hole's settings: { regime, run_m, width_m } merged in (null clears one). */
 export function setStairHole(pageNum, polyIdx, settings) {
   var p = (_polygons[pageNum] || [])[polyIdx];
@@ -699,6 +825,7 @@ export function setStairFitter(fn) {
 
 // A stair hole's sides, long × short in mm, for its label (null without a scale)
 function _stairSize(poly) {
+  if (poly.stair && poly.stair.drawn) return null; // a drawn stair says its stair, not a hole's sides
   var a = poly.vertices[0];
   var b = poly.vertices[1];
   if (!a || !b || poly._pageNum == null) return null;

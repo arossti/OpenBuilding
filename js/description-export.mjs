@@ -31,6 +31,7 @@ import { productOf } from "./door-plan.mjs";
 import { pitchOf, pitchLabel, degreesRefusal } from "./shared/pitch.mjs";
 import { storeyLevels, viewLevels } from "./shared/level-lines.mjs";
 import { tidySchedule, checkWindow, rowOf } from "./shared/window-schedule.mjs";
+import { drawnSheet, replay as replayStair, traceClicks, toFrame, fromFrame } from "./shared/stair-draw.mjs";
 
 var LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 var INCH = 0.0254;
@@ -1063,6 +1064,7 @@ function zonesDescription(c) {
   // two corners as clicked: the foot's, then the opposite (ABCD §9.13)
   var holes = {};
   var nHoles = 0;
+  var nDrawn = 0;
   c.pages.forEach(function (page) {
     (page.polygons || []).forEach(function (p) {
       if (p.type !== "stair_hole" || !p.vertices || p.vertices.length < 2) return;
@@ -1079,17 +1081,46 @@ function zonesDescription(c) {
         warn(what + ": its foot is in no traced floor of the description on its sheet: not written");
         return;
       }
-      if (!insideOrOn(p.vertices[1], f.poly.vertices, tol))
-        warn(what + ": its far corner is outside " + (f.poly.label || "its floor") + ": written as traced");
-      var pts = p.vertices.slice(0, 2).map(function (v) {
-        var g = f.toF(v);
-        return [snapN(g.x, what), snapN(g.y, what)];
-      });
-      if (pts[0][0] === pts[1][0] || pts[0][1] === pts[1][1]) {
-        warn(what + ": no width on the quantum: not written");
-        return;
-      }
       var st = p.stair || {};
+      var pts;
+      var sheet = null;
+      if (st.drawn) {
+        // a stair drawn landing to landing (js/shared/stair-draw.mjs): made again from its clicks on its
+        // storey's height, and written as the clicks ABCD's Stair tool reads (`trace`), so ABCD builds it as drawn
+        var hgt = stairStoreyHeight({ params: params, pages: c.pages }, f.poly);
+        if (!upm || !hgt) {
+          warn(what + ": " + (upm ? STAIR_NO_HEIGHT : "its sheet has no scale") + ": not written");
+          return;
+        }
+        var own = st.regime === "Private" || st.regime === "Public" ? st.regime : regimeOfPart(params.param_obc_part);
+        sheet = drawnSheet(st, own);
+        var mm = 1000 / upm; // mm to a page unit
+        var v0 = p.vertices[0];
+        var last = toFrame(st.drawn.axis, [(p.vertices[1].x - v0.x) * mm, -(p.vertices[1].y - v0.y) * mm]);
+        var made = replayStair(sheet, Math.round(hgt * 1000), st.drawn, last);
+        if (made.error || !made.route) {
+          warn(what + ": " + made.error + ": not written");
+          return;
+        }
+        pts = traceClicks(sheet, made.route.chain, made.risers).map(function (q) {
+          var o = fromFrame(st.drawn.axis, q);
+          var g = f.toF({ x: v0.x + o[0] / mm, y: v0.y - o[1] / mm });
+          return [snapN(g.x, what), snapN(g.y, what)];
+        });
+        nDrawn++;
+      } else {
+        if (!insideOrOn(p.vertices[1], f.poly.vertices, tol))
+          warn(what + ": its far corner is outside " + (f.poly.label || "its floor") + ": written as traced");
+        pts = p.vertices.slice(0, 2).map(function (v) {
+          var g = f.toF(v);
+          return [snapN(g.x, what), snapN(g.y, what)];
+        });
+        if (pts[0][0] === pts[1][0] || pts[0][1] === pts[1][1]) {
+          warn(what + ": no width on the quantum: not written");
+          return;
+        }
+        nHoles++;
+      }
       var regime = st.regime === "Private" || st.regime === "Public" ? st.regime : null;
       var how = regime ? "its own" : null;
       if (!regime) {
@@ -1110,14 +1141,20 @@ function zonesDescription(c) {
         id: p.id,
         label: p.label || "Stair",
         pts: pts,
+        drawn: !!sheet,
         regime: regime,
         how: how,
-        run: dial(st.run_m, "run"),
-        width: dial(st.width_m, "width")
+        // a drawn stair is made of its run and width: its row always says both
+        run: dial(sheet ? sheet.run / 1000 : st.run_m, "run"),
+        width: dial(sheet ? sheet.width / 1000 : st.width_m, "width")
       });
-      nHoles++;
     });
   });
+  if (nDrawn)
+    warn(
+      nDrawn +
+        " drawn stair(s): each written as the clicks ABCD's Stair tool reads (trace), with its run and width, so ABCD builds it as drawn"
+    );
   if (nHoles)
     warn(
       nHoles +
@@ -1493,17 +1530,28 @@ function zonesDescription(c) {
       (holes[z.f.poly.id] || []).forEach(function (h) {
         w("[[plans." + p.name + ".stairs]]");
         w("name = " + q(stairName[h.id]));
-        w(
-          "hole = [[" +
-            q(sayQ(h.pts[0][0], qu)) +
-            ", " +
-            q(sayQ(h.pts[0][1], qu)) +
-            "], [" +
-            q(sayQ(h.pts[1][0], qu)) +
-            ", " +
-            q(sayQ(h.pts[1][1], qu)) +
-            "]]   # the foot's corner, then the opposite corner"
-        );
+        if (h.drawn)
+          w(
+            "trace = [" +
+              h.pts
+                .map(function (pt) {
+                  return "[" + q(sayQ(pt[0], qu)) + ", " + q(sayQ(pt[1], qu)) + "]";
+                })
+                .join(", ") +
+              "]   # drawn landing to landing: the first run's foot, each run's end, each landing's side"
+          );
+        else
+          w(
+            "hole = [[" +
+              q(sayQ(h.pts[0][0], qu)) +
+              ", " +
+              q(sayQ(h.pts[0][1], qu)) +
+              "], [" +
+              q(sayQ(h.pts[1][0], qu)) +
+              ", " +
+              q(sayQ(h.pts[1][1], qu)) +
+              "]]   # the foot's corner, then the opposite corner"
+          );
         if (h.regime) w("regime = " + q(h.regime) + "   # " + h.how);
         if (h.run) w("run = " + q(h.run));
         if (h.width) w("width = " + q(h.width));

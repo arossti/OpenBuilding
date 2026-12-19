@@ -246,9 +246,21 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   or a Wall assembly clears the other. Every window of the tag is then written as a traced curtain wall (no product,
   the note, `fills = "face"` when as wide as its face); one traced with its own preset keeps it, and the difference
   is said; one the library lacks stays shown, said at the top of the file.
-- The Stair tool [T] (Andy 2026-12-09, ABCD BUILDING-GENERATION §9.13: a stair is said by the HOLE it fits in): two
-  clicks inside a traced floor, the FIRST the foot of the first run; kept as a `stair_hole` polygon [foot, far], no
-  component, so in no area sum. Refused with "You must set a Floor-to-Floor Height first" while the floor has no
+- The Stair tool [T] DRAWS a stair landing to landing (Andy 2026-12-19; `js/shared/stair-draw.mjs`, its rule set at
+  the top of the file; `test/fixtures/stair-draw.html` is its fixture, with frames at a spread of 1/2 that Take Off
+  does not offer yet): click the corner of the START landing (a square the stair's width, 915 mm unless said, at the
+  floor), it revolves about that corner by quarter turns, click to set it; the cursor then pulls treads out and
+  carries the next landing, and the top landing drops where the storey's risers run out. The lane beside a flight
+  folds the stair into a U on a half landing (two squares, no step between); beyond that lane it bends into an L. A
+  click on a landing with risers to go pins it and the rest turns about it (Esc steps back). It is kept as a
+  `stair_hole` polygon [start, far] whose `stair.drawn` = { axis, start, pins } holds its clicks, so a changed storey
+  height, run or width makes it again, and pulling its white node draws it again. Its run and width are always said.
+  The description writes it as `trace`, the clicks ABCD's Stair tool reads (`traceClicks`; checked against ABCD's
+  `stair::trace` for straight, U, L, C, Z and a straight landing), so ABCD builds it as drawn.
+  A stair said by the HOLE it fits in (Andy 2026-12-09, ABCD BUILDING-GENERATION §9.13) is no longer drawn by the
+  tool, and a project's holes are still read, drawn and written: the rest of this entry is theirs and holds for a
+  drawn stair where it does not say hole. A hole is a `stair_hole` polygon [foot, far], the FIRST corner the foot of
+  the first run, no component, so in no area sum. Refused with "You must set a Floor-to-Floor Height first" while the floor has no
   storey height (`stairHoleRefusal`: Floor-to-floor, or a level above its own). The description writes
   `[[plans.<plan>.stairs]]` (`name` with `{floor}`, `hole` foot first, whole mm, then `regime`, `run`, `width`
   when said); ABCD chooses the stair. Each hole's regime is its own (the measure panel), else its Part's

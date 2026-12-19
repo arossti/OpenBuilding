@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Stair, drawn landing to landing (fixture)</title>
+    <link rel="icon" href="data:," />
+    <!--
+      A fixture for the drawn stair (js/shared/stair-draw.mjs; Andy 2026-12-19), not a page of the site:
+      serve the repo (python3 schema/scripts/nocache-serve.py 8000) and open /test/fixtures/stair-draw.html.
+      Click 1 the start landing's corner; the square revolves about it; click 2 sets it; the cursor then
+      pulls treads out and carries the next landing; a click pins an intermediate landing or finishes at the top.
+    -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #1b1d21;
+        color: #d8dbe0;
+        font:
+          13px/1.4 "Helvetica Neue",
+          Helvetica,
+          Arial,
+          sans-serif;
+        overflow: hidden;
+      }
+      header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 8px 12px;
+        background: #24272d;
+        border-bottom: 1px solid #3a3e46;
+        z-index: 2;
+      }
+      header b {
+        color: #fff;
+      }
+      label {
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+        white-space: nowrap;
+      }
+      input[type="number"] {
+        width: 64px;
+      }
+      input,
+      select,
+      button {
+        background: #1b1d21;
+        color: #e8eaee;
+        border: 1px solid #4a4f59;
+        border-radius: 3px;
+        padding: 2px 5px;
+        font: inherit;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+      }
+      #read {
+        position: fixed;
+        top: 52px;
+        right: 12px;
+        width: 330px;
+        padding: 10px 12px;
+        background: rgba(36, 39, 45, 0.94);
+        border: 1px solid #3a3e46;
+        border-radius: 4px;
+        z-index: 2;
+        pointer-events: none;
+      }
+      #read h4 {
+        margin: 0 0 6px;
+        color: #b388ff;
+        font-size: 14px;
+      }
+      #read table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      #read td {
+        padding: 1px 0;
+        vertical-align: top;
+      }
+      #read td:first-child {
+        color: #9aa0ab;
+        width: 92px;
+      }
+      #read pre {
+        margin: 6px 0 0;
+        white-space: pre-wrap;
+        font:
+          11px/1.35 Menlo,
+          monospace;
+        color: #c7cbd3;
+      }
+      #hint {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 7px 12px;
+        background: #24272d;
+        border-top: 1px solid #3a3e46;
+        z-index: 2;
+      }
+      #hint.refused {
+        color: #ff6b6b;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>Stair, drawn landing to landing</b>
+      <label>Floor to floor <input id="f2f" type="number" value="2500" min="200" step="10" /> mm</label>
+      <label>Width <input id="width" type="number" value="915" min="600" step="5" /> mm</label>
+      <label>Run <input id="run" type="number" value="255" min="200" step="5" /> mm</label>
+      <label
+        >Regime
+        <select id="regime">
+          <option>Private</option>
+          <option>Public</option>
+        </select></label
+      >
+      <label><input id="clear" type="checkbox" checked /> Clearance Landings</label>
+      <label title="The start square also rests at the eighth turns: a frame at a spread of 1/2"
+        ><input id="diag" type="checkbox" checked /> Spread 1/2 frames</label
+      >
+      <button id="wipe">Clear</button>
+    </header>
+    <canvas id="c"></canvas>
+    <aside id="read"></aside>
+    <footer id="hint"></footer>
+
+    <script type="module">
+      import {
+        begin,
+        route,
+        pin,
+        heading,
+        frameToward,
+        spreadOf,
+        toFrame,
+        fromFrame
+      } from "../../js/shared/stair-draw.mjs";
+      import { STAIR_EDGE, STAIR_FILL, STAIR_REFUSED } from "../../js/config.mjs";
+
+      var cv = document.getElementById("c");
+      var ctx = cv.getContext("2d");
+      var el = function (id) {
+        return document.getElementById(id);
+      };
+
+      // the view: plan mm, y up; screen px
+      var view = { s: 0.085, ox: 420, oy: 560 };
+      var phase = 0; // 0 no stair · 1 the start square revolves · 2 treads pull out
+      var anchor = null; // the first click, plan mm
+      var axis = [1, 0]; // the frame's x axis, a whole-number pair
+      var st = null; // the stair's state (stair-draw.mjs)
+      var pins = []; // the states before each pinned landing, for Esc
+      var live = null; // the route under the cursor
+      var done = []; // finished stairs: { anchor, axis, r }
+      var mouse = [0, 0]; // plan mm
+
+      function sheet() {
+        return { regime: el("regime").value, run: +el("run").value, width: +el("width").value, nosing: 25 };
+      }
+      function toScreen(p) {
+        return [view.ox + p[0] * view.s, view.oy - p[1] * view.s];
+      }
+      function toPlan(x, y) {
+        return [(x - view.ox) / view.s, (view.oy - y) / view.s];
+      }
+      // the stair's frame on the plan: the start corner `a`, the x axis the pair `ax` (stair-draw.mjs holds its one root)
+      function inFrame(p, a, ax) {
+        return toFrame(ax, [p[0] - a[0], p[1] - a[1]]);
+      }
+      function onPlan(q, a, ax) {
+        var d = fromFrame(ax, q);
+        return [a[0] + d[0], a[1] + d[1]];
+      }
+
+      function poly(pts, a, ax) {
+        ctx.beginPath();
+        pts.forEach(function (q, i) {
+          var p = toScreen(onPlan(q, a, ax));
+          if (i) ctx.lineTo(p[0], p[1]);
+          else ctx.moveTo(p[0], p[1]);
+        });
+        ctx.closePath();
+      }
+      function box(r, a, ax) {
+        poly([r.min, [r.max[0], r.min[1]], r.max, [r.min[0], r.max[1]]], a, ax);
+      }
+      function tag(text, r, a, ax, colour) {
+        var p = toScreen(onPlan([(r.min[0] + r.max[0]) / 2, (r.min[1] + r.max[1]) / 2], a, ax));
+        ctx.font = "11px Helvetica Neue, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = colour;
+        text.split("\n").forEach(function (line, i, all) {
+          ctx.fillText(line, p[0], p[1] + (i - (all.length - 1) / 2) * 13);
+        });
+      }
+
+      // a clearance square: the floor a stair needs clear at its foot and at its top
+      function clearance(r, a, ax, text, edge) {
+        if (!el("clear").checked) return;
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = edge;
+        ctx.fillStyle = "rgba(255,255,255,0.05)";
+        box(r, a, ax);
+        ctx.fill();
+        ctx.stroke();
+        ctx.setLineDash([]);
+        tag(text, r, a, ax, "#aeb3bd");
+      }
+
+      function drawStair(r, a, ax, o) {
+        var lay = r.layout;
+        var edge = r.refused ? STAIR_REFUSED : STAIR_EDGE;
+        ctx.globalAlpha = o.preview ? 0.8 : 1;
+        clearance(lay.start, a, ax, "0", edge);
+        if (lay.top) clearance(lay.top, a, ax, "+" + o.f2f, edge);
+        ctx.strokeStyle = edge;
+        ctx.lineWidth = 1.5;
+        lay.landings.forEach(function (l, i) {
+          ctx.fillStyle = STAIR_FILL;
+          box(l, a, ax);
+          ctx.fill();
+          ctx.stroke();
+          if (!r.complete && !r.hint && i === lay.landings.length - 1)
+            tag("landing\n" + r.left + " risers to go", l, a, ax, "#fff");
+        });
+        lay.treads.forEach(function (t) {
+          box(t, a, ax);
+          ctx.stroke();
+        });
+        // the walking line, foot to top (an arrow at the top of a whole stair)
+        var wk = lay.walk.map(function (q) {
+          return toScreen(onPlan(q, a, ax));
+        });
+        if (wk.length > 1) {
+          ctx.lineWidth = 2.5;
+          ctx.fillStyle = edge;
+          ctx.beginPath();
+          ctx.arc(wk[0][0], wk[0][1], 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(wk[0][0], wk[0][1]);
+          for (var i = 1; i < wk.length; i++) ctx.lineTo(wk[i][0], wk[i][1]);
+          if (r.complete) {
+            var e = wk[wk.length - 1];
+            var p = wk[wk.length - 2];
+            var ang = Math.atan2(e[1] - p[1], e[0] - p[0]); // an arrowhead on the glass
+            ctx.moveTo(e[0] - 13 * Math.cos(ang - 0.45), e[1] - 13 * Math.sin(ang - 0.45));
+            ctx.lineTo(e[0], e[1]);
+            ctx.lineTo(e[0] - 13 * Math.cos(ang + 0.45), e[1] - 13 * Math.sin(ang + 0.45));
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function grid() {
+        var w = cv.clientWidth;
+        var h = cv.clientHeight;
+        var a = toPlan(0, h);
+        var b = toPlan(w, 0);
+        ctx.lineWidth = 1;
+        for (var x = Math.floor(a[0] / 1000) * 1000; x <= b[0]; x += 1000) {
+          ctx.strokeStyle = x === 0 ? "#4a4f59" : "#2a2d33";
+          ctx.beginPath();
+          ctx.moveTo(toScreen([x, 0])[0], 0);
+          ctx.lineTo(toScreen([x, 0])[0], h);
+          ctx.stroke();
+        }
+        for (var y = Math.floor(a[1] / 1000) * 1000; y <= b[1]; y += 1000) {
+          ctx.strokeStyle = y === 0 ? "#4a4f59" : "#2a2d33";
+          ctx.beginPath();
+          ctx.moveTo(0, toScreen([0, y])[1]);
+          ctx.lineTo(w, toScreen([0, y])[1]);
+          ctx.stroke();
+        }
+      }
+
+      function spreadText(ax) {
+        var s = spreadOf(ax);
+        return s[1] === 1 ? String(s[0]) : s[0] + "/" + s[1];
+      }
+
+      function hint(text, refused) {
+        el("hint").textContent = text;
+        el("hint").className = refused ? "refused" : "";
+      }
+
+      function readout() {
+        var last = done.length && phase === 0 ? done[done.length - 1] : null;
+        var r = live && !live.none ? live : last ? last.r : null;
+        var n0 = last ? last.n : _n;
+        var f0 = last ? last.f2f : _f2f;
+        var w = +el("width").value;
+        var rows = [];
+        if (phase >= 1 && anchor) {
+          rows.push(["Start", "(" + Math.round(anchor[0]) + ", " + Math.round(anchor[1]) + ") mm, " + w + " × " + w]);
+          rows.push(["Frame", "x axis (" + axis.join(", ") + "), spread " + spreadText(axis)]);
+        }
+        var pre = "";
+        if (r) {
+          var n = r.chain.lead.reduce(function (x, y) {
+            return x + y;
+          }, 0);
+          var flights = r.chain.lead.slice();
+          if (r.complete) flights.push(n0 - n);
+          rows.push(["Shape", r.name + (r.complete ? "" : " (not yet at the top)")]);
+          rows.push(["Risers", n0 + " × " + (Math.round((f0 / n0) * 10) / 10).toFixed(1) + " mm"]);
+          rows.push(["Flights", flights.join(" + ") + (r.complete ? "" : " + " + r.left + " to go")]);
+          rows.push([
+            "Code",
+            r.flags.length
+              ? r.flags
+                  .map(function (g) {
+                    return g.what + " " + g.value + " [" + g.clause + "]";
+                  })
+                  .filter(function (t, i, all) {
+                    return all.indexOf(t) === i;
+                  })
+                  .join("; ")
+              : "no flag (OBC 2024, " + el("regime").value + ")"
+          ]);
+          pre =
+            "Chain (ABCD stair.rs)\nstart: " +
+            r.chain.start +
+            "\nlead_risers: [" +
+            r.chain.lead.join(", ") +
+            "]\nlandings: " +
+            (r.chain.landings.length
+              ? r.chain.landings
+                  .map(function (l) {
+                    return (
+                      "\n  " +
+                      l.turn.kind +
+                      (l.turn.side ? "(" + l.turn.side + ")" : "") +
+                      " " +
+                      l.along +
+                      " × " +
+                      l.across
+                    );
+                  })
+                  .join("")
+              : "[]");
+        }
+        el("read").innerHTML =
+          "<h4>" +
+          (r ? r.name + " stair" : "Stair") +
+          "</h4><table>" +
+          rows
+            .map(function (x) {
+              return "<tr><td>" + x[0] + "</td><td>" + x[1] + "</td></tr>";
+            })
+            .join("") +
+          "</table>" +
+          (pre ? "<pre>" + pre + "</pre>" : "");
+        el("read").style.display = rows.length ? "" : "none";
+      }
+      var _n = 0; // the stair in hand: its risers and its floor-to-floor
+      var _f2f = 0;
+
+      function draw() {
+        var dpr = window.devicePixelRatio || 1;
+        if (cv.width !== cv.clientWidth * dpr || cv.height !== cv.clientHeight * dpr) {
+          cv.width = cv.clientWidth * dpr;
+          cv.height = cv.clientHeight * dpr;
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cv.clientWidth, cv.clientHeight);
+        grid();
+        done.forEach(function (d) {
+          drawStair(d.r, d.anchor, d.axis, { f2f: d.f2f });
+        });
+        var w = +el("width").value;
+        var sq = { min: [0, 0], max: [w, w] };
+        live = null;
+        if (phase === 0) {
+          ctx.globalAlpha = 0.5;
+          clearance(sq, mouse, [1, 0], "0", STAIR_EDGE);
+          ctx.globalAlpha = 1;
+          hint("Click the corner of the start landing: a " + w + " mm square at 0 above the finished floor.");
+        } else if (phase === 1) {
+          var ax = frameToward(mouse[0] - anchor[0], mouse[1] - anchor[1], el("diag").checked);
+          if (ax) axis = ax;
+          clearance(sq, anchor, axis, "0", STAIR_EDGE);
+          hint("The start landing revolves about its corner (spread " + spreadText(axis) + "). Click to set it.");
+        } else {
+          var at = inFrame(mouse, anchor, axis);
+          if (!st.pivot) st.heading = heading(st, at, st.heading);
+          live = route(st, at);
+          if (live.none) {
+            // the pinned part of the stair, and the start square
+            if (st.pivot) drawStair(pinned(), anchor, axis, { f2f: _f2f });
+            else clearance(sq, anchor, axis, "0", STAIR_EDGE);
+            hint(live.none.charAt(0).toUpperCase() + live.none.slice(1) + ".", /cannot/.test(live.none));
+          } else {
+            drawStair(live, anchor, axis, { preview: true, f2f: _f2f });
+            if (live.refused) hint(live.refused.charAt(0).toUpperCase() + live.refused.slice(1) + ".", true);
+            else if (live.hint) hint(live.hint.charAt(0).toUpperCase() + live.hint.slice(1) + ".");
+            else if (live.complete) hint("The top landing has dropped: " + live.name + " stair. Click to finish it.");
+            else
+              hint(
+                "Click to pin this landing (" +
+                  live.left +
+                  " risers to go) and turn the rest of the stair about it, or pull further."
+              );
+          }
+        }
+        // the first click's node
+        if (phase >= 1) {
+          var p = toScreen(anchor);
+          ctx.beginPath();
+          ctx.arc(p[0], p[1], 5, 0, Math.PI * 2);
+          ctx.fillStyle = STAIR_EDGE;
+          ctx.fill();
+          ctx.strokeStyle = "#000";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+        readout();
+        window.__stair = { phase: phase, axis: axis, live: live, done: done.length };
+      }
+
+      // the stair as far as its last pinned landing, drawn while the cursor asks for nothing
+      var _pinned = null;
+      function pinned() {
+        return _pinned;
+      }
+
+      function click() {
+        if (phase === 0) {
+          anchor = mouse.slice();
+          phase = 1;
+        } else if (phase === 1) {
+          var s = begin(sheet(), +el("f2f").value);
+          if (s.error) return hint(s.error + ".", true);
+          st = s;
+          pins = [];
+          _pinned = null;
+          _n = st.h.length - 1;
+          _f2f = +el("f2f").value;
+          phase = 2;
+        } else if (live && !live.none && !live.refused && !live.hint) {
+          if (live.complete) {
+            done.push({ anchor: anchor, axis: axis, r: live, f2f: _f2f, n: _n });
+            phase = 0;
+            st = null;
+          } else {
+            pins.push({ st: st, pinned: _pinned });
+            st = pin(st, live);
+            _pinned = live;
+          }
+        }
+        draw();
+      }
+
+      function back() {
+        if (phase === 2 && pins.length) {
+          var was = pins.pop();
+          st = was.st;
+          _pinned = was.pinned;
+        } else if (phase === 2) phase = 1;
+        else if (phase === 1) phase = 0;
+        draw();
+      }
+
+      cv.addEventListener("mousemove", function (ev) {
+        mouse = toPlan(ev.clientX, ev.clientY).map(Math.round);
+        draw();
+      });
+      cv.addEventListener("click", click);
+      cv.addEventListener(
+        "wheel",
+        function (ev) {
+          ev.preventDefault();
+          var at = toPlan(ev.clientX, ev.clientY);
+          view.s = Math.min(0.6, Math.max(0.02, view.s * (ev.deltaY < 0 ? 1.1 : 1 / 1.1)));
+          view.ox = ev.clientX - at[0] * view.s;
+          view.oy = ev.clientY + at[1] * view.s;
+          draw();
+        },
+        { passive: false }
+      );
+      window.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") back();
+      });
+      window.addEventListener("resize", draw);
+      ["f2f", "width", "run", "regime"].forEach(function (id) {
+        // a stair in hand is drawn from its sheet: a changed sheet starts it again at its square
+        el(id).addEventListener("change", function () {
+          if (phase === 2) phase = 1;
+          draw();
+        });
+      });
+      ["clear", "diag"].forEach(function (id) {
+        el(id).addEventListener("change", draw);
+      });
+      el("wipe").addEventListener("click", function () {
+        done = [];
+        phase = 0;
+        draw();
+      });
+      draw();
+    </script>
+  </body>
+</html>

@@ -179,7 +179,11 @@ function generate(sheet, chain, h) {
       var ld = l.across * UNIT;
       var v0;
       var v1;
-      if (l.turn.side === "Right") {
+      if (l.turn.kind === "Straight") {
+        // a straight landing is the stair's own width across (stair.rs: `Turn::Straight => (0, w)`)
+        v0 = 0;
+        v1 = w;
+      } else if (l.turn.side === "Right") {
         v0 = 0;
         v1 = ld;
       } else {
@@ -187,7 +191,9 @@ function generate(sheet, chain, h) {
         v1 = w;
       }
       landings.push(rect(at(origin, a0 - nos, dir, v0, r), at(origin, a0 + la, dir, v1, r)));
-      if (l.turn.kind === "Quarter" && l.turn.side === "Right") {
+      if (l.turn.kind === "Straight") {
+        origin = at(origin, a0 + la, dir, 0, r);
+      } else if (l.turn.kind === "Quarter" && l.turn.side === "Right") {
         origin = at(origin, a0 + la, dir, ld, r);
         dir = right(dir);
       } else if (l.turn.kind === "Quarter") {
@@ -394,3 +400,6 @@ function tooSmall(size, n, sheet, h) {
     code
   );
 }
+
+// The generator's own parts, for the drawn stair (js/shared/stair-draw.mjs): one lattice, one set of limits
+export { UNIT, LIMITS, VEC, left, right, back, at, dot, sub, dominant, generate };
