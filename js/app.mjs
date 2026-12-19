@@ -47,6 +47,18 @@ import {
   STAIR_NO_HEIGHT
 } from "./description-export.mjs";
 import { fitHole } from "./shared/stair-fit.mjs";
+import {
+  begin as beginStair,
+  route as routeStair,
+  pin as pinStair,
+  heading as stairHeading,
+  replay as replayStair,
+  said as stairSaid,
+  drawnSheet,
+  frameToward,
+  toFrame,
+  fromFrame
+} from "./shared/stair-draw.mjs";
 import { snapWallPoint, latticeOf } from "./wall-snap.mjs";
 import { DOOR_PRODUCTS, productOf, hostAt, onCentreline, widthOnQuantum, placeDoor, dragNode } from "./door-plan.mjs";
 import { floorRings, jambAt, secondJamb, tidyTag } from "./plan-window.mjs";
@@ -203,6 +215,7 @@ function init() {
     _drawRulers(ctx, pageNum);
     _drawRulerPreview(ctx);
     _drawRectPreview(ctx);
+    _drawStairPreview(ctx);
     _drawStampPreview(ctx);
     _drawSnapIndicator(ctx);
     _drawWallPreview(ctx);
@@ -531,6 +544,8 @@ function goToPage(pageNum) {
   var pageCount = Loader.getPageCount();
   if (pageNum < 1 || pageNum > pageCount) return;
   _currentPage = pageNum;
+  _stairDraw = null; // a stair in hand stays on the page it was started on
+  _stairCursor = null;
 
   Viewer.showPage(pageNum).then(function (result) {
     if (!result) return;
@@ -2107,12 +2122,19 @@ function _handleDoorClick(pt) {
   }
 }
 
-// The Stair tool (Andy 2026-12-09, ABCD BUILDING-GENERATION §9.13): a stair is
-// said by the HOLE it fits in. Two clicks: the first corner is the foot of
-// the first run, the second its opposite; ABCD chooses the stair (straight,
-// U, L) from the storey's floor-to-floor. The hole stands in a traced floor,
-// and is refused while that storey has no height.
-var _rectTool = null;
+// The Stair tool. A stair is DRAWN landing to landing (Andy 2026-12-19;
+// js/shared/stair-draw.mjs): click the corner of its start landing, a square the
+// stair's width a side at the storey's floor; the square revolves about that
+// corner by quarter turns and a click sets it; then the cursor pulls treads out
+// and carries the next landing, and the top landing drops where the storey's
+// risers run out. A click on a landing with risers to go pins it, and the rest
+// of the stair turns about it. The stair stands in a traced floor, and is
+// refused while that storey has no height.
+// A stair said by the HOLE it fits in (Andy 2026-12-09, ABCD BUILDING-GENERATION
+// §9.13) is still read, drawn and written: a project's holes stay holes.
+// The stair in hand: { anchor, k (mm to a page unit), f2f (mm), sheet, axis, st, pins, was, shown }
+var _stairDraw = null;
+var _stairCursor = null;
 
 // A stair hole's sheet, as its row will say it: its own regime, else its Part's,
 // else ABCD's built-in (Private); its run and width, else the built-in sheet's.
@@ -2124,10 +2146,75 @@ function _stairSheetOf(poly) {
   return sheet;
 }
 
+// A drawn stair's whole sheet: its regime as a hole's, its run and width said or the drawn stair's own
+function _drawnSheetOf(poly) {
+  var st = (poly && poly.stair) || {};
+  return drawnSheet(st, st.regime || regimeOfPart(ProjectStore.getParam("param_obc_part")));
+}
+
+// The storey a stair climbs from a point of its page: { k (mm to a page unit),
+// f2f (mm) } or { error }; null without a scale.
+function _stairStorey(pageNum, at) {
+  var mPer = ScaleManager.pdfToMetres(pageNum, 1);
+  if (!mPer || !at) return null;
+  var floor = floorUnder(PolygonTool.getPolygons(pageNum), at, 0.05 / mPer);
+  if (!floor) return { error: "its foot is in no traced floor" };
+  var hgt = stairStoreyHeight(ProjectStore.getProject(), floor);
+  if (!hgt) return { error: STAIR_NO_HEIGHT };
+  return { k: 1000 * mPer, f2f: Math.round(hgt * 1000) };
+}
+
+// A page point as a drawn stair's frame reads it (the frame's y runs up the sheet, the page's down)
+function _toStairFrame(d, pt) {
+  return toFrame(d.axis, [(pt.x - d.anchor.x) * d.k, -(pt.y - d.anchor.y) * d.k]);
+}
+
+// A drawn stair's route as page points for the drawing (PolygonTool.drawDrawnStair): each
+// square, landing and tread its four corners. `error`: why it is no whole stair.
+function _stairParts(r, d, error) {
+  var onPage = function (q) {
+    var o = fromFrame(d.axis, q);
+    return { x: d.anchor.x + o[0] / d.k, y: d.anchor.y - o[1] / d.k };
+  };
+  var quad = function (b) {
+    return [b.min, [b.max[0], b.min[1]], b.max, [b.min[0], b.max[1]]].map(onPage);
+  };
+  if (!r) {
+    // no stair yet: the start landing alone
+    var w = d.sheet.width;
+    return { start: quad({ min: [0, 0], max: [w, w] }), top: null, landings: [], treads: [], walk: [] };
+  }
+  var lay = r.layout;
+  return {
+    start: quad(lay.start),
+    top: lay.top ? quad(lay.top) : null,
+    landings: lay.landings.map(quad),
+    treads: lay.treads.map(quad),
+    walk: lay.walk.map(onPage),
+    whole: r.complete && !error,
+    text: stairSaid(r, d.f2f),
+    flags: r.flags,
+    error: error || null
+  };
+}
+
+// A drawn stair made again from its clicks, on its storey's height and its row's sheet
+function _drawnFit(poly, pageNum, start, far) {
+  var s = _stairStorey(pageNum, start);
+  if (!s) return null;
+  if (s.error) return { error: s.error };
+  var drawn = poly.stair.drawn;
+  var d = { anchor: start, k: s.k, f2f: s.f2f, axis: drawn.axis, sheet: _drawnSheetOf(poly) };
+  var rp = replayStair(d.sheet, d.f2f, drawn, _toStairFrame(d, far));
+  return rp.route ? _stairParts(rp.route, d, rp.error) : { error: rp.error };
+}
+
 // The stair a hole takes (js/shared/stair-fit.mjs, ABCD's fit in 2-D), in page
 // points for the drawing: { treads, landings, walk, text } or { error }; null
-// without a scale. The hole in plan mm from its foot, y up the sheet.
+// without a scale. The hole in plan mm from its foot, y up the sheet. A stair
+// drawn landing to landing is made from its own clicks (_drawnFit).
 function _stairFit(poly, pageNum, foot, far) {
+  if (poly && poly.stair && poly.stair.drawn) return _drawnFit(poly, pageNum, foot, far);
   var mPer = ScaleManager.pdfToMetres(pageNum, 1);
   if (!mPer || !foot || !far) return null;
   var floor = floorUnder(PolygonTool.getPolygons(pageNum), foot, 0.05 / mPer);
@@ -2164,16 +2251,29 @@ function _stairFit(poly, pageNum, foot, far) {
   };
 }
 
+// the stair the cursor asks for, the first flight's way held while the cursor is out of the start square
+function _stairRoute(pt) {
+  var d = _stairDraw;
+  var c = _toStairFrame(d, pt);
+  if (!d.st.pivot) d.st.heading = stairHeading(d.st, c, d.st.heading);
+  return routeStair(d.st, c);
+}
+
+function _sentence(text) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 function _handleStairClick(pt) {
-  if (!_rectStart) {
+  var d = _stairDraw;
+  if (!d) {
     if (!ScaleManager.isCalibrated(_currentPage)) {
-      setStatus("No confirmed scale. Press S to set scale first: a stair hole is a length on the plan.", "error");
+      setStatus("No confirmed scale. Press S to set scale first: a stair is lengths on the plan.", "error");
       return;
     }
     var upm = ScaleManager.pdfToMetres(_currentPage, 1);
     var floor = floorUnder(PolygonTool.getPolygons(_currentPage), pt, upm ? 0.05 / upm : 0);
     if (!floor) {
-      setStatus("A stair hole stands in a traced floor: click inside a floor slab on this plan", "error");
+      setStatus("A stair stands in a traced floor: click inside a floor slab on this plan", "error");
       return;
     }
     ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
@@ -2183,25 +2283,136 @@ function _handleStairClick(pt) {
       _openProjectData("param_wall_height_m");
       return;
     }
-    _rectStart = pt;
-    _rectTool = "stair";
-    setStatus("Now the opposite corner of the hole (the foot is the corner you clicked)", "busy");
-  } else {
-    var foot = _rectStart;
-    _rectStart = null;
-    _rectCurrent = null;
-    _rectTool = null;
-    if (Math.abs(pt.x - foot.x) < 1 || Math.abs(pt.y - foot.y) < 1) {
-      setStatus("A stair hole needs a width and a length: click the foot again, then the opposite corner", "error");
-      Viewer.requestRedraw();
+    var storey = _stairStorey(_currentPage, pt);
+    if (!storey || storey.error) {
+      setStatus(storey ? _sentence(storey.error) : "No confirmed scale. Press S to set scale first.", "error");
       return;
     }
-    PolygonTool.addStairHole(_currentPage, foot, pt);
-    _refreshMeasurements();
-    ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
-    setStatus("Stair hole placed: ABCD fits the stair to it. Click the next hole's foot.", "ready");
+    _stairDraw = {
+      anchor: pt,
+      k: storey.k,
+      f2f: storey.f2f,
+      sheet: _drawnSheetOf(null),
+      axis: null,
+      st: null,
+      pins: [],
+      was: [],
+      shown: null
+    };
+    _stairCursor = pt;
+    setStatus(
+      "The start landing (" +
+        _stairDraw.sheet.width +
+        " mm square, at the floor) revolves about its corner: move to turn it, click to set it",
+      "busy"
+    );
+  } else if (!d.axis) {
+    var axis = frameToward(pt.x - d.anchor.x, -(pt.y - d.anchor.y), false);
+    if (!axis) return;
+    var st = beginStair(d.sheet, d.f2f);
+    if (st.error) {
+      setStatus(st.error, "error");
+      return;
+    }
+    d.axis = axis;
+    d.st = st;
+    setStatus(
+      "Pull the treads out of the landing: the top landing drops where the risers run out. Beside the flight folds it into a U; further out, an L",
+      "busy"
+    );
+  } else {
+    var r = _stairRoute(pt);
+    if (r.none || r.refused || r.hint) {
+      setStatus(_sentence(r.none || r.refused || r.hint), r.hint ? "busy" : "error");
+    } else if (r.complete) {
+      // Its far node rests in the middle of its top landing where that makes the same stair, however far the
+      // click was (the middle falls on a tread's edge, so it is tried a millimetre or two to each side)
+      var top = r.layout.top;
+      var made = JSON.stringify(r.chain);
+      [
+        [0, 0],
+        [2, 2],
+        [2, -2],
+        [-2, 2],
+        [-2, -2]
+      ].some(function (o) {
+        var mid = fromFrame(d.axis, [(top.min[0] + top.max[0]) / 2 + o[0], (top.min[1] + top.max[1]) / 2 + o[1]]);
+        var rest = { x: d.anchor.x + mid[0] / d.k, y: d.anchor.y - mid[1] / d.k };
+        var same = _stairRoute(rest);
+        if (same.none || !same.complete || JSON.stringify(same.chain) !== made) return false;
+        pt = rest;
+        return true;
+      });
+      PolygonTool.addDrawnStair(
+        _currentPage,
+        d.anchor,
+        pt,
+        { axis: d.axis, start: r.chain.start, pins: d.pins },
+        { run_m: d.sheet.run / 1000, width_m: d.sheet.width / 1000 }
+      );
+      _stairDraw = null;
+      _stairCursor = null;
+      _refreshMeasurements();
+      ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
+      setStatus(
+        "Stair placed: " +
+          stairSaid(r, d.f2f) +
+          ". Pull its white node to draw it again. Click the next stair's start.",
+        "ready"
+      );
+    } else {
+      d.was.push({ st: d.st, shown: d.shown });
+      d.pins.push(_toStairFrame(d, pt));
+      d.st = pinStair(d.st, r);
+      d.shown = r;
+      setStatus(
+        "Landing pinned, " + r.left + " risers to go: the rest of the stair turns about it (Esc steps back)",
+        "busy"
+      );
+    }
   }
   Viewer.requestRedraw();
+}
+
+// Esc on a stair in hand steps back one click: the last pinned landing, the start landing's turn, the stair
+function _stairBack() {
+  var d = _stairDraw;
+  if (d.was.length) {
+    var was = d.was.pop();
+    d.pins.pop();
+    d.st = was.st;
+    d.shown = was.shown;
+    setStatus("Landing unpinned", "busy");
+  } else if (d.axis) {
+    d.axis = null;
+    d.st = null;
+    setStatus("The start landing revolves about its corner again: click to set it", "busy");
+  } else {
+    _stairDraw = null;
+    _stairCursor = null;
+    setStatus("Stair cancelled", "ready");
+  }
+  Viewer.requestRedraw();
+}
+
+// The stair in hand, under the cursor
+function _drawStairPreview(ctx) {
+  var d = _stairDraw;
+  if (!d || !_stairCursor || _currentTool !== "stair") return;
+  var fit;
+  if (!d.axis) {
+    var axis = frameToward(_stairCursor.x - d.anchor.x, -(_stairCursor.y - d.anchor.y), false) || [1, 0];
+    fit = _stairParts(null, { anchor: d.anchor, k: d.k, axis: axis, sheet: d.sheet }, null);
+  } else {
+    var r = _stairRoute(_stairCursor);
+    if (r.none) fit = _stairParts(d.shown, d, null);
+    else {
+      fit = _stairParts(r, d, r.refused);
+      if (!r.refused && !r.complete) fit.note = r.hint || "landing: " + r.left + " risers to go";
+    }
+    if (r.none && d.shown) fit.whole = false;
+  }
+  PolygonTool.drawDrawnStair(ctx, d.anchor, d.axis ? _stairCursor : null, { preview: true, nodes: true, fit: fit });
 }
 
 function _handlePolylineClick(pt) {
@@ -2561,12 +2772,18 @@ function _handleOverlayMouseMove(e) {
     return;
   }
 
+  // The stair in hand follows the cursor
+  if (_stairDraw && _currentTool === "stair") {
+    _stairCursor = _snapTarget ? { x: _snapTarget.x, y: _snapTarget.y } : pt;
+    Viewer.requestRedraw();
+    return;
+  }
+
   // Rubber-band rectangle preview
   if (
     _rectStart &&
-    (_currentTool === "stair" ||
-      ((_currentTool === "measure" || _currentTool === "window" || _currentTool === "door") &&
-        _measureMethod === "rectangle"))
+    (_currentTool === "measure" || _currentTool === "window" || _currentTool === "door") &&
+    _measureMethod === "rectangle"
   ) {
     _rectCurrent = _snapTarget ? { x: _snapTarget.x, y: _snapTarget.y } : pt;
     Viewer.requestRedraw();
@@ -2947,7 +3164,7 @@ function _handlePlanDoorClick(e, pt, hitRadius) {
     setStatus("Door placed: pull its white node to stretch it. Click a run for the next hinge.", "ready");
     return true;
   }
-  if (PolygonTool.isDrawing() || _rectStart) return false;
+  if (PolygonTool.isDrawing() || _rectStart || _stairDraw) return false;
   // a door's own node: let the drag take it
   var hit = PolygonTool.hitTestVertex(_currentPage, pt, hitRadius, { skipPolylines: true });
   if (hit && hit.poly.type === "plan_door") return false;
@@ -3027,7 +3244,7 @@ function _handlePlanWindowClick(e, pt, hitRadius) {
     );
     return true;
   }
-  if (PolygonTool.isDrawing() || _rectStart) return false;
+  if (PolygonTool.isDrawing() || _rectStart || _stairDraw) return false;
   // a window's own node: let the drag take it
   var hit = PolygonTool.hitTestVertex(_currentPage, pt, hitRadius, { skipPolylines: true });
   if (hit && hit.poly.type === "plan_window") return false;
@@ -3111,14 +3328,6 @@ function _drawSnapIndicator(ctx) {
 
 function _drawRectPreview(ctx) {
   if (!_rectStart || !_rectCurrent) return;
-  if (_currentTool === "stair") {
-    PolygonTool.drawStairHole(ctx, _rectStart, _rectCurrent, {
-      preview: true,
-      nodes: true,
-      fit: _stairFit(null, _currentPage, _rectStart, _rectCurrent)
-    });
-    return;
-  }
   var p1 = Viewer.pdfToCanvas(_rectStart);
   var p2 = Viewer.pdfToCanvas(_rectCurrent);
   var x = Math.min(p1.x, p2.x);
@@ -3187,14 +3396,13 @@ function setTool(tool) {
   _winCursor = null;
   _gridAngleP1 = null;
   if (tool === "gridangle") setStatus("Angled gridline: click two points along it, a vertex to a vertex", "busy");
-  if (tool !== "stair" && _rectStart && _rectTool === "stair") {
-    _rectStart = null;
-    _rectCurrent = null;
-    _rectTool = null;
+  if (tool !== "stair") {
+    _stairDraw = null;
+    _stairCursor = null;
   }
   if (tool === "stair")
     setStatus(
-      "Stair hole: click the FOOT of the first run (a corner, inside a traced floor), then the opposite corner",
+      "Stair: click the corner of its START landing (inside a traced floor), turn it, then pull the treads out to the top landing",
       "busy"
     );
   _doorCursor = null;
@@ -3440,6 +3648,11 @@ function _bindKeyboard() {
           _rulerCurrent = null;
           Viewer.requestRedraw();
           setStatus("Ruler cancelled", "ready");
+          break;
+        }
+        // 3. A stair in hand? Step back one click.
+        if (_stairDraw) {
+          _stairBack();
           break;
         }
         // 3. Rectangle in progress? Cancel it.
@@ -4072,17 +4285,18 @@ function _updateMeasurements() {
 
   // ── Stair holes: the rectangle each stair fits in (no area: ABCD fills it) ──
   if (stairHoles.length > 0) {
-    html += "<div class='measure-header to-stair'>Stair holes</div>";
+    html += "<div class='measure-header to-stair'>Stairs</div>";
     var partRegime = regimeOfPart(ProjectStore.getParam("param_obc_part"));
     html +=
-      "<table><thead><tr><th>Label</th><th>Long \u00D7 short</th><th title='By Part: Part 3 Public, Parts 2, 9, 10 and 11 Private. A new stair the code makes Public (in a change of use or a renovation) says Public here'>Regime</th><th title='A tread\u2019s run, mm (blank: the regime\u2019s)'>Run</th><th title='The stair\u2019s width, mm (blank: the regime\u2019s)'>Width</th><th></th></tr></thead><tbody>";
+      "<table><thead><tr><th>Label</th><th title='A stair drawn landing to landing says Drawn; a stair said by its hole, the hole\u2019s sides'>Long \u00D7 short</th><th title='By Part: Part 3 Public, Parts 2, 9, 10 and 11 Private. A new stair the code makes Public (in a change of use or a renovation) says Public here'>Regime</th><th title='A tread\u2019s run, mm (blank: the regime\u2019s)'>Run</th><th title='The stair\u2019s width, mm (blank: the regime\u2019s)'>Width</th><th></th></tr></thead><tbody>";
     stairHoles.forEach(function (d) {
       var st = d.poly.stair || {};
       var v = d.poly.vertices;
       var xM = ScaleManager.pdfToMetres(_currentPage, Math.abs(v[1].x - v[0].x));
       var yM = ScaleManager.pdfToMetres(_currentPage, Math.abs(v[1].y - v[0].y));
-      var sides =
-        xM !== null && yM !== null
+      var sides = st.drawn
+        ? "Drawn"
+        : xM !== null && yM !== null
           ? Math.round(Math.max(xM, yM) * 1000) + " \u00D7 " + Math.round(Math.min(xM, yM) * 1000) + " mm"
           : "\u2014";
       html += "<tr class='to-stair'>";
@@ -4223,7 +4437,7 @@ function _updateMeasurements() {
       ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
       _refreshMeasurements();
       Viewer.requestRedraw();
-      setStatus("Stair hole: " + (key === "regime" ? "regime" : key === "run_m" ? "run" : "width") + " set", "ready");
+      setStatus("Stair: " + (key === "regime" ? "regime" : key === "run_m" ? "run" : "width") + " set", "ready");
     });
   }
 
