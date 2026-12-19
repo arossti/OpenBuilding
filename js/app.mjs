@@ -41,6 +41,7 @@ import {
   sayFine,
   roofQuestion,
   floorUnder,
+  areaUnder,
   stairHoleRefusal,
   regimeOfPart,
   stairStoreyHeight,
@@ -2281,10 +2282,52 @@ function _handleStairClick(pt) {
       return;
     }
     var upm = ScaleManager.pdfToMetres(_currentPage, 1);
-    var floor = floorUnder(PolygonTool.getPolygons(_currentPage), pt, upm ? 0.05 / upm : 0);
+    var floorTol = upm ? 0.05 / upm : 0;
+    var floor = floorUnder(PolygonTool.getPolygons(_currentPage), pt, floorTol);
     if (!floor) {
-      refuse("A stair stands in a traced floor: click inside a floor slab on this plan");
-      return;
+      // An area with no Tag is offered its floor Tag, and the stair carries on in it; one tagged
+      // otherwise, or a garage's slab, is named with what it is (the Tag is the user's to change)
+      var under = areaUnder(PolygonTool.getPolygons(_currentPage), pt, floorTol);
+      var name = under ? "\u201C" + (under.poly.label || "This area") + "\u201D" : "";
+      var tagName = function (value) {
+        var o = COMPONENT_OPTIONS.measure.filter(function (c) {
+          return c.value === value;
+        })[0];
+        return o ? o.label : value;
+      };
+      if (!under) {
+        refuse("A stair stands in a traced floor: click inside a floor slab on this plan");
+        return;
+      }
+      if (under.why === "garage") {
+        refuse(name + " is a garage\u2019s slab: a stair stands in a floor of the building");
+        return;
+      }
+      if (under.why === "tag") {
+        refuse(
+          name + " is tagged " + tagName(under.poly.component) + ", not a floor slab: a stair stands in a floor slab"
+        );
+        return;
+      }
+      var floorTag = "slab_above_grade";
+      if (
+        !window.confirm(
+          name +
+            " has no Tag, so it is not yet a floor.\n\nTag it \u201C" +
+            tagName(floorTag) +
+            "\u201D and start the stair in it?\n\n(Its Tag can be changed in View > Measurement Summary.)"
+        )
+      ) {
+        refuse(name + " has no Tag: a stair stands in a floor slab (its Tag is set in View > Measurement Summary)");
+        return;
+      }
+      PolygonTool.setComponent(_currentPage, under.idx, floorTag);
+      _refreshMeasurements();
+      floor = floorUnder(PolygonTool.getPolygons(_currentPage), pt, floorTol);
+      if (!floor) {
+        refuse("A stair stands in a traced floor: click inside a floor slab on this plan");
+        return;
+      }
     }
     ProjectStore.savePolygons(_currentPage, PolygonTool.getPolygons(_currentPage));
     var refusal = stairHoleRefusal(ProjectStore.getProject(), floor);

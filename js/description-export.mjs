@@ -131,6 +131,24 @@ export function floorUnder(polygons, pt, tol) {
 }
 
 /**
+ * The traced area under a point that is no floor a stair can stand in, and why
+ * (Andy 2026-12-19, clicking inside an untagged "Area 1": "I AM trying to draw
+ * inside a slab"): "untagged" (no Tag yet), "garage" (a floor slab of the
+ * garage's scope) or "tag" (another Tag). An untagged one is taken first: it is
+ * the one the Stair tool can offer to tag. → { poly, idx, why } or null.
+ */
+export function areaUnder(polygons, pt, tol) {
+  var found = null;
+  (polygons || []).forEach(function (p, idx) {
+    if (p.closed === false || (p.type || "area") !== "area" || !p.vertices || p.vertices.length < 3) return;
+    if (!insideOrOn(pt, p.vertices, tol || 0)) return;
+    var why = !p.component ? "untagged" : FLOORS.indexOf(p.component) >= 0 ? "garage" : "tag";
+    if (!found || (why === "untagged" && found.why !== "untagged")) found = { poly: p, idx: idx, why: why };
+  });
+  return found;
+}
+
+/**
  * Whether a stair hole on `floor` has its storey's height, as the description
  * finds one: Take Off's Floor-to-floor, or (the floors given levels) a level
  * above each of the floor's, another floor's or the roof plan's. Andy
