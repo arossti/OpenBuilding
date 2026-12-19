@@ -248,13 +248,19 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
   is said; one the library lacks stays shown, said at the top of the file.
 - The Stair tool [T] DRAWS a stair landing to landing (Andy 2026-12-19; `js/shared/stair-draw.mjs`, its rule set at
   the top of the file; `test/fixtures/stair-draw.html` is its fixture, with frames at a spread of 1/2 that Take Off
-  does not offer yet): click the corner of the START landing (a square the stair's width, 915 mm unless said, at the
-  floor), it revolves about that corner by quarter turns, click to set it; the cursor then pulls treads out and
-  carries the next landing, and the top landing drops where the storey's risers run out. The lane beside a flight
+  does not offer yet): click the FOOT, an end of the first riser (where one tracing a plan starts); the cursor's reach
+  from it says the way the stair climbs and the side its width is taken to (`aim`: held once a tread long, let go
+  back within a tread of the foot), pulls the treads out and carries the next landing, and the START landing (a
+  square the stair's width, at the floor) falls behind the foot. The top landing drops where the storey's risers run
+  out. Its width is its own row's, else Project Data's Stair Width (`param_stair_width_m`), 915 mm at the least. The lane beside a flight
   folds the stair into a U on a half landing (two squares, no step between); beyond that lane it bends into an L. A
   click on a landing with risers to go pins it and the rest turns about it (Esc steps back). It is kept as a
-  `stair_hole` polygon [start, far] whose `stair.drawn` = { axis, start, pins } holds its clicks, so a changed storey
-  height, run or width makes it again, and pulling its white node draws it again. Its run and width are always said.
+  `stair_hole` polygon [foot, far] whose `stair.drawn` = { axis, start, body, pins, sheet } holds its clicks (mm from
+  the foot, so a changed width keeps the first riser where it was clicked; one with no `body` was stored from its
+  start landing's corner), so a changed storey height makes it again, and pulling its white node draws it again.
+  `replay` READS the clicks on the run and width they were made on (`drawn.sheet`) and BUILDS the stair they say on
+  the sheet it has now, so a changed run or width keeps its turns and each flight's risers. The description always
+  says its run and width.
   The description writes it as `trace`, the clicks ABCD's Stair tool reads (`traceClicks`; checked against ABCD's
   `stair::trace` for straight, U, L, C, Z and a straight landing), so ABCD builds it as drawn.
   A stair said by the HOLE it fits in (Andy 2026-12-09, ABCD BUILDING-GENERATION §9.13) is no longer drawn by the

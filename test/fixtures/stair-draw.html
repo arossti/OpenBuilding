@@ -7,8 +7,9 @@
     <!--
       A fixture for the drawn stair (js/shared/stair-draw.mjs; Andy 2026-12-19), not a page of the site:
       serve the repo (python3 schema/scripts/nocache-serve.py 8000) and open /test/fixtures/stair-draw.html.
-      Click 1 the start landing's corner; the square revolves about it; click 2 sets it; the cursor then
-      pulls treads out and carries the next landing; a click pins an intermediate landing or finishes at the top.
+      Click 1 the FOOT, an end of the first riser; the cursor's reach from it says the way the stair climbs and
+      the side its width is taken to, pulls treads out and carries the next landing, and the start landing falls
+      behind the foot; a click pins an intermediate landing or finishes at the top.
     -->
     <style>
       html,
@@ -143,16 +144,7 @@
     <footer id="hint"></footer>
 
     <script type="module">
-      import {
-        begin,
-        route,
-        pin,
-        heading,
-        frameToward,
-        spreadOf,
-        toFrame,
-        fromFrame
-      } from "../../js/shared/stair-draw.mjs";
+      import { begin, route, pin, aim, footIn, spreadOf, toFrame, fromFrame } from "../../js/shared/stair-draw.mjs";
       import { STAIR_EDGE, STAIR_FILL, STAIR_REFUSED } from "../../js/config.mjs";
 
       var cv = document.getElementById("c");
@@ -163,8 +155,10 @@
 
       // the view: plan mm, y up; screen px
       var view = { s: 0.085, ox: 420, oy: 560 };
-      var phase = 0; // 0 no stair · 1 the start square revolves · 2 treads pull out
-      var anchor = null; // the first click, plan mm
+      var phase = 0; // 0 no stair · 1 a stair in hand: its foot clicked, the treads pull out
+      var foot = null; // the first click, an end of the first riser, plan mm
+      var aimed = null; // the way it climbs and the side of its width (stair-draw.mjs aim)
+      var anchor = null; // the frame's corner on the plan, behind the foot
       var axis = [1, 0]; // the frame's x axis, a whole-number pair
       var st = null; // the stair's state (stair-draw.mjs)
       var pins = []; // the states before each pinned landing, for Esc
@@ -312,8 +306,12 @@
         var f0 = last ? last.f2f : _f2f;
         var w = +el("width").value;
         var rows = [];
-        if (phase >= 1 && anchor) {
-          rows.push(["Start", "(" + Math.round(anchor[0]) + ", " + Math.round(anchor[1]) + ") mm, " + w + " × " + w]);
+        if (phase >= 1) rows.push(["Foot", "(" + Math.round(foot[0]) + ", " + Math.round(foot[1]) + ") mm"]);
+        if (phase >= 1 && aimed) {
+          rows.push([
+            "Start landing",
+            w + " × " + w + " mm, behind the foot, the stair's width to its " + aimed.body.toLowerCase()
+          ]);
           rows.push(["Frame", "x axis (" + axis.join(", ") + "), spread " + spreadText(axis)]);
         }
         var pre = "";
@@ -393,20 +391,26 @@
         var sq = { min: [0, 0], max: [w, w] };
         live = null;
         if (phase === 0) {
-          ctx.globalAlpha = 0.5;
-          clearance(sq, mouse, [1, 0], "0", STAIR_EDGE);
-          ctx.globalAlpha = 1;
-          hint("Click the corner of the start landing: a " + w + " mm square at 0 above the finished floor.");
-        } else if (phase === 1) {
-          var ax = frameToward(mouse[0] - anchor[0], mouse[1] - anchor[1], el("diag").checked);
-          if (ax) axis = ax;
-          clearance(sq, anchor, axis, "0", STAIR_EDGE);
-          hint("The start landing revolves about its corner (spread " + spreadText(axis) + "). Click to set it.");
+          hint(
+            "Click the end of the first riser: the " + w + " mm start landing falls behind it, at 0 above the floor."
+          );
         } else {
-          var at = inFrame(mouse, anchor, axis);
-          if (!st.pivot) st.heading = heading(st, at, st.heading);
-          live = route(st, at);
-          if (live.none) {
+          if (!st.pivot) {
+            // the cursor's reach from the foot aims the stair, and its frame's corner falls behind the foot
+            aimed = aim(st.sheet, [mouse[0] - foot[0], mouse[1] - foot[1]], aimed, el("diag").checked);
+            if (aimed) {
+              axis = aimed.axis;
+              var back = fromFrame(axis, footIn(st.sheet, aimed.start, aimed.body));
+              anchor = [foot[0] - back[0], foot[1] - back[1]];
+              st.heading = aimed.start;
+            }
+          }
+          if (!aimed) live = { none: "move the way the stair climbs: the treads pull out of the first riser" };
+          else if (!aimed.held && !st.pivot)
+            live = { none: "pull further: a tread is " + st.sheet.run + " mm, and the start landing falls behind" };
+          else live = route(st, inFrame(mouse, anchor, axis));
+          if (live.none && !aimed) hint(live.none.charAt(0).toUpperCase() + live.none.slice(1) + ".");
+          else if (live.none) {
             // the pinned part of the stair, and the start square
             if (st.pivot) drawStair(pinned(), anchor, axis, { f2f: _f2f });
             else clearance(sq, anchor, axis, "0", STAIR_EDGE);
@@ -426,7 +430,7 @@
         }
         // the first click's node
         if (phase >= 1) {
-          var p = toScreen(anchor);
+          var p = toScreen(foot);
           ctx.beginPath();
           ctx.arc(p[0], p[1], 5, 0, Math.PI * 2);
           ctx.fillStyle = STAIR_EDGE;
@@ -436,7 +440,7 @@
           ctx.stroke();
         }
         readout();
-        window.__stair = { phase: phase, axis: axis, live: live, done: done.length };
+        window.__stair = { phase: phase, axis: axis, aim: aimed, live: live, done: done.length };
       }
 
       // the stair as far as its last pinned landing, drawn while the cursor asks for nothing
@@ -447,17 +451,10 @@
 
       function click() {
         if (phase === 0) {
-          anchor = mouse.slice();
+          if (!start()) return;
+          foot = mouse.slice();
+          anchor = null;
           phase = 1;
-        } else if (phase === 1) {
-          var s = begin(sheet(), +el("f2f").value);
-          if (s.error) return hint(s.error + ".", true);
-          st = s;
-          pins = [];
-          _pinned = null;
-          _n = st.h.length - 1;
-          _f2f = +el("f2f").value;
-          phase = 2;
         } else if (live && !live.none && !live.refused && !live.hint) {
           if (live.complete) {
             done.push({ anchor: anchor, axis: axis, r: live, f2f: _f2f, n: _n });
@@ -472,13 +469,28 @@
         draw();
       }
 
+      // a stair in hand begun on the sheet and storey as they are set: nothing aimed or pinned yet
+      function start() {
+        var s = begin(sheet(), +el("f2f").value);
+        if (s.error) {
+          hint(s.error + ".", true);
+          return false;
+        }
+        st = s;
+        aimed = null;
+        pins = [];
+        _pinned = null;
+        _n = st.h.length - 1;
+        _f2f = +el("f2f").value;
+        return true;
+      }
+
       function back() {
-        if (phase === 2 && pins.length) {
+        if (phase === 1 && pins.length) {
           var was = pins.pop();
           st = was.st;
           _pinned = was.pinned;
-        } else if (phase === 2) phase = 1;
-        else if (phase === 1) phase = 0;
+        } else phase = 0;
         draw();
       }
 
@@ -504,9 +516,9 @@
       });
       window.addEventListener("resize", draw);
       ["f2f", "width", "run", "regime"].forEach(function (id) {
-        // a stair in hand is drawn from its sheet: a changed sheet starts it again at its square
+        // a stair in hand is drawn from its sheet: a changed sheet starts it again at its foot
         el(id).addEventListener("change", function () {
-          if (phase === 2) phase = 1;
+          if (phase === 1 && !start()) phase = 0;
           draw();
         });
       });

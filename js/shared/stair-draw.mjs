@@ -1,8 +1,10 @@
 // stair-draw.mjs
-// A stair DRAWN from landing to landing (Andy 2026-12-19): the first click is a
-// square the stair's own width a side, the clearance before the first riser, at
-// 0 above the finished floor; the cursor then pulls treads out of it and carries
-// the next landing square, and the top landing drops where the risers run out.
+// A stair DRAWN from landing to landing (Andy 2026-12-19): the first click is
+// the FOOT, an end of the first riser (where one tracing a plan starts); the
+// cursor's reach from it pulls the treads out and carries the next landing
+// square, and the start landing, a square the stair's own width a side at 0
+// above the finished floor, falls behind the foot as the clearance before the
+// first riser. The top landing drops where the risers run out.
 //
 // The rule set, whole:
 //   1. A stair is squares and treads. Every landing is a square the stair's
@@ -27,29 +29,40 @@
 // drawing is the stair ABCD would build from the same chain.
 //
 // Everything here is in the stair's OWN frame, whole millimetres, the start
-// square at [0, w] x [0, w]. A stair at 45 degrees is the same stair in a frame
-// turned by a spread of 1/2: the page (or ABCD's Thing) holds the frame.
+// square at [0, w] x [0, w] and the first flight along the frame's x. A stair at
+// 45 degrees is the same stair in a frame turned by a spread of 1/2: the page (or
+// ABCD's Thing) holds the frame, and aim() chooses it from the cursor's reach.
 
 import { risers, generate, UNIT, LIMITS, VEC, left, right, back, at, dot, sub, dominant } from "./stair-fit.mjs";
 
 /** The drawn stair's sheet: Private, run 255, width 915 (its landings are 915 squares), nosing 25. */
 export var DRAW_SHEET = { regime: "Private", run: 255, width: 915, nosing: 25 };
 
+/** The least width a drawn stair takes, mm (Andy 2026-12-19: 915 "should be a clamped minimum"). */
+export var WIDTH_MIN = 915;
+
+/** A width in metres as a drawn stair takes it, whole mm: never under WIDTH_MIN. null: none said. */
+export function widthOf(m) {
+  return m > 0 ? Math.max(WIDTH_MIN, Math.round(m * 1000)) : null;
+}
+
 var STRAIGHT = { kind: "Straight" };
 
 /**
  * A drawn stair's whole sheet from what its row says: `stair` = { run_m,
  * width_m } (each null for unsaid), `regime` its own or its Part's (null:
- * Private). A run unsaid is the regime's least, a width unsaid the drawn
- * stair's 915: a drawn stair is made of its run and width, so it always says both.
+ * Private), `widthM` the project's stair width (null: none). A run unsaid is
+ * the regime's least; a width unsaid is the project's, else the drawn stair's
+ * 915, and none is under 915: a drawn stair is made of its run and width, so
+ * it always says both.
  */
-export function drawnSheet(stair, regime) {
+export function drawnSheet(stair, regime, widthM) {
   regime = regime === "Public" ? "Public" : "Private";
   stair = stair || {};
   return {
     regime: regime,
     run: stair.run_m > 0 ? Math.round(stair.run_m * 1000) : LIMITS[regime].run.min,
-    width: stair.width_m > 0 ? Math.round(stair.width_m * 1000) : DRAW_SHEET.width,
+    width: widthOf(stair.width_m) || widthOf(widthM) || DRAW_SHEET.width,
     nosing: DRAW_SHEET.nosing
   };
 }
@@ -162,26 +175,79 @@ function laneOf(v, w) {
 }
 
 /**
- * The way the first flight leaves the start square, held once a tread has been
- * pulled out that way and until the cursor is back in the square. `prev` the
- * heading held so far (null: none). → a Dir, or null (none held yet). Held, so
- * that a cursor brought back beside the square folds the stair into a U and
- * does not start another stair the other way; not held before a tread, so the
- * click that set the square's turn decides nothing.
+ * Where the FOOT stands in the stair's frame: the end of the first riser the
+ * stair's body is NOT on. `start` the first flight's way, `body` the side of it
+ * ("Left" or "Right", as the flight climbs) the stair's width is taken to.
  */
-export function heading(st, c, prev) {
-  var w = st.sheet.width;
-  if (c[0] >= 0 && c[0] <= w && c[1] >= 0 && c[1] <= w) return null;
-  if (prev) return prev;
-  var d = dominant(sub(c, [w / 2, w / 2]));
-  var u = seen(leave(startSquare(w, d), STRAIGHT, st.sheet), c).u;
-  return u - w / 2 >= st.sheet.run ? d : null;
+export function footIn(sheet, start, body) {
+  var o = leave(startSquare(sheet.width, start), STRAIGHT, sheet).origin;
+  return body === "Right" ? o : at(o, 0, start, sheet.width, right(start));
+}
+
+/** A drawn stair's foot in its frame; one stored before the foot was the first click ([0, 0]: its start corner). */
+export function footOf(sheet, drawn) {
+  return drawn && drawn.body ? footIn(sheet, drawn.start, drawn.body) : [0, 0];
+}
+
+// The way a reach points: a plan axis, or (when `diagonals`) the eighth between
+// two, as a whole-number pair. The eighths are chosen by (|x| + |y|)² against
+// 2x² and 2y²: no angle is measured. A reach on the diagonal between two plan
+// axes (a tie) keeps `keep`, the way held before it, else takes x. null: no reach.
+function toward(dx, dy, diagonals, keep) {
+  if (!dx && !dy) return null;
+  var sx = dx >= 0 ? 1 : -1;
+  var sy = dy >= 0 ? 1 : -1;
+  var ax = Math.abs(dx);
+  var ay = Math.abs(dy);
+  if (diagonals) {
+    var q = (ax + ay) * (ax + ay);
+    return q < 2 * dx * dx ? [sx, 0] : q < 2 * dy * dy ? [0, sy] : [sx, sy];
+  }
+  if (ax > ay) return [sx, 0];
+  if (ay > ax) return [0, sy];
+  return keep && keep[0] * keep[1] === 0 && keep[0] * dx + keep[1] * dy > 0 ? keep : [sx, 0];
+}
+
+/**
+ * ⭐ The stair's AIM from the cursor's reach: `v` the cursor from the foot, plan
+ * mm (y up); `prev` the aim so far (null: none). → { axis (the frame's x, the
+ * first flight's way, a whole-number pair), start ("P1"), body, held, sure },
+ * or null with the cursor on the foot.
+ *
+ * The first flight runs the way the cursor reaches furthest, and the stair's
+ * body lies on the side of that way the cursor is on. Once the reach is a tread
+ * long the way is HELD, so that a cursor carried beside the flight folds the
+ * stair into a U and does not start another stair; once the cursor is a quarter
+ * of the width to one side the body is SURE and stays there. Both are let go
+ * when the cursor is back within a tread of the foot: there it aims again. A
+ * cursor exactly on the flight's line (a tie) keeps the body it had, the right
+ * to begin with.
+ */
+export function aim(sheet, v, prev, diagonals) {
+  var w = sheet.width;
+  var run = sheet.run;
+  if (prev && prev.held && Math.max(Math.abs(v[0]), Math.abs(v[1])) >= run) {
+    if (prev.sure) return prev;
+    var y = toFrame(prev.axis, v)[1];
+    if (4 * Math.abs(y) < w) return prev;
+    return Object.assign({}, prev, { body: y > 0 ? "Left" : "Right", sure: true });
+  }
+  var axis = toward(v[0], v[1], diagonals, prev && prev.axis);
+  if (!axis) return prev ? Object.assign({}, prev, { held: false, sure: false }) : null;
+  var q = toFrame(axis, v);
+  return {
+    axis: axis,
+    start: "P1",
+    body: q[1] > 0 ? "Left" : q[1] < 0 ? "Right" : prev ? prev.body : "Right",
+    held: q[0] >= run,
+    sure: 4 * Math.abs(q[1]) >= w
+  };
 }
 
 /**
  * ⭐ The stair the cursor asks for. `st` from begin() or pin(), its `heading`
- * the first flight's way if one is held; `c` the cursor in the stair's frame,
- * mm. → { none: why } (nothing to draw yet), or
+ * the first flight's way once aim() holds one; `c` the cursor in the stair's
+ * frame, mm. → { none: why } (nothing to draw yet), or
  * { chain, complete, risers (the storey's), left (still to climb), layout, flags, name,
  *   refused: why | null, hint: what to do next | null }. A route with `left`
  *   > 0 and no hint ends in an intermediate landing: pin() makes it the next pivot.
@@ -200,8 +266,8 @@ export function route(st, c) {
   var corner = null; // the turn at the end of this pull's first leg (false: it takes none)
   var hint = null;
   if (!st.pivot) {
-    start = st.heading || dominant(sub(c, [w / 2, w / 2]));
-    if (!start) return { none: "pull away from the landing to bring out the treads" };
+    start = st.heading;
+    if (!start) return { none: "pull away from the foot to bring out the treads" };
     fA = leave(startSquare(w, start), STRAIGHT, sheet);
   } else {
     var e = st.pivot.e;
@@ -229,8 +295,7 @@ export function route(st, c) {
   var sv = seen(fA, c);
   var lane = laneOf(sv.v, w);
   var toSide = sv.v > w ? "Right" : "Left";
-  // (a first flight folds only once it is held: the cursor has pulled a tread out its way)
-  if (corner === null && lane === 1 && R >= 4 && (st.pivot || st.heading)) {
+  if (corner === null && lane === 1 && R >= 4) {
     // the lane beside the flight folds the stair back: a half landing, then the
     // top landing under the cursor. The first flight's risers from where the cursor is.
     var k1 = Math.round((R + (sv.u + w / 2 + sheet.nosing) / sheet.run) / 2);
@@ -273,18 +338,22 @@ export function route(st, c) {
   var complete = rest === 0;
   if (complete) lead.pop();
   else if (!hint) lands.push(landing(STRAIGHT, w));
-  var chain = { start: start, lead: lead, landings: lands };
+  return stand(st, { start: start, lead: lead, landings: lands }, complete, rest, hint);
+}
+
+// A chain as it stands on a state's sheet and storey: what route() answers
+function stand(st, chain, complete, rest, hint) {
   var lay = layout(st, chain, complete);
   return {
     chain: chain,
     complete: complete,
-    risers: n,
+    risers: st.h.length - 1,
     left: rest,
     layout: lay,
     flags: lay.flags,
     name: nameOf(chain),
     hint: hint,
-    refused: crosses(lay, sheet.nosing) ? "a stair cannot lie over itself: no storey has the headroom" : null
+    refused: crosses(lay, st.sheet.nosing) ? "a stair cannot lie over itself: no storey has the headroom" : null
   };
 }
 
@@ -366,29 +435,6 @@ function nameOf(chain) {
   return turns.length + " turns";
 }
 
-/**
- * The frame the start square revolves to about the first click: its diagonal
- * toward the cursor, at quarter turns, and at the eighths between when
- * `diagonals`. → the frame's x axis as a whole-number pair [a, b] (its y axis is
- * [-b, a]), or null with the cursor on the click. The eighths are chosen by
- * (|x| + |y|)² against 2x² and 2y²: no angle is measured.
- */
-export function frameToward(dx, dy, diagonals) {
-  if (!dx && !dy) return null;
-  var sx = dx >= 0 ? 1 : -1;
-  var sy = dy >= 0 ? 1 : -1;
-  var g = [sx, sy];
-  if (diagonals) {
-    var q = (Math.abs(dx) + Math.abs(dy)) * (Math.abs(dx) + Math.abs(dy));
-    if (q < 2 * dx * dx) g = [sx, 0];
-    else if (q < 2 * dy * dy) g = [0, sy];
-  }
-  // the diagonal turned back an eighth is the x axis: (gx + gy, gy - gx), halved when both are even
-  var a = g[0] + g[1];
-  var b = g[1] - g[0];
-  return a % 2 === 0 && b % 2 === 0 ? [a / 2, b / 2] : [a, b];
-}
-
 /** A frame's spread from the plan's x axis, as [numerator, denominator]: 0, 1/2 or 1 for the eight frames. */
 export function spreadOf(axis) {
   var q = axis[0] * axis[0] + axis[1] * axis[1];
@@ -403,13 +449,13 @@ function axisLength(axis) {
   return Math.sqrt(axis[0] * axis[0] + axis[1] * axis[1]);
 }
 
-/** A plan offset from the start corner (mm, y up) as the stair's frame reads it, to the whole millimetre. */
+/** A plan offset (mm, y up) as the stair's frame reads it, to the whole millimetre. */
 export function toFrame(axis, d) {
   var l = axisLength(axis);
   return [Math.round((d[0] * axis[0] + d[1] * axis[1]) / l), Math.round((d[1] * axis[0] - d[0] * axis[1]) / l)];
 }
 
-/** A point of the stair's frame as a plan offset from the start corner (mm, y up). */
+/** An offset in the stair's frame as a plan offset (mm, y up). */
 export function fromFrame(axis, q) {
   var l = axisLength(axis);
   return [(q[0] * axis[0] - q[1] * axis[1]) / l, (q[0] * axis[1] + q[1] * axis[0]) / l];
@@ -417,32 +463,61 @@ export function fromFrame(axis, q) {
 
 /**
  * A drawn stair made again from what was clicked: `drawn` = { start (the first
- * flight's way), pins (each pinned landing's click, frame mm) }, `last` the
- * final click. → { route, risers, error }: the stair as it stands on this sheet
- * and storey, the storey's risers, and why it is not a whole stair (null: it is one). A stair is kept
- * as its clicks, so a changed storey height, run or width makes it again.
+ * flight's way), body (the side its width is taken to), pins (each pinned
+ * landing's click), sheet ({ run, width } as it was drawn) }, `last` the final
+ * click; the clicks in the frame's axes, mm from the foot. → { route, risers,
+ * error }: the stair as it stands on this sheet and storey, the storey's risers,
+ * and why it is not a whole stair (null: it is one).
+ *
+ * A stair is kept as its clicks, so a changed storey height makes it again. The
+ * clicks are READ on the run and width they were made on (a lane is a width
+ * wide, a tread a run long: read on another, an L's corner click falls in a U's
+ * lane), and the stair they say, its turns and each flight's risers, is then
+ * BUILT on the sheet it has now. So a changed run or width keeps its shape.
  */
 export function replay(sheet, f2fMm, drawn, last) {
-  var st = begin(sheet, f2fMm);
-  if (st.error) return { route: null, error: st.error };
+  var now = begin(sheet, f2fMm);
+  if (now.error) return { route: null, error: now.error };
+  var made = drawn && drawn.sheet;
+  var st = made ? begin(Object.assign({}, now.sheet, { run: made.run, width: made.width }), f2fMm) : now;
   st.heading = (drawn && drawn.start) || null;
-  var pins = (drawn && drawn.pins) || [];
   var risers = st.h.length - 1;
+  // the stair the clicks say, built on the sheet it has now
+  var built = function (r) {
+    if (st.sheet.run === now.sheet.run && st.sheet.width === now.sheet.width) return r;
+    var chain = {
+      start: r.chain.start,
+      lead: r.chain.lead,
+      landings: r.chain.landings.map(function (l) {
+        return landing(l.turn, now.sheet.width);
+      })
+    };
+    return stand(now, chain, r.complete, r.left, r.hint);
+  };
+  var foot = footOf(st.sheet, drawn);
+  var seenAt = function (p) {
+    return [p[0] + foot[0], p[1] + foot[1]];
+  };
+  var pins = (drawn && drawn.pins) || [];
   var r;
   for (var i = 0; i < pins.length; i++) {
-    r = route(st, pins[i]);
+    r = route(st, seenAt(pins[i]));
     // it reaches the floor above before its later landings
-    if (!r.none && r.complete) return { route: r, risers: risers, error: r.refused };
+    if (!r.none && r.complete) {
+      r = built(r);
+      return { route: r, risers: risers, error: r.refused };
+    }
     if (r.none || r.refused || r.hint)
       return {
-        route: r.none ? null : r,
+        route: r.none ? null : built(r),
         risers: risers,
         error: "its landing " + (i + 1) + " no longer stands: draw it again"
       };
     st = pin(st, r);
   }
-  r = route(st, last);
+  r = route(st, seenAt(last));
   if (r.none) return { route: null, risers: risers, error: r.none };
+  r = built(r);
   return {
     route: r,
     risers: risers,
