@@ -249,13 +249,15 @@ as `<svg class="ob-icon"><use href="graphics/icons.svg#lucide-zoom-in" /></svg>`
 - The Stair tool [T] DRAWS a stair landing to landing (Andy 2026-12-19; `js/shared/stair-draw.mjs`, its rule set at
   the top of the file; `test/fixtures/stair-draw.html` is its fixture, with frames at a spread of 1/2 that Take Off
   does not offer yet): click the FOOT, an end of the first riser (where one tracing a plan starts); the cursor's reach
-  from it says the way the stair climbs and the side its width is taken to (`aim`: held once a tread long, let go
-  back within a tread of the foot), pulls the treads out and carries the next landing, and the START landing (a
-  square the stair's width, at the floor) falls behind the foot. The top landing drops where the storey's risers run
+  from it says the way the stair climbs and the side its width is taken to (`aim`: held once the reach is the
+  stair's width long, let go back within a tread of the foot), pulls the treads out and carries the next landing,
+  and the START landing (a square the stair's width, at the floor) falls behind the foot. Tab steps the start
+  landing to the next of its four places about the click (`nextCorner`; `drawn.back`: the click is the landing's
+  back corner), and a corner said this way no longer follows the cursor. The top landing drops where the storey's risers run
   out. Its width is its own row's, else Project Data's Stair Width (`param_stair_width_m`), 915 mm at the least. The lane beside a flight
   folds the stair into a U on a half landing (two squares, no step between); beyond that lane it bends into an L. A
   click on a landing with risers to go pins it and the rest turns about it (Esc steps back). It is kept as a
-  `stair_hole` polygon [foot, far] whose `stair.drawn` = { axis, start, body, pins, sheet } holds its clicks (mm from
+  `stair_hole` polygon [foot, far] whose `stair.drawn` = { axis, start, body, back, pins, sheet } holds its clicks (mm from
   the foot, so a changed width keeps the first riser where it was clicked; one with no `body` was stored from its
   start landing's corner), so a changed storey height makes it again, and pulling its white node draws it again.
   `replay` READS the clicks on the run and width they were made on (`drawn.sheet`) and BUILDS the stair they say on
