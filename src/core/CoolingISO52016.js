@@ -456,20 +456,27 @@
     return heatingMonths(b, months).map(mo => mo.need);
   }
 
+  // A month heats where its need is above this share of its losses (Andy 2026-12-18: "yes, leave those summer months
+  // out"). η_H,gn never reaches 1/γ, so a July with gains many times its losses keeps a need of 1e-8 kWh or so, and
+  // "above zero" counted the whole of its losses and gains; in a heavy building rounding alone decided it.
+  const HEATS_ABOVE = 0.001;
+  const heats = (x) => x.need > HEATS_ABOVE * Math.abs(x.qht);
+
   /**
    * The heating year, what S10, S14 and the harness read under "ISO 52016-1":
-   *   ted          Σ need (each month's already ≥ 0)              (d_127, m_128)
+   *   ted          Σ need, every month's (each already ≥ 0)       (d_127, m_128)
    *   tedEnvelope  Σ need with no ventilation                     (d_128)
-   *   losses       Σ Q_H,ht over the months with a need
+   *   losses       Σ Q_H,ht over the months that heat (heats)
    *   gains        Σ Q_H,gn over the same months
    *   usable       losses - ted: the gains the months could use
    *   utilisation  usable / gains, the year's effective η_H,gn    (g_80)
-   * Months with no need (summer) carry none of the four: a gain there heats
-   * nothing, so it is neither usable nor counted against the utilisation.
+   * The months that do not heat (summer) carry no losses and no gains: a gain there heats
+   * nothing, so it is neither usable nor counted against the utilisation. The trace of need
+   * such a month is left with stays in ted, so losses - usable = ted holds exactly.
    */
   function heatingYear(b, months) {
     const mo = heatingMonths(b, months);
-    const on = mo.filter(x => x.need > 0);
+    const on = mo.filter(heats);
     const sum = (list, k) => list.reduce((s, x) => s + x[k], 0);
     const ted = sum(mo, "need");
     const losses = sum(on, "qht");
@@ -484,14 +491,14 @@
       months: mo,
     };
     // not enumerable, as the months' parts: a copy or an export of the year carries what it always did
-    Object.defineProperty(year, "rows", { enumerable: false, value: heatingRows(b, mo, (x) => x.need > 0) });
+    Object.defineProperty(year, "rows", { enumerable: false, value: heatingRows(b, mo, heats) });
     return year;
   }
 
   /**
    * The heating year's losses and gains ROW BY ROW (O5-SANKEY T2, Andy 2026-12-17: "heating rows follow the
    * engine"): each term of Q_H,ht and Q_H,gn (heatingMonths' parts) summed over the months counted(month, index)
-   * says. heatingYear counts the months with a need, the months its `losses` and `gains` count, so its rows sum
+   * says. heatingYear counts the months that heat (heats), the months its `losses` and `gains` count, so its rows sum
    * to them: what S09-S13's heating rows read under the Monthly engine. The Hourly engine counts the months ITS
    * year needs heat, and scales the result to its own totals (CoolingNodes.js hourlyRows). kWh:
    *   loss      {element key: its own conduction}                      S11 i_85 ... i_95
