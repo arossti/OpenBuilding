@@ -213,39 +213,36 @@
       },
     });
 
-    // Gas volume (e_51)
+    // Gas volume (e_51). j_52 is the fuel bought: j_51 has divided the demand by the efficiency already. The
+    // workbook's E51 and K54 divided by it again, 11 % over at 90 % (Andy 2026-12-19: once).
     graph.registerNode({
       id: "waterHeating.gasVolume",
       legacyId: "e_51",
       section: "S07",
       classification: "C",
-      dependencies: ["waterHeating.systemType", "waterHeating.netDemandAfterRecovery", "waterHeating.efficiencyDecimal"],
+      dependencies: ["waterHeating.systemType", "waterHeating.netDemandAfterRecovery"],
       label: "Water Heating Gas Volume (m³/yr)",
       compute: (inputs) => {
         const type = inputs["waterHeating.systemType"] || "Electric";
         if (type !== "Gas") return 0;
         const netDemand = parseFloat(inputs["waterHeating.netDemandAfterRecovery"]) || 0;
-        const effDecimal = parseFloat(inputs["waterHeating.efficiencyDecimal"]) || 1;
-        const divisor = window.TEUI.Fuels.GAS_KWH_PER_M3 * effDecimal; // Fuels.js
-        return divisor > 0 ? netDemand / divisor : 0;
+        return netDemand / window.TEUI.Fuels.GAS_KWH_PER_M3; // Fuels.js
       },
     });
 
-    // Oil volume (k_54)
+    // Oil volume (k_54), the same way
     graph.registerNode({
       id: "waterHeating.oilVolume",
       legacyId: "k_54",
       section: "S07",
       classification: "C",
-      dependencies: ["waterHeating.systemType", "waterHeating.netDemandAfterRecovery", "waterHeating.efficiencyDecimal"],
+      dependencies: ["waterHeating.systemType", "waterHeating.netDemandAfterRecovery"],
       label: "Water Heating Oil Volume (L/yr)",
       compute: (inputs) => {
         const type = inputs["waterHeating.systemType"] || "Electric";
         if (type !== "Oil") return 0;
         const netDemand = parseFloat(inputs["waterHeating.netDemandAfterRecovery"]) || 0;
-        const effDecimal = parseFloat(inputs["waterHeating.efficiencyDecimal"]) || 1;
-        const divisor = 10.18 * effDecimal;
-        return divisor > 0 ? netDemand / divisor : 0;
+        return netDemand / 10.18;
       },
     });
 
