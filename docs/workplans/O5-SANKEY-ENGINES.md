@@ -280,8 +280,9 @@ inside its losses. Netting it into the opaque loss rows instead does not balance
 - **The engine gives its year row by row.** `CoolingISO52016.heatingMonths` keeps each month's Q_H,ht and Q_H,gn
   term by term (each element's own conduction, the thermal bridges' % on all of it, the ventilation after and
   before recovery, the leakage; the internal gains, the sun through each glazing row, the sun on each opaque face,
-  the sky), and `heatingRows` sums them over the months counted. `heatingYear` counts the months with a need, the
-  months its `losses` and `gains` count, so the rows sum to them. The internal gains are split by S09's kinds
+  the sky), and `heatingRows` sums them over the months counted. `heatingYear` counts the months that heat (§5's
+  last part: until 2026-12-18, every month with a need above zero), the months its `losses` and `gains` count, so
+  the rows sum to them. The internal gains are split by S09's kinds
   (`internalKindsMonths`, CoolingNodes.js: the occupants' sensible share, the lighting by its season), and the
   split is checked against the internal gains before it is returned.
 - **Monthly**: the rows are those figures. **Hourly**: the hourly year gives totals, not rows, so the monthly
@@ -340,6 +341,46 @@ verification agent's 45 cases were run on `main` against their runs at the tag `
 figures differ; Monthly and Hourly every result identical, the only figures that differ being the heating rows the
 harness reads from the page under Monthly. F280: 35,128 values, 0 differ. `main` then became 5.001 (O5-VERSION §5).
 
+### The months that do not heat are left out (2026-12-18)
+
+Found while the Monthly engine was ported to ABCD. `heatingYear` counted each month with a need **above zero**, and
+said summer carries none of the losses or gains. But the utilisation's formula never quite reaches its limit: a July
+whose gains are many times its losses keeps a need of about 1e-8 kWh, so its whole losses and gains were counted. In
+a heavy building (the formula's `a` past about 9; the cases' largest is 9.5) the leftover is smaller than the rounding
+of its own terms, and rounding decided whether a month counted.
+
+**Ruled** (Andy 2026-12-18: _"yes, leave those summer months out, as its own PR"_): a month counts where its need is
+above **a thousandth of its losses** (`heats`, `CoolingISO52016.js`). TED stays the sum of every month's need.
+
+- **Not moved, in all 54 recorded runs** (`test/witness/o5-answers`): TEUI, TED, TEDI, the cooling year, the
+  emissions, the peak loads, and every figure on the page under Static and Hourly. Under those two only the Monthly
+  year's own totals, which the graph computes beside them, read differently.
+- **Moved, under Monthly**: S10's utilisation `g_80`, gains `e_80` and usable gains `i_80`; the heating rows of S09 to
+  S13 and their percentages; the heating Sankey; **TEL and TELI**, which are the same loss rows' sum; and on the two
+  Passive House cases `l_35` (PHPP's PER factor, which weighs by TEL) with the primary energy and PERI it multiplies.
+  Cases 07 and 11 have no such month and do not move.
+
+| Case (Target, Monthly) | `g_80` before | after | TELI before | after |
+| ---------------------- | ------------- | ----- | ----------- | ----- |
+| 01                     | 0.486         | 0.656 | 80.9        | 77.7  |
+| 02                     | 0.631         | 0.720 | 79.9        | 75.6  |
+| 03                     | 0.317         | 0.565 | 62.4        | 49.0  |
+| 04                     | 0.639         | 0.846 | 59.1        | 51.1  |
+| 05                     | 0.634         | 0.851 | 57.0        | 50.4  |
+| 06                     | 0.566         | 0.661 | 50.6        | 42.9  |
+| 08                     | 0.606         | 0.855 | 63.7        | 50.3  |
+| 09                     | 0.456         | 0.517 | 143.3       | 142.1 |
+| 10                     | 0.530         | 0.750 | 67.1        | 60.8  |
+| 12                     | 0.454         | 0.644 | 63.9        | 58.3  |
+| 13                     | 0.760         | 0.866 | 117.8       | 113.6 |
+| 14                     | 0.632         | 0.712 | 71.6        | 65.7  |
+
+PERI (Actual): case 03 from 92.4 to 86.5, case 12 from 89.2 to 87.2.
+
+**No version number and no new pin** (Andy 2026-12-18: _"We need to stop version bumping while the 140 work is
+ongoing"_). The page still reads 5.001, the tags `objective-5.001` and `o5-port-2026-12-18` stay where they are, and
+ABCD's port keeps the old count until its next pin.
+
 ## 6. Later, not this arc
 
 - **The cooling Sankey's removal ribbons never draw** (asked by Andy 2026-12-17). Its table has, from the workbook's
@@ -359,3 +400,4 @@ harness reads from the page under Monthly. F280: 35,128 values, 0 differ. `main`
 | 2026-12-17 | The ruling (the rows follow the engine); T1 built: the link table and its witness; §4.2                 |
 | 2026-12-17 | §4.2 confirmed in the code: S18's costs, the PHPP line, S12's and S13's own cells; the gain with no row |
 | 2026-12-17 | Andy's four answers (§2); T2 built: the rows follow the engine, G.6, the hot water link; its checks     |
+| 2026-12-18 | §5: the months that do not heat are left out of the Monthly heating year                                |

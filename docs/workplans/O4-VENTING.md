@@ -473,8 +473,8 @@ Per year, and per month for the tables that show months:
 - **TED:** Σ the hourly heating need (≥ 0 by construction, so T.4.9 `m_128` equals it).
 - **TED Envelope Only** (`d_128`): the same run with ventilation 0, as under "ISO 52016-1".
 - **Vented heat (kWh):** Σ step 3. New. It is the heat the occupant threw away; the modeler report states it.
-- **Effective utilisation** (`g_80`): usable ÷ gains over the months with a need, the definition `heatingYear`
-  already uses, so the hourly figure sits beside the NRC %, PH Method and ISO 52016-1 on one scale.
+- **Effective utilisation** (`g_80`): usable ÷ gains over the months with a need (since 2026-12-18 a need above a
+  thousandth of the month's losses, O5-SANKEY-ENGINES §5), the definition `heatingYear` already uses, so the hourly figure sits beside the NRC %, PH Method and ISO 52016-1 on one scale.
 - **Hours above the limit with venting off:** how warm 140's building floats. A check, not a result.
 
 ### 4.4 Hourly solar in the station files (V3)
