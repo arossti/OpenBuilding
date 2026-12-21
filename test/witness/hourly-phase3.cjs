@@ -24,7 +24,7 @@
 //
 // Phase 3b, --cases <dir>: the 21 ASHRAE 140 Class II heating cases instead (the operator's private kit, O4-140 Q8:
 // the files and the figures stay private, so --json must name a file outside this repo). Each case's <id>@CO.csv
-// (else <id>.csv) is opened as above, S03 is moved to Colorado Springs (province A140, as ashrae140.cjs places it;
+// (else <id>.csv) is opened as above, S03 is moved to Colorado Springs (CO, as ashrae140.cjs places it;
 // src/core/ClimateTestSites.js, on main since 2026-12-15), and the hourly year is run for the Target, venting OFF (Class II
 // heating: no window opening, §12.2.1.14). No bill ratio, no recalculation through d_80.
 // --cooling with --cases: the 17 Class II COOLING cases instead (§12.2.1.1: the L cases cool on Las Vegas, <id>@LV.csv;
@@ -165,8 +165,8 @@ const HEATING_140 = [
   "P140A",
   "P150A"
 ];
-const CO_140 = "Colorado Springs, CO";
-const LV_140 = "Las Vegas, NV";
+const CO_140 = ["CO", "Colorado Springs"];
+const LV_140 = ["NV", "Las Vegas"];
 // Class II cooling cases (§12.2.2-12.2.3) and their site (§12.2.1.1)
 const COOLING_140_CASES = [
   ...["L100A", "L110A", "L120A", "L130A", "L140A", "L150A", "L155A", "L160A", "L165A", "L170A", "L200A", "L202A"].map(
@@ -437,17 +437,17 @@ const SET_ENGINE = (engine) => {
   item.click();
 };
 
-// S03 to a test site, as a user picks it (ashrae140.cjs's PLACE): the province, then the city its list now offers
-const PLACE = (city) => {
+// S03 to a test site, as a user picks it (ashrae140.cjs's PLACE): the state, then the city its list now offers
+const PLACE = ([state, city]) => {
   const pick = (id, value) => {
     const s = document.querySelector(`select[data-field-id="${id}"], [data-field-id="${id}"] select`);
     if (!s) throw new Error(`S03 has no ${id} select`);
     if (![...s.options].some((o) => o.value === value))
-      throw new Error(`S03 ${id} offers no "${value}" (are the A140 test sites built?)`);
+      throw new Error(`S03 ${id} offers no "${value}" (are the ASHRAE 140 test sites built?)`);
     s.value = value;
     s.dispatchEvent(new Event("change", { bubbles: true }));
   };
-  if (city === null) return pick("d_19", "A140");
+  if (city === null) return pick("d_19", state);
   pick("h_19", city);
 };
 
@@ -542,11 +542,11 @@ async function runCase(browser, file) {
     "import"
   );
   if (CASES_140) {
-    await page.evaluate(PLACE, null);
-    await page.waitForTimeout(300);
     const site = SITE_140(file);
+    await page.evaluate(PLACE, [site[0], null]);
+    await page.waitForTimeout(300);
     await page.evaluate(PLACE, site);
-    today = await settle((s) => s.city === site && s.target.isoMonthlyTed !== null, site);
+    today = await settle((s) => s.city === site[1] && s.target.isoMonthlyTed !== null, site[1]);
   }
   await page.evaluate(LOAD_SUN, today.station);
   const hourly = await page.evaluate(HOURLY, [COOLING_140, YEAR_OPTS]);

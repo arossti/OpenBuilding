@@ -373,6 +373,8 @@
      * message, or null when every location in the file is on the list.
      */
     locationRefusal(data) {
+      // checked as it will be read: an old file's A140 test site is its state and city now (ClimateTestSites.js)
+      data = window.TEUI?.ClimateTestSites?.rename({ ...data }) || data;
       const sect03 = window.TEUI?.SectionModules?.sect03;
       const SM = window.TEUI?.StateManager;
       if (!sect03?.getCitiesForProvince) return "S03's city list is not loaded; the file cannot be checked.";
@@ -687,6 +689,10 @@
         this.showStatus("StateManager or FieldManager not available.", "error");
         return;
       }
+
+      // A file saved while the ASHRAE 140 test sites stood under one province, A140, opens as the state and
+      // the city each is now, CO or NV (ClimateTestSites.js, 2026-12-21)
+      window.TEUI.ClimateTestSites?.rename(importedData);
 
       console.log(
         "[FileHandler DEBUG] Passed validation checks, starting TWO-PASS import..."
