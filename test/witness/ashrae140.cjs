@@ -49,8 +49,9 @@ if (!IN_DIR || !OUT_DIR) {
 }
 
 const KWH_PER_MBTU = 293.07107;
-// S03's city for each test site (ClimateTestSites.js, province A140)
-const SITE = { CO: "Colorado Springs, CO", LV: "Las Vegas, NV" };
+// S03's state and city for each test site (ClimateTestSites.js), and the name its reports carry
+const SITE = { CO: ["CO", "Colorado Springs"], LV: ["NV", "Las Vegas"] };
+const NAME = { CO: "Colorado Springs, CO", LV: "Las Vegas, NV" };
 // The Class II cases (§12.2.2-12.2.3), in the order of the workplan's §2.2: which site each heats and cools on.
 const CASES = [
   ["L100A", "CO", "LV"],
@@ -206,26 +207,30 @@ const ECHO = ({ ids, target }) => {
       Math.abs(nx - ny) <= 1e-9 * Math.max(1, Math.abs(nx))
     );
   };
+  // the file's location as the page reads it: an old file's A140 site is its state and city now (ClimateTestSites.rename)
+  const at = (id) => target[ids.indexOf(id)];
+  const read = window.TEUI.ClimateTestSites?.rename({ d_19: at("d_19"), h_19: at("h_19") }) || {};
   const diffs = [];
   ids.forEach((id, i) => {
     if (i === 0 && !/^[a-z]+_\w+$/.test(id)) return;
     const t = SM.getValue(id);
-    if (!same(target[i], t)) diffs.push({ field: id, file: target[i], page: t ?? null });
+    const file = id in read ? read[id] : target[i];
+    if (!same(file, t)) diffs.push({ field: id, file, page: t ?? null });
   });
   return diffs;
 };
 
-// S03 to a test site, as a user picks it: the province, then the city its list now offers
-const PLACE = (city) => {
+// S03 to a test site, as a user picks it: the state, then the city its list now offers
+const PLACE = ([state, city]) => {
   const pick = (id, value) => {
     const s = document.querySelector(`select[data-field-id="${id}"], [data-field-id="${id}"] select`);
     if (!s) throw new Error(`S03 has no ${id} select`);
     if (![...s.options].some((o) => o.value === value))
-      throw new Error(`S03 ${id} offers no "${value}" (are the A140 test sites built?)`);
+      throw new Error(`S03 ${id} offers no "${value}" (are the ASHRAE 140 test sites built?)`);
     s.value = value;
     s.dispatchEvent(new Event("change", { bubbles: true }));
   };
-  if (city === null) return pick("d_19", "A140");
+  if (city === null) return pick("d_19", state);
   pick("h_19", city);
 };
 
@@ -274,10 +279,10 @@ async function runSite(browser, c, site, text) {
   await page.evaluate((csv) => window.TEUI.FileHandler.processImportedCSV(csv), text);
   await settle((s) => project === undefined || s.project === project, "import");
   const echo = await page.evaluate(ECHO, file);
-  await page.evaluate(PLACE, null);
+  await page.evaluate(PLACE, [SITE[site][0], null]);
   await page.waitForTimeout(300);
   await page.evaluate(PLACE, SITE[site]);
-  const snap = await settle((s) => s.city === SITE[site] && !!s.cooling, SITE[site]);
+  const snap = await settle((s) => s.city === SITE[site][1] && !!s.cooling, NAME[site]);
   await ctx.close();
   // what Class II fixes, checked rather than assumed: a case file that breaks one is named, never run quietly
   const st = snap.settings;
@@ -288,7 +293,7 @@ async function runSite(browser, c, site, text) {
     checks.push(`thermal bridge penalty ${st.thermal_bridge_percent} %, not 0 (none beyond those specified)`);
   if (snap.cooling && snap.cooling.latent_kWh) checks.push(`latent ${snap.cooling.latent_kWh.toFixed(1)} kWh, not 0`);
   return {
-    site: SITE[site],
+    site: NAME[site],
     ...snap,
     checks,
     import: { fields_in_file: file.ids.length, fields_differing: echo },
@@ -332,7 +337,7 @@ async function runSite(browser, c, site, text) {
         try {
           r = await runSite(browser, c, site, text);
         } catch (e) {
-          r = { site: SITE[site], failed: String(e && e.message ? e.message : e) };
+          r = { site: NAME[site], failed: String(e && e.message ? e.message : e) };
         }
         r.case_file = path.basename(file);
         r.sha256 = crypto.createHash("sha256").update(text).digest("hex");
@@ -364,7 +369,7 @@ async function runSite(browser, c, site, text) {
       results.push({
         case: c.id,
         result: kind,
-        site: SITE[site],
+        site: NAME[site],
         kWh: kWh === null ? null : +kWh.toFixed(2),
         MBtu: mbtu(kWh),
         note: missing.includes(c.id) ? "no case file" : r && r.failed ? r.failed : r.checks.join("; ")
