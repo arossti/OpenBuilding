@@ -1,5 +1,5 @@
 {
-"source": {"repo":"arossti/OpenBuilding","commit":"a07403815df3cdea44ad0d33cd6c391022de9000","recorded":"2026-12-22","node":"22.14.0","v8":"12.4.254.21-node.22"},
+"source": {"repo":"arossti/OpenBuilding","commit":"fa549559706c1a0b76e5d75a1c5d43a07cceb32f","recorded":"2026-12-22","node":"22.14.0","v8":"12.4.254.21-node.22"},
 "case": "12-residence-phi-low-energy-f280.csv",
 "engine": "hourly",
 "station": "7034900",

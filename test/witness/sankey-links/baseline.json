@@ -11127,7 +11127,7 @@
      ["V.2.3 Unrecovered Ventilation","#A5D3ED",0],
      ["W.2.W SHW Wasted","#BE343D",0],
      ["G.5 Unusable Gains","#FFA500",0],
-     ["GasExhaust","#BE343D",1],
+     ["GasExhaust","#BE343D",0],
      ["Total Envelope Losses","#8FAFA6",0],
      ["E1 Scope 1 Emissions","#808080",0],
      ["E2 Scope 2 Emissions","#808080",0],
@@ -11213,7 +11213,7 @@
      ["BuildingToTEL",0,28,399342.8325629425,0],
      ["DHWLossGains",33,0,15560.7144,0],
      ["TEDToGasExhaust",11,27,0.0001,0],
-     ["SHWToGasExhaust",3,27,0.0001,0],
+     ["SHWToGasExhaust",3,27,25758.09866666666,0],
      ["OpeningGains73a",34,0,1.9726848000000001,0],
      ["TELToOpening88a",28,35,437.27846399999993,0],
      ["OpeningGains73b",36,0,62.638340100000015,0],
@@ -11412,7 +11412,9 @@
    "emissions": {
     "nodes": "as heating",
     "links": [
-     ["ElectricityToScope2Emissions",10,30,912467.6559,1]
+     ["ElectricityToScope2Emissions",10,30,654886.6692,1],
+     ["SHWEmissionsToBuilding",3,0,46352019.11146429,1],
+     ["BuildingToScope1Emissions",0,29,46352019.11146429,1]
     ]
    }
   },
@@ -11446,7 +11448,7 @@
      ["V.2.3 Unrecovered Ventilation","#A5D3ED",0],
      ["W.2.W SHW Wasted","#BE343D",0],
      ["G.5 Unusable Gains","#FFA500",0],
-     ["GasExhaust","#BE343D",1],
+     ["GasExhaust","#BE343D",0],
      ["Total Envelope Losses","#8FAFA6",0],
      ["E1 Scope 1 Emissions","#808080",0],
      ["E2 Scope 2 Emissions","#808080",0],
@@ -11534,7 +11536,7 @@
      ["DHWLossGains",33,0,23182.2888,0],
      ["BuildingToOpaqueSky",0,34,1069.4730262540943,0],
      ["TEDToGasExhaust",11,27,0.0001,0],
-     ["SHWToGasExhaust",3,27,0.0001,0],
+     ["SHWToGasExhaust",3,27,25758.09866666666,0],
      ["OpeningGains73a",35,0,191.240832,0],
      ["TELToOpening88a",28,36,532.6093337087999,0],
      ["OpeningGains73b",37,0,365.8002382500002,0],
@@ -11733,7 +11735,9 @@
    "emissions": {
     "nodes": "as heating",
     "links": [
-     ["ElectricityToScope2Emissions",10,30,830044.7147,1]
+     ["ElectricityToScope2Emissions",10,30,572463.728,1],
+     ["SHWEmissionsToBuilding",3,0,46352019.11146429,1],
+     ["BuildingToScope1Emissions",0,29,46352019.11146429,1]
     ]
    }
   },
@@ -11767,7 +11771,7 @@
      ["V.2.3 Unrecovered Ventilation","#A5D3ED",0],
      ["W.2.W SHW Wasted","#BE343D",0],
      ["G.5 Unusable Gains","#FFA500",0],
-     ["GasExhaust","#BE343D",1],
+     ["GasExhaust","#BE343D",0],
      ["Total Envelope Losses","#8FAFA6",0],
      ["E1 Scope 1 Emissions","#808080",0],
      ["E2 Scope 2 Emissions","#808080",0],
@@ -11853,7 +11857,7 @@
      ["BuildingToTEL",0,28,523376.56150246726,0],
      ["DHWLossGains",33,0,19244.475359999848,0],
      ["TEDToGasExhaust",11,27,0.0001,0],
-     ["SHWToGasExhaust",3,27,0.0001,0],
+     ["SHWToGasExhaust",3,27,25758.09866666666,0],
      ["OpeningGains73a",34,0,138.4004604027382,0],
      ["TELToOpening88a",28,35,558.0191640952236,0],
      ["OpeningGains73b",36,0,288.47219957161735,0],
@@ -12052,7 +12056,9 @@
    "emissions": {
     "nodes": "as heating",
     "links": [
-     ["ElectricityToScope2Emissions",10,30,844447.338,1]
+     ["ElectricityToScope2Emissions",10,30,586866.3513,1],
+     ["SHWEmissionsToBuilding",3,0,46352019.11146429,1],
+     ["BuildingToScope1Emissions",0,29,46352019.11146429,1]
     ]
    }
   }
