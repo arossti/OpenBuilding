@@ -338,7 +338,7 @@ TEUI.ReferenceValues = {
     g_93: "1.730", // Min. Permissible U-Value
     f_94: "3.52", // Min. Permissible RSI
     f_95: "1.32", // Min. Permissible RSI Slab
-    d_97: "0", // No penalty on NECB's Reference (Andy 2026-12-18): NECB 2020 3.1.1.7 counts the bridging inside the overall U its Tables state
+    d_97: "50", // Default Thermal Bridge Penalty, as every code set's (Andy 2026-12-21): NECB 2020 3.1.1.7 says bridging "shall be considered" but sets no value for it, and few practitioners model it; the penalty is how OBJECTIVE accounts for it (the 12-18 change to 0 is reversed)
     j_115: "0.90", // Min. AFUE if Gas or Oil
     j_116: "3.3", // Min. COPc if Dedicated Cooling
     f_113: "7.4", // Min. HSPF if Heatpump: NECB 2020 Table 5.2.12.1.-A, split and single-package (6.4 is its space-constrained row)
