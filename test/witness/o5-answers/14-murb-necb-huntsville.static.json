@@ -1,5 +1,5 @@
 {
-"source": {"repo":"arossti/OpenBuilding","commit":"4c9da47dd8a58374e104af76aa5f8175461a6687","recorded":"2026-12-19","node":"22.14.0","v8":"12.4.254.21-node.22"},
+"source": {"repo":"arossti/OpenBuilding","commit":"a07403815df3cdea44ad0d33cd6c391022de9000","recorded":"2026-12-22","node":"22.14.0","v8":"12.4.254.21-node.22"},
 "case": "14-murb-necb-huntsville.csv",
 "engine": "static",
 "station": "6115529",
