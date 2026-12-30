@@ -1175,6 +1175,35 @@
       }
 
       // Editable-computed overrides are C-class (per-model)
+      const syncDefaultOccupantsForModel = (modelId, prefix) => {
+        if (!modelId || !window.TEUI?.NecbOccupancyData?.defaultOccupants) return;
+        const key = prefix + "d_63";
+        const raw = SM?._original_getValue
+          ? SM._original_getValue.call(SM, key)
+          : SM?.getValue(key);
+        const st = SM?.getDebugInfo?.(key)?.state;
+        const isBlank = raw === "" || raw === null || raw === undefined;
+        const pinned = !isBlank && (st === "user-modified" || st === "imported");
+        if (pinned) return;
+        const d12 = state.getValueForModel(modelId, "building.majorOccupancy");
+        const h15 = state.getValueForModel(modelId, "building.conditionedFloorArea");
+        const l63 = state.getValueForModel(modelId, "occupancy.bedrooms");
+        const m63 = state.getValueForModel(modelId, "occupancy.dwellingUnits");
+        const def = window.TEUI.NecbOccupancyData.defaultOccupants(d12, h15, l63, m63);
+        if (!def) return;
+        state.setValueForModel(modelId, "occupancy.occupants", def.count);
+        if (SM?._original_setValue) SM._original_setValue.call(SM, key, String(def.count), "default");
+        else SM?.setValue(key, String(def.count), "default");
+      };
+
+      if (baseId === "d_12" || baseId === "h_15") {
+        syncDefaultOccupantsForModel(targetId, "");
+        if (refModelId) syncDefaultOccupantsForModel(refModelId, "ref_");
+      } else if (baseId === "l_63" || baseId === "m_63" || baseId === "d_63") {
+        if (isRef && refModelId) syncDefaultOccupantsForModel(refModelId, "ref_");
+        else syncDefaultOccupantsForModel(targetId, "");
+      }
+
       const classification = EDITABLE_COMPUTED[semanticPath]
         ? "C"
         : (inputNode?.classification || "C");
