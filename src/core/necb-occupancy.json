@@ -1,0 +1,287 @@
+{
+  "source": "National Energy Code of Canada for Buildings 2020, Division B, Table A-8.4.3.2.(2)-A (p. 8-50)",
+  "major_occupancy_map": {
+    "A": "Convention centre",
+    "B1": "Penitentiary",
+    "B2": "Hospital",
+    "B3": "Long-term care — dwelling units",
+    "C": "Multi-unit residential building",
+    "D": "Office",
+    "E": "Retail area",
+    "F": "Manufacturing facility"
+  },
+  "building_types": [
+    {
+      "building_type": "Automotive facility",
+      "m2_per_occupant": 20,
+      "peak_receptacle_w_m2": 5,
+      "swh_w_per_occupant": 90,
+      "schedule": "E",
+      "illuminance_lx": 400
+    },
+    {
+      "building_type": "Convention centre",
+      "m2_per_occupant": 8,
+      "peak_receptacle_w_m2": 2.5,
+      "swh_w_per_occupant": 30,
+      "schedule": "C",
+      "illuminance_lx": 300
+    },
+    {
+      "building_type": "Courthouse",
+      "m2_per_occupant": 15,
+      "peak_receptacle_w_m2": 5,
+      "swh_w_per_occupant": 60,
+      "schedule": "A",
+      "illuminance_lx": 400
+    },
+    {
+      "building_type": "Dining — bar lounge/leisure",
+      "m2_per_occupant": 10,
+      "peak_receptacle_w_m2": 1,
+      "swh_w_per_occupant": 115,
+      "schedule": "B",
+      "illuminance_lx": 125
+    },
+    {
+      "building_type": "Dining — cafeteria/fast food",
+      "m2_per_occupant": 10,
+      "peak_receptacle_w_m2": 1,
+      "swh_w_per_occupant": 115,
+      "schedule": "B",
+      "illuminance_lx": 300
+    },
+    {
+      "building_type": "Dining — family",
+      "m2_per_occupant": 10,
+      "peak_receptacle_w_m2": 1,
+      "swh_w_per_occupant": 115,
+      "schedule": "B",
+      "illuminance_lx": 300
+    },
+    {
+      "building_type": "Dormitory",
+      "m2_per_occupant": 30,
+      "peak_receptacle_w_m2": 2.5,
+      "swh_w_per_occupant": 500,
+      "schedule": "G",
+      "illuminance_lx": 100
+    },
+    {
+      "building_type": "Exercise centre",
+      "m2_per_occupant": 10,
+      "peak_receptacle_w_m2": 1,
+      "swh_w_per_occupant": 90,
+      "schedule": "B",
+      "illuminance_lx": 350
+    },
+    {
+      "building_type": "Fire station",
+      "m2_per_occupant": 25,
+      "peak_receptacle_w_m2": 2.5,
+      "swh_w_per_occupant": 400,
+      "schedule": "F",
+      "illuminance_lx": 400
+    },
+    {
+      "building_type": "Gymnasium",
+      "m2_per_occupant": 10,
+      "peak_receptacle_w_m2": 1,
+      "swh_w_per_occupant": 90,
+      "schedule": "B",
+      "illuminance_lx": 500
+    },
+    {
+      "building_type": "Healthcare clinic",
+      "m2_per_occupant": 20,
+      "peak_receptacle_w_m2": 7.5,
+      "swh_w_per_occupant": 90,
+      "schedule": "A",
+      "illuminance_lx": 600
+    },
+    {
+      "building_type": "Hospital",
+      "m2_per_occupant": 20,
+      "peak_receptacle_w_m2": 7.5,
+      "swh_w_per_occupant": 90,
+      "schedule": "H",
+      "illuminance_lx": 350
+    },
+    {
+      "building_type": "Hotel/Motel",
+      "m2_per_occupant": 25,
+      "peak_receptacle_w_m2": 2.5,
+      "swh_w_per_occupant": 500,
+      "schedule": "F",
+      "illuminance_lx": 150
+    },
+    {
+      "building_type": "Library",
+      "m2_per_occupant": 20,
+      "peak_receptacle_w_m2": 2.5,
+      "swh_w_per_occupant": 90,
+      "schedule": "C",
+      "illuminance_lx": 500
+    },
+    {
+      "building_type": "Long-term care — dwelling units",
+      "m2_per_occupant": 25,
+      "peak_receptacle_w_m2": 1.5,
+      "swh_w_per_occupant": 500,
+      "schedule": "J",
+      "illuminance_lx": 400
+    },
+    {
+      "building_type": "Long-term care — other",
+      "m2_per_occupant": 25,
+      "peak_receptacle_w_m2": 1.5,
+      "swh_w_per_occupant": 500,
+      "schedule": "B",
+      "illuminance_lx": 400
+    },
+    {
+      "building_type": "Manufacturing facility",
+      "m2_per_occupant": 30,
+      "peak_receptacle_w_m2": 10,
+      "swh_w_per_occupant": 90,
+      "schedule": "A",
+      "illuminance_lx": 450
+    },
+    {
+      "building_type": "Motion picture theatre",
+      "m2_per_occupant": 8,
+      "peak_receptacle_w_m2": 1,
+      "swh_w_per_occupant": 30,
+      "schedule": "C",
+      "illuminance_lx": 150
+    },
+    {
+      "building_type": "Multi-unit residential building",
+      "m2_per_occupant": 25,
+      "peak_receptacle_w_m2": 5,
+      "swh_w_per_occupant": 500,
+      "schedule": "G",
+      "illuminance_lx": 125
+    },
+    {
+      "building_type": "Museum",
+      "m2_per_occupant": 20,
+      "peak_receptacle_w_m2": 2.5,
+      "swh_w_per_occupant": 60,
+      "schedule": "C",
+      "illuminance_lx": 100
+    },
+    {
+      "building_type": "Office",
+      "m2_per_occupant": 25,
+      "peak_receptacle_w_m2": 7.5,
+      "swh_w_per_occupant": 90,
+      "schedule": "A",
+      "illuminance_lx": 400
+    },
+    {
+      "building_type": "Penitentiary",
+      "m2_per_occupant": 30,
+      "peak_receptacle_w_m2": 2.5,
+      "swh_w_per_occupant": 400,
+      "schedule": "H",
+      "illuminance_lx": 250
+    },
+    {
+      "building_type": "Performing arts theatre",
+      "m2_per_occupant": 8,
+      "peak_receptacle_w_m2": 1,
+      "swh_w_per_occupant": 30,
+      "schedule": "C",
+      "illuminance_lx": 250
+    },
+    {
+      "building_type": "Police station",
+      "m2_per_occupant": 25,
+      "peak_receptacle_w_m2": 7.5,
+      "swh_w_per_occupant": 90,
+      "schedule": "H",
+      "illuminance_lx": 400
+    },
+    {
+      "building_type": "Post office",
+      "m2_per_occupant": 25,
+      "peak_receptacle_w_m2": 7.5,
+      "swh_w_per_occupant": 90,
+      "schedule": "A",
+      "illuminance_lx": 400
+    },
+    {
+      "building_type": "Religious building",
+      "m2_per_occupant": 5,
+      "peak_receptacle_w_m2": 1,
+      "swh_w_per_occupant": 15,
+      "schedule": "I",
+      "illuminance_lx": 250
+    },
+    {
+      "building_type": "Retail area",
+      "m2_per_occupant": 30,
+      "peak_receptacle_w_m2": 2.5,
+      "swh_w_per_occupant": 40,
+      "schedule": "C",
+      "illuminance_lx": 450
+    },
+    {
+      "building_type": "School/university",
+      "m2_per_occupant": 8,
+      "peak_receptacle_w_m2": 5,
+      "swh_w_per_occupant": 60,
+      "schedule": "D",
+      "illuminance_lx": 400
+    },
+    {
+      "building_type": "Sports arena",
+      "m2_per_occupant": 10,
+      "peak_receptacle_w_m2": 1,
+      "swh_w_per_occupant": 90,
+      "schedule": "B",
+      "illuminance_lx": 400
+    },
+    {
+      "building_type": "Storage garage",
+      "m2_per_occupant": 1000,
+      "peak_receptacle_w_m2": 0,
+      "swh_w_per_occupant": 0,
+      "schedule": "K",
+      "illuminance_lx": 75
+    },
+    {
+      "building_type": "Town hall",
+      "m2_per_occupant": 25,
+      "peak_receptacle_w_m2": 7.5,
+      "swh_w_per_occupant": 90,
+      "schedule": "D",
+      "illuminance_lx": 400
+    },
+    {
+      "building_type": "Transportation facility",
+      "m2_per_occupant": 15,
+      "peak_receptacle_w_m2": 1,
+      "swh_w_per_occupant": 65,
+      "schedule": "H",
+      "illuminance_lx": 225
+    },
+    {
+      "building_type": "Warehouse",
+      "m2_per_occupant": 1500,
+      "peak_receptacle_w_m2": 1,
+      "swh_w_per_occupant": 300,
+      "schedule": "A",
+      "illuminance_lx": 150
+    },
+    {
+      "building_type": "Workshop",
+      "m2_per_occupant": 30,
+      "peak_receptacle_w_m2": 10,
+      "swh_w_per_occupant": 90,
+      "schedule": "A",
+      "illuminance_lx": 500
+    }
+  ]
+}

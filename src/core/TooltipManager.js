@@ -510,7 +510,7 @@
       cell: "D63",
       title: "Occupants",
       message:
-        "Enter the number of declared Occupants (ie. per OBC) but consider full Occupant loads rarely occur. If Occupant loads are known, enter the typical average. ",
+        "Pre-populated for energy modelling from NECB 2020 Table A-8.4.3.2.(2)-A (m²/occupant by S02 Major Occupancy, or 2 persons per sleeping room per NBC/OBC 3.1.17.1.(1)(b) when Part 9 bedrooms are set)._x000a_Type any number here to override with your known or typical average occupancy (clear the cell to restore the code default). Full life-safety egress loads (NBC/OBC Table 3.1.17.1.) rarely occur continuously for energy modelling.",
     },
     l_63: {
       cell: "L63",
