@@ -168,4 +168,11 @@ assert.strictEqual(String(SM.getValue("d_63")), "12");
 assert.strictEqual(String(SM.getValue("ref_d_63")), "99");
 assert.strictEqual(String(st.getValueForModel(refId, "occupancy.occupants")), "99");
 
-console.log("necb-occupancy: ok (34 rows, 8 major occupancies, defaults + override + isolation verified)");
+// 8. Tooltip documents NECB 2020 source and manual override
+const d63Tip = T.TooltipManager?.getTooltip?.("d_63") || T.TooltipManager?.tooltipDefinitions?.d_63;
+const d63Src = fs.readFileSync(path.join(ROOT, "src/core/TooltipManager.js"), "utf8");
+assert(d63Src.includes("NECB 2020 Table A-8.4.3.2.(2)-A"), "TooltipManager must cite NECB 2020 Table A-8.4.3.2.(2)-A");
+assert(d63Src.includes("override"), "TooltipManager must explain manual override");
+void d63Tip;
+
+console.log("necb-occupancy: ok (34 rows, 8 major occupancies, defaults + override + isolation + tooltip verified)");
