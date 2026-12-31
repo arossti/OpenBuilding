@@ -480,9 +480,30 @@
     "B3-Detention Care & Treatment",
   ]);
 
+  function majorCode(occupancy) {
+    if (typeof occupancy !== "string") return "";
+    const idx = occupancy.indexOf("-");
+    return (idx >= 0 ? occupancy.slice(0, idx) : occupancy).trim();
+  }
+
+  function optionsForExactOrCode(occupancy) {
+    if (BY_OCCUPANCY[occupancy]) return BY_OCCUPANCY[occupancy];
+    const code = majorCode(occupancy);
+    if (!code) return null;
+    for (const [key, offered] of Object.entries(BY_OCCUPANCY)) {
+      if (majorCode(key) === code) return offered;
+    }
+    return null;
+  }
+
+  /** Round up to 2 decimal places (min 0.01) so defaults always meet >= 100% compliance. */
+  function ceil2dp(v) {
+    return Math.max(1, Math.ceil(v * 100 - 1e-9)) / 100;
+  }
+
   /** The space types offered for an occupancy (every one when it is unknown). */
   function optionsFor(occupancy) {
-    return BY_OCCUPANCY[occupancy] || Object.keys(SPACE_TYPES);
+    return optionsForExactOrCode(occupancy) || Object.keys(SPACE_TYPES);
   }
 
   /** The space type in effect: the stored one if the occupancy offers it, else the occupancy's default. */
@@ -606,6 +627,89 @@
     };
   }
 
+  /**
+   * Code-default outdoor-air ventilation (`ACH` and `L/s per person`), matching
+   * `artex-objective::default_ventilation`:
+   *   - Part 9 residential: OBC 2024 / NBC 2025 Table 9.32.3.3
+   *   - Part 3 buildings: OBC 2024 / NBC 2025 Art. 6.3.1.1.(2) (ASHRAE 62.1-2016)
+   * Defaults and guidance only — engineer may override either field independently.
+   */
+  function defaultVentilation(p) {
+    const parseNumVal = (v) => {
+      const n = typeof v === "number" ? v : parseFloat(String(v ?? "").replace(/,/g, ""));
+      return Number.isFinite(n) ? n : NaN;
+    };
+    const area = parseNumVal(p.area);
+    const occupants = parseNumVal(p.occupants);
+    if (!(area > 0 && occupants >= 0)) return null;
+    const rawVol = parseNumVal(p.volume);
+    const volume = rawVol > 0 ? rawVol : null;
+    const rawStoreys = parseNumVal(p.storeys);
+    const storeys = rawStoreys > 0 ? rawStoreys : 1;
+
+    const part9 =
+      majorCode(p.occupancy) === "C" &&
+      !isPart3Standard(p.standard) &&
+      storeys <= 3 &&
+      area / storeys <= 600;
+
+    let requiredLs;
+    let rule;
+    let shortTag;
+    let spaceType;
+    let basis;
+
+    if (part9) {
+      const units = unitsInEffect(p.units);
+      const beds = bedroomsInEffect(p.bedrooms, occupants, units);
+      const row = PART9_FAN_LS[beds];
+      if (row) {
+        requiredLs = units * row.min;
+        rule = "OBC 9.32.3.3";
+        shortTag = "OBC 9.32.3.3";
+        spaceType = "Dwelling unit";
+        basis =
+          "OBC 2024 / NBC 2025 Table 9.32.3.3 · " +
+          beds +
+          " bd × " +
+          units +
+          " unit (" +
+          requiredLs.toFixed(0) +
+          " L/s)";
+      }
+    }
+
+    if (requiredLs === undefined) {
+      const offered = optionsForExactOrCode(p.occupancy);
+      if (!offered) return null;
+      spaceType = offered.includes(p.spaceType) ? p.spaceType : offered[0];
+      const row = SPACE_TYPES[spaceType];
+      if (!row) return null;
+      requiredLs = row.rp * occupants + row.ra * area;
+      rule = "OBC/NBC 6.3.1.1 (ASHRAE 62.1)";
+      shortTag = "OBC/NBC · 62.1";
+      basis =
+        "OBC 2024 / NBC 2025 Art. 6.3.1.1.(2) (ASHRAE 62.1 · " +
+        spaceType +
+        ") · " +
+        requiredLs.toFixed(1) +
+        " L/s";
+    }
+
+    const ach = volume !== null && requiredLs > 0 ? ceil2dp((requiredLs * 3.6) / volume) : null;
+    const ratePerPerson = occupants > 0 && requiredLs > 0 ? ceil2dp(requiredLs / occupants) : null;
+
+    return {
+      requiredLs,
+      rule,
+      shortTag,
+      spaceType,
+      ach,
+      ratePerPerson,
+      basis,
+    };
+  }
+
   window.TEUI.VentilationRates = Object.freeze({
     source:
       "ANSI/ASHRAE 62.1-2016, Table 6.2.2.1 (OBC 2024 / NBC 2025 Art. 6.3.1.1.(2)); Part 9 houses OBC 2024 Table 9.32.3.3",
@@ -622,6 +726,7 @@
     bedroomsInEffect,
     unitsInEffect,
     requiredForBuilding,
+    defaultVentilation,
     fieldsInEffect,
   });
 })();

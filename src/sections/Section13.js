@@ -1373,6 +1373,21 @@ window.TEUI.SectionModules.sect13 = (function () {
     if (!fieldId) return;
 
     const newValue = this.textContent.trim();
+    const isRef = window.TEUI.ReferenceToggle?.isReferenceMode?.();
+    if (
+      (fieldId === "l_118" || fieldId === "d_119") &&
+      newValue === "" &&
+      !isRef
+    ) {
+      // Clearing a Target ventilation rate restores the OBC/NBC/62.1 code default.
+      setModeValue(fieldId, "", "default");
+      const restored = window.TEUI.StateManager?.getValue(fieldId);
+      const restoredNum = window.TEUI.parseNumeric(restored, NaN);
+      if (!isNaN(restoredNum)) {
+        this.textContent = window.TEUI.formatNumber(restoredNum, "number-2dp");
+      }
+      return;
+    }
     const numericValue = window.TEUI.parseNumeric(newValue, NaN);
 
     if (!isNaN(numericValue)) {

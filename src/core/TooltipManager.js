@@ -882,14 +882,15 @@
     },
     l_118: {
       cell: "L118",
-      title: "ACH Value",
+      title: "ACH Value (Outdoor Air)",
       message:
-        "Refer to ASHRAE 90.1_x000a_Offices: 4-6_x000a_Schools: 3-6_x000a_Retail: 3-5_x000a_Healthcare: 6-15_x000a_Residential: 0.35-1.0",
+        "Pre-populated from Canadian Building Code outdoor-air tables (OBC/NBC Table 9.32.3.3 for Part 9 residential; Art. 6.3.1.1.(2) / ASHRAE 62.1-2016 for Part 3) using Occupancy, Occupants, Area, and Volume, rounded up to 2 dp._x000a_Engineer's scope of practice: defaults and guidance only — type any value to override; clear the cell to restore the code default._x000a_Reference total supply air-change ranges (recirculated + OA, ASHRAE 90.1 / HVAC guidance, NOT 100% outdoor air): Offices 4-6, Schools 3-6, Retail 3-5, Healthcare 6-15; Residential OA 0.35-1.0.",
     },
     d_119: {
       cell: "D119",
-      title: "Ventilation Guidance",
-      message: "8.33 l/s is Default, 12.5 l/s is considered best practice",
+      title: "Ventilation Guidance (L/s per person)",
+      message:
+        "Pre-populated from Canadian Building Code outdoor-air tables (OBC/NBC Table 9.32.3.3 for Part 9 residential; Art. 6.3.1.1.(2) / ASHRAE 62.1-2016 for Part 3) divided by Occupants, rounded up to 2 dp._x000a_Engineer's scope of practice: defaults and guidance only — type any value to override; clear the cell to restore the code default. Independent of ACH (V.1.3)._x000a_Legacy guidance: 8.33 L/s/person default, 12.5 L/s/person best practice.",
     },
     m_119: {
       cell: "M119",
