@@ -1204,6 +1204,60 @@
         else syncDefaultOccupantsForModel(targetId, "");
       }
 
+      // Code-default ventilation (OBC/NBC Table 9.32.3.3 for Part 9; Art. 6.3.1.1.(2) /
+      // ASHRAE 62.1 for Part 3) on Target only — Reference keeps its standard's l_118/d_119.
+      // ACH and L/s/person remain strictly independent; pinned overrides always win.
+      const syncDefaultVentilationForModel = (modelId) => {
+        if (!modelId || !window.TEUI?.VentilationRates?.defaultVentilation) return;
+        const def = window.TEUI.VentilationRates.defaultVentilation({
+          occupancy: state.getValueForModel(modelId, "building.majorOccupancy"),
+          spaceType: state.getValueForModel(modelId, "building.ventilationSpaceType"),
+          standard: state.getValueForModel(modelId, "building.referenceStandard"),
+          area: state.getValueForModel(modelId, "building.conditionedFloorArea"),
+          volume: state.getValueForModel(modelId, "volume.conditioned"),
+          storeys: state.getValueForModel(modelId, "volume.numStoreys"),
+          occupants: state.getValueForModel(modelId, "occupancy.occupants"),
+          bedrooms: state.getValueForModel(modelId, "occupancy.bedrooms"),
+          units: state.getValueForModel(modelId, "occupancy.dwellingUnits"),
+        });
+        if (!def) return;
+        const applyIfUnpinned = (key, path, val) => {
+          if (val === null || val === undefined) return;
+          const raw = SM?._original_getValue
+            ? SM._original_getValue.call(SM, key)
+            : SM?.getValue(key);
+          const st = SM?.getDebugInfo?.(key)?.state;
+          const isBlank = raw === "" || raw === null || raw === undefined;
+          const pinned =
+            !isBlank && (st === "user-modified" || st === "imported" || st === "over-ridden");
+          if (pinned) return;
+          state.setValueForModel(modelId, path, val);
+          const formatted = val.toFixed(2);
+          if (SM?._original_setValue) SM._original_setValue.call(SM, key, formatted, "default");
+          else SM?.setValue(key, formatted, "default");
+        };
+        applyIfUnpinned("l_118", "mechanical.ventilation.ach", def.ach);
+        applyIfUnpinned("d_119", "mechanical.ventilation.ratePerPerson", def.ratePerPerson);
+      };
+
+      const VENT_DEFAULT_TRIGGERS = new Set([
+        "d_12",
+        "e_12",
+        "d_13",
+        "h_15",
+        "d_103",
+        "d_105",
+        "d_63",
+        "l_63",
+        "m_63",
+      ]);
+      if (
+        VENT_DEFAULT_TRIGGERS.has(baseId) ||
+        (!isRef && (baseId === "l_118" || baseId === "d_119"))
+      ) {
+        syncDefaultVentilationForModel(targetId);
+      }
+
       const classification = EDITABLE_COMPUTED[semanticPath]
         ? "C"
         : (inputNode?.classification || "C");

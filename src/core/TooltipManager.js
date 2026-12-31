@@ -882,14 +882,15 @@
     },
     l_118: {
       cell: "L118",
-      title: "ACH Value",
+      title: "ACH Value (Outdoor Air)",
       message:
-        "Refer to ASHRAE 90.1_x000a_Offices: 4-6_x000a_Schools: 3-6_x000a_Retail: 3-5_x000a_Healthcare: 6-15_x000a_Residential: 0.35-1.0",
+        "Pre-populated from Canadian Building Code outdoor-air tables (rounded up to 2 dp):_x000a_• Part 9 residential (≤3 storeys, footprint ≤600 m², not SB-10/NECB/CaGBC, ≤5 bd): OBC 2024 / NBC 2025 Table 9.32.3.3 — units × [16, 18, 22, 26, 30] L/s for 1–5 bd, converted via × 3.6 ÷ volume. Note CAN/CSA-F326 sizes room-by-room (10 L/s master bedroom + 5 L/s per other bedroom/habitable room/bath + basement) and governs >5 bd or custom designs — override directly if using an F326 room-by-room total._x000a_• Part 3 buildings: OBC 2024 / NBC 2025 Art. 6.3.1.1.(2) (ANSI/ASHRAE 62.1-2016 Table 6.2.2.1 Vbz = Rp × occupants + Ra × area), consuming NECB 2020 Table A-8.4.3.2.(2)-A default occupants when S09 is unset._x000a_Engineer's scope of practice: defaults and guidance only — type any value to override; clear the cell to restore the code default._x000a_Reference total supply air-change ranges (recirculated + OA, ASHRAE 90.1 / HVAC guidance, NOT 100% outdoor air): Offices 4–6, Schools 3–6, Retail 3–5, Healthcare 6–15; Residential OA 0.35–1.0.",
     },
     d_119: {
       cell: "D119",
-      title: "Ventilation Guidance",
-      message: "8.33 l/s is Default, 12.5 l/s is considered best practice",
+      title: "Ventilation Guidance (L/s per person)",
+      message:
+        "L/s per person multiplies by S09 Occupants. Pre-populated from Canadian Building Code outdoor-air tables (rounded up to 2 dp), independent of ACH (V.1.3):_x000a_• Part 9 residential (OBC 2024 / NBC 2025 Table 9.32.3.3): the code minimum is units × bedroom-fan minimum (tied to dwelling units/bedrooms, NOT occupants), so this cell shows the equivalent per-occupant rate (units × fan_min ÷ occupants) to deliver the Part 9 unit total. Note CAN/CSA-F326 room-by-room capacities (10 L/s master + 5 L/s other rooms) may differ — override directly if designing to F326._x000a_• Part 3 buildings (OBC 2024 / NBC 2025 Art. 6.3.1.1.(2) / ANSI/ASHRAE 62.1-2016): Vbz ÷ occupants (Rp + Ra × area ÷ occupants), consuming NECB 2020 Table A-8.4.3.2.(2)-A default occupants when S09 is unset._x000a_Engineer's scope of practice: defaults and guidance only — type any value to override; clear the cell to restore the code default._x000a_Legacy guidance: 8.33 L/s/person default, 12.5 L/s/person best practice.",
     },
     m_119: {
       cell: "M119",
