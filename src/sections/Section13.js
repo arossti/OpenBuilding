@@ -1834,6 +1834,57 @@ window.TEUI.SectionModules.sect13 = (function () {
     setFieldGhosted("e_12", !f.spaceType);
   }
 
+  /**
+   * Keep l_118 (ACH) and d_119 (L/s/person) popovers synced with the live
+   * Target code default (OBC/NBC Table 9.32.3.3 or Art. 6.3.1.1.(2) / 62.1).
+   * Reference mode keeps static base tooltip copy.
+   */
+  function updateVentilationTooltipsUI() {
+    const R = window.TEUI.VentilationRates;
+    const TM = window.TEUI.TooltipManager;
+    const sm = window.TEUI.StateManager;
+    const CI = window.TEUI.ComputationIntegration;
+    if (!R?.defaultVentilation || !TM?.getTooltip || !sm) return;
+    if (typeof document?.querySelector !== "function") return;
+    if (window.TEUI.ReferenceToggle?.isReferenceMode?.()) return;
+
+    const st = CI?.getState?.();
+    const targetId = st?.getActiveModelId?.();
+    if (!targetId) return;
+    const def = R.defaultVentilation({
+      occupancy: st.getValueForModel(targetId, "building.majorOccupancy"),
+      spaceType: st.getValueForModel(targetId, "building.ventilationSpaceType"),
+      standard: st.getValueForModel(targetId, "building.referenceStandard"),
+      area: st.getValueForModel(targetId, "building.conditionedFloorArea"),
+      volume: st.getValueForModel(targetId, "volume.conditioned"),
+      storeys: st.getValueForModel(targetId, "volume.numStoreys"),
+      occupants: st.getValueForModel(targetId, "occupancy.occupants"),
+      bedrooms: st.getValueForModel(targetId, "occupancy.bedrooms"),
+      units: st.getValueForModel(targetId, "occupancy.dwellingUnits"),
+    });
+    if (!def) return;
+
+    const refresh = (fieldId, val, unit) => {
+      if (val === null || val === undefined) return;
+      const el = document.querySelector(`[data-field-id="${fieldId}"]`);
+      const base = TM.getTooltip(fieldId);
+      if (!el || !base?.message) return;
+      const raw = sm._original_getValue ? sm._original_getValue.call(sm, fieldId) : sm.getValue(fieldId);
+      const stName = sm.getDebugInfo?.(fieldId)?.state;
+      const isBlank = raw === "" || raw === null || raw === undefined;
+      const pinned = !isBlank && (stName === "user-modified" || stName === "imported" || stName === "over-ridden");
+      const lead = pinned
+        ? `Manual override (code default: ${val.toFixed(2)} ${unit} — ${def.basis})`
+        : `Active default: ${val.toFixed(2)} ${unit} — ${def.basis}`;
+      const html = `${lead}<br><br>${base.message.replace(/_x000a_/g, "<br>").trim()}`;
+      el.setAttribute("data-bs-content", html);
+      window.bootstrap?.Popover?.getInstance?.(el)?.setContent?.({ ".popover-body": html });
+    };
+
+    refresh("l_118", def.ach, "ACH");
+    refresh("d_119", def.ratePerPerson, "L/s/person");
+  }
+
   //==========================================================================
   // GHOSTING FUNCTIONS
   //==========================================================================
@@ -1966,6 +2017,7 @@ window.TEUI.SectionModules.sect13 = (function () {
     postStamp: () => {
       updateCoolingUI();
       updateVentilationFieldsUI();
+      updateVentilationTooltipsUI();
       updateSetbackUI();
       updateDeliveryUI();
     },
