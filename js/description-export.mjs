@@ -1102,9 +1102,13 @@ function zonesDescription(c) {
       var st = p.stair || {};
       var pts;
       var sheet = null;
+      var how = null; // a drawn stair said as it was drawn: { foot, way, body, back, pull, on }
       if (st.drawn) {
         // a stair drawn landing to landing (js/shared/stair-draw.mjs): made again from its clicks on its
-        // storey's height, and written as the clicks ABCD's Stair tool reads (`trace`), so ABCD builds it as drawn
+        // storey's height. It is written AS IT WAS DRAWN (its first click, the way it climbs, the side of
+        // its width, its pulls), which ABCD's own port of the rule set reads (stair::draw), so ABCD keeps
+        // it a drawn stair. One stored before the foot was the first click, or on a frame turned off the
+        // description's axes, is written as the clicks ABCD's Stair tool reads (`trace`).
         var hgt = stairStoreyHeight({ params: params, pages: c.pages }, f.poly);
         if (!upm || !hgt) {
           warn(what + ": " + (upm ? STAIR_NO_HEIGHT : "its sheet has no scale") + ": not written");
@@ -1121,11 +1125,46 @@ function zonesDescription(c) {
           return;
         }
         var foot = footOf(sheet, st.drawn); // the foot in the stair's frame: its clicks are frame points
-        pts = traceClicks(sheet, made.route.chain, made.risers).map(function (q) {
-          var o = fromFrame(st.drawn.axis, [q[0] - foot[0], q[1] - foot[1]]);
-          var g = f.toF({ x: v0.x + o[0] / mm, y: v0.y - o[1] / mm });
+        // a point said from the foot in the stair's frame, as the description's frame reads it (metres)
+        var inDesc = function (off) {
+          var o = fromFrame(st.drawn.axis, off);
+          return f.toF({ x: v0.x + o[0] / mm, y: v0.y - o[1] / mm });
+        };
+        var onQ = function (g) {
           return [snapN(g.x, what), snapN(g.y, what)];
+        };
+        pts = traceClicks(sheet, made.route.chain, made.risers).map(function (q) {
+          return onQ(inDesc([q[0] - foot[0], q[1] - foot[1]]));
         });
+        // the way it climbs and the side of its width, in the description's frame: a metre along the
+        // stair's way and a metre to its left, read from the foot. The way is said on an axis; a frame
+        // turned off the description's axes is no drawn row.
+        var g0 = inDesc([0, 0]);
+        var along = inDesc([1000, 0]);
+        var left = inDesc([0, 1000]);
+        var wx = along.x - g0.x;
+        var wy = along.y - g0.y;
+        var onAxis = Math.abs(wx) < 1e-9 || Math.abs(wy) < 1e-9;
+        if (st.drawn.body && onAxis) {
+          var way = Math.abs(wx) > Math.abs(wy) ? (wx > 0 ? "+x" : "-x") : wy > 0 ? "+y" : "-y";
+          // the description's left of the way is the way turned a quarter counter-clockwise: (-wy, wx)
+          var sameHand = (left.x - g0.x) * -wy + (left.y - g0.y) * wx > 0;
+          var madeOn = st.drawn.sheet || {};
+          how = {
+            foot: onQ(g0),
+            way: way,
+            body: (st.drawn.body === "Left") === sameHand ? "left" : "right",
+            back: !!st.drawn.back,
+            pull: (st.drawn.pins || []).concat([last]).map(function (c) {
+              return onQ(inDesc(c));
+            }),
+            // the run and width its clicks were made on, where its row now says another
+            on:
+              (madeOn.run > 0 && madeOn.run !== sheet.run) || (madeOn.width > 0 && madeOn.width !== sheet.width)
+                ? { run: madeOn.run || sheet.run, width: madeOn.width || sheet.width }
+                : null
+          };
+        }
         nDrawn++;
       } else {
         if (!insideOrOn(p.vertices[1], f.poly.vertices, tol))
@@ -1141,10 +1180,10 @@ function zonesDescription(c) {
         nHoles++;
       }
       var regime = st.regime === "Private" || st.regime === "Public" ? st.regime : null;
-      var how = regime ? "its own" : null;
+      var whose = regime ? "its own" : null;
       if (!regime) {
         regime = regimeOfPart(params.param_obc_part);
-        how = regime ? "Part " + params.param_obc_part + "'s" : null;
+        whose = regime ? "Part " + params.param_obc_part + "'s" : null;
         if (!regime)
           warn(
             what +
@@ -1161,8 +1200,16 @@ function zonesDescription(c) {
         label: p.label || "Stair",
         pts: pts,
         drawn: !!sheet,
+        as: how,
+        on:
+          how && how.on
+            ? {
+                run: sayQ(snapN(how.on.run / 1000, what + "'s drawn run"), qu),
+                width: sayQ(snapN(how.on.width / 1000, what + "'s drawn width"), qu)
+              }
+            : null,
         regime: regime,
-        how: how,
+        how: whose,
         // a drawn stair is made of its run and width: its row always says both
         run: dial(sheet ? sheet.run / 1000 : st.run_m, "run"),
         width: dial(sheet ? sheet.width / 1000 : st.width_m, "width")
@@ -1172,7 +1219,7 @@ function zonesDescription(c) {
   if (nDrawn)
     warn(
       nDrawn +
-        " drawn stair(s): each written as the clicks ABCD's Stair tool reads (trace), with its run and width, so ABCD builds it as drawn"
+        " drawn stair(s): each written as it was drawn (its first click, the way it climbs, the side of its width, its pulls), with its run and width, so ABCD keeps it a drawn stair"
     );
   if (nHoles)
     warn(
@@ -1549,7 +1596,24 @@ function zonesDescription(c) {
       (holes[z.f.poly.id] || []).forEach(function (h) {
         w("[[plans." + p.name + ".stairs]]");
         w("name = " + q(stairName[h.id]));
-        if (h.drawn)
+        var pair = function (pt) {
+          return "[" + q(sayQ(pt[0], qu)) + ", " + q(sayQ(pt[1], qu)) + "]";
+        };
+        if (h.as) {
+          w("foot = " + pair(h.as.foot) + "   # drawn landing to landing: its first click");
+          w("way = " + q(h.as.way) + "   # the way its first flight climbs");
+          w("body = " + q(h.as.body) + "   # the side of that way its width is taken to");
+          if (h.as.back) w("back = true   # the first click is the start landing's back corner");
+          w("pull = [" + h.as.pull.map(pair).join(", ") + "]   # each pinned landing's click, then the last");
+          if (h.on)
+            w(
+              "drawn_on = { run = " +
+                q(h.on.run) +
+                ", width = " +
+                q(h.on.width) +
+                " }   # the run and width its clicks were made on"
+            );
+        } else if (h.drawn)
           w(
             "trace = [" +
               h.pts
